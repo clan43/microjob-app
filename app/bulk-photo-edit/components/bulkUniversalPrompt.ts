@@ -18,8 +18,12 @@ const POSE_RULE =
 const SKIN_RULE =
     "PROFESSIONAL SKIN RETOUCH (always apply, like a skilled retoucher preparing a clean studio ID photo): make the skin of the face, neck, ears and any visible skin clean, fresh, healthy, evenly lit and clearly brighter by a medium, believable amount. Remove dark patches, tan marks, uneven pigmentation, blotches, stains, dust specks, pimples, acne marks, dark under-eye circles and oily shine so forehead, cheeks, nose, chin, eye area, neck and ears share one smooth, consistent tone, with the face, neck and ears matching in colour. Keep realistic fine skin texture and pores, no plastic, waxy or over-smoothed beauty-filter look. Keep the person's natural undertone and ethnicity: never pale, chalky, gray, orange or pink. Never add moles, freckles, spots, marks or scars that are not in the original photo.";
 
-const BACKGROUND_RULE =
-    "BACKGROUND: one single seamless, plain, uniform pure white studio backdrop from edge to edge. No scenery, gradient, pattern, object, seam, or shadow on the backdrop. Clean natural edges around the hair and shoulders with no halos or jagged cut-out edges.";
+const backgroundRule = (extras: BulkExtras): string => {
+    const hex = /^#[0-9A-F]{6}$/i.test(extras.bgHex) ? extras.bgHex.toUpperCase() : "#FFFFFF";
+    const colour = hex === "#FFFFFF" ? "pure white (#FFFFFF)" : `the exact solid colour ${hex}`;
+    const spill = hex === "#FFFFFF" ? "" : ` The backdrop colour must be exactly ${hex}, not lighter, darker or tinted, and it must not cast any colour onto the face, skin or clothing.`;
+    return `BACKGROUND: one single seamless, plain, uniform ${colour} studio backdrop from edge to edge. No scenery, gradient, pattern, object, seam, or shadow on the backdrop.${spill} Clean natural edges around the hair and shoulders with no halos or jagged cut-out edges.`;
+};
 
 const LIGHTING_RULE =
     "LIGHTING AND CAMERA: soft, even, frontal studio lighting, no harsh shadows on the face, no colour cast, camera at eye level with a portrait lens look (about 85mm), no wide-angle distortion. Keep the person centered with the head and shoulders fully visible and a little clear space above the head, so the photo crops neatly to passport, visa or ID sizes.";
@@ -57,7 +61,7 @@ export const buildUniversalBulkPrompt = (extras: BulkExtras): string => [
     "",
     extras.outfitStyle || extras.outfitColor ? changeClothesRule(extras) : keepClothesRule(),
     "",
-    BACKGROUND_RULE,
+    backgroundRule(extras),
     "",
     LIGHTING_RULE,
     "",

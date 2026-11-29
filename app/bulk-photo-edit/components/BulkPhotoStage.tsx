@@ -48,22 +48,22 @@ export default function BulkPhotoStage({ photos, onAddPhotos, onDownloadResult, 
     const [dragging, setDragging] = useState(false);
 
     if (photos.length === 0) {
-        return (<div className="scroll flex min-h-[420px] flex-1 flex-col items-center justify-center gap-5 overflow-auto p-4 sm:p-8">
+        return (<div className="scroll flex min-h-[420px] flex-1 flex-col items-center [justify-content:safe_center] gap-5 overflow-auto p-4 sm:p-8 xl:min-h-0 xl:gap-3 xl:p-4">
         <label
           onDragOver={(event) => { event.preventDefault(); setDragging(true); }}
           onDragLeave={() => setDragging(false)}
           onDrop={(event) => { event.preventDefault(); setDragging(false); const files = Array.from(event.dataTransfer.files ?? []); if (files.length) onAddPhotos(files); }}
-          className={`flex w-full max-w-2xl cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-8 py-10 text-center shadow-sm transition duration-200 ease-out focus-within:ring-2 focus-within:ring-[#DC2626]/30 ${dragging ? "border-[#DC2626] bg-[#FEE9E9]" : "border-[#B0A080] bg-[#FBF6E8] hover:border-[#DC2626]/60 hover:bg-[#FFF8EA]"}`}>
+          className={`flex w-full max-w-2xl cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-8 py-10 text-center shadow-sm xl:py-5 transition duration-200 ease-out focus-within:ring-2 focus-within:ring-[#DC2626]/30 ${dragging ? "border-[#DC2626] bg-[#FEE9E9]" : "border-[#B0A080] bg-[#FBF6E8] hover:border-[#DC2626]/60 hover:bg-[#FFF8EA]"}`}>
           <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" onChange={(event) => handleInputChange(event, onAddPhotos)}/>
-          <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#FEE9E9] text-[#DC2626] shadow-sm">
+          <div className="mb-4 flex h-16 w-16 xl:mb-2 xl:h-11 xl:w-11 items-center justify-center rounded-full bg-[#FEE9E9] text-[#DC2626] shadow-sm">
             <Upload size={26}/>
           </div>
           <h3 className="text-[20px] font-bold text-[#3B2F1E]"><BulkT>{"Add 2 or more photos"}</BulkT></h3>
-          <p className="mt-2 max-w-md text-[14px] leading-[1.7] text-[#6B5A40]"><BulkT>{"Add your photos, select the exact AI operations you need, and process the batch one photo at a time."}</BulkT></p>
-          <span className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#D42020] px-5 py-2.5 text-[15px] font-bold text-white shadow-sm transition hover:bg-[#AE1717]">
+          <p className="mt-2 max-w-md text-[14px] leading-[1.7] xl:mt-1 xl:leading-[1.5] text-[#6B5A40]"><BulkT>{"Add your photos, select the exact AI operations you need, and process the batch one photo at a time."}</BulkT></p>
+          <span className="mt-5 xl:mt-3 inline-flex items-center gap-2 rounded-xl bg-[#D42020] px-5 py-2.5 text-[15px] font-bold text-white shadow-sm transition hover:bg-[#AE1717]">
             <ImagePlus size={17}/><BulkT>{"Add photos"}</BulkT>
           </span>
-          <span className="mt-3 hidden rounded-lg border border-[#E3D6B8] bg-[#F6EEDB] px-2.5 py-1 font-mono lg:inline-block text-[13px] font-semibold text-[#6B5A40]">Ctrl+U</span>
+          <span className="mt-3 xl:mt-2 hidden rounded-lg border border-[#E3D6B8] bg-[#F6EEDB] px-2.5 py-1 font-mono lg:inline-block text-[13px] font-semibold text-[#6B5A40]">Ctrl+U</span>
         </label>
 
         <BulkVideoCard />
@@ -71,12 +71,12 @@ export default function BulkPhotoStage({ photos, onAddPhotos, onDownloadResult, 
         <div className="grid w-full max-w-2xl grid-cols-1 gap-3 sm:grid-cols-3">
           {HOW_IT_WORKS.map((item, index) => {
             const Icon = item.icon;
-            return (<div key={item.title} className="rounded-2xl border border-[#E3D6B8] bg-[#FBF6E8] p-3.5 shadow-sm">
+            return (<div key={item.title} className="rounded-2xl border border-[#E3D6B8] bg-[#FBF6E8] p-3.5 xl:p-2.5 shadow-sm">
               <div className="flex items-center gap-2">
                 <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#FEE9E9] text-[#DC2626]"><Icon size={15}/></span>
                 <span className="text-[12px] font-extrabold text-[#DC2626]">{index + 1}</span>
               </div>
-              <p className="mt-2 text-[14.5px] font-bold text-[#3B2F1E]"><BulkT>{item.title}</BulkT></p>
+              <p className="mt-2 xl:mt-1 text-[14.5px] font-bold text-[#3B2F1E]"><BulkT>{item.title}</BulkT></p>
               <p className="mt-0.5 text-[12.5px] leading-[1.5] text-[#6B5A40]"><BulkT>{item.text}</BulkT></p>
             </div>);
           })}

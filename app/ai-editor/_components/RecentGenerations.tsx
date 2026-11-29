@@ -47,6 +47,8 @@ export interface RecentGenerationsProps {
     onDeleteSaved?: (id: string) => void | Promise<void>;
     /** Permanently delete one or more generated photos. */
     onDeleteMany?: (items: GenerationItem[]) => void | Promise<void>;
+    /** Hide the auto-delete notice when the page already shows it elsewhere. */
+    hideRetentionNotice?: boolean;
 }
 const TRANSPARENT_THUMBNAIL_STYLE: React.CSSProperties = {
     backgroundImage: "linear-gradient(45deg, #d1d5db 25%, transparent 25%), linear-gradient(-45deg, #d1d5db 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #d1d5db 75%), linear-gradient(-45deg, transparent 75%, #d1d5db 75%)",
@@ -85,7 +87,7 @@ function RecentLoadingAnimation() {
 
 export default function RecentGenerations({
     generations = [], onImageClick = () => { }, onBulkPrint, isLoading = false,
-    savedSessions = [], onOpenSaved, onDeleteSaved, onDeleteMany,
+    savedSessions = [], onOpenSaved, onDeleteSaved, onDeleteMany, hideRetentionNotice = false,
 }: RecentGenerationsProps) {
     const { t } = useAiEditorText();
     const scrollRef = useRef<HTMLDivElement>(null);
@@ -322,7 +324,7 @@ export default function RecentGenerations({
           </div>
         </div>
 
-        <RetentionNotice variant="compact" className="ai-retention mb-2" />
+        {!hideRetentionNotice && <RetentionNotice variant="compact" className="ai-retention mb-2" />}
 
         <div ref={scrollRef} className="flex min-h-[150px] gap-4 overflow-x-auto pb-2 scrollbar-thin xl:min-h-[clamp(72px,10.5vh,112px)] xl:gap-3 xl:pb-1 xl:[scrollbar-width:none] xl:[&::-webkit-scrollbar]:hidden">
           {isLoading ? <RecentLoadingAnimation />

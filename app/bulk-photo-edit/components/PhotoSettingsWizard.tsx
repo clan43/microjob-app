@@ -1,8 +1,8 @@
 "use client";
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowLeft, Check, Image as ImageIcon, RefreshCw, Shirt, Users } from "lucide-react";
+import { ArrowLeft, Check, Image as ImageIcon, Palette, RefreshCw, Shirt, Users } from "lucide-react";
 import { BulkT, useBulkPhotoText } from "./bulkPhotoI18n";
-import { OUTFIT_COLORS } from "./ToolExtras";
+import { BG_SWATCHES, OUTFIT_COLORS } from "./ToolExtras";
 import { BULK_ADMISSION_OPTIONS, BULK_SIZE_OPTIONS, ORIGINAL_SIZE_ID, type BulkSizeOption } from "./bulkOutput";
 import { CLOTHING_STYLES } from "@/app/ai-editor/_components/clothingStyles";
 import { useAiEditorText } from "@/app/ai-editor/_components/aiEditorI18n";
@@ -22,7 +22,7 @@ interface PhotoSettingsWizardProps {
 }
 
 type OutfitMode = "keep" | "change";
-type WizardStep = "mode" | "clothes" | "size";
+type WizardStep = "mode" | "clothes" | "background" | "size";
 
 /** The most used clothes come first; the rest sit behind "show all clothes". Numbers are positions in CLOTHING_STYLES (= icon number - 1). */
 const POPULAR_CLOTHES = [0, 1, 2, 3, 6, 4, 5, 11, 8, 14, 13, 7];
@@ -72,9 +72,14 @@ export default function PhotoSettingsWizard({ override, onChange, onDone, onAppl
     const clothName = (name: string): string => (String(locale).toLowerCase().startsWith("bn") ? aiT(name) : name);
 
     const emit = (next: PhotoOverride) => {
-        onChange(next.outfit || next.sizeId ? next : null);
+        onChange(next.outfit || next.sizeId || next.bgHex ? next : null);
     };
-    const customized = Boolean(override?.outfit || override?.sizeId);
+    const customized = Boolean(override?.outfit || override?.sizeId || override?.bgHex);
+    const bgValue = (override?.bgHex || "#FFFFFF").toUpperCase();
+    const bgIsCustom = !BG_SWATCHES.some((swatch) => swatch.hex.toUpperCase() === bgValue);
+    const [bgDraft, setBgDraft] = useState<string>(/^#[0-9A-F]{6}$/i.test(override?.bgHex ?? "") ? String(override?.bgHex).toUpperCase() : "#FFFFFF");
+    // White is the normal backdrop, so it is stored as "nothing chosen".
+    const chooseBackground = (hex: string) => emit({ ...override, bgHex: hex.toUpperCase() === "#FFFFFF" ? undefined : hex.toUpperCase() });
     const ownStyle = override?.outfit?.style ?? "";
     const ownColor = override?.outfit?.color ?? "";
 
@@ -91,11 +96,13 @@ export default function PhotoSettingsWizard({ override, onChange, onDone, onAppl
     };
 
     const continueFromMode = () => {
-        setStep(outfitMode === "change" ? "clothes" : "size");
+        setStep(outfitMode === "change" ? "clothes" : "background");
     };
 
     const goBack = () => {
         if (step === "size")
+            setStep("background");
+        else if (step === "background")
             setStep(outfitMode === "change" ? "clothes" : "mode");
         else if (step === "clothes")
             setStep("mode");
@@ -114,6 +121,11 @@ export default function PhotoSettingsWizard({ override, onChange, onDone, onAppl
         { mode: "keep", icon: <Shirt size={26}/>, title: t("Own clothes stay") },
         { mode: "change", icon: <RefreshCw size={26}/>, title: t("Change the clothes") },
     ];
+
+    const footer = (customized || remainingCount > 0) && (<div className="mt-2 grid grid-cols-1 gap-1.5">
+                  {remainingCount > 0 && (<button type="button" onClick={() => onApplyToRemaining({ outfit: override?.outfit, sizeId: override?.sizeId, bgHex: override?.bgHex })} className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-[#DC2626]/50 bg-[#FFF8EA] py-2 text-[13.5px] font-extrabold text-[#B91C1C] transition hover:bg-[#FEE9E9] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40"><Users size={16}/><BulkT>{"Give all remaining photos this"}</BulkT></button>)}
+                  {customized && (<button type="button" onClick={reset} className="w-full cursor-pointer rounded-lg py-1.5 text-[12.5px] font-bold text-[#6B5A40] underline-offset-2 transition hover:text-[#B91C1C] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40"><BulkT>{"Back to normal"}</BulkT></button>)}
+                </div>);
 
     return (<div ref={panelRef} className={bare ? "scroll flex h-full flex-col overflow-y-auto p-4 text-[#3B2F1E]" : "scroll max-h-full overflow-y-auto rounded-2xl border border-[#E3D6B8] bg-[#FBF6E8] p-3 text-[#3B2F1E] shadow-xl"}>
 <div className={bare ? "my-auto" : ""}>
@@ -174,7 +186,7 @@ export default function PhotoSettingsWizard({ override, onChange, onDone, onAppl
                                 <p className="text-[12px] font-bold leading-tight text-[#6B5A40]"><BulkT>{"Own colour"}</BulkT></p>
                                 <input type="text" value={hexDraft} maxLength={7} onChange={(event) => { const value = event.target.value.toUpperCase(); if (!/^#?[0-9A-F]{0,6}$/.test(value)) return; const withHash = value.startsWith("#") ? value : `#${value}`; setHexDraft(withHash); if (/^#[0-9A-F]{6}$/.test(withHash)) emit({ ...override, outfit: { style: ownStyle, color: withHash } }); }} className="mt-0.5 w-full rounded-md border border-[#E3D6B8] bg-white px-2 py-1 text-[13px] font-semibold text-[#3B2F1E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40"/>
                               </div>
-                              <button type="button" onClick={() => setStep("size")} className="flex h-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#16A34A] px-3 text-[14px] font-extrabold text-white shadow-sm transition hover:bg-[#15803D] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16A34A]/50"><Check size={16} strokeWidth={3.5}/><BulkT>{"OK, done"}</BulkT></button>
+                              <button type="button" onClick={() => setStep("background")} className="flex h-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#16A34A] px-3 text-[14px] font-extrabold text-white shadow-sm transition hover:bg-[#15803D] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16A34A]/50"><Check size={16} strokeWidth={3.5}/><BulkT>{"OK, done"}</BulkT></button>
                             </div>
                           </div>)}
                       </Fragment>);
@@ -182,10 +194,52 @@ export default function PhotoSettingsWizard({ override, onChange, onDone, onAppl
                 </div>
                 <button type="button" onClick={() => setAllClothes((current) => !current)} className="mt-2 w-full cursor-pointer rounded-lg border border-[#E3D6B8] bg-[#F6EEDB] py-2 text-[13px] font-bold text-[#5A4A32] transition hover:bg-[#EFE3C8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40"><BulkT>{allClothes ? "Show fewer clothes" : "Show all clothes"}</BulkT></button>
               </div>
-              <button type="button" onClick={() => setStep("size")} className="mt-3 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#16A34A] py-3 text-[16px] font-extrabold text-white shadow-sm transition hover:bg-[#15803D] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16A34A]/50"><Check size={18} strokeWidth={3.5}/><BulkT>{"OK, done"}</BulkT></button>
+              <button type="button" onClick={() => setStep("background")} className="mt-3 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#16A34A] py-3 text-[16px] font-extrabold text-white shadow-sm transition hover:bg-[#15803D] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16A34A]/50"><Check size={18} strokeWidth={3.5}/><BulkT>{"OK, done"}</BulkT></button>
             </div>)}
 
-          {/* Last step: photo size */}
+          {/* Background colour: the usual last step. Passport-size output is already prepared, so only the backdrop is asked. */}
+          {step === "background" && (<div>
+              <div className="mb-2 flex items-center gap-2">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#DC2626] text-white"><Palette size={15}/></span>
+                <div>
+                  <p className="text-[14px] font-extrabold leading-tight"><BulkT>{"Choose the background colour"}</BulkT></p>
+                  <p className="text-[11.5px] font-semibold text-[#6B5A40]"><BulkT>{"Tap a colour to choose the background"}</BulkT></p>
+                </div>
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                {BG_SWATCHES.map((swatch) => {
+                    const active = bgValue === swatch.hex.toUpperCase();
+                    const lightSwatch = ["#FFFFFF", "#E5E7EB", "#BFDBFE"].includes(swatch.hex);
+                    return (<button key={swatch.hex} type="button" onClick={() => chooseBackground(swatch.hex)} aria-pressed={active} className={`${tileBase} ${active ? tileOn : tileOff}`}>
+                      {active && <Tick/>}
+                      <span className="mt-1 flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#C9B88F]" style={{ backgroundColor: swatch.hex }}>
+                        {active && <Check size={16} strokeWidth={3.5} className={lightSwatch ? "text-[#DC2626]" : "text-white"}/>}
+                      </span>
+                      <span className="text-[12px] font-extrabold leading-tight"><BulkT>{swatch.name}</BulkT></span>
+                      <span className="text-[10.5px] font-semibold leading-tight text-[#6B5A40]"><BulkT>{swatch.use}</BulkT></span>
+                    </button>);
+                })}
+              </div>
+
+              <div className={`mt-2 flex items-center gap-2 rounded-xl border-2 bg-[#F6EEDB] p-2 ${bgIsCustom ? "border-[#DC2626] ring-2 ring-[#DC2626]/20" : "border-[#E3D6B8]"}`}>
+                <label title={t("Your own custom colour")} className="relative flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border-2 border-[#D8C9A6]" style={{ background: bgIsCustom ? bgValue : "conic-gradient(red, yellow, lime, aqua, blue, magenta, red)" }}>
+                  <input type="color" value={/^#[0-9A-F]{6}$/i.test(bgDraft) ? bgDraft : "#FFFFFF"} onChange={(event) => { const value = event.target.value.toUpperCase(); setBgDraft(value); chooseBackground(value); }} className="absolute inset-0 h-full w-full cursor-pointer opacity-0"/>
+                  {bgIsCustom && <Check size={16} strokeWidth={3.5} className="text-white drop-shadow"/>}
+                </label>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[12px] font-bold leading-tight text-[#6B5A40]"><BulkT>{"Your own custom colour"}</BulkT></p>
+                  <input type="text" value={bgDraft} maxLength={7} onChange={(event) => { const value = event.target.value.toUpperCase(); if (!/^#?[0-9A-F]{0,6}$/.test(value)) return; const withHash = value.startsWith("#") ? value : `#${value}`; setBgDraft(withHash); if (/^#[0-9A-F]{6}$/.test(withHash)) chooseBackground(withHash); }} aria-label={t("Your own custom colour")} className="mt-0.5 w-full rounded-md border border-[#E3D6B8] bg-white px-2 py-1 font-mono text-[13px] font-semibold text-[#3B2F1E] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40"/>
+                </div>
+              </div>
+
+              <button type="button" onClick={() => onDone()} className="mt-3 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#16A34A] py-3 text-[16px] font-extrabold text-white shadow-sm transition hover:bg-[#15803D] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16A34A]/50"><Check size={18} strokeWidth={3.5}/><BulkT>{"OK, done"}</BulkT></button>
+
+              <button type="button" onClick={() => setStep("size")} className="mt-2 w-full cursor-pointer rounded-lg py-1.5 text-[12.5px] font-bold text-[#6B5A40] underline underline-offset-2 transition hover:text-[#B91C1C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40"><BulkT>{"Change the photo size"}</BulkT></button>
+
+              {footer}
+            </div>)}
+
+          {/* Optional step: photo size (reached from the background step) */}
           {step === "size" && (<div>
               <div className="mb-2 flex items-center gap-2">
                 <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#DC2626] text-white"><ImageIcon size={15}/></span>
@@ -222,10 +276,7 @@ export default function PhotoSettingsWizard({ override, onChange, onDone, onAppl
 
               <button type="button" onClick={() => onDone()} className="mt-3 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#16A34A] py-3 text-[16px] font-extrabold text-white shadow-sm transition hover:bg-[#15803D] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16A34A]/50"><Check size={18} strokeWidth={3.5}/><BulkT>{"OK, done"}</BulkT></button>
 
-              {(customized || remainingCount > 0) && (<div className="mt-2 grid grid-cols-1 gap-1.5">
-                  {remainingCount > 0 && (<button type="button" onClick={() => onApplyToRemaining({ outfit: override?.outfit, sizeId: override?.sizeId })} className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-[#DC2626]/50 bg-[#FFF8EA] py-2 text-[13.5px] font-extrabold text-[#B91C1C] transition hover:bg-[#FEE9E9] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40"><Users size={16}/><BulkT>{"Give all remaining photos this"}</BulkT></button>)}
-                  {customized && (<button type="button" onClick={reset} className="w-full cursor-pointer rounded-lg py-1.5 text-[12.5px] font-bold text-[#6B5A40] underline-offset-2 transition hover:text-[#B91C1C] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40"><BulkT>{"Back to normal"}</BulkT></button>)}
-                </div>)}
+              {footer}
             </div>)}
         </div>
 </div>);

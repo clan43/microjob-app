@@ -3,13 +3,14 @@ import { CLOTHING_STYLES } from "@/app/ai-editor/_components/clothingStyles";
 import { BulkT, useBulkPhotoText } from "./bulkPhotoI18n";
 import type { BulkExtras } from "./types";
 
-export const BG_SWATCHES: Array<{ name: string; hex: string }> = [
-    { name: "White", hex: "#FFFFFF" },
-    { name: "Light blue", hex: "#38BDF8" },
-    { name: "Blue", hex: "#3B82F6" },
-    { name: "Grey", hex: "#9CA3AF" },
-    { name: "Teal", hex: "#0F766E" },
-    { name: "Cream", hex: "#FEF3C7" },
+/** Most used first: colours that passport, visa, ID and government / job forms normally ask for. */
+export const BG_SWATCHES: Array<{ name: string; hex: string; use: string }> = [
+    { name: "White", hex: "#FFFFFF", use: "Passport, visa, NID" },
+    { name: "Light grey", hex: "#E5E7EB", use: "Visa, office files" },
+    { name: "Light blue", hex: "#BFDBFE", use: "Job, admission forms" },
+    { name: "Sky blue", hex: "#38BDF8", use: "ID card" },
+    { name: "Blue", hex: "#2563EB", use: "Student, office ID" },
+    { name: "Red", hex: "#DC2626", use: "Some ID cards" },
 ];
 
 export const OUTFIT_COLORS: Array<{ name: string; hex: string }> = [
@@ -36,22 +37,32 @@ interface ToolExtrasProps {
     disabled?: boolean;
 }
 
-/** Shown under "Photo Background" when "Background Replace" is ticked. */
+/** Background colour for every photo in the batch: common official colours first, then a custom colour. */
 export function BackgroundColorOptions({ extras, onChange, disabled = false }: ToolExtrasProps) {
     const { t } = useBulkPhotoText();
-    const custom = extras.bgHex && !BG_SWATCHES.some((swatch) => swatch.hex.toUpperCase() === extras.bgHex.toUpperCase());
-    return (<div className="border-t border-[#E3D6B8] bg-[#FBF6E8] px-3 py-2.5">
-      <p className="text-[12.5px] font-bold text-[#3B2F1E]"><BulkT>{"Background colour"}</BulkT></p>
-      <p className="text-[12px] leading-snug text-[#6B5A40]"><BulkT>{"Pick a solid colour, or leave it empty and let the AI choose."}</BulkT></p>
-      <div className="mt-2 flex flex-wrap items-center gap-1.5">
-        {BG_SWATCHES.map((swatch) => (<Swatch key={swatch.hex} hex={swatch.hex} label={t(swatch.name)} disabled={disabled} active={extras.bgHex.toUpperCase() === swatch.hex.toUpperCase()} onClick={() => onChange({ ...extras, bgHex: extras.bgHex.toUpperCase() === swatch.hex.toUpperCase() ? "" : swatch.hex })}/>))}
-        <label className={`relative flex h-7 cursor-pointer items-center gap-1 rounded-full border-2 bg-[#F6EEDB] px-2 text-[12px] font-bold text-[#5A4A32] transition hover:bg-[#EFE3C8] ${custom ? "border-[#DC2626] ring-2 ring-[#DC2626]/30" : "border-[#D8C9A6]"} ${disabled ? "cursor-not-allowed opacity-60" : ""}`}>
-          <span className="h-3.5 w-3.5 rounded-full border border-[#D8C9A6]" style={{ backgroundColor: custom ? extras.bgHex : "#FFFFFF" }}/>
-          <BulkT>{"Custom"}</BulkT>
-          <input type="color" disabled={disabled} value={/^#[0-9A-F]{6}$/i.test(extras.bgHex) ? extras.bgHex : "#FFFFFF"} onChange={(event) => onChange({ ...extras, bgHex: event.target.value.toUpperCase() })} className="absolute inset-0 h-full w-full cursor-pointer opacity-0"/>
-        </label>
-        {extras.bgHex && (<button type="button" disabled={disabled} onClick={() => onChange({ ...extras, bgHex: "" })} className="cursor-pointer rounded-md px-1.5 py-0.5 text-[12px] font-semibold text-[#B91C1C] transition hover:bg-[#FEE9E9] disabled:cursor-not-allowed"><BulkT>{"Clear"}</BulkT></button>)}
+    const current = (extras.bgHex || "#FFFFFF").toUpperCase();
+    const custom = !BG_SWATCHES.some((swatch) => swatch.hex.toUpperCase() === current);
+    return (<div className="rounded-xl border border-[#E3D6B8] bg-[#FBF6E8] p-3">
+      <p className="text-[13.5px] font-bold text-[#3B2F1E]"><BulkT>{"Background colour"}</BulkT></p>
+      <div className="mt-2 grid grid-cols-3 gap-1.5">
+        {BG_SWATCHES.map((swatch) => {
+            const active = current === swatch.hex.toUpperCase();
+            return (<button key={swatch.hex} type="button" disabled={disabled} aria-pressed={active} title={t(swatch.use)} onClick={() => onChange({ ...extras, bgHex: swatch.hex })} className={`flex cursor-pointer flex-col items-center gap-1 rounded-lg border-2 px-1 py-1.5 text-center transition disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 ${active ? "border-[#DC2626] bg-[#FEE9E9]" : "border-[#E3D6B8] bg-[#F6EEDB] hover:border-[#DC2626]/50"}`}>
+              <span className="flex h-6 w-6 items-center justify-center rounded-full border border-[#C9B88F]" style={{ backgroundColor: swatch.hex }}>
+                {active && <Check size={13} strokeWidth={3} className={swatch.hex === "#FFFFFF" || swatch.hex === "#E5E7EB" || swatch.hex === "#BFDBFE" ? "text-[#DC2626]" : "text-white"}/>}
+              </span>
+              <span className="text-[12px] font-bold leading-tight text-[#3B2F1E]"><BulkT>{swatch.name}</BulkT></span>
+              <span className="text-[10.5px] leading-tight text-[#6B5A40]"><BulkT>{swatch.use}</BulkT></span>
+            </button>);
+        })}
       </div>
+      <label className={`relative mt-2 flex cursor-pointer items-center gap-2 rounded-lg border-2 bg-[#F6EEDB] px-3 py-2 text-[13px] font-bold text-[#5A4A32] transition hover:bg-[#EFE3C8] ${custom ? "border-[#DC2626] ring-2 ring-[#DC2626]/20" : "border-[#E3D6B8]"} ${disabled ? "cursor-not-allowed opacity-60" : ""}`}>
+        <span className="h-5 w-5 rounded-full border border-[#C9B88F]" style={{ backgroundColor: custom ? current : "#FFFFFF" }}/>
+        <BulkT>{"Your own custom colour"}</BulkT>
+        {custom && <span className="ml-auto font-mono text-[12px] font-semibold text-[#6B5A40]">{current}</span>}
+        <input type="color" disabled={disabled} value={/^#[0-9A-F]{6}$/i.test(current) ? current : "#FFFFFF"} onChange={(event) => onChange({ ...extras, bgHex: event.target.value.toUpperCase() })} className="absolute inset-0 h-full w-full cursor-pointer opacity-0"/>
+      </label>
+      <p className="mt-1.5 text-[11.5px] leading-snug text-[#6B5A40]"><BulkT>{"The colour is applied when you press Enhance."}</BulkT></p>
     </div>);
 }
 

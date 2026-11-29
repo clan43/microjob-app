@@ -38,7 +38,7 @@ export type PhotoToolsMap = Record<string, SelectedTools>;
 
 // Extra choices that refine a ticked tool (shared by every photo in the batch).
 export type BulkExtras = {
-  /** Solid background colour for "Background Replace" (hex, empty = let the AI decide). */
+  /** Solid background colour for "Background Replace" (hex, white by default). */
   bgHex: string;
   /** Clothing style for "Outfit Color Change" (a name from the AI Editor clothing list, empty = keep). */
   outfitStyle: string;
@@ -46,7 +46,7 @@ export type BulkExtras = {
   outfitColor: string;
 };
 
-export const EMPTY_EXTRAS: BulkExtras = { bgHex: "", outfitStyle: "", outfitColor: "" };
+export const EMPTY_EXTRAS: BulkExtras = { bgHex: "#FFFFFF", outfitStyle: "", outfitColor: "" };
 
 /**
  * Settings that belong to ONE photo only. A missing field means "use the shared setting".
@@ -55,4 +55,6 @@ export const EMPTY_EXTRAS: BulkExtras = { bgHex: "", outfitStyle: "", outfitColo
 export type PhotoOverride = {
   outfit?: { style: string; color: string };
   sizeId?: string;
+  /** Backdrop colour (hex) for this photo. Missing = white. */
+  bgHex?: string;
 };

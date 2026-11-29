@@ -16,7 +16,7 @@ interface BulkOptionsPanelProps {
     onOutputFormatChange: (format: BulkOutputFormat) => void;
 }
 
-const AUTO_ITEMS = ["Straight studio pose", "Clean, bright, even skin", "Plain white background", "Sharp, high-quality finish"];
+const AUTO_ITEMS = ["Straight studio pose", "Clean, bright, even skin", "Clean solid background", "Sharp, high-quality finish"];
 
 export default function BulkOptionsPanel({ photosCount, onEnhance, isProcessing, processedCount, outputFormat, onOutputFormatChange, }: BulkOptionsPanelProps) {
     const { t } = useBulkPhotoText();

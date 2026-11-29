@@ -156,7 +156,7 @@ export default function PhotoSetupTour({ photos, overrides, onOverrideChange, on
     const applyToRemaining = useCallback((next: PhotoOverride) => {
         for (let position = index + 1; position < total; position += 1) {
             const id = photos[position].id;
-            onOverrideChange(id, next.outfit || next.sizeId ? { ...next, outfit: next.outfit ? { ...next.outfit } : undefined } : null);
+            onOverrideChange(id, next.outfit || next.sizeId || next.bgHex ? { ...next, outfit: next.outfit ? { ...next.outfit } : undefined } : null);
         }
         void leave(() => undefined);
     }, [index, total, photos, onOverrideChange, leave]);

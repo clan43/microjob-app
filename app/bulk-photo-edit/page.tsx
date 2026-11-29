@@ -6,15 +6,15 @@ import useWarmPing from "@/app/ai-editor/_components/useWarmPing";
 import { PhotoCropWorkspace } from "../_components/PhotoCropWorkspace";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Crown, Info, Layers, X } from "lucide-react";
+import { AlertCircle, CheckCircle2, Sparkles, X } from "lucide-react";
 import DashboardNavbar from "../dashboard/_components/DashboardNavbar";
 import { getClientSession } from "@/lib/clientAuth";
 import SubscriptionLock from "./components/SubscriptionLock";
 import BulkPhotoStage from "./components/BulkPhotoStage";
 import PhotoUploader from "./components/PhotoUploader";
 import BulkOptionsPanel from "./components/BulkOptionsPanel";
-import BulkStepper from "./components/BulkStepper";
-import BulkVideoGuide from "./components/BulkVideoGuide";
+import BulkRecentResults from "./components/BulkRecentResults";
+import { BULK_RESULT_SAVED_EVENT } from "./components/BulkRecentResults";
 import PhotoSetupTour from "./components/PhotoSetupTour";
 import { buildUniversalBulkPrompt } from "./components/bulkUniversalPrompt";
 import RetentionNotice from "@/app/_components/RetentionNotice";
@@ -48,6 +48,11 @@ const PAGE_STYLES = `
   text-rendering: optimizeLegibility;
 }
 .page-font h1, .page-font h2, .page-font h3, .page-font h4 { letter-spacing: -0.01em; }
+@keyframes bulkToastIn { from { opacity: 0; transform: translateY(14px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes bulkToastShimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
+.bulk-toast { animation: bulkToastIn 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.bulk-toast-shimmer { animation: bulkToastShimmer 1.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .bulk-toast, .bulk-toast-shimmer { animation: none; } }
 .scroll { scrollbar-width: thin; scrollbar-color: #F87171 transparent; }
 .scroll::-webkit-scrollbar { width: 12px; }
 .scroll::-webkit-scrollbar-track { background: rgba(148,163,184,0.18); border-radius: 999px; margin: 10px 0; }
@@ -99,13 +104,31 @@ async function persistBulkResult(image: string, name: string): Promise<void> {
             }),
         });
         // Tell the user where the image went, but only once it is really saved.
-        if (saveResponse.ok)
+        if (saveResponse.ok) {
             notifyMyFilesSaved();
+            window.dispatchEvent(new Event(BULK_RESULT_SAVED_EVENT));
+        }
     }
     catch (error) {
         console.error("Failed to save Bulk Photo Edit result to My Files:", error);
     }
 }
+type BulkMessageKind = "info" | "success" | "error";
+function getMessageKind(message: string): BulkMessageKind {
+    const failed = /(\d+)\s+failed/i.exec(message);
+    if (failed && Number(failed[1]) > 0)
+        return "error";
+    if (!failed && /fail|could not|couldn't|unreadable|try again|error|পারা যায়নি/i.test(message))
+        return "error";
+    if (/successfully|finished|completed/i.test(message))
+        return "success";
+    return "info";
+}
+const MESSAGE_THEME: Record<BulkMessageKind, { label: string; badge: string; line: string; glow: string }> = {
+    info: { label: "In progress", badge: "from-[#F7D774] to-[#C9961A] text-[#3B2A00]", line: "via-[#F7D774]", glow: "rgba(247,215,116,0.35)" },
+    success: { label: "All done", badge: "from-[#6EE7B7] to-[#059669] text-[#04281D]", line: "via-[#6EE7B7]", glow: "rgba(110,231,183,0.35)" },
+    error: { label: "Something went wrong", badge: "from-[#FCA5A5] to-[#DC2626] text-white", line: "via-[#FCA5A5]", glow: "rgba(252,165,165,0.35)" },
+};
 export default function BulkPhotoEditPage() {
     const { t } = useBulkPhotoText();
     const [isAuthenticated, setIsAuthenticated] = useState<boolean>(true);
@@ -114,6 +137,13 @@ export default function BulkPhotoEditPage() {
     // Tells the image server a visitor is here / has chosen photos, so it can get a Gemini page ready.
     useWarmPing(photos.length > 0);
     const [message, setMessage] = useState<string>("");
+    // Good news fades away by itself; progress and problems stay until they change or are closed.
+    useEffect(() => {
+        if (!message || getMessageKind(message) !== "success")
+            return;
+        const timer = setTimeout(() => setMessage(""), 7000);
+        return () => clearTimeout(timer);
+    }, [message]);
     // Output size, extra tool choices and ZIP / PDF / print-sheet state.
     const [extras, setExtras] = useState<BulkExtras>(EMPTY_EXTRAS);
     const [sizeId, setSizeId] = useState<string>("original");
@@ -130,8 +160,10 @@ export default function BulkPhotoEditPage() {
     const overridesRef = useRef<Record<string, PhotoOverride>>(overrides);
     overridesRef.current = overrides;
     const extrasFor = useCallback((photoId: string): BulkExtras => {
-        const own = overridesRef.current[photoId]?.outfit;
-        return own ? { ...extras, outfitStyle: own.style, outfitColor: own.color } : extras;
+        const override = overridesRef.current[photoId];
+        const own = override?.outfit;
+        const withOutfit = own ? { ...extras, outfitStyle: own.style, outfitColor: own.color } : extras;
+        return { ...withOutfit, bgHex: override?.bgHex || "#FFFFFF" };
     }, [extras]);
     const hasOwnSizes = (Object.values(overrides) as PhotoOverride[]).some((item) => item.sizeId && item.sizeId !== sizeId);
     const sizeSummary = hasOwnSizes ? t("Different sizes") : sizeOption.value ? `${t(sizeOption.label)} · ${sizeOption.hint}` : "";
@@ -410,7 +442,6 @@ export default function BulkPhotoEditPage() {
         setProcessedCount(0);
         setMessage("");
     }, [isProcessing]);
-    const toolsReady = photos.length >= 2;
     const updatePhoto = useCallback((id: string, patch: Partial<Pick<PhotoItem, "status" | "resultUrl" | "error">>) => {
         setPhotos((current) => current.map((photo) => photo.id === id ? { ...photo, ...patch } : photo));
     }, []);
@@ -604,6 +635,21 @@ export default function BulkPhotoEditPage() {
             setIsExporting(false);
         }
     }, [getReadyResults, isExporting, sizeFor]);
+    // Prints photos picked from "Recent results" (already saved, so they keep their own shape).
+    const printRecentResults = useCallback(async (urls: string[]) => {
+        const sources: BulkPrintSource[] = [];
+        for (const url of urls) {
+            const payload = await buildPrintStudioPayload({ url });
+            const ratio = payload.preset.widthMm > 0 ? payload.preset.heightMm / payload.preset.widthMm : 1.22;
+            sources.push({
+                image: payload.dataUrl,
+                sourceKey: url,
+                preset: { id: "my-file-photo", label: "Photo", widthMm: 45, heightMm: Math.round(45 * ratio * 10) / 10 },
+            });
+        }
+        if (sources.length)
+            setPrintSources(sources);
+    }, []);
     const retryFailedPhoto = useCallback(async (photoId: string) => {
         if (isProcessing)
             return;
@@ -663,9 +709,6 @@ export default function BulkPhotoEditPage() {
             setIsProcessing(false);
         }
     }, [isProcessing, photos, updatePhoto, extrasFor]);
-    const completedCount = photos.filter((photo) => photo.status === "success").length;
-    const processingCount = photos.filter((photo) => photo.status === "processing").length;
-    const failedCount = photos.filter((photo) => photo.status === "error").length;
     if (!isAuthenticated) {
         return (
           <div className="page-font flex min-h-screen items-center justify-center bg-gradient-to-b from-[#E9DDC3] to-[#EFE5CE] text-[#3B2F1E]">
@@ -689,49 +732,6 @@ export default function BulkPhotoEditPage() {
       <SubscriptionLock />
 
       <div className="flex flex-1 flex-col gap-3 p-2 sm:p-4 xl:min-h-0 xl:px-4 xl:py-3">
-        <header className="shrink-0 rounded-2xl bg-[#F2E8D2] px-4 py-3 shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-            <div className="flex min-w-0 items-center gap-3">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#D42020] text-white shadow">
-                <Layers size={22}/>
-              </span>
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-[22px] font-bold leading-tight tracking-[-0.01em] text-[#3B2F1E]"><BulkT>{"Bulk Photo Edit"}</BulkT></h1>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-b from-[#F7C948] to-[#D9A116] px-2 py-0.5 text-[11px] font-extrabold tracking-wide text-[#4A3300] shadow-sm">
-                    <Crown size={11}/>PRO
-                  </span>
-                  <BulkVideoGuide />
-                </div>
-                <p className="mt-0.5 max-w-2xl text-[13px] leading-[1.55] text-[#6B5A40]"><BulkT>{"Add 2 or more photos, pick an outfit (optional) and a size. Everything else is done automatically for every photo."}</BulkT></p>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <BulkStepper photosCount={photos.length} toolsReady={toolsReady} completedCount={completedCount} isProcessing={isProcessing}/>
-
-              <div className="flex flex-wrap items-center gap-2">
-                <span className={`rounded-full border px-2.5 py-1 text-[12.5px] font-bold ${photos.length >= 2
-            ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-            : "border-amber-200 bg-amber-50 text-amber-700"}`}>
-                  <BulkT>{`${photos.length} photos`}</BulkT></span>
-
-                {isProcessing && (<span className="rounded-full border border-[#FBB6B6] bg-[#FEE9E9] px-2.5 py-1 text-[12.5px] font-bold text-[#B91C1C]">
-                    <BulkT>{`${processedCount}/${photos.length} processed`}</BulkT></span>)}
-
-                {!isProcessing && completedCount > 0 && (<span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[12.5px] font-bold text-emerald-700">
-                    <BulkT>{`${completedCount} ready`}</BulkT></span>)}
-
-                {!isProcessing && failedCount > 0 && (<span className="rounded-full border border-red-200 bg-red-50 px-2.5 py-1 text-[12.5px] font-bold text-red-700">
-                    <BulkT>{`${failedCount} failed`}</BulkT></span>)}
-
-                {processingCount > 0 && !isProcessing && (<span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[12.5px] font-bold text-amber-700">
-                    <BulkT>{`${processingCount} processing`}</BulkT></span>)}
-              </div>
-            </div>
-          </div>
-        </header>
-
         <div className="flex shrink-0 flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-center">
           <RetentionNotice variant="compact" className="min-w-0 flex-1" />
           <GenerationQuotaNotice />
@@ -743,19 +743,31 @@ export default function BulkPhotoEditPage() {
           <main ref={resultsRef} className="relative order-3 flex min-h-[420px] min-w-0 flex-1 flex-col overflow-hidden rounded-2xl bg-[#F2E8D2] shadow-sm lg:w-full lg:flex-none xl:order-2 xl:w-auto xl:min-h-0 xl:flex-1 scroll-mt-16">
             <BulkPhotoStage photos={photos} onAddPhotos={addPhotos} onDownloadResult={downloadResult} onDownloadAll={downloadAllResults} onDownloadPdf={downloadPdfResults} onPrintSheet={openPrintSheet} isExporting={isExporting} sizeSummary={sizeSummary} onRetryPhoto={retryFailedPhoto} isProcessing={isProcessing} processedCount={processedCount}/>
 
-            {message && (<div className="pointer-events-none absolute inset-x-3 bottom-3 z-10 flex justify-center">
-                <div role="status" className="pointer-events-auto flex w-full max-w-3xl items-start gap-2.5 rounded-xl border border-[#FBB6B6] bg-[#FEF1F1] px-4 py-2.5 text-[13.5px] font-medium leading-[1.55] text-[#B91C1C] shadow-lg">
-                  <Info size={16} className="mt-0.5 shrink-0"/>
-                  <span className="min-w-0 flex-1"><BulkT>{message}</BulkT></span>
-                  <button type="button" onClick={() => setMessage("")} aria-label="Close" className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full transition hover:bg-[#DC2626] hover:text-white">
-                    <X size={13}/>
+            {message && (() => {
+                const kind = getMessageKind(message);
+                const theme = MESSAGE_THEME[kind];
+                const Icon = kind === "success" ? CheckCircle2 : kind === "error" ? AlertCircle : Sparkles;
+                return (<div className="pointer-events-none absolute inset-x-3 bottom-4 z-[60] flex justify-center">
+                <div key={message} role="status" aria-live="polite" className="bulk-toast pointer-events-auto relative z-[60] flex w-full max-w-2xl items-center gap-3 overflow-hidden rounded-2xl border border-[#E7C56B]/35 bg-gradient-to-br from-[#2B2113]/95 via-[#3B2F1E]/95 to-[#2B2113]/95 py-3 pl-3.5 pr-3 text-[#FBF6E8] backdrop-blur-md" style={{ boxShadow: `0 18px 40px -14px rgba(43,33,19,0.65), 0 0 0 1px rgba(255,255,255,0.04) inset, 0 0 28px -8px ${theme.glow}` }}>
+                  <span aria-hidden="true" className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent"/>
+                  <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-b shadow-md ${theme.badge}`}><Icon size={19} strokeWidth={2.4}/></span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-[#E7C56B]"><BulkT>{theme.label}</BulkT></p>
+                    <p className="mt-0.5 text-[13.5px] font-medium leading-[1.55] text-[#FBF6E8]/95"><BulkT>{message}</BulkT></p>
+                  </div>
+                  <button type="button" onClick={() => setMessage("")} aria-label="Close" className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#FBF6E8]/70 transition hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E7C56B]/60">
+                    <X size={14}/>
                   </button>
+                  {kind === "info" && (<span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] overflow-hidden bg-white/10"><span className={`bulk-toast-shimmer block h-full w-1/3 bg-gradient-to-r from-transparent to-transparent ${theme.line}`}/></span>)}
                 </div>
-              </div>)}
+              </div>);
+              })()}
           </main>
 
           <BulkOptionsPanel photosCount={photos.length} onEnhance={startEnhance} isProcessing={isProcessing} processedCount={processedCount} extras={extras} onExtrasChange={setExtras} sizeId={sizeId} onSizeChange={setSizeId} outputFormat={outputFormat} onOutputFormatChange={setOutputFormat}/>
         </div>
+
+        <BulkRecentResults onPrint={printRecentResults} onNotify={setMessage}/>
       </div>
       {tourOpen && (<PhotoSetupTour photos={photos} overrides={overrides} onOverrideChange={changeOverride} onFinish={finishTour} onCancel={() => setTourOpen(false)}/>)}
       {printSources.length > 0 && (<AiPrintStudioModal open image={printSources[0]?.image ?? null} preset={printSources[0]?.preset ?? null} images={printSources} recentImages={myFilePhotos} onResolveRecent={resolveMyFilePhoto} onClose={() => setPrintSources([])}/>)}

@@ -408,6 +408,23 @@ const BULK_PHOTO_BN: Record<string, string> = {
   "the zip could not be created. please try again.": "ZIP তৈরি করা যায়নি। আবার চেষ্টা করুন।",
   "the pdf could not be created. please try again.": "PDF তৈরি করা যায়নি। আবার চেষ্টা করুন।",
   "the print sheet could not be prepared. please try again.": "প্রিন্ট শিট প্রস্তুত করা যায়নি। আবার চেষ্টা করুন।",
+  "light grey": "হালকা ধূসর",
+  "red": "লাল",
+  "passport, visa, nid": "পাসপোর্ট, ভিসা, NID",
+  "visa, office files": "ভিসা, অফিস ফাইল",
+  "job, admission forms": "চাকরি, ভর্তি ফর্ম",
+  "id card": "আইডি কার্ড",
+  "student, office id": "স্টুডেন্ট, অফিস আইডি",
+  "some id cards": "কিছু আইডি কার্ড",
+  "your own custom colour": "নিজের পছন্দের রঙ (কাস্টম)",
+  "the colour is applied when you press enhance.": "'উন্নত করুন' চাপলে এই রঙ বসবে।",
+  "clean solid background": "পরিষ্কার একরঙা ব্যাকগ্রাউন্ড",
+  "choose the background colour": "ব্যাকগ্রাউন্ডের রঙ বাছুন",
+  "tap a colour to choose the background": "রঙে ট্যাপ করে ব্যাকগ্রাউন্ড বাছুন",
+  "change the photo size": "ছবির সাইজ বদলাতে চান?",
+  "in progress": "কাজ চলছে",
+  "all done": "সম্পন্ন",
+  "something went wrong": "একটু সমস্যা হয়েছে",
 };
 
 function normalizeBulkText(value: string) {
