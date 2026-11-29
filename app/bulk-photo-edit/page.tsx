@@ -14,6 +14,7 @@ import BulkPhotoStage from "./components/BulkPhotoStage";
 import PhotoUploader from "./components/PhotoUploader";
 import BulkOptionsPanel from "./components/BulkOptionsPanel";
 import BulkStepper from "./components/BulkStepper";
+import BulkVideoGuide from "./components/BulkVideoGuide";
 import PhotoSetupTour from "./components/PhotoSetupTour";
 import { buildUniversalBulkPrompt } from "./components/bulkUniversalPrompt";
 import RetentionNotice from "@/app/_components/RetentionNotice";
@@ -700,6 +701,7 @@ export default function BulkPhotoEditPage() {
                   <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-b from-[#F7C948] to-[#D9A116] px-2 py-0.5 text-[11px] font-extrabold tracking-wide text-[#4A3300] shadow-sm">
                     <Crown size={11}/>PRO
                   </span>
+                  <BulkVideoGuide />
                 </div>
                 <p className="mt-0.5 max-w-2xl text-[13px] leading-[1.55] text-[#6B5A40]"><BulkT>{"Add 2 or more photos, pick an outfit (optional) and a size. Everything else is done automatically for every photo."}</BulkT></p>
               </div>

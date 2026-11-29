@@ -2,6 +2,7 @@ import { useState } from "react";
 import { BulkT, useBulkPhotoText } from "./bulkPhotoI18n";
 import { AlertCircle, CheckCircle2, Download, FileText, ImagePlus, LoaderCircle, MousePointerClick, Printer, RotateCcw, Ruler, Upload, } from "lucide-react";
 import BeforeAfterSlider from "./BeforeAfterSlider";
+import { BulkVideoCard } from "./BulkVideoGuide";
 import type { PhotoItem } from "./types";
 import { GateOverlay } from "../../_components/GateOverlay";
 import { blockImageMenu } from "@/app/_lib/imageProtect";
@@ -64,6 +65,8 @@ export default function BulkPhotoStage({ photos, onAddPhotos, onDownloadResult, 
           </span>
           <span className="mt-3 hidden rounded-lg border border-[#E3D6B8] bg-[#F6EEDB] px-2.5 py-1 font-mono lg:inline-block text-[13px] font-semibold text-[#6B5A40]">Ctrl+U</span>
         </label>
+
+        <BulkVideoCard />
 
         <div className="grid w-full max-w-2xl grid-cols-1 gap-3 sm:grid-cols-3">
           {HOW_IT_WORKS.map((item, index) => {
