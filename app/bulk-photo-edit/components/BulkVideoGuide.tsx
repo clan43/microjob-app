@@ -105,7 +105,8 @@ export default function BulkVideoGuide() {
 }
 
 /**
- * Large video card with the real YouTube thumbnail, shown in the empty upload area.
+ * Compact video strip (small thumbnail + text) shown under the empty upload box.
+ * Kept short so it never pushes the upload box or the 3 steps out of view.
  * Hidden on short screens, where the header pill remains available.
  */
 export function BulkVideoCard() {
@@ -119,9 +120,9 @@ export function BulkVideoCard() {
         type="button"
         onClick={() => setOpen(true)}
         aria-label={t("Watch the Bulk Photo Edit video tutorial")}
-        className="group relative block w-full max-w-2xl shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-[#E3D6B8] bg-stone-900 text-left shadow-[0_18px_36px_-18px_rgba(59,47,30,0.65)] transition hover:-translate-y-0.5 hover:shadow-[0_22px_40px_-16px_rgba(185,28,28,0.5)] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#DC2626]/50 [@media(max-height:900px)]:hidden"
+        className="group flex w-full max-w-2xl shrink-0 cursor-pointer items-center gap-3 rounded-2xl border border-[#E3D6B8] bg-[#FBF6E8] p-2 text-left shadow-sm transition hover:border-[#DC2626]/50 hover:bg-[#FFF8EA] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/50 [@media(max-height:760px)]:hidden"
       >
-        <div className="relative aspect-[21/9] w-full">
+        <span className="relative aspect-video h-[60px] shrink-0 overflow-hidden rounded-xl bg-stone-900">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={thumb}
@@ -133,33 +134,26 @@ export function BulkVideoCard() {
               if (thumb === THUMB_MAX && e.currentTarget.naturalWidth < 400) setThumb(THUMB_HQ);
             }}
             onError={() => thumb === THUMB_MAX && setThumb(THUMB_HQ)}
-            className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            className="absolute inset-0 h-full w-full object-cover"
           />
-          <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-stone-950/10 to-stone-950/30" />
-
-          <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-[#DC2626] px-2.5 py-1 text-[11px] font-bold text-white shadow">
-            <Play size={10} className="fill-current" />
-            <BulkT>{"Video tutorial"}</BulkT>
-          </span>
-
-          <span className="absolute inset-0 flex items-center justify-center">
-            <span className="relative flex h-14 w-14 items-center justify-center">
-              <span aria-hidden className="absolute inset-0 rounded-full bg-white/60 motion-safe:animate-ping [animation-duration:2.2s]" />
-              <span className="relative flex h-full w-full items-center justify-center rounded-full bg-white text-[#DC2626] shadow-2xl ring-4 ring-white/40 transition-transform duration-200 group-hover:scale-110 group-active:scale-95">
-                <Play size={24} className="ml-1 fill-current" />
-              </span>
+          <span className="absolute inset-0 flex items-center justify-center bg-stone-950/25">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-[#DC2626] shadow transition-transform group-hover:scale-110">
+              <Play size={13} className="ml-px fill-current" />
             </span>
           </span>
-
-          <div className="absolute inset-x-0 bottom-0 px-3 pb-3 pt-6">
-            <p className="text-[13px] font-bold leading-snug text-white drop-shadow">
-              <BulkT>{"Learn how to use Bulk Photo Edit"}</BulkT>
-            </p>
-            <p className="mt-0.5 text-[11px] text-white/80">
-              <BulkT>{"Tap to watch the tutorial"}</BulkT>
-            </p>
-          </div>
-        </div>
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[14px] font-bold text-[#3B2F1E]">
+            <BulkT>{"Learn how to use Bulk Photo Edit"}</BulkT>
+          </span>
+          <span className="block text-[12px] text-[#6B5A40]">
+            <BulkT>{"Tap to watch the tutorial"}</BulkT>
+          </span>
+        </span>
+        <span className="mr-1 inline-flex shrink-0 items-center gap-1 rounded-full bg-[#DC2626] px-2.5 py-1 text-[11px] font-bold text-white">
+          <Play size={10} className="fill-current" />
+          <BulkT>{"Video tutorial"}</BulkT>
+        </span>
       </button>
       <VideoModal open={open} onClose={() => setOpen(false)} />
     </>
