@@ -38,7 +38,7 @@ const BULK_GATE_STAGES = [
 
 const HOW_IT_WORKS = [
     { icon: ImagePlus, title: "Upload your photos", text: "Add 2 to 20 photos in one go." },
-    { icon: MousePointerClick, title: "Select AI tools", text: "Choose exactly what you want to change." },
+    { icon: MousePointerClick, title: "Pick outfit & size", text: "Keep your clothes or change them, then choose the photo size." },
     { icon: Download, title: "Download results", text: "Each photo is edited separately and saved to My Files." },
 ];
 
@@ -137,7 +137,7 @@ export default function BulkPhotoStage({ photos, onAddPhotos, onDownloadResult, 
             const isResult = photo.status === "success" && Boolean(photo.resultUrl);
             const displayUrl = isResult ? (photo.resultUrl as string) : photo.preview;
             return (<article key={photo.id} className="overflow-hidden rounded-2xl border border-[#E3D6B8] bg-[#FBF6E8] shadow-sm transition duration-200 hover:shadow-md">
-                <div className="relative aspect-[4/4.4] overflow-hidden bg-[#E3D6B8]">
+                <div data-bulk-photo-id={photo.id} className="relative aspect-[4/4.4] overflow-hidden bg-[#E3D6B8]">
                   {isResult
                     ? <BeforeAfterSlider beforeSrc={photo.preview} afterSrc={displayUrl} alt={t(`AI edited photo ${index + 1}`)}/>
                     : <img {...blockImageMenu} src={displayUrl} alt={t(`Bulk preview ${index + 1}`)} className="h-full w-full object-cover"/>}

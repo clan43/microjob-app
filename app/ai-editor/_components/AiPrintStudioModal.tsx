@@ -917,7 +917,8 @@ export default function AiPrintStudioModal({ open, image, preset, onClose, onPri
             });
         }
         setItems(nextItems);
-        setSelectedId(sourceImages.length > 1 ? null : nextItems[0]?.id ?? null);
+        // Several photos: the first one is already selected, so the 1U-8U / 1+ 4+ 8+ buttons work right away.
+        setSelectedId(nextItems[0]?.id ?? null);
         if (skipped || sources.length > MAX_ITEMS) {
             showToast(`${skipped + Math.max(0, sources.length - MAX_ITEMS)}টি ছবি যোগ করা যায়নি (সর্বোচ্চ ${MAX_ITEMS}টি ছবি / ${MAX_PAGES} পেজ)।`, "Page Full");
         }
@@ -2588,7 +2589,7 @@ export default function AiPrintStudioModal({ open, image, preset, onClose, onPri
                     zIndex: selected ? 50 : 10,
                     touchAction: "none",
                 }} onPointerDown={(event) => beginInteraction(event, item.id, "drag")} onPointerMove={moveInteraction} onPointerUp={endInteraction} onPointerCancel={endInteraction}>
-                    <div className={`relative w-full h-full bg-[#FBF6E8] overflow-visible ${selected ? "ring-2 ring-[#DC2626] ring-offset-1" : ""}`}>
+                    <div className={`relative w-full h-full bg-[#FBF6E8] overflow-visible ${selected ? "ring-[3px] ring-[#DC2626] ring-offset-2 shadow-lg" : ""}`}>
                       <img src={item.image ?? printStudioImage} alt={t(item.label)} draggable={false} className="block w-full h-full object-cover pointer-events-none select-none"/>
                       <ItemOverlay widthMm={item.widthMm} heightMm={item.heightMm} gapMm={gapMm} imageBorder={imageBorder} imageBorderMm={imageBorderMm} imageBorderColor={imageBorderColor} cuttingBorder={cuttingBorder} cutStyle={cutStyle} cutMm={cutMm}/>
 

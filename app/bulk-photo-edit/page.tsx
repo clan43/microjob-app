@@ -12,15 +12,15 @@ import { getClientSession } from "@/lib/clientAuth";
 import SubscriptionLock from "./components/SubscriptionLock";
 import BulkPhotoStage from "./components/BulkPhotoStage";
 import PhotoUploader from "./components/PhotoUploader";
-import PresetPanel from "./components/PresetPanel";
+import BulkOptionsPanel from "./components/BulkOptionsPanel";
 import BulkStepper from "./components/BulkStepper";
-import BulkSetupWizard, { type BulkWizardResult } from "./components/BulkSetupWizard";
-import { TOOL_PRESETS } from "./components/toolCatalog";
+import PhotoSetupTour from "./components/PhotoSetupTour";
+import { buildUniversalBulkPrompt } from "./components/bulkUniversalPrompt";
 import RetentionNotice from "@/app/_components/RetentionNotice";
 import GenerationQuotaNotice from "@/app/_components/GenerationQuotaNotice";
-import { CLOTHING_STYLES } from "@/app/ai-editor/_components/clothingStyles";
+import { buildPrintStudioPayload } from "@/app/ai-editor/_components/photoExport";
 import { buildBulkPrintSources, downloadPdf, downloadSizedPhoto, downloadZip, findSizeOption, type BulkOutputFormat, type BulkPrintSource, } from "./components/bulkOutput";
-import { EMPTY_EXTRAS, type ApplyMode, type BulkExtras, type PhotoItem, type PhotoProcessingStatus, type PhotoToolsMap, type SelectedTools, } from "./components/types";
+import { EMPTY_EXTRAS, type BulkExtras, type PhotoItem, type PhotoOverride, type PhotoProcessingStatus, } from "./components/types";
 
 // The same Print Studio the AI Editor uses. Loaded only when the person opens it.
 const AiPrintStudioModal = dynamic(() => import("@/app/ai-editor/_components/AiPrintStudioModal"), { ssr: false, loading: () => null });
@@ -55,55 +55,6 @@ const PAGE_STYLES = `
 `;
 const MAX_FILE_SIZE = 15 * 1024 * 1024;
 const MAX_PHOTOS = 20;
-const WIZARD_DISABLED_KEY = "bulk-photo-edit-wizard-disabled";
-const makeEmptyTools = (): SelectedTools => Object.fromEntries(TOOL_PRESETS.map((preset) => [preset.name, []]));
-const countTools = (tools: SelectedTools | undefined) => Object.values(tools ?? {}).reduce((sum, names) => sum + names.length, 0);
-// Turns the extra choices (background colour, outfit) into a precise instruction for one tool.
-const describeTool = (name: string, description: string, extras: BulkExtras): string => {
-    if (name === "Background Replace" && extras.bgHex) {
-        return `Replace the background with a clean, plain, solid ${extras.bgHex} studio background (exact colour ${extras.bgHex}), with a natural clean edge around the subject.`;
-    }
-    if (name === "Outfit Color Change" && (extras.outfitStyle || extras.outfitColor)) {
-        const style = CLOTHING_STYLES.find((item) => item.name === extras.outfitStyle);
-        const colour = extras.outfitColor ? ` in ${extras.outfitColor.toLowerCase()}` : "";
-        return style
-            ? `Change the clothing to ${style.prompt}${colour}, fitted naturally to the person's body and pose.`
-            : `Change the clothing colour${colour}, keeping the same garment shape.`;
-    }
-    return description;
-};
-const buildBulkPrompt = (selectedTools: SelectedTools, extras: BulkExtras = EMPTY_EXTRAS) => {
-    const groups = TOOL_PRESETS.map((preset) => {
-        const names = selectedTools[preset.name] ?? [];
-        if (names.length === 0)
-            return null;
-        const tools = preset.tools
-            .filter((tool) => names.includes(tool.name))
-            .map((tool) => `- ${tool.name}: ${describeTool(tool.name, tool.description, extras)}`);
-        if (tools.length === 0)
-            return null;
-        return `${preset.name}:\n${tools.join("\n")}`;
-    }).filter(Boolean);
-    return [
-        "Edit the provided photo using the selected AI operations below.",
-        "",
-        "CORE INSTRUCTIONS",
-        "1. The provided image is the source of truth. Edit this exact photo; do not generate a different person, replacement subject, or unrelated image.",
-        "2. Apply ONLY the operations explicitly listed below. Do not add extra beautification, color grading, relighting, background changes, sharpening, face changes, outfit changes, or other enhancements that were not selected.",
-        "3. Preserve the person's identity exactly: facial structure, face shape, eyes, nose, lips, skin characteristics, age, hair, body proportions, and recognizable features.",
-        "4. Preserve the original pose, camera angle, framing, composition, clothing, accessories, environment, and scene details unless a selected operation explicitly requires changing that element.",
-        "5. When several selected operations overlap, combine them coherently in one natural edit while still respecting the ONLY-SELECTED-OPERATIONS rule.",
-        "6. Keep edits photorealistic and natural. Avoid plastic skin, over-sharpening, halos, strange anatomy, duplicate features, melted details, fake textures, or obvious AI artifacts.",
-        "7. Do not introduce text, logos, watermarks, extra people, or new objects unless a selected operation explicitly requires a background/object change.",
-        "8. Return one finished edited version of the current photo only, with the same overall image dimensions and visual composition where practical.",
-        "",
-        "SELECTED AI OPERATIONS",
-        groups.join("\n\n"),
-        "",
-        "FINAL CHECK",
-        "Before returning the result, verify that every requested operation was applied and that no unselected edit was introduced.",
-    ].join("\n");
-};
 const getDataUrlExtension = (dataUrl: string) => {
     const match = dataUrl.match(/^data:image\/([a-zA-Z0-9.+-]+);base64,/);
     if (!match)
@@ -161,26 +112,6 @@ export default function BulkPhotoEditPage() {
     const [photos, setPhotos] = useState<PhotoItem[]>([]);
     // Tells the image server a visitor is here / has chosen photos, so it can get a Gemini page ready.
     useWarmPing(photos.length > 0);
-    const [expandedPreset, setExpandedPreset] = useState<string | null>("face-enhance");
-    const [selectedTools, setSelectedTools] = useState<SelectedTools>(makeEmptyTools);
-    // "all": one tool set for every photo. "each": guided, photo-by-photo tool choice.
-    const [applyMode, setApplyMode] = useState<ApplyMode>("all");
-    const [photoTools, setPhotoTools] = useState<PhotoToolsMap>({});
-    const [activePhotoId, setActivePhotoId] = useState<string | null>(null);
-    const [showWizard, setShowWizard] = useState<boolean>(false);
-    const [wizardDisabled, setWizardDisabled] = useState<boolean>(false);
-    const [startToken, setStartToken] = useState<number>(0);
-    const wizardDisabledRef = useRef<boolean>(false);
-    useEffect(() => {
-        try {
-            const disabled = window.localStorage.getItem(WIZARD_DISABLED_KEY) === "1";
-            wizardDisabledRef.current = disabled;
-            setWizardDisabled(disabled);
-        }
-        catch {
-            /* ignore blocked storage */
-        }
-    }, []);
     const [message, setMessage] = useState<string>("");
     // Output size, extra tool choices and ZIP / PDF / print-sheet state.
     const [extras, setExtras] = useState<BulkExtras>(EMPTY_EXTRAS);
@@ -188,9 +119,78 @@ export default function BulkPhotoEditPage() {
     const [outputFormat, setOutputFormat] = useState<BulkOutputFormat>("jpg");
     const [isExporting, setIsExporting] = useState<boolean>(false);
     const [printSources, setPrintSources] = useState<BulkPrintSource[]>([]);
+    // Photos saved in "My Files" (AI Editor, Manual Editor and Bulk Photo Edit results), offered inside the print studio.
+    const [myFilePhotos, setMyFilePhotos] = useState<Array<{ key: string; url: string }>>([]);
+    // Settings that belong to one photo only (outfit / size). A photo without an entry follows the shared settings.
+    const [overrides, setOverrides] = useState<Record<string, PhotoOverride>>({});
     const sizeOption = findSizeOption(sizeId);
-    const sizeValue = sizeOption.value;
-    const sizeSummary = sizeValue ? `${t(sizeOption.label)} · ${sizeOption.hint}` : "";
+    const sizeFor = useCallback((photoId: string): string => findSizeOption(overrides[photoId]?.sizeId ?? sizeId).value, [overrides, sizeId]);
+    // Always read the newest per-photo choices, even from a callback that was made a moment earlier (the tour ends with a short delay).
+    const overridesRef = useRef<Record<string, PhotoOverride>>(overrides);
+    overridesRef.current = overrides;
+    const extrasFor = useCallback((photoId: string): BulkExtras => {
+        const own = overridesRef.current[photoId]?.outfit;
+        return own ? { ...extras, outfitStyle: own.style, outfitColor: own.color } : extras;
+    }, [extras]);
+    const hasOwnSizes = (Object.values(overrides) as PhotoOverride[]).some((item) => item.sizeId && item.sizeId !== sizeId);
+    const sizeSummary = hasOwnSizes ? t("Different sizes") : sizeOption.value ? `${t(sizeOption.label)} · ${sizeOption.hint}` : "";
+    const changeOverride = useCallback((photoId: string, next: PhotoOverride | null) => {
+        setOverrides((current) => {
+            if (!next) {
+                const { [photoId]: _removed, ...rest } = current;
+                return rest;
+            }
+            return { ...current, [photoId]: next };
+        });
+    }, []);
+    // The step-by-step tour that starts when "Enhance" is pressed.
+    const [tourOpen, setTourOpen] = useState<boolean>(false);
+    useEffect(() => {
+        if (printSources.length === 0 || myFilePhotos.length > 0)
+            return;
+        let cancelled = false;
+        void (async () => {
+            try {
+                const token = localStorage.getItem("token");
+                const response = await fetch("/api/my-files", {
+                    method: "GET",
+                    headers: token ? { Authorization: `Bearer ${token}` } : {},
+                    credentials: "include",
+                    cache: "no-store",
+                });
+                const result = await response.json().catch(() => null);
+                if (!response.ok || !result?.success || !Array.isArray(result.data?.files))
+                    return;
+                const wanted = new Set(["ai-photo-edit", "manually-edited", "bulk-photo-edit"]);
+                const seen = new Set<string>();
+                const list: Array<{ key: string; url: string }> = [];
+                for (const file of result.data.files as Array<{ category?: string; url?: string }>) {
+                    const url = typeof file.url === "string" ? file.url : "";
+                    if (!url || !wanted.has(String(file.category)) || seen.has(url))
+                        continue;
+                    seen.add(url);
+                    list.push({ key: url, url });
+                    if (list.length >= 60)
+                        break;
+                }
+                if (!cancelled)
+                    setMyFilePhotos(list);
+            }
+            catch {
+                // The print studio still works without this list.
+            }
+        })();
+        return () => { cancelled = true; };
+    }, [printSources.length, myFilePhotos.length]);
+    // A photo picked from My Files: start at a passport-like width (45 mm) and keep its own shape.
+    const resolveMyFilePhoto = useCallback(async (key: string) => {
+        const payload = await buildPrintStudioPayload({ url: key });
+        const ratio = payload.preset.widthMm > 0 ? payload.preset.heightMm / payload.preset.widthMm : 1.22;
+        return {
+            image: payload.dataUrl,
+            preset: { id: "my-file-photo", label: "Photo", widthMm: 45, heightMm: Math.round(45 * ratio * 10) / 10 },
+        };
+    }, []);
     const [isProcessing, setIsProcessing] = useState<boolean>(false);
     const [processedCount, setProcessedCount] = useState<number>(0);
     const [cropSession, setCropSession] = useState<{ file: File; preview: string } | null>(null);
@@ -353,10 +353,6 @@ export default function BulkPhotoEditPage() {
         cropWarningRef.current = "";
         if (completedFiles.length) commitPhotos(completedFiles);
         if (warning) setMessage(warning);
-        // Friendly first-time flow: once there are 2+ photos, guide the user through what to apply.
-        if (completedFiles.length && photosRef.current.length + completedFiles.length >= 2 && !wizardDisabledRef.current) {
-            setShowWizard(true);
-        }
     }, [commitPhotos, openCropSession]);
 
     const handleBulkCropApplied = useCallback((blob: Blob) => {
@@ -394,13 +390,12 @@ export default function BulkPhotoEditPage() {
                 URL.revokeObjectURL(target.preview);
             return current.filter((photo) => photo.id !== id);
         });
-        setPhotoTools((current) => {
+        setOverrides((current) => {
             if (!(id in current))
                 return current;
             const { [id]: _removed, ...rest } = current;
             return rest;
         });
-        setActivePhotoId((current) => (current === id ? null : current));
         setMessage("");
     }, [isProcessing]);
     const clearPhotos = useCallback(() => {
@@ -410,91 +405,19 @@ export default function BulkPhotoEditPage() {
             current.forEach((photo) => URL.revokeObjectURL(photo.preview));
             return [];
         });
-        setPhotoTools({});
-        setActivePhotoId(null);
+        setOverrides({});
         setProcessedCount(0);
         setMessage("");
     }, [isProcessing]);
-    const togglePreset = useCallback((presetId: string) => {
-        setExpandedPreset((current) => (current === presetId ? null : presetId));
-    }, []);
-    const activePhoto = useMemo(() => photos.find((photo) => photo.id === activePhotoId) ?? photos[0] ?? null, [photos, activePhotoId]);
-    const activeIndex = activePhoto ? photos.findIndex((photo) => photo.id === activePhoto.id) : -1;
-    // The tool set a given photo will really be processed with.
-    const getToolsFor = useCallback((photoId: string): SelectedTools => (applyMode === "all" ? selectedTools : photoTools[photoId] ?? makeEmptyTools()), [applyMode, selectedTools, photoTools]);
-    // The tool set the panel is currently editing.
-    const panelTools = useMemo<SelectedTools>(() => applyMode === "all" ? selectedTools : (activePhoto ? photoTools[activePhoto.id] ?? makeEmptyTools() : makeEmptyTools()), [applyMode, selectedTools, photoTools, activePhoto]);
-    const updatePanelTools = useCallback((updater: (current: SelectedTools) => SelectedTools) => {
-        if (applyMode === "all") {
-            setSelectedTools((current) => updater(current));
-            return;
-        }
-        if (!activePhoto)
-            return;
-        const targetId = activePhoto.id;
-        setPhotoTools((current) => ({ ...current, [targetId]: updater(current[targetId] ?? makeEmptyTools()) }));
-    }, [applyMode, activePhoto]);
-    const toggleTool = useCallback((presetName: string, toolName: string) => {
-        updatePanelTools((current) => {
-            const selected = current[presetName] || [];
-            const next = selected.includes(toolName)
-                ? selected.filter((name) => name !== toolName)
-                : [...selected, toolName];
-            return { ...current, [presetName]: next };
-        });
-        setMessage("");
-    }, [updatePanelTools]);
-    const clearPreset = useCallback((presetName: string) => {
-        updatePanelTools((current) => ({ ...current, [presetName]: [] }));
-        setMessage("");
-    }, [updatePanelTools]);
-    const changeApplyMode = useCallback((mode: ApplyMode) => {
-        if (isProcessing)
-            return;
-        setApplyMode(mode);
-        setMessage("");
-    }, [isProcessing]);
-    const selectPhoto = useCallback((photoId: string) => {
-        if (isProcessing)
-            return;
-        setActivePhotoId(photoId);
-    }, [isProcessing]);
-    const goToPhoto = useCallback((offset: number) => {
-        if (activeIndex < 0)
-            return;
-        const target = photosRef.current[activeIndex + offset];
-        if (target)
-            setActivePhotoId(target.id);
-    }, [activeIndex]);
-    // Copy the tools chosen for the current photo to every other photo.
-    const copyToolsToAll = useCallback(() => {
-        if (!activePhoto)
-            return;
-        const source = photoTools[activePhoto.id] ?? makeEmptyTools();
-        setPhotoTools(Object.fromEntries(photosRef.current.map((photo) => [photo.id, Object.fromEntries(Object.entries(source).map(([name, tools]) => [name, [...tools]]))])));
-        setMessage("");
-    }, [activePhoto, photoTools]);
-    // Tool totals: in "all" mode the shared set, in "each" mode the sum across photos.
-    const selectedTotal = useMemo(() => applyMode === "all"
-        ? countTools(selectedTools)
-        : photos.reduce((sum, photo) => sum + countTools(photoTools[photo.id]), 0), [applyMode, selectedTools, photos, photoTools]);
-    const photoToolCounts = useMemo<Record<string, number>>(() => Object.fromEntries(photos.map((photo) => [photo.id, countTools(applyMode === "all" ? selectedTools : photoTools[photo.id])])), [applyMode, selectedTools, photos, photoTools]);
-    const photosWithTools = photos.filter((photo) => (photoToolCounts[photo.id] ?? 0) > 0).length;
-    const toolsReady = photos.length > 0 && photosWithTools === photos.length;
+    const toolsReady = photos.length >= 2;
     const updatePhoto = useCallback((id: string, patch: Partial<Pick<PhotoItem, "status" | "resultUrl" | "error">>) => {
         setPhotos((current) => current.map((photo) => photo.id === id ? { ...photo, ...patch } : photo));
     }, []);
-    const handleEnhance = useCallback(async () => {
+    const runEnhance = useCallback(async () => {
         if (isProcessing)
             return;
         if (photos.length < 2) {
             setMessage("Bulk editing requires at least 2 photos.");
-            return;
-        }
-        if (!toolsReady) {
-            setMessage(applyMode === "each"
-                ? "Choose at least one AI tool for every photo before enhancing."
-                : "Choose at least one AI tool before enhancing.");
             return;
         }
         setIsProcessing(true);
@@ -511,7 +434,7 @@ export default function BulkPhotoEditPage() {
         let subscriptionBlocked = false;
         for (let index = 0; index < photos.length; index += 1) {
             const photo = photos[index];
-            const prompt = buildBulkPrompt(getToolsFor(photo.id), extras);
+            const prompt = buildUniversalBulkPrompt(extrasFor(photo.id));
             updatePhoto(photo.id, {
                 status: "processing",
                 resultUrl: null,
@@ -588,51 +511,32 @@ export default function BulkPhotoEditPage() {
     }, [
         isProcessing,
         photos,
-        toolsReady,
-        applyMode,
-        getToolsFor,
         updatePhoto,
-        extras,
+        extrasFor,
     ]);
-    const handleEnhanceRef = useRef<() => void | Promise<void>>(() => undefined);
-    useEffect(() => {
-        handleEnhanceRef.current = handleEnhance;
-    }, [handleEnhance]);
-    // Runs after the wizard's choices have been committed to state, so the batch uses them.
-    useEffect(() => {
-        if (startToken > 0)
-            void handleEnhanceRef.current();
-    }, [startToken]);
-    const closeWizard = useCallback((dontShowAgain: boolean) => {
-        setShowWizard(false);
-        if (dontShowAgain) {
-            wizardDisabledRef.current = true;
-            setWizardDisabled(true);
-            try {
-                window.localStorage.setItem(WIZARD_DISABLED_KEY, "1");
-            }
-            catch {
-                /* ignore blocked storage */
-            }
+    // Pressing "Enhance" first walks through the photos one by one (clothes, colour, size), then edits them.
+    const startEnhance = useCallback(() => {
+        if (isProcessing)
+            return;
+        if (photos.length < 2) {
+            setMessage("Bulk editing requires at least 2 photos.");
+            return;
         }
-    }, []);
-    const applyWizard = useCallback((result: BulkWizardResult, options: { start: boolean }) => {
-        setApplyMode(result.mode);
-        setSelectedTools(result.common);
-        setPhotoTools(result.perPhoto);
-        setActivePhotoId(null);
-        setShowWizard(false);
         setMessage("");
-        if (options.start)
-            setStartToken((current) => current + 1);
-    }, []);
+        setTourOpen(true);
+    }, [isProcessing, photos.length]);
+    const finishTour = useCallback(() => {
+        setTourOpen(false);
+        void runEnhance();
+    }, [runEnhance]);
     const downloadResult = useCallback(async (photo: PhotoItem) => {
         if (!photo.resultUrl)
             return;
         // A size was chosen: crop to it and export exact pixels (same code as the AI Editor).
-        if (sizeValue) {
+        const ownSize = sizeFor(photo.id);
+        if (ownSize) {
             try {
-                await downloadSizedPhoto(photo.resultUrl, sizeValue, outputFormat, getBaseName(photo.file.name));
+                await downloadSizedPhoto(photo.resultUrl, ownSize, outputFormat, getBaseName(photo.file.name));
             }
             catch (error) {
                 setMessage(error instanceof Error ? error.message : "The photo could not be downloaded. Please try again.");
@@ -646,7 +550,7 @@ export default function BulkPhotoEditPage() {
         document.body.appendChild(anchor);
         anchor.click();
         anchor.remove();
-    }, [sizeValue, outputFormat]);
+    }, [sizeFor, outputFormat]);
     const getReadyResults = useCallback(() => photosRef.current.filter((photo) => photo.status === "success" && photo.resultUrl), []);
     // One ZIP instead of many separate downloads (browsers often block those).
     const downloadAllResults = useCallback(async () => {
@@ -656,7 +560,7 @@ export default function BulkPhotoEditPage() {
         setIsExporting(true);
         setMessage("");
         try {
-            await downloadZip(ready.map((photo) => photo.resultUrl as string), sizeValue, outputFormat);
+            await downloadZip(ready.map((photo) => ({ url: photo.resultUrl as string, sizeValue: sizeFor(photo.id) })), outputFormat);
         }
         catch (error) {
             setMessage(error instanceof Error ? error.message : "The ZIP could not be created. Please try again.");
@@ -664,7 +568,7 @@ export default function BulkPhotoEditPage() {
         finally {
             setIsExporting(false);
         }
-    }, [getReadyResults, isExporting, sizeValue, outputFormat]);
+    }, [getReadyResults, isExporting, sizeFor, outputFormat]);
     const downloadPdfResults = useCallback(async () => {
         const ready = getReadyResults();
         if (ready.length === 0 || isExporting)
@@ -672,7 +576,7 @@ export default function BulkPhotoEditPage() {
         setIsExporting(true);
         setMessage("");
         try {
-            await downloadPdf(ready.map((photo) => photo.resultUrl as string), sizeValue);
+            await downloadPdf(ready.map((photo) => ({ url: photo.resultUrl as string, sizeValue: sizeFor(photo.id) })));
         }
         catch (error) {
             setMessage(error instanceof Error ? error.message : "The PDF could not be created. Please try again.");
@@ -680,7 +584,7 @@ export default function BulkPhotoEditPage() {
         finally {
             setIsExporting(false);
         }
-    }, [getReadyResults, isExporting, sizeValue]);
+    }, [getReadyResults, isExporting, sizeFor]);
     // Opens the AI Editor's Print Studio with every finished photo placed on the sheets.
     const openPrintSheet = useCallback(async () => {
         const ready = getReadyResults();
@@ -689,7 +593,7 @@ export default function BulkPhotoEditPage() {
         setIsExporting(true);
         setMessage("");
         try {
-            const sources = await buildBulkPrintSources(ready.map((photo) => ({ key: photo.id, url: photo.resultUrl as string })), sizeValue);
+            const sources = await buildBulkPrintSources(ready.map((photo) => ({ key: photo.id, url: photo.resultUrl as string, sizeValue: sizeFor(photo.id) })));
             setPrintSources(sources);
         }
         catch (error) {
@@ -698,21 +602,16 @@ export default function BulkPhotoEditPage() {
         finally {
             setIsExporting(false);
         }
-    }, [getReadyResults, isExporting, sizeValue]);
+    }, [getReadyResults, isExporting, sizeFor]);
     const retryFailedPhoto = useCallback(async (photoId: string) => {
         if (isProcessing)
             return;
         const photo = photos.find((item) => item.id === photoId);
         if (!photo)
             return;
-        const photoSelection = getToolsFor(photo.id);
-        if (countTools(photoSelection) === 0) {
-            setMessage("Choose at least one AI tool before enhancing.");
-            return;
-        }
-        const prompt = buildBulkPrompt(photoSelection, extras);
+        const prompt = buildUniversalBulkPrompt(extrasFor(photo.id));
         setIsProcessing(true);
-        setMessage(`Retrying ${photo.file.name} with the same selected AI tools...`);
+        setMessage(`Retrying ${photo.file.name}...`);
         updatePhoto(photo.id, { status: "processing", error: null });
         try {
             const formData = new FormData();
@@ -762,7 +661,7 @@ export default function BulkPhotoEditPage() {
         finally {
             setIsProcessing(false);
         }
-    }, [isProcessing, photos, getToolsFor, updatePhoto, extras]);
+    }, [isProcessing, photos, updatePhoto, extrasFor]);
     const completedCount = photos.filter((photo) => photo.status === "success").length;
     const processingCount = photos.filter((photo) => photo.status === "processing").length;
     const failedCount = photos.filter((photo) => photo.status === "error").length;
@@ -802,7 +701,7 @@ export default function BulkPhotoEditPage() {
                     <Crown size={11}/>PRO
                   </span>
                 </div>
-                <p className="mt-0.5 max-w-2xl text-[13px] leading-[1.55] text-[#6B5A40]"><BulkT>{"Select 2 or more photos, choose exact AI operations, and apply the same selected operation set to each photo individually."}</BulkT></p>
+                <p className="mt-0.5 max-w-2xl text-[13px] leading-[1.55] text-[#6B5A40]"><BulkT>{"Add 2 or more photos, pick an outfit (optional) and a size. Everything else is done automatically for every photo."}</BulkT></p>
               </div>
             </div>
 
@@ -814,9 +713,6 @@ export default function BulkPhotoEditPage() {
             ? "border-emerald-200 bg-emerald-50 text-emerald-700"
             : "border-amber-200 bg-amber-50 text-amber-700"}`}>
                   <BulkT>{`${photos.length} photos`}</BulkT></span>
-
-                <span className="rounded-full border border-[#FBB6B6] bg-[#FEE9E9] px-2.5 py-1 text-[12.5px] font-bold text-[#B91C1C]">
-                  <BulkT>{`${selectedTotal} AI tools`}</BulkT></span>
 
                 {isProcessing && (<span className="rounded-full border border-[#FBB6B6] bg-[#FEE9E9] px-2.5 py-1 text-[12.5px] font-bold text-[#B91C1C]">
                     <BulkT>{`${processedCount}/${photos.length} processed`}</BulkT></span>)}
@@ -840,7 +736,7 @@ export default function BulkPhotoEditPage() {
         </div>
 
         <div className="flex flex-col gap-4 lg:flex-row lg:flex-wrap xl:min-h-0 xl:flex-1 xl:flex-nowrap">
-          <PhotoUploader photos={photos} onAddPhotos={addPhotos} onRemovePhoto={removePhoto} onClearPhotos={clearPhotos} disabled={isProcessing} maxPhotos={MAX_PHOTOS} selectable={applyMode === "each"} activePhotoId={activePhoto?.id ?? null} onSelectPhoto={selectPhoto} toolCounts={photoToolCounts}/>
+          <PhotoUploader photos={photos} onAddPhotos={addPhotos} onRemovePhoto={removePhoto} onClearPhotos={clearPhotos} disabled={isProcessing} maxPhotos={MAX_PHOTOS}/>
 
           <main ref={resultsRef} className="relative order-3 flex min-h-[420px] min-w-0 flex-1 flex-col overflow-hidden rounded-2xl bg-[#F2E8D2] shadow-sm lg:w-full lg:flex-none xl:order-2 xl:w-auto xl:min-h-0 xl:flex-1 scroll-mt-16">
             <BulkPhotoStage photos={photos} onAddPhotos={addPhotos} onDownloadResult={downloadResult} onDownloadAll={downloadAllResults} onDownloadPdf={downloadPdfResults} onPrintSheet={openPrintSheet} isExporting={isExporting} sizeSummary={sizeSummary} onRetryPhoto={retryFailedPhoto} isProcessing={isProcessing} processedCount={processedCount}/>
@@ -856,11 +752,11 @@ export default function BulkPhotoEditPage() {
               </div>)}
           </main>
 
-          <PresetPanel selectedTools={panelTools} applyMode={applyMode} onApplyModeChange={changeApplyMode} photos={photos} activePhotoId={activePhoto?.id ?? null} activeIndex={activeIndex} photoToolCounts={photoToolCounts} photosWithTools={photosWithTools} toolsReady={toolsReady} onSelectPhoto={selectPhoto} onGoToPhoto={goToPhoto} onCopyToAll={copyToolsToAll} onOpenGuide={() => setShowWizard(true)} expandedPreset={expandedPreset} onTogglePreset={togglePreset} onToggleTool={toggleTool} onClearPreset={clearPreset} onCloseDropdown={() => setExpandedPreset(null)} photosCount={photos.length} onEnhance={handleEnhance} isProcessing={isProcessing} processedCount={processedCount} extras={extras} onExtrasChange={setExtras} sizeId={sizeId} onSizeChange={setSizeId} outputFormat={outputFormat} onOutputFormatChange={setOutputFormat}/>
+          <BulkOptionsPanel photosCount={photos.length} onEnhance={startEnhance} isProcessing={isProcessing} processedCount={processedCount} extras={extras} onExtrasChange={setExtras} sizeId={sizeId} onSizeChange={setSizeId} outputFormat={outputFormat} onOutputFormatChange={setOutputFormat}/>
         </div>
       </div>
-      {printSources.length > 0 && (<AiPrintStudioModal open image={printSources[0]?.image ?? null} preset={printSources[0]?.preset ?? null} images={printSources} onClose={() => setPrintSources([])}/>)}
-      <BulkSetupWizard open={showWizard && !cropSession} photos={photos.map((photo) => ({ id: photo.id, preview: photo.preview, name: photo.file.name }))} initial={{ mode: applyMode, common: selectedTools, perPhoto: photoTools }} onApply={applyWizard} onClose={closeWizard}/>
+      {tourOpen && (<PhotoSetupTour photos={photos} overrides={overrides} onOverrideChange={changeOverride} onFinish={finishTour} onCancel={() => setTourOpen(false)}/>)}
+      {printSources.length > 0 && (<AiPrintStudioModal open image={printSources[0]?.image ?? null} preset={printSources[0]?.preset ?? null} images={printSources} recentImages={myFilePhotos} onResolveRecent={resolveMyFilePhoto} onClose={() => setPrintSources([])}/>)}
       {cropSession && (
         <PhotoCropWorkspace
           key={cropSession.preview}

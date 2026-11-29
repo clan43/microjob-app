@@ -8,10 +8,12 @@ interface OutputSizePickerProps {
     format: BulkOutputFormat;
     onFormatChange: (format: BulkOutputFormat) => void;
     disabled?: boolean;
+    /** Show the JPG / PNG choice even when the shared size is "Original" (some photos may have their own size). */
+    alwaysShowFormat?: boolean;
 }
 
 /** "Photo size" step: pick an exact output size once, for every photo in the batch. */
-export default function OutputSizePicker({ sizeId, onSizeChange, format, onFormatChange, disabled = false }: OutputSizePickerProps) {
+export default function OutputSizePicker({ sizeId, onSizeChange, format, onFormatChange, disabled = false, alwaysShowFormat = false }: OutputSizePickerProps) {
     const { t } = useBulkPhotoText();
     const selected = findSizeOption(sizeId);
     const isAdmission = BULK_ADMISSION_OPTIONS.some((option) => option.id === sizeId);
@@ -40,8 +42,8 @@ export default function OutputSizePicker({ sizeId, onSizeChange, format, onForma
         {BULK_ADMISSION_OPTIONS.map((option) => (<option key={option.id} value={option.id}>{option.label}</option>))}
       </select>
 
-      {sized ? (<div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-          <p className="text-[12px] leading-snug text-[#6B5A40]"><BulkT>{"Every result is cropped to this size when you download or print."}</BulkT></p>
+      {sized || alwaysShowFormat ? (<div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+          <p className="text-[12px] leading-snug text-[#6B5A40]">{sized ? <BulkT>{"Every result is cropped to this size when you download or print."}</BulkT> : <BulkT>{"Photos with their own size use that size."}</BulkT>}</p>
           <div role="radiogroup" aria-label={t("Download format")} className="flex shrink-0 gap-1 rounded-lg border border-[#E3D6B8] bg-[#F6EEDB] p-0.5">
             {(["jpg", "png"] as const).map((item) => (<button key={item} type="button" role="radio" aria-checked={format === item} disabled={disabled} onClick={() => onFormatChange(item)} className={`cursor-pointer rounded-md px-2 py-0.5 text-[12px] font-bold uppercase transition disabled:cursor-not-allowed ${format === item ? "bg-[#DC2626] text-white" : "text-[#5A4A32] hover:bg-[#EFE3C8]"}`}>{item}</button>))}
           </div>

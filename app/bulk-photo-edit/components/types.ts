@@ -47,3 +47,12 @@ export type BulkExtras = {
 };
 
 export const EMPTY_EXTRAS: BulkExtras = { bgHex: "", outfitStyle: "", outfitColor: "" };
+
+/**
+ * Settings that belong to ONE photo only. A missing field means "use the shared setting".
+ * outfit: undefined = shared outfit, empty style+colour = keep this photo's own clothes.
+ */
+export type PhotoOverride = {
+  outfit?: { style: string; color: string };
+  sizeId?: string;
+};

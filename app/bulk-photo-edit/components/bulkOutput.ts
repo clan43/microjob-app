@@ -119,15 +119,17 @@ export async function downloadSizedPhoto(url: string, sizeValue: string, format:
   }
 }
 
-export async function downloadZip(urls: string[], sizeValue: string, format: BulkOutputFormat) {
+export type SizedResult = { url: string; sizeValue: string };
+
+export async function downloadZip(items: SizedResult[], format: BulkOutputFormat) {
   const images: ExportableImage[] = [];
-  for (const url of urls) images.push(await makeExportable(url, sizeValue));
+  for (const item of items) images.push(await makeExportable(item.url, item.sizeValue));
   await downloadPhotosArchive(images, format);
 }
 
-export async function downloadPdf(urls: string[], sizeValue: string) {
+export async function downloadPdf(items: SizedResult[]) {
   const images: ExportableImage[] = [];
-  for (const url of urls) images.push(await makeExportable(url, sizeValue));
+  for (const item of items) images.push(await makeExportable(item.url, item.sizeValue));
   await downloadPhotosPdf(images);
 }
 
@@ -138,10 +140,10 @@ export type BulkPrintSource = {
 };
 
 /** Prepares the results for the Print Studio (the same one the AI Editor uses). */
-export async function buildBulkPrintSources(items: Array<{ key: string; url: string }>, sizeValue: string): Promise<BulkPrintSource[]> {
+export async function buildBulkPrintSources(items: Array<{ key: string; url: string; sizeValue: string }>): Promise<BulkPrintSource[]> {
   const sources: BulkPrintSource[] = [];
   for (const item of items) {
-    const exportable = await makeExportable(item.url, sizeValue);
+    const exportable = await makeExportable(item.url, item.sizeValue);
     const payload = await buildPrintStudioPayload(exportable);
     sources.push({ image: payload.dataUrl, sourceKey: item.key, preset: payload.preset });
   }

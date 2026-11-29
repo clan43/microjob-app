@@ -17,7 +17,7 @@ export default function BulkStepper({ photosCount, toolsReady, completedCount, i
 
   const steps = [
     { n: 1, title: "Add photos", hint: "At least 2 photos", done: step1Done },
-    { n: 2, title: "Choose AI tools", hint: "Pick what to apply", done: step2Done },
+    { n: 2, title: "Outfit & size", hint: "Outfit is optional", done: step2Done },
     { n: 3, title: "Start & download", hint: "Get your results", done: step3Done },
   ];
 

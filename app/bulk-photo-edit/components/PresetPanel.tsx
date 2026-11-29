@@ -79,7 +79,7 @@ export default function PresetPanel({ selectedTools, expandedPreset, onTogglePre
         });
     };
 
-    return (<aside className="order-2 flex w-full shrink-0 flex-col rounded-2xl bg-[#F2E8D2] p-4 text-[#3B2F1E] shadow-sm lg:w-auto lg:min-w-[360px] lg:flex-[1.3] xl:order-3 xl:min-h-0 xl:w-[400px] xl:flex-none">
+    return (<aside className="order-2 flex w-full shrink-0 flex-col rounded-2xl bg-[#F2E8D2] p-4 text-[#3B2F1E] shadow-sm lg:w-auto lg:min-w-[360px] lg:flex-[1.3] xl:order-3 xl:min-h-0 xl:w-[400px] xl:flex-none xl:overflow-y-auto scroll">
       <div className="mb-3 shrink-0">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
@@ -90,13 +90,20 @@ export default function PresetPanel({ selectedTools, expandedPreset, onTogglePre
           <span className="shrink-0 rounded-full border border-[#FBB6B6] bg-[#FEE9E9] px-2.5 py-0.5 text-[12.5px] font-bold text-[#B91C1C]">
             <BulkT>{`${selectedTotal} selected`}</BulkT></span>
         </div>
-        <p className="mt-1.5 text-[13px] leading-[1.55] text-[#6B5A40]"><BulkT>{eachMode ? "Go photo by photo and choose exactly what to apply to each one." : "Open a group, choose exact AI operations, then apply that same operation set to every photo separately."}</BulkT></p>
+        <ol className="mt-2 grid grid-cols-3 gap-1.5">
+          {["Open a group", "Tick the tools you want", "Press the start button below"].map((label, index) => (<li key={label} className="flex items-start gap-1.5 rounded-lg border border-[#E3D6B8] bg-[#FBF6E8] px-2 py-1.5 text-[12px] font-semibold leading-snug text-[#5A4A32]">
+              <span className="mt-px flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#DC2626] text-[10px] font-extrabold text-white">{index + 1}</span>
+              <BulkT>{label}</BulkT>
+            </li>))}
+        </ol>
 
         <button type="button" onClick={onOpenGuide} disabled={isProcessing || photosCount < 2} className="mt-2.5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-[#059669] bg-[#ECFDF5] px-3 py-2 text-[14.5px] font-extrabold text-[#065F46] transition hover:bg-[#D1FAE5] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#059669]/40"><Sparkles size={16}/><BulkT>{"Guide me step by step"}</BulkT></button>
 
         <div role="radiogroup" aria-label="Apply mode" className="mt-2.5 grid grid-cols-2 gap-1 rounded-xl border border-[#E3D6B8] bg-[#F6EEDB] p-1">
           {([["all", "Same for all photos"], ["each", "Different for each photo"]] as const).map(([mode, label]) => (<button key={mode} type="button" role="radio" aria-checked={applyMode === mode} onClick={() => onApplyModeChange(mode)} disabled={isProcessing} className={`cursor-pointer rounded-lg px-2 py-1.5 text-[13px] font-bold leading-tight transition duration-200 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 ${applyMode === mode ? "bg-[#DC2626] text-white shadow-sm" : "text-[#5A4A32] hover:bg-[#EFE3C8]"}`}><BulkT>{label}</BulkT></button>))}
         </div>
+
+        <p className="mt-1.5 px-1 text-[12.5px] leading-[1.5] text-[#6B5A40]"><BulkT>{eachMode ? "Choose separately for every photo." : "The same tools will be applied to all photos."}</BulkT></p>
 
         {eachMode && activePhoto && (<div className="mt-2.5 rounded-2xl border border-[#DC2626]/40 bg-[#FBF6E8] p-2.5 shadow-sm">
             <div className="flex items-center gap-2.5">
@@ -138,7 +145,9 @@ export default function PresetPanel({ selectedTools, expandedPreset, onTogglePre
         {query && (<button type="button" onClick={() => setQuery("")} aria-label={t("Clear search")} className="absolute right-1.5 top-1/2 flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-[#6B5A40] transition hover:bg-[#DC2626] hover:text-white"><X size={12}/></button>)}
       </div>
 
-      <div className="scroll max-h-[520px] min-h-0 flex-1 space-y-2 overflow-y-auto pr-1 xl:max-h-none">
+      <p className="mb-1.5 px-1 text-[12.5px] font-bold text-[#6B5A40]"><BulkT>{"Tap a group below to see its tools"}</BulkT></p>
+
+      <div className="space-y-2">
         {q && visiblePresets.length === 0 && (<p className="rounded-xl border border-[#E3D6B8] bg-[#FBF6E8] px-3 py-4 text-center text-[13.5px] font-medium text-[#6B5A40]"><BulkT>{"No matching tools. Try another word."}</BulkT></p>)}
         {visiblePresets.map(({ preset, tools, forceOpen }) => {
             const selected = selectedTools[preset.name] || [];
@@ -198,14 +207,15 @@ export default function PresetPanel({ selectedTools, expandedPreset, onTogglePre
 
         {isProcessing && (<div className="mb-2.5 rounded-xl border border-[#FBB6B6] bg-[#FEE9E9] px-3 py-2 text-[13px] font-medium leading-[1.55] text-[#B91C1C]"><BulkT>{`Processing photo ${Math.min(processedCount + 1, Math.max(photosCount, 1))} of ${photosCount}. Keep this tab open until the batch finishes.`}</BulkT></div>)}
 
-        <div className="sticky bottom-2 z-10 rounded-xl bg-[#F2E8D2]/95 xl:static">
-        {!canEnhance && !isProcessing && (<p className="mb-1.5 text-center text-[12.5px] font-semibold text-[#B91C1C]"><BulkT>{!hasEnoughPhotos ? `Add ${Math.max(2 - photosCount, 1)} more photo${photosCount === 1 ? "" : "s"} to start.` : eachMode ? "Choose at least one AI tool for every photo to start." : "Choose at least one AI tool to start."}</BulkT></p>)}
-        <button type="button" onClick={onEnhance} disabled={!canEnhance} className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#E53935] to-[#C81D1D] px-4 text-[16px] font-bold text-white shadow-md transition duration-200 ease-out hover:from-[#D42020] hover:to-[#AE1717] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-55 disabled:shadow-none disabled:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#F2E8D2]">
-          <Sparkles size={18}/>
-          {isProcessing
-        ? <BulkT>{`Processing ${processedCount}/${photosCount}`}</BulkT> : <BulkT>{`Enhance ${photosCount} photos`}</BulkT>}
-        </button>
-        </div>
+      </div>
+
+      <div className="sticky bottom-0 z-10 -mx-4 -mb-4 mt-1 rounded-b-2xl border-t border-[#D8C9A6] bg-[#F2E8D2] px-4 pb-4 pt-2.5">
+      {!canEnhance && !isProcessing && (<p className="mb-1.5 text-center text-[12.5px] font-semibold text-[#B91C1C]"><BulkT>{!hasEnoughPhotos ? `Add ${Math.max(2 - photosCount, 1)} more photo${photosCount === 1 ? "" : "s"} to start.` : eachMode ? "Choose at least one AI tool for every photo to start." : "Choose at least one AI tool to start."}</BulkT></p>)}
+      <button type="button" onClick={onEnhance} disabled={!canEnhance} className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#E53935] to-[#C81D1D] px-4 text-[16px] font-bold text-white shadow-md transition duration-200 ease-out hover:from-[#D42020] hover:to-[#AE1717] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-55 disabled:shadow-none disabled:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#F2E8D2]">
+        <Sparkles size={18}/>
+        {isProcessing
+      ? <BulkT>{`Processing ${processedCount}/${photosCount}`}</BulkT> : <BulkT>{`Enhance ${photosCount} photos`}</BulkT>}
+      </button>
       </div>
     </aside>);
 }
