@@ -109,6 +109,10 @@ type UserRow = {
   };
   branding?: {
     hasPackage: boolean;
+    manualActive?: boolean;
+    manualEnabled?: boolean;
+    manualExpiresAt?: string | null;
+    manualGrantedBy?: string;
     planName?: string;
     expiresAt?: string | null;
     disabledByAdmin: boolean;
@@ -877,7 +881,9 @@ export default function AdminDashboardClient() {
 
   const [brandingBusy, setBrandingBusy] = useState(false);
 
-  const updateBranding = async (action: "disable" | "enable") => {
+  const [brandingMonths, setBrandingMonths] = useState("12");
+
+  const updateBranding = async (action: "disable" | "enable" | "grant" | "revoke") => {
     const target = accessModalUser;
     if (!target || brandingBusy) return;
 
@@ -885,7 +891,11 @@ export default function AdminDashboardClient() {
     const prompt =
       action === "disable"
         ? `Turn off branding for ${name}? Their own logo and name will stop appearing on screens, prints and PDFs. Their payment and saved brand are not deleted.`
-        : `Turn branding on again for ${name}?`;
+        : action === "grant"
+          ? `Give branding access to ${name} for ${brandingMonths === "12" ? "1 year" : `${brandingMonths} month(s)`}? No payment record will be created.`
+          : action === "revoke"
+            ? `Remove the manual branding access of ${name}? Their saved brand is kept.`
+            : `Turn branding on again for ${name}?`;
     if (!window.confirm(prompt)) return;
 
     setBrandingBusy(true);
@@ -898,7 +908,7 @@ export default function AdminDashboardClient() {
           credentials: "include",
           cache: "no-store",
           headers: { ...authHeaders(), "Content-Type": "application/json" },
-          body: JSON.stringify({ action }),
+          body: JSON.stringify(action === "grant" ? { action, months: Number(brandingMonths) } : { action }),
         },
       );
       const data = await response.json().catch(() => ({}));
@@ -3120,21 +3130,61 @@ export default function AdminDashboardClient() {
                   {userActionError && <p role="alert" className="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs leading-5 text-rose-700">{userActionError}</p>}
                 </div>
 
-                {accessModalUser.branding && (accessModalUser.branding.hasPackage || accessModalUser.branding.disabledByAdmin) && (
+                {accessModalUser.branding && accessModalUser.role !== "admin" && (
                   <div className="mt-4 rounded-xl border border-slate-200 bg-white p-4">
                     <div className="flex flex-wrap items-center gap-2">
                       <Palette size={16} className="text-rose-600" />
                       <h3 className="text-sm font-semibold text-slate-900">Branding</h3>
                       <StatusPill
-                        label={accessModalUser.branding.disabledByAdmin ? "Turned off by admin" : "Branding active"}
-                        tone={accessModalUser.branding.disabledByAdmin ? "red" : "green"}
+                        label={accessModalUser.branding.disabledByAdmin ? "Turned off by admin" : accessModalUser.branding.hasPackage || accessModalUser.branding.manualActive ? "Branding active" : "No branding access"}
+                        tone={accessModalUser.branding.disabledByAdmin ? "red" : accessModalUser.branding.hasPackage || accessModalUser.branding.manualActive ? "green" : "slate"}
                       />
                     </div>
                     <p className="mt-2 text-xs leading-5 text-slate-500">
                       {accessModalUser.branding.hasPackage
                         ? `Branding package: ${accessModalUser.branding.planName || "Branding Unlock"}${accessModalUser.branding.expiresAt ? `, valid until ${formatDate(accessModalUser.branding.expiresAt, true)}` : ""}.`
-                        : "The branding package is no longer running for this user."}
+                        : "No paid branding package is running for this user."}
+                      {accessModalUser.branding.manualActive
+                        ? ` Admin-given access${accessModalUser.branding.manualExpiresAt ? ` valid until ${formatDate(accessModalUser.branding.manualExpiresAt, true)}` : ""}${accessModalUser.branding.manualGrantedBy ? ` (by ${accessModalUser.branding.manualGrantedBy})` : ""}.`
+                        : ""}
                     </p>
+                    <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3">
+                      <label htmlFor="branding-manual-duration" className="block text-xs font-semibold text-slate-700">
+                        Give branding access (no payment)
+                      </label>
+                      <div className="mt-2 flex gap-2">
+                        <select
+                          id="branding-manual-duration"
+                          value={brandingMonths}
+                          onChange={(event) => setBrandingMonths(event.target.value)}
+                          disabled={brandingBusy || userActionBusy || userDeleting || confirmingUserDelete}
+                          className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-violet-400 disabled:bg-slate-100"
+                        >
+                          <option value="1">1 month</option>
+                          <option value="3">3 months</option>
+                          <option value="6">6 months</option>
+                          <option value="12">1 year</option>
+                        </select>
+                        <button
+                          type="button"
+                          disabled={brandingBusy || userActionBusy || userDeleting || confirmingUserDelete}
+                          onClick={() => void updateBranding("grant")}
+                          className="inline-flex items-center justify-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-700 hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          {brandingBusy ? "Saving…" : accessModalUser.branding.manualActive ? "Extend" : "Give access"}
+                        </button>
+                      </div>
+                      {accessModalUser.branding.manualEnabled && (
+                        <button
+                          type="button"
+                          disabled={brandingBusy || userActionBusy || userDeleting || confirmingUserDelete}
+                          onClick={() => void updateBranding("revoke")}
+                          className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          <Ban size={15} /> Remove manual branding access
+                        </button>
+                      )}
+                    </div>
                     {accessModalUser.branding.disabledByAdmin ? (
                       <p className="mt-1 text-xs leading-5 text-slate-500">
                         Turned off{accessModalUser.branding.disabledBy ? ` by ${accessModalUser.branding.disabledBy}` : ""}

@@ -10,6 +10,8 @@
 export type UserBrandNavLabel = {
   navId: string;
   customName: string;
+  /** true = the user hid this item from the top bar (only the display; the page itself stays reachable). */
+  hidden?: boolean;
 };
 
 /** Stable IDs: must equal the `id` values in NAV_ITEMS (DashboardNavbar.tsx). */
@@ -53,9 +55,10 @@ export function normalizeUserBrandNavLabels(input: unknown): UserBrandNavLabel[]
     const navId = typeof raw.navId === "string" ? raw.navId : "";
     if (!USER_BRANDABLE_NAV_IDS.has(navId) || seen.has(navId)) continue;
     const customName = typeof raw.customName === "string" ? cleanNavName(raw.customName) : "";
-    if (!customName) continue;
+    const hidden = raw.hidden === true;
+    if (!customName && !hidden) continue;
     seen.add(navId);
-    output.push({ navId, customName });
+    output.push(hidden ? { navId, customName, hidden: true } : { navId, customName });
   }
   return output;
 }
@@ -64,7 +67,7 @@ export type UserBrandNavLabelsValidation =
   | { ok: true; values: UserBrandNavLabel[] }
   | { ok: false; message: string };
 
-/** Validates the body of PUT /api/user/brand/nav-labels. Empty names mean "use the default". */
+/** Validates the body of PUT /api/user/brand/nav-labels. Empty names mean "use the default"; hidden:true hides the item from the top bar. */
 export function validateUserBrandNavLabels(input: unknown): UserBrandNavLabelsValidation {
   const body = input && typeof input === "object" && !Array.isArray(input)
     ? (input as Record<string, unknown>)
@@ -97,8 +100,12 @@ export function validateUserBrandNavLabels(input: unknown): UserBrandNavLabelsVa
     if (raw.customName !== undefined && typeof raw.customName !== "string") {
       return { ok: false, message: "মেনুর নাম সঠিক লেখা হতে হবে।" };
     }
+    if (raw.hidden !== undefined && typeof raw.hidden !== "boolean") {
+      return { ok: false, message: "মেনু লুকানোর তথ্য সঠিক নয়।" };
+    }
     const customName = typeof raw.customName === "string" ? cleanNavName(raw.customName) : "";
-    if (customName) values.push({ navId, customName });
+    const hidden = raw.hidden === true;
+    if (customName || hidden) values.push(hidden ? { navId, customName, hidden: true } : { navId, customName });
   }
 
   return { ok: true, values };

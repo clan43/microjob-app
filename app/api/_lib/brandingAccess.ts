@@ -10,8 +10,9 @@ import { requireToolAccess } from "@/app/api/_lib/requireActiveSubscription";
  *
  * A user is branding-unlocked only while they hold a paid, running subscription
  * whose plan carried brandingUnlocked = true when it was bought (the flag is
- * snapshotted on the Subscription record at checkout). Admin-granted manual
- * access and ordinary plans never unlock branding. Banned accounts are locked,
+ * snapshotted on the Subscription record at checkout), OR while an administrator
+ * has granted manual Branding access that has not expired. Ordinary plans and the
+ * general manual tool access never unlock branding. Banned accounts are locked,
  * and so are accounts where an administrator switched branding off.
  *
  * Expiry never deletes anything: callers simply stop applying the saved brand
@@ -43,19 +44,38 @@ export async function getBrandingAccess(userId: string): Promise<BrandingAccess>
       .select("planName expiresAt")
       .lean<{ planName?: string; expiresAt?: Date }>(),
     User.findById(userId)
-      .select("isBanned role brandingDisabledByAdmin")
-      .lean<{ isBanned?: boolean; role?: string; brandingDisabledByAdmin?: boolean }>(),
+      .select("isBanned role brandingDisabledByAdmin brandingManualEnabled brandingManualExpiresAt")
+      .lean<{
+        isBanned?: boolean;
+        role?: string;
+        brandingDisabledByAdmin?: boolean;
+        brandingManualEnabled?: boolean;
+        brandingManualExpiresAt?: Date | null;
+      }>(),
   ]);
 
   if (!user) return LOCKED;
   if (user.isBanned === true && user.role !== "admin") return LOCKED;
   if (user.brandingDisabledByAdmin === true) return LOCKED;
-  if (!subscription?.expiresAt) return LOCKED;
+
+  const manualExpiry =
+    user.brandingManualEnabled === true && user.brandingManualExpiresAt
+      ? new Date(user.brandingManualExpiresAt)
+      : null;
+  const manualActive = Boolean(manualExpiry && manualExpiry.getTime() > now.getTime());
+  const paidExpiry = subscription?.expiresAt ? new Date(subscription.expiresAt) : null;
+
+  if (!paidExpiry && !manualActive) return LOCKED;
+
+  // When both exist, report whichever runs longer.
+  if (manualActive && manualExpiry && (!paidExpiry || manualExpiry.getTime() > paidExpiry.getTime())) {
+    return { unlocked: true, expiresAt: manualExpiry, planName: "Branding Unlock (admin access)" };
+  }
 
   return {
     unlocked: true,
-    expiresAt: new Date(subscription.expiresAt),
-    planName: String(subscription.planName || ""),
+    expiresAt: paidExpiry,
+    planName: String(subscription?.planName || ""),
   };
 }
 

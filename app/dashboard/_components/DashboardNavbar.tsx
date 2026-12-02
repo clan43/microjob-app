@@ -10,6 +10,7 @@ import {
   useEffect,
   useLayoutEffect,
   useId,
+  useMemo,
   useRef,
   useState,
   type ReactElement,
@@ -1058,7 +1059,21 @@ export default function DashboardNavbar({
   const profileRef = useRef<HTMLDivElement>(null);
   /* Application language */
   const { locale, setLocale, t } = useI18n();
-  const { active: brandActive, toolPreferences } = useUserBrand();
+  const { active: brandActive, toolPreferences, navLabels: userNavLabels } = useUserBrand();
+  // Branding Unlock: menu items the user chose to hide from their own top bar (display only;
+  // the pages, links and paid locks are untouched). Only applies while branding is active.
+  const hiddenNavKey = brandActive
+    ? userNavLabels
+        .filter((entry) => entry.hidden === true)
+        .map((entry) => entry.navId)
+        .sort()
+        .join(",")
+    : "";
+  const visibleNavItems = useMemo(() => {
+    if (!hiddenNavKey) return NAV_ITEMS;
+    const hiddenIds = new Set(hiddenNavKey.split(","));
+    return NAV_ITEMS.filter((item) => !hiddenIds.has(item.id));
+  }, [hiddenNavKey]);
   const searchableTools = getPersonalizedTools(brandActive, toolPreferences);
   /* Search */
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
@@ -1270,7 +1285,7 @@ export default function DashboardNavbar({
         setNavReady(true);
         // remember the settled layout so the next reload can paint it immediately
         saveNavLayout(pathnameRef.current, {
-          vc: NAV_ITEMS.length,
+          vc: visibleNavItems.length,
           w: Math.max(navW, 0),
           al: aligned,
           sh: shift,
@@ -1307,7 +1322,8 @@ export default function DashboardNavbar({
       observer?.disconnect();
       window.removeEventListener("sohozkaj:content-width", measure);
     };
-  }, []);
+    // re-measure when the user hides/shows a menu item (the set of items changed)
+  }, [hiddenNavKey]);
   /* ------------------------------------------------------------------ */
   /* Application language                                               */
   /* ------------------------------------------------------------------ */
@@ -1474,7 +1490,7 @@ export default function DashboardNavbar({
                 transformOrigin: "center center",
               }}
             >
-              {NAV_ITEMS.map((item) =>
+              {visibleNavItems.map((item) =>
                 item.menu ? (
                   <NavDropdown
                     key={item.id}

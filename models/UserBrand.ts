@@ -144,6 +144,7 @@ const UserBrandSchema = new Schema(
           {
             navId: { type: String, required: true, trim: true, maxlength: 40 },
             customName: { type: String, default: "", trim: true, maxlength: 24 },
+            hidden: { type: Boolean, default: false },
           },
           { _id: false },
         ),

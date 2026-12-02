@@ -60,7 +60,7 @@ export async function GET(request: Request) {
     let total = 0;
     let usersRaw: any[] = [];
     const userSelect =
-      "fullName email phoneNumber country district role isBanned bannedAt bannedBy banReason createdAt lastLoginAt lastSeenAt loginCount manualAccessEnabled manualAccessExpiresAt manualAccessGrantedAt manualAccessGrantedBy isPrimaryAdmin brandingDisabledByAdmin brandingDisabledAt brandingDisabledBy";
+      "fullName email phoneNumber country district role isBanned bannedAt bannedBy banReason createdAt lastLoginAt lastSeenAt loginCount manualAccessEnabled manualAccessExpiresAt manualAccessGrantedAt manualAccessGrantedBy isPrimaryAdmin brandingDisabledByAdmin brandingDisabledAt brandingDisabledBy brandingManualEnabled brandingManualExpiresAt brandingManualGrantedAt brandingManualGrantedBy";
 
     if (status === "all") {
       // "All users" ordering:
@@ -195,6 +195,14 @@ export async function GET(request: Request) {
       },
       branding: {
         hasPackage: brandingByUser.has(String(user._id)),
+        manualActive: Boolean(
+          user.brandingManualEnabled === true &&
+            user.brandingManualExpiresAt &&
+            new Date(user.brandingManualExpiresAt).getTime() > now.getTime(),
+        ),
+        manualEnabled: user.brandingManualEnabled === true,
+        manualExpiresAt: user.brandingManualExpiresAt || null,
+        manualGrantedBy: user.brandingManualGrantedBy || "",
         planName: brandingByUser.get(String(user._id))?.planName || "",
         expiresAt: brandingByUser.get(String(user._id))?.expiresAt || null,
         disabledByAdmin: user.brandingDisabledByAdmin === true,

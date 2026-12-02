@@ -196,6 +196,29 @@ const UserSchema = new Schema(
       trim: true,
     },
 
+    // Manual Branding Unlock: an administrator can give branding for a set time
+    // without any payment or subscription record, and take it away again.
+    brandingManualEnabled: {
+      type: Boolean,
+      default: false,
+    },
+
+    brandingManualExpiresAt: {
+      type: Date,
+      default: null,
+    },
+
+    brandingManualGrantedAt: {
+      type: Date,
+      default: null,
+    },
+
+    brandingManualGrantedBy: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+
     // Incrementing this value invalidates existing signed-in sessions.
     sessionVersion: {
       type: Number,

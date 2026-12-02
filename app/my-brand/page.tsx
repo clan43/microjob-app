@@ -154,6 +154,14 @@ function buildNavLabelMap(input: unknown): Record<string, string> {
   return map;
 }
 
+/** navId -> true when the user hid that item from the top bar. Always has all menu items. */
+function buildNavHiddenMap(input: unknown): Record<string, boolean> {
+  const map: Record<string, boolean> = {};
+  for (const item of NAV_LABEL_DEFAULTS) map[item.navId] = false;
+  for (const item of normalizeUserBrandNavLabels(input)) map[item.navId] = item.hidden === true;
+  return map;
+}
+
 function reorderToolPreferences(
   current: UserBrandToolPreference[],
   fromIndex: number,
@@ -333,10 +341,10 @@ const TX = {
     "অ্যাডমিনের পাঠানো পপআপ ও স্বাগত পপআপ। মেয়াদ শেষের সতর্কতা সবসময় দেখাবে।",
     "Popups sent by the admin and the welcome popup. Expiry warnings are always shown.",
   ],
-  navTitle: ["উপরের মেনুর নাম বদলান", "Rename the top menu"],
+  navTitle: ["উপরের মেনুর নাম বদলান ও লুকান", "Rename or hide the top menu"],
   navHint: [
-    "ওয়েবসাইটের উপরের বারে যে মেনুগুলো আছে (যেমন AI Editor, Print Media), সেগুলোর নাম নিজের ইচ্ছামতো দিন। শুধু নাম বদলাবে, লিংক, PRO/FREE ব্যাজ ও পেইড লক আগের মতোই থাকবে। এগুলো শুধু আপনার নিজের স্ক্রিনে দেখাবে।",
-    "Give the menus in the top bar (like AI Editor, Print Media) your own names. Only the text changes; links, PRO/FREE badges and paid locks stay the same. Visible only on your own screen.",
+    "ওয়েবসাইটের উপরের বারে যে মেনুগুলো আছে (যেমন AI Editor, Print Media), সেগুলোর নাম নিজের ইচ্ছামতো দিন। শুধু নাম বদলাবে, লিংক, PRO/FREE ব্যাজ ও পেইড লক আগের মতোই থাকবে। চাইলে যেকোনো মেনু লুকিয়েও রাখতে পারেন। এগুলো শুধু আপনার নিজের স্ক্রিনে দেখাবে।",
+    "Give the menus in the top bar (like AI Editor, Print Media) your own names, or hide any of them. Only the text or visibility changes; links, PRO/FREE badges and paid locks stay the same. Visible only on your own screen.",
   ],
   navDefaultLabel: ["ডিফল্ট নাম", "Default name"],
   navNameLabel: ["আপনার দেওয়া নাম", "Your name"],
@@ -345,6 +353,12 @@ const TX = {
     "এটা খালি রাখলে এখানে আপনার ব্র্যান্ডের নামের সাথে “Tools” দেখাবে।",
     "If left blank, this shows your brand name followed by “Tools”.",
   ],
+  navHideLabel: ["উপরের বারে লুকান", "Hide from the top bar"],
+  navHiddenNote: [
+    "লুকানো থাকলে এই মেনু আপনার উপরের বারে দেখাবে না। (পেইজটি আগের মতোই কাজ করবে।)",
+    "While hidden, this item will not show in your top bar. (The page itself still works.)",
+  ],
+  navHiddenBadge: ["লুকানো", "Hidden"],
   navReset: ["ডিফল্টে ফেরত", "Reset defaults"],
   navSave: ["মেনুর নাম সেভ করুন", "Save menu names"],
   navSaved: ["মেনুর নাম সেভ হয়েছে।", "Menu names saved."],
@@ -967,6 +981,8 @@ export default function MyBrandPage() {
   const [toolPreferencesSaving, setToolPreferencesSaving] = useState(false);
   const [navLabels, setNavLabels] = useState<Record<string, string>>(() => buildNavLabelMap([]));
   const [savedNavLabels, setSavedNavLabels] = useState<Record<string, string>>(() => buildNavLabelMap([]));
+  const [navHidden, setNavHidden] = useState<Record<string, boolean>>(() => buildNavHiddenMap([]));
+  const [savedNavHidden, setSavedNavHidden] = useState<Record<string, boolean>>(() => buildNavHiddenMap([]));
   const [navLabelsSaving, setNavLabelsSaving] = useState(false);
   const [dashboardSettings, setDashboardSettings] = useState<UserDashboardBannerSettings>(DEFAULT_DASHBOARD_BANNER_SETTINGS);
   const [savedDashboardSettings, setSavedDashboardSettings] = useState<UserDashboardBannerSettings>(DEFAULT_DASHBOARD_BANNER_SETTINGS);
@@ -998,7 +1014,9 @@ export default function MyBrandPage() {
 
   const dirty = TEXT_KEYS.some((key) => draft[key] !== saved[key]);
   const toolPreferencesDirty = JSON.stringify(toolPreferences) !== JSON.stringify(savedToolPreferences);
-  const navLabelsDirty = JSON.stringify(navLabels) !== JSON.stringify(savedNavLabels);
+  const navLabelsDirty =
+    JSON.stringify(navLabels) !== JSON.stringify(savedNavLabels) ||
+    JSON.stringify(navHidden) !== JSON.stringify(savedNavHidden);
   const dashboardSettingsDirty = !bannerSettingsEqual(dashboardSettings, savedDashboardSettings);
 
   // Live preview: the whole screen (navbar etc.) switches to the chosen colour theme at once.
@@ -1071,6 +1089,9 @@ export default function MyBrandPage() {
       const loadedNavLabels = buildNavLabelMap(data.navLabels);
       setNavLabels(loadedNavLabels);
       setSavedNavLabels(loadedNavLabels);
+      const loadedNavHidden = buildNavHiddenMap(data.navLabels);
+      setNavHidden(loadedNavHidden);
+      setSavedNavHidden(loadedNavHidden);
       const loadedDashboardSettings = normalizeUserDashboardBannerSettings(data.dashboardSettings);
       setDashboardSettings(loadedDashboardSettings);
       setSavedDashboardSettings(loadedDashboardSettings);
@@ -1295,7 +1316,10 @@ export default function MyBrandPage() {
 
   const resetToolPreferences = () => setToolPreferences(buildToolPreferences([]));
 
-  const resetNavLabels = () => setNavLabels(buildNavLabelMap([]));
+  const resetNavLabels = () => {
+    setNavLabels(buildNavLabelMap([]));
+    setNavHidden(buildNavHiddenMap([]));
+  };
 
   const handleSaveNavLabels = async () => {
     if (navLabelsSaving || !navLabelsDirty) return;
@@ -1304,6 +1328,7 @@ export default function MyBrandPage() {
       const labels = NAV_LABEL_DEFAULTS.map((item) => ({
         navId: item.navId,
         customName: (navLabels[item.navId] || "").trim(),
+        hidden: navHidden[item.navId] === true,
       }));
       const response = await fetch("/api/user/brand/nav-labels", {
         method: "PUT",
@@ -1330,6 +1355,9 @@ export default function MyBrandPage() {
       const nextLabels = buildNavLabelMap(data.navLabels ?? labels);
       setNavLabels(nextLabels);
       setSavedNavLabels(nextLabels);
+      const nextHidden = buildNavHiddenMap(data.navLabels ?? labels);
+      setNavHidden(nextHidden);
+      setSavedNavHidden(nextHidden);
       showToast("success", data.message || tt("navSaved"));
       announceBrandChanged();
     } catch {
@@ -2669,6 +2697,35 @@ export default function MyBrandPage() {
                   {item.navId === "sohoj-tools" ? tt("navToolsNote") : tt("navNamePlaceholder")}
                 </span>
               </label>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={navHidden[item.navId] === true}
+                disabled={navLabelsSaving}
+                onClick={() => setNavHidden((current) => ({ ...current, [item.navId]: !current[item.navId] }))}
+                className={`mt-3 flex w-full items-center justify-between gap-3 rounded-lg border px-3 py-2 text-left text-[12.5px] font-bold transition disabled:opacity-50 ${
+                  navHidden[item.navId]
+                    ? "border-amber-300 bg-amber-50 text-amber-800"
+                    : "border-[color:var(--t-line-2)] bg-white text-[color:var(--t-ink-2)] hover:border-[color:var(--t-accent)]"
+                }`}
+              >
+                <span className="flex items-center gap-2">
+                  {navHidden[item.navId] ? <EyeOff size={15} /> : <Eye size={15} />}
+                  {tt("navHideLabel")}
+                  {navHidden[item.navId] && (
+                    <span className="rounded bg-amber-200 px-1.5 text-[11px] font-bold text-amber-900">{tt("navHiddenBadge")}</span>
+                  )}
+                </span>
+                <span
+                  aria-hidden="true"
+                  className={`relative h-5 w-9 shrink-0 rounded-full transition ${navHidden[item.navId] ? "bg-amber-500" : "bg-slate-300"}`}
+                >
+                  <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all ${navHidden[item.navId] ? "left-[18px]" : "left-0.5"}`} />
+                </span>
+              </button>
+              {navHidden[item.navId] && (
+                <p className="mt-1.5 text-[11.5px] leading-5 text-amber-700">{tt("navHiddenNote")}</p>
+              )}
             </li>
           ))}
         </ul>

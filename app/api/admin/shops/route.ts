@@ -64,7 +64,7 @@ export async function GET(request: Request) {
     const now = new Date();
     const [users, subs] = await Promise.all([
       User.find({ _id: { $in: userIds } })
-        .select("fullName email phoneNumber isBanned role brandingDisabledByAdmin")
+        .select("fullName email phoneNumber isBanned role brandingDisabledByAdmin brandingManualEnabled brandingManualExpiresAt")
         .lean<any[]>(),
       Subscription.find({
         userId: { $in: userIds },
@@ -78,6 +78,15 @@ export async function GET(request: Request) {
     ]);
     const userById = new Map(users.map((user) => [String(user._id), user]));
     const paidIds = new Set(subs.map((sub) => String(sub.userId)));
+    for (const owner of users) {
+      if (
+        owner.brandingManualEnabled === true &&
+        owner.brandingManualExpiresAt &&
+        new Date(owner.brandingManualExpiresAt).getTime() > now.getTime()
+      ) {
+        paidIds.add(String(owner._id));
+      }
+    }
 
     const shops = rows.map((row) => {
       const id = String(row.userId);
