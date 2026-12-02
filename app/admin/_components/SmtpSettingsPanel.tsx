@@ -181,7 +181,7 @@ export default function SmtpSettingsPanel() {
           <label className={LABEL}>SMTP host</label>
           <input className={INPUT} value={form.host} onChange={(e) => set("host", e.target.value)} placeholder="smtp.gmail.com" autoComplete="off" />
         </div>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
           <div>
             <label className={LABEL}>Port</label>
             <input className={INPUT} value={form.port} onChange={(e) => set("port", e.target.value.replace(/\D/g, ""))} placeholder="465" inputMode="numeric" />

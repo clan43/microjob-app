@@ -280,12 +280,12 @@ export default function AdminGenerationPanel({ refreshKey = 0 }: { refreshKey?: 
       </section>
 
       <section className={`${CARD} overflow-hidden`}>
-        <div className="flex items-center gap-2 border-b border-[#E3D6B8] px-5 py-4 text-sm font-semibold text-[#3B2F1E]">
+        <div className="flex flex-wrap items-center gap-2 border-b border-[#E3D6B8] px-4 py-4 text-sm font-semibold text-[#3B2F1E] sm:px-5">
           <ShieldAlert size={16} className="text-[#DC2626]" /> Accounts by generation count
           <span className="font-normal text-[#7A6A50]">({visible.length}{visible.length !== items.length ? ` of ${items.length}` : ""})</span>
         </div>
-        <div className="flex flex-wrap items-center gap-2 border-b border-[#E3D6B8] px-5 py-3">
-          <label className="flex min-w-[220px] flex-1 items-center gap-2 rounded-lg border border-[#D8C9A6] bg-[#FFFDF6] px-3 py-2 text-sm text-[#3B2F1E]">
+        <div className="flex flex-wrap items-center gap-2 border-b border-[#E3D6B8] px-4 py-3 sm:px-5">
+          <label className="flex w-full min-w-0 flex-1 items-center gap-2 sm:min-w-[220px] rounded-lg border border-[#D8C9A6] bg-[#FFFDF6] px-3 py-2 text-sm text-[#3B2F1E]">
             <Search size={14} className="text-[#7A6A50]" aria-hidden="true" />
             <input
               value={query}
@@ -312,7 +312,7 @@ export default function AdminGenerationPanel({ refreshKey = 0 }: { refreshKey?: 
             Only suspicious ({suspicious.length})
           </button>
         </div>
-        <div className="overflow-x-auto">
+        <div className="hidden overflow-x-auto min-[1500px]:block">
           <table className="w-full min-w-[1180px] border-collapse text-left">
             <thead>
               <tr className="border-b border-[#E3D6B8]">
@@ -402,6 +402,74 @@ export default function AdminGenerationPanel({ refreshKey = 0 }: { refreshKey?: 
             </tbody>
           </table>
         </div>
+
+        {/* Phones, tablets and small laptops: one card per account, no sideways scrolling */}
+        <div className="min-[1500px]:hidden">
+          {loading && !data ? (
+            <div className="px-4 py-10 text-center text-sm text-[#7A6A50]"><LoaderCircle className="mx-auto animate-spin" size={18} /></div>
+          ) : visible.length === 0 ? (
+            <div className="px-4 py-10 text-center text-sm text-[#7A6A50]">{items.length === 0 ? "No generations recorded in this period yet." : "No account matches your search."}</div>
+          ) : (
+            <ul className="grid grid-cols-1 divide-y divide-[#EFE4C8] md:grid-cols-2 md:gap-3 md:divide-y-0 md:p-4">
+              {visible.map((item) => {
+                const left = item.limitedNow && item.unlockAt ? remaining(item.unlockAt, nowMs) : null;
+                const locked = Boolean(left && item.unlockAt);
+                return (
+                  <li key={item.id} className={`min-w-0 px-4 py-4 md:rounded-xl md:border md:border-[#E3D6B8] ${item.suspicious ? "bg-rose-50/60" : "md:bg-[#FBF6E8]"}`}>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="min-w-0 break-words text-sm font-semibold text-[#3B2F1E]">{item.fullName}</span>
+                      <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${(PLAN_BADGE[item.plan] ?? PLAN_BADGE.free).cls}`}>{(PLAN_BADGE[item.plan] ?? PLAN_BADGE.free).text}</span>
+                    </div>
+                    <div className="mt-0.5 break-all text-xs text-[#7A6A50]">{item.email || item.phoneNumber}</div>
+                    {item.planUntil && <div className="text-[11px] text-[#A8987A]">until {fmt(item.planUntil)}</div>}
+                    {item.suspicious && <div className="mt-1 text-[11px] font-semibold text-rose-700">⚠ {item.reasons.join(" · ")}</div>}
+                    {item.isBanned && <div className="mt-1 text-[11px] font-semibold text-rose-700">Tools blocked</div>}
+
+                    <dl className="mt-3 grid grid-cols-4 gap-2 text-center">
+                      {([
+                        ["Last hour", item.lastHour, false],
+                        ["Total", item.allowed, false],
+                        ["Failed", item.failed, item.failed > 0],
+                        ["Blocked", item.blocked, false],
+                      ] as const).map(([label, value, bad]) => (
+                        <div key={label} className="rounded-lg border border-[#E3D6B8] bg-[#FFFDF6] px-1 py-2">
+                          <dt className="text-[10px] font-semibold uppercase tracking-wide text-[#7A6A50]">{label}</dt>
+                          <dd className={`mt-0.5 text-sm font-semibold tabular-nums ${bad ? "text-rose-700" : "text-[#3B2F1E]"}`}>{value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+
+                    <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#7A6A50]">
+                      {locked ? (
+                        <span><span className="rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-semibold text-rose-700">Locked</span> <span className="font-semibold text-[#3B2F1E]">Opens in {left}</span></span>
+                      ) : (
+                        <span><span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">Open</span> {item.lastHour}/{data?.limits.hourly ?? 0} this hour</span>
+                      )}
+                      <span>{item.ipCount} IPs</span>
+                      <span>{item.loginCount} logins</span>
+                    </div>
+                    <div className="mt-1 text-[11px] text-[#7A6A50]">Last generated: {fmt(item.lastAt)}</div>
+
+                    <div className="mt-3 grid grid-cols-2 gap-2">
+                      <button onClick={() => void openDetail(item)} className="rounded-lg border border-[#D8C9A6] bg-[#FFFDF6] px-3 py-2 text-xs font-semibold text-[#3B2F1E]">
+                        Details
+                      </button>
+                      {!item.isBanned && (
+                        <button
+                          disabled={busyId === item.id}
+                          onClick={() => void blockTools(item)}
+                          className="inline-flex items-center justify-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 disabled:opacity-50"
+                        >
+                          <Ban size={12} /> Block
+                        </button>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
       </section>
 
       {data && data.sharedIps.length > 0 && (
@@ -421,7 +489,7 @@ export default function AdminGenerationPanel({ refreshKey = 0 }: { refreshKey?: 
 
       {selected && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#2A2118]/60 px-4 py-6 backdrop-blur-sm" onClick={() => setSelected(null)}>
-          <div className={`${CARD} max-h-[85vh] w-full max-w-3xl overflow-y-auto p-6`} onClick={(e) => e.stopPropagation()}>
+          <div className={`${CARD} max-h-[calc(100dvh-3rem)] w-full max-w-3xl overflow-y-auto p-4 sm:p-6`} onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h3 className="text-lg font-semibold text-[#3B2F1E]">{selected.fullName}</h3>

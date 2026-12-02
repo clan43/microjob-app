@@ -201,7 +201,7 @@ export default function WithdrawalCard({ onChanged }: { onChanged?: () => void }
       {open && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
           <button aria-label="Close" onClick={() => !saving && setOpen(false)} className="absolute inset-0 cursor-pointer bg-[#2A2118]/55 backdrop-blur-[2px]" />
-          <form onSubmit={submit} className={`${CARD} relative max-h-[92vh] w-full max-w-md overflow-y-auto p-6`}>
+          <form onSubmit={submit} className={`${CARD} relative max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto p-4 sm:p-6`}>
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h3 className="text-[17px] font-semibold text-[#3B2F1E]">Add withdrawal</h3>

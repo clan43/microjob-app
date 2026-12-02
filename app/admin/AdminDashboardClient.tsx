@@ -2243,7 +2243,7 @@ export default function AdminDashboardClient() {
                 <StatusPill label={group.items.length.toLocaleString("en-BD")} tone={group.tone} />
               </span>
             </div>
-            <div className="max-h-[78vh] overflow-y-auto overscroll-contain">
+            <div className="max-h-[78dvh] overflow-y-auto overscroll-contain">
               {expiring.loading && !expiring.items.length ? (
                 <LoadingRows />
               ) : group.items.length ? (
@@ -2423,7 +2423,7 @@ export default function AdminDashboardClient() {
       )}
 
       <aside
-        className={`adm-sidebar fixed inset-y-0 left-0 z-50 flex w-[264px] flex-col bg-gradient-to-b from-[#3B2F1E] to-[#2A2118] text-[#FBF6E8] transition-transform duration-200 lg:translate-x-0 ${mobileNavOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full"}`}
+        className={`adm-sidebar fixed inset-y-0 left-0 z-50 flex w-[264px] max-w-[85vw] flex-col bg-gradient-to-b from-[#3B2F1E] to-[#2A2118] text-[#FBF6E8] transition-transform duration-200 lg:translate-x-0 ${mobileNavOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full"}`}
       >
         <div className="flex h-16 items-center gap-3 border-b border-white/10 px-5">
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#DC2626] text-white shadow-[0_6px_14px_-6px_rgba(220,38,38,0.9)]">
@@ -2891,7 +2891,7 @@ export default function AdminDashboardClient() {
                           {state.error}
                         </div>
                       )}
-                      <div className="max-h-[78vh] overflow-y-auto overscroll-contain">
+                      <div className="max-h-[78dvh] overflow-y-auto overscroll-contain">
                         {state.loading ? (
                           <LoadingRows />
                         ) : state.users.length ? (

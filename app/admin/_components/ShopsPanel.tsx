@@ -118,11 +118,11 @@ export default function ShopsPanel() {
       </div>
 
       <div className="mt-5 flex flex-wrap items-center gap-3">
-        <form onSubmit={submitSearch} className="flex min-w-[240px] flex-1 gap-2">
+        <form onSubmit={submitSearch} className="flex w-full min-w-0 flex-1 gap-2 sm:min-w-[240px]">
           <input value={search} onChange={(event) => setSearch(event.target.value)} maxLength={60} className={INPUT} placeholder="Search brand name, link, owner name, email or phone" />
           <button type="submit" className="inline-flex h-11 shrink-0 items-center gap-2 rounded-lg bg-[#DC2626] px-4 text-sm font-bold text-white transition hover:bg-[#B91C1C]"><Search size={16} /> Search</button>
         </form>
-        <div className="flex gap-1.5">
+        <div className="flex flex-wrap gap-1.5">
           {FILTERS.map((item) => (
             <button
               key={item.key}

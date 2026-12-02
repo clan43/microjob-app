@@ -143,7 +143,23 @@ export default function AdminBrandReviewPanel() {
         loading ? (
           <div className="flex items-center justify-center gap-2 rounded-2xl border border-[#E3D6B8] bg-[#FBF6E8] p-10 text-sm font-semibold text-[#7A6A50]"><Loader2 size={18} className="animate-spin" /> লগ লোড হচ্ছে…</div>
         ) : logRows.length ? (
-          <div className="overflow-x-auto rounded-2xl border border-[#E3D6B8] bg-[#FBF6E8]">
+          <>
+          <ul className="space-y-3 md:hidden">
+            {logRows.map((item) => (
+              <li key={item.id} className="min-w-0 rounded-2xl border border-[#E3D6B8] bg-[#FBF6E8] p-4 text-[#3B2F1E]">
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                  <span className="text-xs font-bold">{actionLabel[item.action] || item.action}</span>
+                  <span className="text-[11px] text-[#7A6A50]">{stamp(item.createdAt)}</span>
+                </div>
+                <div className="mt-2 break-words text-sm font-bold">{item.user.fullName || "নাম নেই"}</div>
+                <div className="break-all text-xs text-[#7A6A50]">{item.user.email || item.user.id}</div>
+                {item.brandName ? <div className="mt-2 break-words text-xs"><span className="text-[#7A6A50]">ব্র্যান্ড:</span> {item.brandName}</div> : null}
+                {item.note ? <div className="mt-1 break-words text-xs"><span className="text-[#7A6A50]">নোট:</span> {item.note}</div> : null}
+                <div className="mt-2 break-all text-[11px] text-[#7A6A50]">{item.adminEmail || "ইউজার অ্যাকশন"} · {item.ipAddress || "—"}</div>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden overflow-x-auto rounded-2xl border border-[#E3D6B8] bg-[#FBF6E8] md:block">
             <table className="min-w-full divide-y divide-[#E3D6B8] text-left text-sm">
               <thead className="bg-[#F3EBD8] text-xs font-bold text-[#6F6048]"><tr><th className="px-4 py-3">সময়</th><th className="px-4 py-3">ইউজার</th><th className="px-4 py-3">কাজ</th><th className="px-4 py-3">ব্র্যান্ড</th><th className="px-4 py-3">নোট / কারণ</th><th className="px-4 py-3">অ্যাডমিন / IP</th></tr></thead>
               <tbody className="divide-y divide-[#E3D6B8] text-[#3B2F1E]">
@@ -158,6 +174,7 @@ export default function AdminBrandReviewPanel() {
               </tbody>
             </table>
           </div>
+          </>
         ) : (
           <div className="rounded-2xl border border-dashed border-[#D8C9A8] bg-[#FBF6E8] p-10 text-center text-sm font-semibold text-[#7A6A50]">এখনো কোনো ব্র্যান্ড অ্যাক্টিভিটি লগ নেই।</div>
         )

@@ -128,3 +128,32 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---- Responsive polish (phones → large desktops) ---- */
+/* Long words, emails, TrxIDs and URLs wrap instead of stretching the page. */
+.admin-theme h1,
+.admin-theme h2,
+.admin-theme h3,
+.admin-theme h4,
+.admin-theme p,
+.admin-theme dd,
+.admin-theme li {
+  overflow-wrap: break-word;
+}
+/* Any horizontally scrollable table area scrolls smoothly and never drags the whole page. */
+.admin-theme .overflow-x-auto {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+/* 16px inputs on phones: stops iOS Safari from zooming the page when a field is focused. */
+@media (max-width: 640px) {
+  .admin-theme input:not([type="checkbox"]):not([type="radio"]),
+  .admin-theme select,
+  .admin-theme textarea {
+    font-size: 16px;
+  }
+}
+/* Respect notches / home-bar on modern phones. */
+.admin-theme .adm-sidebar {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}

@@ -281,8 +281,8 @@ export default function SubscriptionPlansPanel() {
                     </div>
                   </div>
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:justify-end">
-                    <div className="min-w-[128px]"><div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase text-[#8A7A5F]"><CircleDollarSign size={12} /> Selling price</div><p className="text-xl font-extrabold text-[#DC2626]">{formatMoney(plan.price)}</p><p className="text-[11px] text-[#8A7A5F]">Regular {formatMoney(plan.regularPrice)}{discount ? ` · ${discount}% OFF` : ""}</p></div>
-                    <div className="flex items-center gap-1">
+                    <div className="min-w-[110px]"><div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase text-[#8A7A5F]"><CircleDollarSign size={12} /> Selling price</div><p className="text-xl font-extrabold text-[#DC2626]">{formatMoney(plan.price)}</p><p className="text-[11px] text-[#8A7A5F]">Regular {formatMoney(plan.regularPrice)}{discount ? ` · ${discount}% OFF` : ""}</p></div>
+                    <div className="flex flex-wrap items-center gap-1">
                       <button type="button" aria-label={`Move ${plan.name} up`} title="Move up" disabled={saving || index === 0} onClick={() => void movePlan(plan, -1)} className="rounded-lg border border-[#D8C9A6] bg-white p-2 text-[#5A4A32] hover:bg-[#F6EEDB] disabled:opacity-30"><ArrowUp size={15} /></button>
                       <button type="button" aria-label={`Move ${plan.name} down`} title="Move down" disabled={saving || index === plans.length - 1} onClick={() => void movePlan(plan, 1)} className="rounded-lg border border-[#D8C9A6] bg-white p-2 text-[#5A4A32] hover:bg-[#F6EEDB] disabled:opacity-30"><ArrowDown size={15} /></button>
                       <button type="button" disabled={saving} onClick={() => editPlan(plan)} className="inline-flex items-center gap-1.5 rounded-lg border border-[#D8C9A6] bg-white px-3 py-2 text-xs font-semibold text-[#5A4A32] hover:bg-[#F6EEDB]"><Edit3 size={13} />Edit</button>
