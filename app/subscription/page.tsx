@@ -646,10 +646,9 @@ export default function SubscriptionPage() {
         .scroll::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg,#EF4444,var(--t-accent-dark)); }
         @keyframes sub-open { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
       `}</style>
-      <DashboardNavbar />
+      <DashboardNavbar scaleWithZoom />
       <main className="font-bengali-ui scroll flex min-h-0 flex-1 flex-col overflow-y-auto">
         <div
-          data-nav-content
           className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-4 px-4 py-4 sm:px-6 lg:px-8"
         >
           {/* ---------- Header ---------- */}

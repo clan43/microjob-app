@@ -4,7 +4,7 @@
 import { UI_CACHE_KEY } from "./PrePaintScript";
 
 type UiCache = {
-  nav?: Record<string, { vc: number; w: number; al: 0 | 1 }>;
+  nav?: Record<string, { vc: number; w: number; al: 0 | 1; sh?: number }>;
   home?: Record<string, { w: number; h: number; s: number; top: number }>;
   lastHome?: { w: number; h: number; top: number };
 };
@@ -39,15 +39,15 @@ export function currentLocaleKey() {
 
 export function saveNavLayout(
   pathname: string,
-  entry: { vc: number; w: number; al: boolean },
+  entry: { vc: number; w: number; al: boolean; sh?: number },
 ) {
   const cw = document.documentElement.clientWidth;
   const key = `${pathname}|${cw}|${currentLocaleKey()}`;
   const cache = read();
   const nav = (cache.nav ??= {});
-  const next = { vc: entry.vc, w: entry.w, al: (entry.al ? 1 : 0) as 0 | 1 };
+  const next = { vc: entry.vc, w: entry.w, al: (entry.al ? 1 : 0) as 0 | 1, sh: entry.sh ?? 0 };
   const prev = nav[key];
-  if (prev && prev.vc === next.vc && prev.w === next.w && prev.al === next.al) return;
+  if (prev && prev.vc === next.vc && prev.w === next.w && prev.al === next.al && (prev.sh ?? 0) === next.sh) return;
   delete nav[key];
   nav[key] = next;
   trim(nav);

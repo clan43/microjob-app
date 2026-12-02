@@ -42,6 +42,7 @@ if(ns>1.001){d.setAttribute('data-nav-scaled','1');s.setProperty('--nav-s',Strin
 var n=C.nav&&C.nav[p+'|'+cw+'|'+loc];
 if(n){d.setAttribute('data-nav-pre','1');
 s.setProperty('--nav-w',n.w+'px');
+s.setProperty('--nav-sh',(n.sh||0)+'px');
 s.setProperty('--nav-j',n.al?'space-between':'center');
 for(var i=0;i<N;i++)s.setProperty('--ni-'+i,i<n.vc?'contents':'none');
 s.setProperty('--nav-more',n.vc<N?'contents':'none')}

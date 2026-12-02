@@ -1091,6 +1091,9 @@ export default function DashboardNavbar({
   const [navScale, setNavScale] = useState<number>(1);
   const [navWidth, setNavWidth] = useState<number>(0);
   const [navAligned, setNavAligned] = useState<boolean>(false);
+  // px shift of the nav from the viewport centre, so the row sits in the middle of the free space
+  // between the left (logo) and right (language/search/avatar) clusters instead of the screen centre.
+  const [navShift, setNavShift] = useState<number>(0);
   const [navReady, setNavReady] = useState<boolean>(false);
   // once React renders the nav from its own state, the cached CSS-variable layout can go
   useEffect(() => {
@@ -1234,6 +1237,13 @@ export default function DashboardNavbar({
       const symmetricW =
         Math.floor((header.clientWidth - 2 * (pad + side + NAV_SIDE_GAP)) / 2) *
         2;
+      // Free space between the two clusters. When the page does not pin the nav to its content
+      // width, centre the row inside that space so the gap on the left and right is equal.
+      const freeW =
+        Math.floor(
+          (header.clientWidth - 2 * pad - left.offsetWidth - right.offsetWidth - 2 * NAV_SIDE_GAP) / 2,
+        ) * 2;
+      const freeShift = (left.offsetWidth - right.offsetWidth) / 2;
       const contentW = readContentW();
       const aligned = contentW > 0;
       const navW = aligned
@@ -1241,8 +1251,10 @@ export default function DashboardNavbar({
             Math.round((contentW + 2 * NAV_EDGE_PAD) / 2) * 2,
             symmetricW,
           )
-        : symmetricW;
+        : Math.max(freeW, symmetricW);
+      const shift = aligned ? 0 : Math.round(freeShift);
       setNavAligned(aligned);
+      setNavShift(shift);
       setNavWidth(Math.max(navW, 0));
       // All items must always be visible: if their natural width is larger than the space
       // available, the whole row is scaled down just enough to fit.
@@ -1261,6 +1273,7 @@ export default function DashboardNavbar({
           vc: NAV_ITEMS.length,
           w: Math.max(navW, 0),
           al: aligned,
+          sh: shift,
         });
       }
     };
@@ -1444,8 +1457,8 @@ export default function DashboardNavbar({
               // until the first settled measurement, use the layout cached by the head script
               width: navReady ? navWidth : "var(--nav-w, 0px)",
               left: navReady
-                ? `calc(50% - ${navWidth / 2}px)`
-                : "calc(50% - var(--nav-w, 0px) / 2)",
+                ? `calc(50% - ${navWidth / 2}px + ${navShift}px)`
+                : "calc(50% - var(--nav-w, 0px) / 2 + var(--nav-sh, 0px))",
               justifyContent: "center",
             }}
             className={`absolute top-0 hidden h-full items-center gap-0.5 text-[15px] font-medium lg:flex 2xl:text-[15.5px] 2xl:font-semibold ${navReady ? "opacity-100 transition-opacity duration-150" : "opacity-0"}`}

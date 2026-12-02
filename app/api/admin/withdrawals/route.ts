@@ -41,6 +41,39 @@ export async function GET(request: Request) {
   if (response) return response;
   try {
     await connectDB();
+
+    // Candidates for "delete test entry": completed payments with the same amount as a TEST withdrawal.
+    const candidatesFor = new URL(request.url).searchParams.get("testCandidates") || "";
+    if (candidatesFor) {
+      if (!mongoose.isValidObjectId(candidatesFor)) {
+        return NextResponse.json({ success: false, message: "Invalid withdrawal id." }, { status: 400 });
+      }
+      const w: any = await Withdrawal.findById(candidatesFor).lean();
+      if (!w) return NextResponse.json({ success: false, message: "Withdrawal not found." }, { status: 404 });
+      const subs: any[] = await Subscription.find({ paymentStatus: "COMPLETED", amount: w.amount })
+        .sort({ createdAt: -1 })
+        .limit(10)
+        .populate({ path: "userId", select: "fullName email phoneNumber" })
+        .lean();
+      return NextResponse.json(
+        {
+          success: true,
+          candidates: subs.map((item: any) => ({
+            id: String(item._id),
+            planName: item.planName || "",
+            amount: Number(item.amount || 0),
+            paymentMethod: item.paymentMethod || "",
+            transactionId: item.transactionId || "",
+            createdAt: item.createdAt,
+            userName: item.userId?.fullName || "",
+            userEmail: item.userId?.email || "",
+            userPhone: item.userId?.phoneNumber || "",
+          })),
+        },
+        { headers: HEADERS },
+      );
+    }
+
     const [rows, summary] = await Promise.all([
       Withdrawal.find({}).sort({ withdrawnAt: -1, createdAt: -1 }).limit(100).lean(),
       totals(),
@@ -112,14 +145,46 @@ export async function DELETE(request: Request) {
   const { response } = await requireAdmin(request);
   if (response) return response;
   try {
-    const id = new URL(request.url).searchParams.get("id") || "";
+    const params = new URL(request.url).searchParams;
+    const id = params.get("id") || "";
+    const testMode = params.get("mode") === "test";
     if (!mongoose.isValidObjectId(id)) {
       return NextResponse.json({ success: false, message: "Invalid withdrawal id." }, { status: 400 });
     }
     await connectDB();
-    const deleted = await Withdrawal.findByIdAndDelete(id);
-    if (!deleted) return NextResponse.json({ success: false, message: "Withdrawal not found." }, { status: 404 });
-    return NextResponse.json({ success: true, message: "Withdrawal removed.", ...(await totals()) }, { headers: HEADERS });
+
+    // Normal remove: only the withdrawal goes, so its amount is added back to revenue.
+    if (!testMode) {
+      const deleted = await Withdrawal.findByIdAndDelete(id);
+      if (!deleted) return NextResponse.json({ success: false, message: "Withdrawal not found." }, { status: 404 });
+      return NextResponse.json({ success: true, message: "Withdrawal removed.", ...(await totals()) }, { headers: HEADERS });
+    }
+
+    // Test remove: only for a withdrawal marked TEST. The admin picks the exact test payment, and both
+    // that payment and this withdrawal are deleted, so nothing is added back to revenue.
+    const row: any = await Withdrawal.findById(id).lean();
+    if (!row) return NextResponse.json({ success: false, message: "Withdrawal not found." }, { status: 404 });
+    const isTestRow = /^test$/i.test(String(row.method || "").trim()) || /^test$/i.test(String(row.note || "").trim());
+    if (!isTestRow) {
+      return NextResponse.json({ success: false, message: "Only a withdrawal marked TEST can be removed this way." }, { status: 400 });
+    }
+
+    // The admin picks exactly which test payment goes with this withdrawal.
+    const subscriptionId = params.get("subscriptionId") || "";
+    if (!mongoose.isValidObjectId(subscriptionId)) {
+      return NextResponse.json({ success: false, message: "Choose which test payment to delete with it." }, { status: 400 });
+    }
+    const sub: any = await Subscription.findById(subscriptionId).select("_id amount paymentStatus").lean();
+    if (!sub) return NextResponse.json({ success: false, message: "That payment was not found." }, { status: 404 });
+    if (sub.paymentStatus !== "COMPLETED" || Number(sub.amount) !== Number(row.amount)) {
+      return NextResponse.json({ success: false, message: "That payment does not match this test withdrawal." }, { status: 400 });
+    }
+    await Subscription.deleteOne({ _id: sub._id });
+    await Withdrawal.deleteOne({ _id: row._id });
+    return NextResponse.json(
+      { success: true, message: "Test withdrawal and its test payment were removed. Revenue is unchanged.", ...(await totals()) },
+      { headers: HEADERS },
+    );
   } catch (error) {
     console.error("Admin withdrawal delete error:", error);
     return NextResponse.json({ success: false, message: "Could not remove the withdrawal." }, { status: 500 });
