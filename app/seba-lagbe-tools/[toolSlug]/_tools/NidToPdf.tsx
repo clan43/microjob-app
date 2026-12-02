@@ -54,8 +54,6 @@ import {
   insetCorners,
   refineCardCorners,
 } from "./cardEdgeRefine";
-// AI Auto crop (same /api/image-generate route as the Document Scanner); OpenCV stays as the fallback.
-import { NidAiError, composeNidTextSafe, requestNidAiCrop, type NidAiFinish } from "./nidAi";
 import { splitTwoCardPage } from "./nidSplit";
 // Rounded corners: measures the card's real corners (radius + stray margin) from the picture.
 import {
@@ -320,8 +318,6 @@ const OPENCV_SCRIPT_URL = "/opencv.js";
 const OPENCV_WAIT_TIMEOUT_MS = 80000;
 // Auto crop gives up after this long (covers a slow first OpenCV download).
 const AUTO_CROP_TIMEOUT_MS = 90000;
-// With AI, one card side can take up to ~5 minutes (the route itself stops at 300 s).
-const AI_AUTO_CROP_TIMEOUT_MS = 330000;
 let openCvScriptFailed = false;
 const getOpenCv = () =>
   (
@@ -432,9 +428,9 @@ const NID_PAGE_CSS = `
 
 @media (min-width: 1200px) and (min-height: 760px) {
   .nid-joiner-fit-screen {
-    width: min(96vw, 1440px) !important;
+    width: 100% !important;
     max-width: none !important;
-    margin-left: calc((100% - min(96vw, 1440px)) / 2) !important;
+    margin-left: 0 !important;
     height: calc(100dvh - 80px);
     max-height: calc(100dvh - 80px);
     min-height: 0;
@@ -1390,17 +1386,12 @@ async function ownCardCrop(
   }
 }
 /**
- * Auto crop for ONE card side.
- *  - "Only crop": the card is cut from the person's own pixels (OpenCV). Text can never change.
- *    The AI is used only when OpenCV cannot find the card edges.
- *  - "Colour" / "Black & white": the AI gives a clean paper / colours, and the result is
- *    composed text-safe: every letter, digit, barcode and the portrait come from the person's
- *    own photo (same method as the Document Scanner). If that is not possible the person
- *    still gets the plain crop and a short notice.
+ * Auto crop for ONE card side. The card is cut from the person's own pixels (OpenCV, in the
+ * browser, no AI), so the text on the card can never change. Colour clean-up, if wanted, is
+ * done by hand with the Cleanup style below.
  */
 async function autoCropSmart(
   canvas: HTMLCanvasElement,
-  finish: NidAiFinish,
   signal?: AbortSignal,
   // true = `canvas` is already one card cut out of a two-card page (see nidSplit.ts).
   alreadyCutToCard = false,
@@ -1413,56 +1404,8 @@ async function autoCropSmart(
       canvas.toBlob((value) => resolve(value), "image/png"),
     );
   }
-  if (own && finish === "crop") return { blob: own, notice: "" };
-  // "Only crop" never needs the AI: if the card edges are not found, say so at once instead of
-  // waiting minutes for the AI.
-  if (!own && finish === "crop") throw new Error(AUTO_CROP_ERROR);
-  try {
-    const aiBlob = await requestNidAiCrop(canvas, finish, signal);
-    if (own) {
-      try {
-        return { blob: await composeNidTextSafe(own, aiBlob, finish), notice: "" };
-      } catch (composeError) {
-        console.warn("Text-safe compose failed, using the plain crop:", composeError);
-        return {
-          blob: own,
-          notice: "Colour or black & white could not be applied safely, so only the crop was done.",
-        };
-      }
-    }
-    // OpenCV could not find the card, so there is nothing of the person's own pixels to
-    // compose with: the AI picture is used as it is.
-    return {
-      blob: aiBlob,
-      notice:
-        finish === "crop"
-          ? ""
-          : "The AI picture was used as it is. Please check every name and number on the card.",
-    };
-  } catch (error) {
-    if (error instanceof DOMException && error.name === "AbortError") throw error;
-    if (signal?.aborted) throw new DOMException("Cancelled", "AbortError");
-    console.warn("AI auto crop was not used:", error);
-    if (own) {
-      return {
-        blob: own,
-        notice:
-          error instanceof NidAiError && error.reason === "subscription"
-            ? "AI needs an active subscription, so the normal Auto crop was used. Colour or black & white was not applied."
-            : "AI could not be used this time, so the normal Auto crop was used. Colour or black & white was not applied.",
-      };
-    }
-    const reason = error instanceof NidAiError ? error.reason : "failed";
-    throw new Error(
-      reason === "subscription"
-        ? "AI needs an active subscription, and the normal Auto crop could not find the card edges either. Turn Auto crop off and use manual Crop."
-        : reason === "limit"
-          ? "AI limit reached for now, and the normal Auto crop could not find the card edges either. Turn Auto crop off and use manual Crop."
-          : reason === "shape"
-            ? "The AI picture did not look like a card, and the normal Auto crop could not find the card edges either. Turn Auto crop off and use manual Crop."
-            : "AI could not finish this time, and the normal Auto crop could not find the card edges either. Turn Auto crop off and use manual Crop.",
-    );
-  }
+  if (!own) throw new Error(AUTO_CROP_ERROR);
+  return { blob: own, notice: "" };
 }
 // --- PERSPECTIVE WARP HELPER FUNCTIONS ---
 type CropPoint = {
@@ -2650,8 +2593,6 @@ export default function NidToPdf() {
   const [phoneTarget, setPhoneTarget] = useState<"front" | "back">("front");
   const [phoneLast, setPhoneLast] = useState<"front" | "back" | null>(null);
   const phoneTargetRef = useRef<"front" | "back">("front");
-  // What the AI does besides cropping: nothing / bring back colours / black & white.
-  const [aiFinish, setAiFinish] = useState<NidAiFinish>("crop");
   const [orientation, setOrientation] = useState<"portrait" | "landscape">(
     "portrait",
   );
@@ -2771,7 +2712,7 @@ export default function NidToPdf() {
       autoCropAbortRef.current = controller;
       const timeoutId = window.setTimeout(
         () => controller.abort(),
-        AI_AUTO_CROP_TIMEOUT_MS * sides.length,
+        AUTO_CROP_TIMEOUT_MS * sides.length,
       );
       let aiNotice = "";
       const failedSides: Array<"front" | "back"> = [];
@@ -2821,7 +2762,6 @@ export default function NidToPdf() {
               : workingCanvas;
             const smart = await autoCropSmart(
               cardCanvas,
-              aiFinish,
               controller.signal,
               Boolean(pair),
             );
@@ -2917,7 +2857,7 @@ export default function NidToPdf() {
         }
       }
     },
-    [frontImage, backImage, frontRotation, backRotation, aiFinish, isBn],
+    [frontImage, backImage, frontRotation, backRotation, isBn],
   );
   // Turning Auto crop on only switches the option on. Nothing starts by itself:
   // the person picks what the AI should do and presses the Start button.
@@ -3416,8 +3356,6 @@ export default function NidToPdf() {
         <NidSettingsPanel
           autoCrop={autoCrop}
           setAutoCrop={handleAutoCropToggle}
-          aiFinish={aiFinish}
-          setAiFinish={setAiFinish}
           onStartAutoCrop={handleStartAutoCrop}
           hasUploads={imageCount > 0}
           autoCropDone={
@@ -3530,12 +3468,6 @@ export default function NidToPdf() {
                     </NidT>
                     {<NidT> </NidT>}
                     <NidT>{"NID photo\u2026\n                  "}</NidT>
-                    {aiFinish !== "crop" && (
-                      <>
-                        {<NidT> </NidT>}
-                        <NidT>{"AI may take up to a minute per photo."}</NidT>
-                      </>
-                    )}
                   </span>
                   <button
                     type="button"

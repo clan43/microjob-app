@@ -9,7 +9,7 @@ export default function Loading() {
       <NavigationProgressHold />
       <DashboardNavbar />
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">
+      <main className="w-full flex-1 px-4 py-6 sm:px-6">
         <section
           aria-busy="true"
           aria-label="Loading tool"

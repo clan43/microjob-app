@@ -233,9 +233,6 @@ const FOCUS_RING =
 interface NidSettingsPanelProps {
   autoCrop: boolean;
   setAutoCrop: (val: boolean) => void;
-  /** What the AI does besides cropping. Optional: the selector is hidden when not given. */
-  aiFinish?: "crop" | "color" | "bw";
-  setAiFinish?: (val: "crop" | "color" | "bw") => void;
   /** Starts the auto crop (front first, then back). Nothing runs until this is pressed. */
   onStartAutoCrop?: () => void;
   /** True when at least one NID photo is uploaded. */
@@ -276,8 +273,6 @@ interface NidSettingsPanelProps {
 export default function NidSettingsPanel({
   autoCrop,
   setAutoCrop,
-  aiFinish = "crop",
-  setAiFinish,
   onStartAutoCrop,
   hasUploads = false,
   autoCropDone = false,
@@ -462,55 +457,6 @@ export default function NidSettingsPanel({
             <div className="w-6 h-6 rounded-full bg-[color:var(--t-card)] shadow-md" />
           </button>
         </div>
-
-        {autoCrop && setAiFinish && (
-          <div className="mt-2.5">
-            <span className="text-[13px] font-bold text-[color:var(--t-ink-2)]">
-              <NidSettingsT>{"Photo finish"}</NidSettingsT>
-            </span>
-            <div
-              role="radiogroup"
-              className="mt-1 grid grid-cols-2 gap-1.5"
-            >
-              {(
-                [
-                  { id: "crop", label: "Crop only (fast)" },
-                  { id: "color", label: "Restore colour (AI)" },
-                ] as const
-              ).map((option) => {
-                const active = aiFinish === option.id;
-                return (
-                  <button
-                    key={option.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={active}
-                    disabled={processingSide !== null}
-                    onClick={() => setAiFinish(option.id)}
-                    className={`rounded-lg border px-1.5 py-1.5 text-[13px] font-bold leading-tight transition-all duration-150 ${FOCUS_RING} ${
-                      active
-                        ? SEGMENT_ACTIVE
-                        : "bg-[color:var(--t-card)] border-[color:var(--t-line)] text-[color:var(--t-ink-2)] hover:border-[color:var(--t-line-2)]"
-                    } ${
-                      processingSide !== null
-                        ? "opacity-70 cursor-not-allowed"
-                        : "cursor-pointer active:scale-[0.98]"
-                    }`}
-                  >
-                    <NidSettingsT>{option.label}</NidSettingsT>
-                  </button>
-                );
-              })}
-            </div>
-            <p className="mt-1 text-[12px] leading-relaxed text-[color:var(--t-ink-3)]">
-              <NidSettingsT>
-                {aiFinish === "color"
-                  ? "AI is used, so each photo can take up to a minute. The AI never changes what is printed on the card."
-                  : "No AI is used \u2014 done in your browser, fast. For black & white, use Cleanup style below."}
-              </NidSettingsT>
-            </p>
-          </div>
-        )}
 
         {autoCrop && onStartAutoCrop && (
           <div className="mt-2.5">

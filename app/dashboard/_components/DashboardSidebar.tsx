@@ -3,6 +3,7 @@
 import SiteBrandLogo from "@/app/_components/SiteBrandLogo";
 import { useSiteSettings } from "@/app/_components/SiteSettingsProvider";
 import { useActiveBrand } from "@/app/_components/useActiveBrand";
+import { useUserBrand } from "@/app/_components/UserBrandProvider";
 import { useState, useEffect, useMemo, useId, type ComponentType } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -78,6 +79,18 @@ function IconChip({ icon: Icon, tone }: {
       <Icon size={15} strokeWidth={1.9}/>
     </span>);
 }
+/* Same IDs as NAV_LABEL_DEFAULTS (userBrandNav.ts) / the top navbar, so a name set in My Brand shows here too. */
+const NAV_ID_BY_HREF: Record<string, string> = {
+    "/my-files": "my-files",
+    "/ai-editor": "ai-editor",
+    "/manual-editor": "manual-editor",
+    "/bulk-photo-edit": "bulk-photo-edit",
+    "/ai-template": "ai-template",
+    "/ai-design": "ai-design",
+    "/questions-create/create": "question-papers",
+    "/print-media": "print-media",
+    "/seba-lagbe-tools": "sohoj-tools",
+};
 interface NavItem {
     label: string;
     href: string;
@@ -213,6 +226,12 @@ function NavLink({ item, active, onClick, }: {
 }) {
     const { settings } = useSiteSettings();
     const userBrand = useActiveBrand();
+    // Branding Unlock: the user's own menu name (same source as the top navbar). Text only.
+    const { active: navBrandActive, navLabels } = useUserBrand();
+    const navId = NAV_ID_BY_HREF[item.href];
+    const customNavName = navBrandActive && navId
+        ? navLabels.find((entry) => entry.navId === navId)?.customName ?? ""
+        : "";
     const label = item.label === "Seba Lagbe Tools" && userBrand.on && userBrand.name
         ? `${userBrand.name} Tools`
         : item.label === "Seba Lagbe Tools" && settings.branding.siteName !== "Seba Lagbe"
@@ -235,7 +254,7 @@ function NavLink({ item, active, onClick, }: {
     return (<Link href={item.href} onClick={onClick} aria-current={active ? "page" : undefined} className={linkClass}>
       {active && (<span aria-hidden className="absolute -left-3 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-[color:var(--t-accent)]"/>)}
       <IconChip icon={item.icon} tone={item.tone}/>
-      <span className="flex-1 truncate">{<DT>{label}</DT>}</span>
+      <span className="flex-1 truncate">{customNavName ? customNavName : <DT>{label}</DT>}</span>
       {item.badge && <NavBadge type={item.badge}/>}
     </Link>);
 }

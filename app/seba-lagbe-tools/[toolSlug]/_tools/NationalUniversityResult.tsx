@@ -711,7 +711,7 @@ export default function AddWatermarkTool() {
         }
       `}</style>
 
-      <div className="mx-auto w-full max-w-6xl space-y-5">
+      <div className="w-full space-y-5">
         {/* Header */}
         <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>

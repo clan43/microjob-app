@@ -1696,7 +1696,7 @@ export default function NidInformationCorrectionForm() {
     <div className="page-font min-h-screen w-full bg-gradient-to-b from-[color:var(--t-bg)] to-[color:var(--t-bg-2)] pb-[104px] font-sans text-[color:var(--t-ink)]">
       <style>{PAGE_CSS}</style>
 
-      <div className="mx-auto w-full max-w-[1320px] px-4 pb-10 pt-5 sm:px-5 xl:px-0">
+      <div className="w-full px-4 pb-10 pt-5 sm:px-6">
         {/* Breadcrumb */}
         <nav
           aria-label={nidTranslateText("Breadcrumb", locale)}
@@ -2118,7 +2118,7 @@ export default function NidInformationCorrectionForm() {
 
       {/* Fixed action bar */}
       <div className="fixed inset-x-0 bottom-0 z-50 border-t border-[color:var(--t-line)] bg-[color:var(--t-card)]/95 backdrop-blur-xl">
-        <div className="mx-auto flex min-h-[68px] max-w-[1320px] flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2 sm:px-5 xl:px-0">
+        <div className="flex min-h-[68px] w-full flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2 sm:px-6">
           <div
             className="hidden items-center gap-2 text-[13px] font-semibold text-[color:var(--t-ink-3)] md:flex"
             role="status"

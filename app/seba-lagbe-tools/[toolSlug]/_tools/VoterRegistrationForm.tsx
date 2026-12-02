@@ -3214,7 +3214,7 @@ export default function VoterRegistrationForm() {
         ))}
       </datalist>
 
-      <div className="mx-auto max-w-[1180px]">
+      <div className="w-full">
         <div className="mb-2 flex items-center gap-2 px-1 text-[12px] text-[color:var(--t-muted)]">
           <span>
             <VT>{"\u2302"}</VT>
@@ -3872,7 +3872,7 @@ export default function VoterRegistrationForm() {
       </div>
 
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 border-t border-[color:var(--t-card-3)] bg-[color:var(--t-bg-3)]/95 shadow-[0_-6px_24px_color-mix(in_srgb,var(--t-ink)_12%,transparent)] backdrop-blur print:hidden">
-        <div className="pointer-events-auto mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2.5">
+        <div className="pointer-events-auto flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2.5">
           <div className="flex items-center gap-2 text-[12px] font-medium text-[color:var(--t-ink)]">
             <span
               className={cx(

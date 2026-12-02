@@ -147,15 +147,40 @@ export async function GET(request: Request) {
       const regex = escapedRegex(q);
       filter.$or = [{ fullName: regex }, { email: regex }, { phoneNumber: regex }];
     }
-    const [total, users] = await Promise.all([
-      User.countDocuments(filter),
-      User.find(filter)
-        .select("fullName email phoneNumber profileImageUrl createdAt lastSeenAt")
-        .sort({ lastSeenAt: -1, createdAt: -1 })
-        .skip((page - 1) * PAGE_SIZE)
-        .limit(PAGE_SIZE)
-        .lean(),
+    // Order: users with a conversation first (newest message first, whoever sent it),
+    // then everyone else by last seen. Paging works across both groups.
+    const skip = (page - 1) * PAGE_SIZE;
+    const matchedIds = (await User.find(filter).select("_id").lean()).map((user: any) => user._id);
+    const total = matchedIds.length;
+    const chatted: any[] = matchedIds.length
+      ? await ChatConversation.find({ userId: { $in: matchedIds }, lastMessageAt: { $ne: null } })
+          .select("userId lastMessageAt")
+          .sort({ lastMessageAt: -1 })
+          .lean()
+      : [];
+    const chattedIds = chatted.map((conversation: any) => conversation.userId);
+    const chattedPageIds = chatted.slice(skip, skip + PAGE_SIZE).map((conversation: any) => conversation.userId);
+    const need = PAGE_SIZE - chattedPageIds.length;
+    const [chattedUsers, otherUsers] = await Promise.all([
+      chattedPageIds.length
+        ? User.find({ _id: { $in: chattedPageIds } })
+            .select("fullName email phoneNumber profileImageUrl createdAt lastSeenAt")
+            .lean()
+        : Promise.resolve([] as any[]),
+      need > 0
+        ? User.find({ ...filter, _id: { $nin: chattedIds } })
+            .select("fullName email phoneNumber profileImageUrl createdAt lastSeenAt")
+            .sort({ lastSeenAt: -1, createdAt: -1 })
+            .skip(Math.max(0, skip - chattedIds.length))
+            .limit(need)
+            .lean()
+        : Promise.resolve([] as any[]),
     ]);
+    const chattedById = new Map(chattedUsers.map((user: any) => [String(user._id), user]));
+    const users: any[] = [
+      ...chattedPageIds.map((id: any) => chattedById.get(String(id))).filter(Boolean),
+      ...otherUsers,
+    ];
     const userIds = users.map((user: any) => user._id);
     const conversations = userIds.length
       ? await ChatConversation.find({ userId: { $in: userIds } }).lean()

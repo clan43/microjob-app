@@ -1365,7 +1365,7 @@ export default function FuelCardForm() {
         }
       `}</style>
 
-      <div className="mx-auto max-w-[1320px]">
+      <div className="w-full">
         <div className="mb-2 flex items-center gap-2 px-1 text-[12px] text-[color:var(--t-muted)]">
           <span><T>{"\u2302"}</T></span>
           <span><T>{"/"}</T></span>
@@ -1510,7 +1510,7 @@ export default function FuelCardForm() {
       </div>
 
       <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-[color:var(--t-line)] bg-[color:var(--t-bg-3)]/95 px-4 py-2 backdrop-blur print:hidden">
-        <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-3">
+        <div className="flex w-full flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-[12px] text-[color:var(--t-muted)]">
             <span className={cx("h-1.5 w-1.5 rounded-full", hasData ? "bg-[#10B981]" : "bg-[#94A3B8]")}/>
             {hasData

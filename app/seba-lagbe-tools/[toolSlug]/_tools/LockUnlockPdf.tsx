@@ -543,7 +543,7 @@ export default function LockUnlockPdf() {
           .lock-unlock-pdf-related > div > a p { line-height: 1.3 !important; }
         }
       `}</style>
-      <div className="lock-unlock-pdf-content mx-auto w-full max-w-[1440px] space-y-5 text-[color:var(--t-ink)] font-sans lock-unlock-pdf-font">
+      <div className="lock-unlock-pdf-content w-full space-y-5 text-[color:var(--t-ink)] font-sans lock-unlock-pdf-font">
         {/* Breadcrumb Navigation */}
         <div className="lock-unlock-pdf-breadcrumb flex items-center gap-2 text-sm text-[color:var(--t-ink-3)]">
           <Link

@@ -144,7 +144,7 @@ export default async function DynamicToolPage({
   return (
     <div className="min-h-screen flex flex-col font-sans bg-gradient-to-b from-[color:var(--t-bg)] to-[color:var(--t-bg-2)] text-[color:var(--t-ink)]">
       <DashboardNavbar />
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+      <main className="flex-1 w-full px-4 py-6 sm:px-6">
         <PaidToolGate slug={toolSlug} locked={paidLocked}>
           <SelectedToolComponent />
         </PaidToolGate>

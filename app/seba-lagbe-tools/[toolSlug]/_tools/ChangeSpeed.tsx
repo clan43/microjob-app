@@ -267,7 +267,7 @@ export default function ChangeSpeed() {
         }
       `}</style>
 
-      <main className="mx-auto w-full max-w-[1320px] px-4 py-3.5 sm:px-6 lg:px-0 lg:py-4">
+      <main className="w-full px-4 py-3.5 sm:px-6 lg:py-4">
         <div className="flex items-center gap-2 text-[13px] text-[color:var(--t-ink-2)]">
           <Link href="/seba-lagbe-tools" aria-label={L("Seba Lagbe Tools home")} title={L("Seba Lagbe Tools home")} className="inline-flex items-center gap-1 hover:text-[color:var(--t-ink)] transition-colors">
             <Home size={13}/>
