@@ -70,10 +70,20 @@ import {
 /* -------------------------------------------------------------------------- */
 const NID_TRANSLATIONS: Record<string, string> = {
   "crop —": "ক্রপ —",
-  "drag all four blue corner handles onto the card edges. the selected area will be straightened to a cr80-sized rectangle.":
-    "নীল রঙের চারটি বিন্দু (১ থেকে ৪) কার্ডের চার কোণায় টেনে বসান। নির্বাচিত অংশটি CR80 আকারের একটি সোজা আয়তক্ষেত্রে রূপান্তরিত হবে।",
-  "tip: press and hold a dot to see a zoomed view. click a dot and use the arrow keys (shift = bigger steps) to fine-tune.":
-    "পরামর্শ: বিন্দু ধরে রাখলে বড় করে দেখা যাবে। বিন্দুতে ক্লিক করে কিবোর্ডের তীর চিহ্ন দিয়ে (Shift চাপলে বড় ধাপে) সূক্ষ্মভাবে সরাতে পারবেন।",
+  "click around the card edge, one dot after another (at least 4, as many as you like, e.g. a few dots along each rounded corner). press done or click dot 1 to finish. the four sharp corners are found automatically and the area is straightened to a cr80-sized rectangle.":
+    "কার্ডের কিনারা ঘুরে একটার পর একটা ক্লিক করুন (কমপক্ষে ৪টি, এর বেশি যত খুশি, যেমন গোল কোণায় কয়েকটা)। শেষ হলে \"শেষ করুন\" চাপুন বা ১ নম্বর বিন্দুতে ক্লিক করুন। চার কোণা অ্যাপ নিজেই বের করে CR80 আকারের সোজা আয়তক্ষেত্র বানিয়ে দেবে।",
+  "now click the next point along the card edge.": "এবার কার্ডের কিনারা বরাবর পরের বিন্দুতে ক্লিক করুন।",
+  "keep clicking around the card edge.": "কার্ডের কিনারা ধরে ক্লিক করে যান।",
+  "keep clicking around the card edge, or press done if you are finished.":
+    "কিনারা ধরে ক্লিক করে যান, শেষ হলে \"শেষ করুন\" চাপুন।",
+  "done": "শেষ করুন",
+  "tip: a zoom circle follows your pointer so you can hit each corner exactly. to move the photo, press and drag it. drag a placed dot to adjust it. backspace removes the last dot.":
+    "পরামর্শ: পয়েন্টারের সাথে একটি জুম গোল চলবে, তাই কোণা নিখুঁতভাবে ধরতে পারবেন। ছবি সরাতে মাউস চেপে টানুন (শুধু ক্লিক করলে বিন্দু বসবে)। বসানো বিন্দু টেনে ঠিক করা যায়। Backspace চাপলে শেষ বিন্দু মুছে যাবে।",
+  "click the first corner of the card.": "কার্ডের যেকোনো একটি কোণায় ক্লিক করে ১ নম্বর বিন্দু বসান।",
+  "now click the next corner (2 of 4).": "এবার পরের কোণায় ক্লিক করুন (২ / ৪)।",
+  "now click the third corner (3 of 4).": "এবার তৃতীয় কোণায় ক্লিক করুন (৩ / ৪)।",
+  "last corner: click the fourth corner (4 of 4).": "শেষ কোণা: চতুর্থ কোণায় ক্লিক করুন (৪ / ৪)।",
+  "undo last dot": "শেষ বিন্দু মুছুন",
   "crop area looks good": "ক্রপের এলাকা ঠিক আছে",
   "crop area is too small. move the corner handles farther apart.":
     "ক্রপের এলাকা খুব ছোট। বিন্দুগুলো আরও দূরে সরান।",
@@ -1619,6 +1629,107 @@ function warpPerspective(
     }
   });
 }
+const CROP_MAX_POINTS = 40;
+/** Convex hull (Andrew's monotone chain); collinear points are dropped. */
+function convexHull(input: CropPoint[]): CropPoint[] {
+  const pts = [...input].sort((a, b) => a.x - b.x || a.y - b.y);
+  if (pts.length < 3) return pts;
+  const cross = (o: CropPoint, a: CropPoint, b: CropPoint) =>
+    (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+  const lower: CropPoint[] = [];
+  for (const p of pts) {
+    while (
+      lower.length >= 2 &&
+      cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0
+    ) {
+      lower.pop();
+    }
+    lower.push(p);
+  }
+  const upper: CropPoint[] = [];
+  for (let i = pts.length - 1; i >= 0; i--) {
+    const p = pts[i];
+    while (
+      upper.length >= 2 &&
+      cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0
+    ) {
+      upper.pop();
+    }
+    upper.push(p);
+  }
+  lower.pop();
+  upper.pop();
+  return [...lower, ...upper];
+}
+/**
+ * Turns any traced outline (4 or more dots, e.g. dots along a rounded card
+ * corner) into the four sharp card corners: the outline's convex hull is
+ * reduced to 4 sides by repeatedly dropping the shortest-cost side and
+ * extending its neighbours until they meet. Exactly 4 dots are used as they are.
+ */
+function fitQuadFromPolygon(points: CropPoint[]): CropPoint[] {
+  if (points.length <= 4) return points;
+  let hull = convexHull(points);
+  if (hull.length < 4) return points.slice(0, 4);
+  while (hull.length > 4) {
+    const n = hull.length;
+    let best = -1;
+    let bestCost = Infinity;
+    let bestPoint: CropPoint | null = null;
+    for (let i = 0; i < n; i++) {
+      const a = hull[(i - 1 + n) % n];
+      const b = hull[i];
+      const c = hull[(i + 1) % n];
+      const d = hull[(i + 2) % n];
+      const abx = b.x - a.x;
+      const aby = b.y - a.y;
+      const cdx = d.x - c.x;
+      const cdy = d.y - c.y;
+      const den = abx * cdy - aby * cdx;
+      if (Math.abs(den) < 1e-9) continue;
+      const acx = c.x - a.x;
+      const acy = c.y - a.y;
+      const t = (acx * cdy - acy * cdx) / den;
+      const u = (acx * aby - acy * abx) / den;
+      // The meeting point must lie beyond b and before c (outside the hull).
+      if (!(t > 1 && u < 0)) continue;
+      const p = { x: a.x + abx * t, y: a.y + aby * t };
+      const cost =
+        Math.abs((c.x - b.x) * (p.y - b.y) - (c.y - b.y) * (p.x - b.x)) / 2;
+      if (cost < bestCost) {
+        bestCost = cost;
+        best = i;
+        bestPoint = p;
+      }
+    }
+    if (best === -1 || !bestPoint) {
+      // Sides do not meet outside: drop the vertex with the smallest triangle.
+      let drop = 0;
+      let smallest = Infinity;
+      for (let i = 0; i < n; i++) {
+        const a = hull[(i - 1 + n) % n];
+        const b = hull[i];
+        const c = hull[(i + 1) % n];
+        const area =
+          Math.abs((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)) / 2;
+        if (area < smallest) {
+          smallest = area;
+          drop = i;
+        }
+      }
+      hull = hull.filter((_, k) => k !== drop);
+      continue;
+    }
+    const next: CropPoint[] = [];
+    for (let k = 0; k < n; k++) {
+      if (k === best) next.push(bestPoint);
+      else if (k === (best + 1) % n) continue;
+      else next.push(hull[k]);
+    }
+    hull = next;
+  }
+  return hull;
+}
 // --- FULLSCREEN INTERACTIVE CROP MODAL COMPONENT ---
 interface CropModalProps {
   file: File;
@@ -1633,12 +1744,19 @@ function CropModal({ file, sideTitle, onClose, onApply }: CropModalProps) {
   const activePointerIdRef = useRef<number | null>(null);
   const [isImageLoading, setIsImageLoading] = useState(true);
   const [imageError, setImageError] = useState<string | null>(null);
-  const [points, setPoints] = useState<CropPoint[]>([
-    { x: 0.05, y: 0.05 },
-    { x: 0.95, y: 0.05 },
-    { x: 0.95, y: 0.95 },
-    { x: 0.05, y: 0.95 },
-  ]);
+  // The corners are placed one by one with a click (like the polygon tool in
+  // Photoshop): 0 to 4 points. Once all four are placed they can still be
+  // dragged or nudged with the arrow keys.
+  const [points, setPoints] = useState<CropPoint[]>([]);
+  // Where the pointer is right now while the next corner is being placed
+  // (drives the zoom loupe, the crosshair and the rubber-band line).
+  const [aimPoint, setAimPoint] = useState<CropPoint | null>(null);
+  const aimPointerIdRef = useRef<number | null>(null);
+  // "closed" = the person finished the outline (Done button, Enter, or a click
+  // on dot 1). Until then more dots can be added, up to CROP_MAX_POINTS.
+  const [closed, setClosed] = useState(false);
+  const isPlacing = !closed && points.length < CROP_MAX_POINTS;
+  const canFinish = !closed && points.length >= 4;
   const [activeIdx, setActiveIdx] = useState<number | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [dispSize, setDispSize] = useState({ width: 0, height: 0 });
@@ -1693,22 +1811,30 @@ function CropModal({ file, sideTitle, onClose, onApply }: CropModalProps) {
   }, []);
   // Live feedback: tells the user at once if the four dots form a bad shape,
   // instead of waiting until they press "Apply crop".
+  // The four sharp corners that will really be cropped (display pixels); with
+  // more than 4 dots they are worked out from the traced outline.
+  const fittedQuad = useMemo(
+    () =>
+      points.length >= 4
+        ? fitQuadFromPolygon(
+            points.map((p) => ({
+              x: p.x * dispSize.width,
+              y: p.y * dispSize.height,
+            })),
+          )
+        : [],
+    [points, dispSize.width, dispSize.height],
+  );
   const liveCropIssue = useMemo<string | null>(() => {
     if (dispSize.width <= 0 || dispSize.height <= 0) return null;
+    if (!closed || fittedQuad.length < 4) return null;
     try {
-      validateCropPoints(
-        points.map((point) => ({
-          x: point.x * dispSize.width,
-          y: point.y * dispSize.height,
-        })),
-        dispSize.width,
-        dispSize.height,
-      );
+      validateCropPoints(fittedQuad, dispSize.width, dispSize.height);
       return null;
     } catch (error) {
       return error instanceof Error ? error.message : "Invalid crop area.";
     }
-  }, [points, dispSize.width, dispSize.height]);
+  }, [closed, fittedQuad, dispSize.width, dispSize.height]);
   useEffect(() => {
     setIsImageLoading(true);
     setImageError(null);
@@ -1716,12 +1842,10 @@ function CropModal({ file, sideTitle, onClose, onApply }: CropModalProps) {
     setActiveIdx(null);
     setZoom(1);
     activePointerIdRef.current = null;
-    setPoints([
-      { x: 0.05, y: 0.05 },
-      { x: 0.95, y: 0.05 },
-      { x: 0.95, y: 0.95 },
-      { x: 0.05, y: 0.95 },
-    ]);
+    aimPointerIdRef.current = null;
+    setAimPoint(null);
+    setPoints([]);
+    setClosed(false);
   }, [file]);
   const updateDisplaySize = useCallback(() => {
     const image = imgRef.current;
@@ -1857,6 +1981,11 @@ function CropModal({ file, sideTitle, onClose, onApply }: CropModalProps) {
     if (isProcessing || isImageLoading || imageError) return;
     e.preventDefault();
     e.stopPropagation();
+    // Clicking dot 1 again closes the outline (like the polygon tool in Photoshop).
+    if (idx === 0 && canFinish) {
+      handleFinishShape();
+      return;
+    }
     activePointerIdRef.current = e.pointerId;
     const grabbed = getPointFromClientPosition(e.clientX, e.clientY);
     dragOffsetRef.current = {
@@ -1881,16 +2010,87 @@ function CropModal({ file, sideTitle, onClose, onApply }: CropModalProps) {
       }
     }
   };
-  const handlePointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (
-      activeIdx === null ||
-      activePointerIdRef.current !== e.pointerId ||
-      isProcessing
-    ) {
+  // Placing the next corner. Mouse: move shows the loupe, a click drops the
+  // dot. Touch: press and slide to aim (the loupe shows above the finger),
+  // lift to drop the dot.
+  // Mouse: a plain click places the dot, but pressing and DRAGGING moves the
+  // photo (pan), so any corner can be reached when zoomed in.
+  const panRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    scrollLeft: number;
+    scrollTop: number;
+    moved: boolean;
+  } | null>(null);
+  const [isPanning, setIsPanning] = useState(false);
+  const handleStagePointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (isProcessing || isImageLoading || imageError) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (dispSize.width <= 0) return;
+    const stage = stageRef.current;
+    if (!stage) return;
+    e.preventDefault();
+    if (isPlacing) {
+      aimPointerIdRef.current = e.pointerId;
+      setAimPoint(getPointFromClientPosition(e.clientX, e.clientY));
+      setCropError(null);
+    }
+    if (e.pointerType === "mouse") {
+      panRef.current = {
+        pointerId: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        scrollLeft: stage.scrollLeft,
+        scrollTop: stage.scrollTop,
+        moved: false,
+      };
+    } else if (!isPlacing) {
       return;
     }
-    e.preventDefault();
-    updatePoint(activeIdx, e.clientX, e.clientY);
+    try {
+      stage.setPointerCapture(e.pointerId);
+    } catch {
+      // Pointer capture is optional.
+    }
+  };
+  const handlePointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (isProcessing) return;
+    if (activeIdx !== null) {
+      if (activePointerIdRef.current !== e.pointerId) return;
+      e.preventDefault();
+      updatePoint(activeIdx, e.clientX, e.clientY);
+      return;
+    }
+    const pan = panRef.current;
+    if (pan && pan.pointerId === e.pointerId) {
+      const dx = e.clientX - pan.startX;
+      const dy = e.clientY - pan.startY;
+      if (!pan.moved && Math.hypot(dx, dy) > 6) {
+        pan.moved = true;
+        setIsPanning(true);
+        setAimPoint(null);
+      }
+      if (pan.moved) {
+        const stage = stageRef.current;
+        if (stage) {
+          stage.scrollLeft = pan.scrollLeft - dx;
+          stage.scrollTop = pan.scrollTop - dy;
+        }
+        return;
+      }
+    }
+    if (!isPlacing || isImageLoading || imageError) return;
+    const aiming = aimPointerIdRef.current === e.pointerId;
+    if (e.pointerType === "mouse" || aiming) {
+      setAimPoint(getPointFromClientPosition(e.clientX, e.clientY));
+    }
+  };
+  const placeNextPoint = (clientX: number, clientY: number) => {
+    const next = getPointFromClientPosition(clientX, clientY);
+    setPoints((prev) =>
+      prev.length >= CROP_MAX_POINTS ? prev : [...prev, next],
+    );
   };
   const releasePointer = useCallback(() => {
     const stage = stageRef.current;
@@ -1909,6 +2109,37 @@ function CropModal({ file, sideTitle, onClose, onApply }: CropModalProps) {
     setActiveIdx(null);
   }, []);
   const handlePointerUp = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const pan = panRef.current;
+    if (pan && pan.pointerId === e.pointerId) {
+      panRef.current = null;
+      setIsPanning(false);
+      try {
+        stageRef.current?.releasePointerCapture(e.pointerId);
+      } catch {
+        // Ignore.
+      }
+      if (aimPointerIdRef.current === e.pointerId) {
+        aimPointerIdRef.current = null;
+        if (pan.moved) {
+          // It was a drag (moving the photo), not a click: no dot.
+          setAimPoint(getPointFromClientPosition(e.clientX, e.clientY));
+        } else if (isPlacing && !isProcessing) {
+          placeNextPoint(e.clientX, e.clientY);
+        }
+      }
+      return;
+    }
+    if (aimPointerIdRef.current === e.pointerId) {
+      aimPointerIdRef.current = null;
+      try {
+        stageRef.current?.releasePointerCapture(e.pointerId);
+      } catch {
+        // Ignore.
+      }
+      if (isPlacing && !isProcessing) placeNextPoint(e.clientX, e.clientY);
+      if (e.pointerType !== "mouse") setAimPoint(null);
+      return;
+    }
     if (
       activePointerIdRef.current !== null &&
       e.pointerId !== activePointerIdRef.current
@@ -1918,18 +2149,49 @@ function CropModal({ file, sideTitle, onClose, onApply }: CropModalProps) {
     releasePointer();
   };
   const handlePointerCancel = () => {
+    panRef.current = null;
+    setIsPanning(false);
+    aimPointerIdRef.current = null;
+    setAimPoint(null);
     releasePointer();
   };
   const handleResetPoints = () => {
     if (isProcessing) return;
-    setPoints([
-      { x: 0.05, y: 0.05 },
-      { x: 0.95, y: 0.05 },
-      { x: 0.95, y: 0.95 },
-      { x: 0.05, y: 0.95 },
-    ]);
+    setPoints([]);
+    setClosed(false);
+    setAimPoint(null);
     setCropError(null);
   };
+  const handleUndoPoint = useCallback(() => {
+    if (isProcessing) return;
+    setPoints((prev) => prev.slice(0, -1));
+    setClosed(false);
+    setCropError(null);
+  }, [isProcessing]);
+  const handleFinishShape = useCallback(() => {
+    if (isProcessing) return;
+    setClosed(true);
+    setAimPoint(null);
+    setCropError(null);
+  }, [isProcessing]);
+  // Backspace / Ctrl+Z removes the last dot; Enter finishes the outline.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Enter" && canFinish) {
+        event.preventDefault();
+        handleFinishShape();
+        return;
+      }
+      const isUndo =
+        event.key === "Backspace" ||
+        ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z");
+      if (!isUndo) return;
+      event.preventDefault();
+      handleUndoPoint();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [handleUndoPoint, handleFinishShape, canFinish]);
   const handleHandleKeyDown = (
     idx: number,
     e: ReactKeyboardEvent<SVGCircleElement>,
@@ -1957,15 +2219,30 @@ function CropModal({ file, sideTitle, onClose, onApply }: CropModalProps) {
   };
   const handleApplyCrop = async () => {
     const image = imgRef.current;
-    if (!image || !image.naturalWidth || !image.naturalHeight || isProcessing) {
+    if (
+      !image ||
+      !image.naturalWidth ||
+      !image.naturalHeight ||
+      isProcessing ||
+      points.length < 4
+    ) {
       return;
     }
     setIsProcessing(true);
     setCropError(null);
-    const actualCorners = points.map((point) => ({
-      x: point.x * image.naturalWidth,
-      y: point.y * image.naturalHeight,
-    }));
+    setClosed(true);
+    // The dots may be placed in any order or direction (and be more than 4,
+    // e.g. along a rounded corner). Work out the four sharp corners, then put
+    // them in top-left, top-right, bottom-right, bottom-left order so the card
+    // never comes out mirrored or turned.
+    const actualCorners = orderCardCorners(
+      fitQuadFromPolygon(
+        points.map((point) => ({
+          x: point.x * image.naturalWidth,
+          y: point.y * image.naturalHeight,
+        })),
+      ),
+    );
     try {
       const blob = await warpPerspective(
         image,
@@ -2028,14 +2305,14 @@ function CropModal({ file, sideTitle, onClose, onApply }: CropModalProps) {
         <p className="text-[14px] font-semibold text-[color:var(--t-ink)]">
           <NidT>
             {
-              "Drag all four blue corner handles onto the card edges. The selected\n        area will be straightened to a CR80-sized rectangle.\n      "
+              "Click around the card edge, one dot after another (at least 4, as many as you like, e.g. a few dots along each rounded corner). Press Done or click dot 1 to finish. The four sharp corners are found automatically and the area is straightened to a CR80-sized rectangle."
             }
           </NidT>
         </p>
         <p className="mt-0.5 text-[12.5px]">
           <NidT>
             {
-              "Tip: press and hold a dot to see a zoomed view. Click a dot and use the arrow keys (Shift = bigger steps) to fine-tune."
+              "Tip: a zoom circle follows your pointer so you can hit each corner exactly. To move the photo, press and drag it. Drag a placed dot to adjust it. Backspace removes the last dot."
             }
           </NidT>{" "}
           <span className="[@media(pointer:coarse)]:hidden">
@@ -2048,10 +2325,12 @@ function CropModal({ file, sideTitle, onClose, onApply }: CropModalProps) {
         </p>
       </div>
 
-      {activeIdx !== null && dispSize.width > 0 && imageUrl && (() => {
-        const LOUPE = 150;
-        const ZOOM = 3;
-        const p = points[activeIdx];
+      {(activeIdx !== null || (isPlacing && aimPoint)) &&
+        dispSize.width > 0 &&
+        imageUrl && (() => {
+        const LOUPE = 170;
+        const ZOOM = 4;
+        const p = (activeIdx !== null ? points[activeIdx] : aimPoint) as CropPoint;
         const onRight = p.x < 0.5;
         return (
           <div
@@ -2074,13 +2353,17 @@ function CropModal({ file, sideTitle, onClose, onApply }: CropModalProps) {
 
       <div
         ref={stageRef}
+        onPointerDown={handleStagePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerCancel}
-        onPointerLeave={() => {
+        onPointerLeave={(e) => {
           // Pointer capture keeps an active drag alive even after leaving the stage.
+          if (aimPointerIdRef.current === null && e.pointerType === "mouse") {
+            setAimPoint(null);
+          }
         }}
-        className="flex-1 min-h-0 w-full flex p-3 sm:p-4 relative overflow-auto scroll touch-none"
+        className={`flex-1 min-h-0 w-full flex p-3 sm:p-4 relative overflow-auto scroll touch-none ${isPanning ? "cursor-grabbing" : isPlacing ? "cursor-crosshair" : "cursor-grab"}`}
       >
         <div className="relative m-auto shrink-0 shadow-lg rounded-sm bg-white touch-none">
           {imageUrl && (
@@ -2107,27 +2390,114 @@ function CropModal({ file, sideTitle, onClose, onApply }: CropModalProps) {
               viewBox={`0 0 ${dispSize.width} ${dispSize.height}`}
               preserveAspectRatio="none"
             >
-              {/* Darken everything outside the selection so it stands out. */}
-              <path
-                d={`M0,0H${dispSize.width}V${dispSize.height}H0Z M${pPx
-                  .map((point) => `${point.x},${point.y}`)
-                  .join(" L")}Z`}
-                fill="rgba(15, 23, 42, 0.38)"
-                fillRule="evenodd"
-                pointerEvents="none"
-              />
-              <polygon
-                points={pPx.map((point) => `${point.x},${point.y}`).join(" ")}
-                fill={
-                  liveCropIssue
-                    ? "color-mix(in srgb, var(--t-accent) 10%, transparent)"
-                    : "rgba(59, 130, 246, 0.04)"
-                }
-                stroke={liveCropIssue ? "#DC2626" : "#0088ff"}
-                strokeWidth="2"
-                vectorEffect="non-scaling-stroke"
-                pointerEvents="none"
-              />
+              {closed && pPx.length >= 4 ? (
+                <>
+                  {/* Darken everything outside the selection so it stands out. */}
+                  <path
+                    d={`M0,0H${dispSize.width}V${dispSize.height}H0Z M${pPx
+                      .map((point) => `${point.x},${point.y}`)
+                      .join(" L")}Z`}
+                    fill="rgba(15, 23, 42, 0.38)"
+                    fillRule="evenodd"
+                    pointerEvents="none"
+                  />
+                  <polygon
+                    points={pPx.map((point) => `${point.x},${point.y}`).join(" ")}
+                    fill={
+                      liveCropIssue
+                        ? "color-mix(in srgb, var(--t-accent) 10%, transparent)"
+                        : "rgba(59, 130, 246, 0.04)"
+                    }
+                    stroke={liveCropIssue ? "#DC2626" : "#0088ff"}
+                    strokeWidth="2"
+                    vectorEffect="non-scaling-stroke"
+                    pointerEvents="none"
+                  />
+                  {/* With more than 4 dots, show the 4 sharp corners that are really cropped. */}
+                  {pPx.length > 4 && fittedQuad.length === 4 && (
+                    <polygon
+                      points={fittedQuad.map((p) => `${p.x},${p.y}`).join(" ")}
+                      fill="none"
+                      stroke="#10B981"
+                      strokeWidth="1.5"
+                      strokeDasharray="6 4"
+                      vectorEffect="non-scaling-stroke"
+                      pointerEvents="none"
+                    />
+                  )}
+                </>
+              ) : (
+                <>
+                  {/* Corners so far, joined in click order, plus a rubber-band
+                      line to the pointer (and back to dot 1 for the last one). */}
+                  {pPx.length > 0 && (
+                    <polyline
+                      points={[
+                        ...pPx,
+                        ...(aimPoint
+                          ? [
+                              {
+                                x: aimPoint.x * dispSize.width,
+                                y: aimPoint.y * dispSize.height,
+                              },
+                            ]
+                          : []),
+                      ]
+                        .map((point) => `${point.x},${point.y}`)
+                        .join(" ")}
+                      fill="none"
+                      stroke="#0088ff"
+                      strokeWidth="2"
+                      strokeDasharray={aimPoint ? "6 4" : undefined}
+                      vectorEffect="non-scaling-stroke"
+                      pointerEvents="none"
+                    />
+                  )}
+                  {fittedQuad.length === 4 && (
+                    <polygon
+                      points={fittedQuad.map((p) => `${p.x},${p.y}`).join(" ")}
+                      fill="rgba(16, 185, 129, 0.08)"
+                      stroke="#10B981"
+                      strokeWidth="1.5"
+                      strokeDasharray="6 4"
+                      vectorEffect="non-scaling-stroke"
+                      pointerEvents="none"
+                    />
+                  )}
+                  {pPx.length >= 2 && aimPoint && (
+                    <line
+                      x1={aimPoint.x * dispSize.width}
+                      y1={aimPoint.y * dispSize.height}
+                      x2={pPx[0].x}
+                      y2={pPx[0].y}
+                      stroke="#0088ff"
+                      strokeWidth="1.5"
+                      strokeDasharray="3 5"
+                      vectorEffect="non-scaling-stroke"
+                      pointerEvents="none"
+                    />
+                  )}
+                  {aimPoint && (
+                    <g pointerEvents="none">
+                      <circle
+                        cx={aimPoint.x * dispSize.width}
+                        cy={aimPoint.y * dispSize.height}
+                        r="9"
+                        fill="rgba(37, 99, 235, 0.12)"
+                        stroke="#2563EB"
+                        strokeWidth="1.5"
+                        vectorEffect="non-scaling-stroke"
+                      />
+                      <circle
+                        cx={aimPoint.x * dispSize.width}
+                        cy={aimPoint.y * dispSize.height}
+                        r="1.5"
+                        fill="#2563EB"
+                      />
+                    </g>
+                  )}
+                </>
+              )}
 
               {pPx.map((point, idx) => {
                 const isActive = activeIdx === idx;
@@ -2137,7 +2507,9 @@ function CropModal({ file, sideTitle, onClose, onApply }: CropModalProps) {
                     <circle
                       cx={point.x}
                       cy={point.y}
-                      r="26"
+                      r={
+                        isPlacing ? (idx === 0 && canFinish ? 14 : 8) : 26
+                      }
                       fill="transparent"
                       stroke="transparent"
                       className="cursor-grab active:cursor-grabbing pointer-events-auto outline-none"
@@ -2168,7 +2540,7 @@ function CropModal({ file, sideTitle, onClose, onApply }: CropModalProps) {
                     <circle
                       cx={point.x}
                       cy={point.y}
-                      r="11"
+                      r={pPx.length > 6 ? 8 : 11}
                       fill={isActive ? "#1D4ED8" : "#2563EB"}
                       stroke="#ffffff"
                       strokeWidth="2.5"
@@ -2180,7 +2552,7 @@ function CropModal({ file, sideTitle, onClose, onApply }: CropModalProps) {
                       y={point.y}
                       textAnchor="middle"
                       dominantBaseline="central"
-                      fontSize="12"
+                      fontSize={pPx.length > 6 ? 9 : 12}
                       fontWeight="700"
                       fill="#ffffff"
                       pointerEvents="none"
@@ -2221,7 +2593,7 @@ function CropModal({ file, sideTitle, onClose, onApply }: CropModalProps) {
             <NidT>{cropError}</NidT>
           </div>
         )}
-        {!cropError && !isImageLoading && !imageError && liveCropIssue && (
+        {!cropError && !isImageLoading && !imageError && closed && liveCropIssue && (
           <div
             role="status"
             className="mb-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[13px] font-semibold text-amber-900"
@@ -2229,7 +2601,27 @@ function CropModal({ file, sideTitle, onClose, onApply }: CropModalProps) {
             <NidT>{liveCropIssue}</NidT>
           </div>
         )}
-        {!cropError && !isImageLoading && !imageError && !liveCropIssue && dispSize.width > 0 && (
+        {!cropError && !isImageLoading && !imageError && isPlacing && dispSize.width > 0 && (
+          <div
+            role="status"
+            className="mb-2 flex items-center gap-1.5 text-[13px] font-semibold text-[color:var(--t-ink)]"
+          >
+            <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#2563EB] text-[11px] font-bold text-white">
+              {points.length + 1}
+            </span>
+            <NidT>
+              {
+                [
+                  "Click the first corner of the card.",
+                  "Now click the next point along the card edge.",
+                  "Keep clicking around the card edge.",
+                  "Keep clicking around the card edge, or press Done if you are finished.",
+                ][Math.min(points.length, 3)]
+              }
+            </NidT>
+          </div>
+        )}
+        {!cropError && !isImageLoading && !imageError && closed && !liveCropIssue && dispSize.width > 0 && (
           <div
             role="status"
             className="mb-2 flex items-center gap-1.5 text-[13px] font-semibold text-emerald-700"
@@ -2240,14 +2632,34 @@ function CropModal({ file, sideTitle, onClose, onApply }: CropModalProps) {
         )}
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <button
-            type="button"
-            onClick={handleResetPoints}
-            disabled={isProcessing || isImageLoading || !!imageError}
-            className="px-4 py-2 border border-[color:var(--t-line)] text-[color:var(--t-ink)] text-[15px] font-bold rounded-xl hover:bg-[color:var(--t-hover)] transition-all cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40 disabled:opacity-70 disabled:cursor-not-allowed"
-          >
-            <NidT>{"Reset corners\n          "}</NidT>
-          </button>
+          <div className="flex items-center gap-2">
+            {canFinish && (
+              <button
+                type="button"
+                onClick={handleFinishShape}
+                disabled={isProcessing}
+                className="px-4 py-2 bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[15px] font-bold rounded-xl transition-all shadow-sm cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40 disabled:opacity-60"
+              >
+                <NidT>{"Done"}</NidT>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handleUndoPoint}
+              disabled={isProcessing || isImageLoading || !!imageError || points.length === 0}
+              className="px-4 py-2 border border-[color:var(--t-line)] text-[color:var(--t-ink)] text-[15px] font-bold rounded-xl hover:bg-[color:var(--t-hover)] transition-all cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <NidT>{"Undo last dot"}</NidT>
+            </button>
+            <button
+              type="button"
+              onClick={handleResetPoints}
+              disabled={isProcessing || isImageLoading || !!imageError || points.length === 0}
+              className="px-4 py-2 border border-[color:var(--t-line)] text-[color:var(--t-ink)] text-[15px] font-bold rounded-xl hover:bg-[color:var(--t-hover)] transition-all cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <NidT>{"Reset corners\n          "}</NidT>
+            </button>
+          </div>
 
           <div className="flex items-center justify-center gap-1 text-[color:var(--t-ink)] [@media(pointer:coarse)]:hidden">
             <button
@@ -2301,7 +2713,8 @@ function CropModal({ file, sideTitle, onClose, onApply }: CropModalProps) {
                 isProcessing ||
                 isImageLoading ||
                 !!imageError ||
-                dispSize.width === 0
+                dispSize.width === 0 ||
+                points.length < 4
               }
               className="px-5 py-2 bg-[color:var(--t-accent)] hover:bg-[color:var(--t-accent-dark)] text-white text-[15px] font-bold rounded-xl transition-all shadow-sm flex items-center gap-2 cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40 disabled:opacity-70 disabled:cursor-not-allowed"
             >
