@@ -209,10 +209,10 @@ function GateOverlay({ active, image, background, splitImages = null }: {
     const doorStyle = (side: "l" | "r"): React.CSSProperties => ({
         transform: doorTransform(side),
         animation: doorAnimation(side),
-        background: `linear-gradient(${side === "l" ? "90deg" : "270deg"}, rgba(255,255,255,0.45), transparent 5%, transparent 92%, rgba(59,47,30,0.18)), repeating-linear-gradient(0deg, rgba(255,255,255,0.18) 0 1px, rgba(59,47,30,0.03) 1px 3px), linear-gradient(180deg, #F8F1DF 0%, #EADFC4 52%, #DACBA4 100%)`,
+        background: `linear-gradient(${side === "l" ? "90deg" : "270deg"}, rgba(255,255,255,0.45), transparent 5%, transparent 92%, color-mix(in srgb, var(--t-ink) 18%, transparent)), repeating-linear-gradient(0deg, rgba(255,255,255,0.18) 0 1px, color-mix(in srgb, var(--t-ink) 3%, transparent) 1px 3px), linear-gradient(180deg, var(--k-F8F1DF) 0%, var(--k-EADFC4) 52%, var(--k-DACBA4) 100%)`,
         boxShadow: side === "l"
-            ? "inset -1px 0 0 rgba(255,255,255,0.7), 10px 0 28px rgba(59,47,30,0.28)"
-            : "inset 1px 0 0 rgba(255,255,255,0.7), -10px 0 28px rgba(59,47,30,0.28)",
+            ? "inset -1px 0 0 rgba(255,255,255,0.7), 10px 0 28px color-mix(in srgb, var(--t-ink) 28%, transparent)"
+            : "inset 1px 0 0 rgba(255,255,255,0.7), -10px 0 28px color-mix(in srgb, var(--t-ink) 28%, transparent)",
     });
     const showHud = phase === "closing" || phase === "waiting" || phase === "revealing";
     const hudAnimation = phase === "closing"
@@ -221,8 +221,8 @@ function GateOverlay({ active, image, background, splitImages = null }: {
             ? "pp-gate-fade-out 350ms ease-out forwards"
             : undefined;
     const bolt = (pos: React.CSSProperties) => (<span className="absolute h-[7px] w-[7px] rounded-full" style={{
-            background: "radial-gradient(circle at 35% 30%, #FFFFFF 0%, #CDBB92 55%, #8A7650 100%)",
-            boxShadow: "0 1px 1px rgba(59,47,30,0.35), inset 0 0 0 0.5px rgba(255,255,255,0.5)",
+            background: "radial-gradient(circle at 35% 30%, #FFFFFF 0%, var(--k-CDBB92) 55%, var(--k-8A7650) 100%)",
+            boxShadow: "0 1px 1px color-mix(in srgb, var(--t-ink) 35%, transparent), inset 0 0 0 0.5px rgba(255,255,255,0.5)",
             ...pos,
         }}/>);
     const doorDetails = (side: "l" | "r") => {
@@ -230,12 +230,12 @@ function GateOverlay({ active, image, background, splitImages = null }: {
         return (<>
         {/* recessed panel */}
         <div className="absolute inset-[7%] rounded-[3px]" style={{
-                border: "1px solid rgba(122,106,80,0.22)",
-                boxShadow: "inset 0 2px 8px rgba(59,47,30,0.16), 0 1px 0 rgba(255,255,255,0.7)",
-                background: "linear-gradient(180deg, rgba(255,255,255,0.35), rgba(122,106,80,0.08))",
+                border: "1px solid color-mix(in srgb, var(--t-muted) 22%, transparent)",
+                boxShadow: "inset 0 2px 8px color-mix(in srgb, var(--t-ink) 16%, transparent), 0 1px 0 rgba(255,255,255,0.7)",
+                background: "linear-gradient(180deg, rgba(255,255,255,0.35), color-mix(in srgb, var(--t-muted) 8%, transparent))",
             }}/>
         {/* horizontal groove */}
-        <div className="absolute inset-x-[7%] top-1/2 h-px bg-[#8A7650]/35" style={{ boxShadow: "0 1px 0 rgba(255,255,255,0.7)" }}/>
+        <div className="absolute inset-x-[7%] top-1/2 h-px bg-[color:var(--k-8A7650)]/35" style={{ boxShadow: "0 1px 0 rgba(255,255,255,0.7)" }}/>
         {/* bolts */}
         {bolt({ top: "3%", [side === "l" ? "left" : "right"]: "10%" })}
         {bolt({ top: "3%", [inner]: "10%" })}
@@ -244,8 +244,8 @@ function GateOverlay({ active, image, background, splitImages = null }: {
         {/* LED strip on the meeting edge */}
         <div className="pp-gate-loop absolute inset-y-[6%] w-[2px] rounded-full" style={{
                 [inner]: 0,
-                background: "linear-gradient(180deg, transparent, #F87171 15%, #DC2626 85%, transparent)",
-                boxShadow: "0 0 8px 1px rgba(220,38,38,0.45)",
+                background: "linear-gradient(180deg, transparent, var(--t-accent-light) 15%, var(--t-accent) 85%, transparent)",
+                boxShadow: "0 0 8px 1px color-mix(in srgb, var(--t-accent) 45%, transparent)",
                 animation: phase === "waiting" ? "pp-gate-led 2s ease-in-out infinite" : undefined,
                 opacity: phase === "opening" ? 0.5 : 0.9,
             }}/>
@@ -261,7 +261,7 @@ function GateOverlay({ active, image, background, splitImages = null }: {
       <style>{GATE_STYLES}</style>
 
       {/* The shaft behind the doors: receding frames give real depth */}
-      <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, #E6D9BA 0%, #F3EAD3 100%)" }}>
+      <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, var(--k-E6D9BA) 0%, var(--k-F3EAD3) 100%)" }}>
         {GATE_SHAFT_RINGS.map((size, i) => (<div key={size} className="absolute rounded-[4px]" style={{
                 width: `${size}%`,
                 height: `${size}%`,
@@ -269,17 +269,17 @@ function GateOverlay({ active, image, background, splitImages = null }: {
                 top: `${(100 - size) / 2 + 6 * (1 - size / 100)}%`,
                 border: `1px solid rgba(122,106,80,${0.34 - i * 0.03})`,
                 background: `rgba(227,214,184,${0.15 + i * 0.05})`,
-                boxShadow: "inset 0 0 18px rgba(122,106,80,0.22)",
+                boxShadow: "inset 0 0 18px color-mix(in srgb, var(--t-muted) 22%, transparent)",
             }}/>))}
         <div className="pp-gate-loop absolute rounded-full" style={{
             left: "38%",
             top: "42%",
             width: "24%",
             height: "24%",
-            background: "radial-gradient(circle, rgba(220,38,38,0.28), rgba(220,38,38,0.08) 50%, transparent 72%)",
+            background: "radial-gradient(circle, color-mix(in srgb, var(--t-accent) 28%, transparent), color-mix(in srgb, var(--t-accent) 8%, transparent) 50%, transparent 72%)",
             animation: "pp-gate-pulse 3s ease-in-out infinite",
         }}/>
-        <div className="absolute inset-0" style={{ background: "radial-gradient(ellipse at 50% 50%, transparent 40%, rgba(122,106,80,0.38) 100%)" }}/>
+        <div className="absolute inset-0" style={{ background: "radial-gradient(ellipse at 50% 50%, transparent 40%, color-mix(in srgb, var(--t-muted) 38%, transparent) 100%)" }}/>
       </div>
 
       {/* Photo falling into the shaft / rising out of it */}
@@ -287,7 +287,7 @@ function GateOverlay({ active, image, background, splitImages = null }: {
           {[0, 1].map((index) => (<div key={index} className={`absolute inset-y-0 w-1/2 ${index === 0 ? "left-0" : "right-0"}`} style={{
                     ...getBackgroundStyle(background),
                     transformOrigin: "50% 55%",
-                    boxShadow: "0 10px 40px rgba(59,47,30,0.35)",
+                    boxShadow: "0 10px 40px color-mix(in srgb, var(--t-ink) 35%, transparent)",
                     animation: `pp-gate-fall-d${index === 0 ? "l" : "r"} 750ms cubic-bezier(0.55, 0.05, 0.85, 0.45) 100ms both`,
                 }}>
               {splitImages[index] && (<img src={splitImages[index] as string} alt="" className="h-full w-full object-contain"/>)}
@@ -296,7 +296,7 @@ function GateOverlay({ active, image, background, splitImages = null }: {
       {cloneSrc && !dualFall && (<div className="absolute inset-0" style={{
                 ...getBackgroundStyle(background),
                 transformOrigin: "50% 55%",
-                boxShadow: "0 10px 40px rgba(59,47,30,0.35)",
+                boxShadow: "0 10px 40px color-mix(in srgb, var(--t-ink) 35%, transparent)",
                 animation: phase === "opening"
                     ? `pp-gate-fall 700ms cubic-bezier(0.55, 0.05, 0.85, 0.45) 100ms both`
                     : "pp-gate-rise 600ms cubic-bezier(0.2, 0.7, 0.25, 1) 100ms both",
@@ -310,16 +310,16 @@ function GateOverlay({ active, image, background, splitImages = null }: {
 
       {/* Impact flash when the doors seal */}
       {phase === "closing" && (<div className="absolute inset-y-0 left-1/2 w-24 -translate-x-1/2" style={{
-                background: "radial-gradient(ellipse at center, rgba(220,38,38,0.35), transparent 70%)",
+                background: "radial-gradient(ellipse at center, color-mix(in srgb, var(--t-accent) 35%, transparent), transparent 70%)",
                 animation: `pp-gate-flash 600ms ease-out ${GATE_CLOSE_MS - 150}ms both`,
             }}/>)}
 
       {/* Processing HUD */}
       {showHud && (<div className="absolute inset-0 flex flex-col items-center justify-between px-3 pb-3 pt-3" style={{ animation: hudAnimation }}>
           {/* Title */}
-          <div className="flex max-w-full items-center gap-1.5 rounded-full border border-[#E3D6B8] bg-[#FBF6E8]/95 px-3.5 py-1.5 shadow-md">
-            <span className="pp-gate-loop h-1.5 w-1.5 shrink-0 rounded-full bg-[#DC2626]" style={{ animation: "pp-gate-pulse 1.4s ease-in-out infinite", boxShadow: "0 0 6px #DC2626" }}/>
-            <span className="text-center text-[12px] font-semibold leading-tight text-[#3B2F1E] sm:text-[13px]">
+          <div className="flex max-w-full items-center gap-1.5 rounded-full border border-[color:var(--t-line)] bg-[color:var(--t-card)]/95 px-3.5 py-1.5 shadow-md">
+            <span className="pp-gate-loop h-1.5 w-1.5 shrink-0 rounded-full bg-[color:var(--t-accent)]" style={{ animation: "pp-gate-pulse 1.4s ease-in-out infinite", boxShadow: "0 0 6px var(--t-accent)" }}/>
+            <span className="text-center text-[12px] font-semibold leading-tight text-[color:var(--t-ink)] sm:text-[13px]">
               {t("Your photo is generating, please wait.")}
             </span>
           </div>
@@ -329,51 +329,51 @@ function GateOverlay({ active, image, background, splitImages = null }: {
             <div className="relative" style={{ width: "min(44cqw, 34cqh, 150px)", aspectRatio: "1" }}>
               {/* tick ring */}
               <div className="pp-gate-loop absolute inset-0 rounded-full" style={{
-                background: "repeating-conic-gradient(from 0deg, rgba(122,106,80,0.55) 0 0.8deg, transparent 0.8deg 6deg)",
+                background: "repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--t-muted) 55%, transparent) 0 0.8deg, transparent 0.8deg 6deg)",
                 WebkitMask: "radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 6px))",
                 mask: "radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 6px))",
                 animation: "pp-gate-spin 26s linear infinite",
             }}/>
               {/* orbiting dots */}
               <div className="pp-gate-loop absolute inset-[5%]" style={{ animation: "pp-gate-spin 7s linear infinite" }}>
-                <span className="absolute left-1/2 top-0 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-[#DC2626]" style={{ boxShadow: "0 0 8px 1px rgba(220,38,38,0.6)" }}/>
-                <span className="absolute bottom-0 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-[#8A7650]"/>
+                <span className="absolute left-1/2 top-0 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-[color:var(--t-accent)]" style={{ boxShadow: "0 0 8px 1px color-mix(in srgb, var(--t-accent) 60%, transparent)" }}/>
+                <span className="absolute bottom-0 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-[color:var(--k-8A7650)]"/>
               </div>
               {/* dashed counter-rotating ring */}
-              <div className="pp-gate-loop absolute inset-[11%] rounded-full" style={{ border: "1px dashed rgba(220,38,38,0.35)", animation: "pp-gate-spin 16s linear infinite reverse" }}/>
+              <div className="pp-gate-loop absolute inset-[11%] rounded-full" style={{ border: "1px dashed color-mix(in srgb, var(--t-accent) 35%, transparent)", animation: "pp-gate-spin 16s linear infinite reverse" }}/>
               {/* sweeping arc */}
               <div className="pp-gate-loop absolute inset-[19%] rounded-full" style={{
-                background: "conic-gradient(from 0deg, rgba(220,38,38,0) 0%, rgba(220,38,38,0.9) 70%, rgba(248,113,113,1) 100%)",
+                background: "conic-gradient(from 0deg, color-mix(in srgb, var(--t-accent) 0%, transparent) 0%, color-mix(in srgb, var(--t-accent) 90%, transparent) 70%, color-mix(in srgb, var(--t-accent-light) 100%, transparent) 100%)",
                 WebkitMask: "radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px))",
                 mask: "radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px))",
                 animation: "pp-gate-spin 1.5s linear infinite",
             }}/>
               {/* measuring brackets */}
-              <div className="pp-gate-loop absolute inset-[34%] text-[#B91C1C]" style={{ animation: "pp-gate-bracket 2.2s ease-in-out infinite" }}>
+              <div className="pp-gate-loop absolute inset-[34%] text-[color:var(--t-accent-dark)]" style={{ animation: "pp-gate-bracket 2.2s ease-in-out infinite" }}>
                 {bracketCorners.map((c, i) => (<span key={i} className="absolute h-[28%] w-[28%]" style={c}/>))}
               </div>
               {/* core */}
               <div className="pp-gate-loop absolute inset-[44%] rounded-full" style={{
-                background: "radial-gradient(circle, #ffffff, rgba(220,38,38,0.6) 55%, transparent 75%)",
+                background: "radial-gradient(circle, #ffffff, color-mix(in srgb, var(--t-accent) 60%, transparent) 55%, transparent 75%)",
                 animation: "pp-gate-pulse 1.6s ease-in-out infinite",
             }}/>
             </div>
 
             {/* Compact current stage (shown when the frame is small) */}
-            <span key={stage} className="pp-gate-line max-w-full px-2 text-center text-[12px] leading-tight text-[#5A4A32]" style={{ animation: "pp-gate-line 500ms ease-out both" }}>
+            <span key={stage} className="pp-gate-line max-w-full px-2 text-center text-[12px] leading-tight text-[color:var(--t-ink-2)]" style={{ animation: "pp-gate-line 500ms ease-out both" }}>
               {t(GATE_STAGES[stage])}...
             </span>
           </div>
 
           {/* Stage checklist + progress */}
           <div className="flex w-full flex-col items-center gap-2">
-            <div className="pp-gate-list w-[86%] max-w-[260px] flex-col gap-1 rounded-lg border border-[#E3D6B8] bg-[#FBF6E8]/95 px-3 py-2 shadow-md">
+            <div className="pp-gate-list w-[86%] max-w-[260px] flex-col gap-1 rounded-lg border border-[color:var(--t-line)] bg-[color:var(--t-card)]/95 px-3 py-2 shadow-md">
               {GATE_STAGES.map((label, i) => {
                 const done = i < stage;
                 const current = i === stage;
-                return (<div key={label} className="flex items-center gap-2 text-[12px] leading-tight" style={{ color: current ? "#3B2F1E" : done ? "#7A6A50" : "#B0A080", fontWeight: current ? 600 : 400 }}>
+                return (<div key={label} className="flex items-center gap-2 text-[12px] leading-tight" style={{ color: current ? "var(--t-ink)" : done ? "var(--t-muted)" : "var(--t-muted-2)", fontWeight: current ? 600 : 400 }}>
                     <span className="flex h-3 w-3 shrink-0 items-center justify-center">
-                      {done ? (<svg viewBox="0 0 12 12" className="h-3 w-3" fill="none" stroke="#059669" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><circle cx="6" cy="6" r="5" strokeOpacity="0.5"/><path d="M3.6 6.2l1.7 1.7 3.1-3.4"/></svg>) : current ? (<span className="pp-gate-loop block h-3 w-3 rounded-full border-[1.5px] border-[#DC2626]/25 border-t-[#DC2626]" style={{ animation: "pp-gate-spin 0.9s linear infinite" }}/>) : (<span className="block h-1.5 w-1.5 rounded-full bg-[#D8C9A6]"/>)}
+                      {done ? (<svg viewBox="0 0 12 12" className="h-3 w-3" fill="none" stroke="#059669" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><circle cx="6" cy="6" r="5" strokeOpacity="0.5"/><path d="M3.6 6.2l1.7 1.7 3.1-3.4"/></svg>) : current ? (<span className="pp-gate-loop block h-3 w-3 rounded-full border-[1.5px] border-[color:var(--t-accent)]/25 border-t-[color:var(--t-accent)]" style={{ animation: "pp-gate-spin 0.9s linear infinite" }}/>) : (<span className="block h-1.5 w-1.5 rounded-full bg-[color:var(--t-line-2)]"/>)}
                     </span>
                     <span>{t(label)}</span>
                   </div>);
@@ -381,14 +381,14 @@ function GateOverlay({ active, image, background, splitImages = null }: {
             </div>
 
             <div className="flex w-[70%] max-w-[260px] items-center gap-2">
-              <div className="h-[3px] flex-1 overflow-hidden rounded-full bg-[#D8C9A6]/60">
+              <div className="h-[3px] flex-1 overflow-hidden rounded-full bg-[color:var(--t-line-2)]/60">
                 <div className="h-full rounded-full" style={{
                 width: `${pct}%`,
-                background: "linear-gradient(90deg, #DC2626, #F87171)",
+                background: "linear-gradient(90deg, var(--t-accent), var(--t-accent-light))",
                 transition: "width 150ms linear",
             }}/>
               </div>
-              <span className="w-7 text-right text-[11px] tabular-nums text-[#B91C1C]">{Math.round(pct)}%</span>
+              <span className="w-7 text-right text-[11px] tabular-nums text-[color:var(--t-accent-dark)]">{Math.round(pct)}%</span>
             </div>
           </div>
         </div>)}
@@ -491,8 +491,8 @@ function SlotRecentDrop({ onRecent, children }: {
         catch { /* ignore a malformed drag payload */ }
       }}>
       {children}
-      {dragging && (<div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-[#F6D9A8]/80 ring-4 ring-inset ring-[#DC2626]/60">
-          <span className="rounded-lg bg-[#DC2626] px-3 py-1.5 text-sm font-semibold text-white shadow-lg">{t("Drop the photo here")}</span>
+      {dragging && (<div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-[color:var(--t-highlight)]/80 ring-4 ring-inset ring-[color:var(--t-accent)]/60">
+          <span className="rounded-lg bg-[color:var(--t-accent)] px-3 py-1.5 text-sm font-semibold text-white shadow-lg">{t("Drop the photo here")}</span>
         </div>)}
     </div>);
 }
@@ -553,22 +553,22 @@ function EmptyUploadBox({ title, subtitle, onUpload, onFile, onRecent, }: {
             },
         }
         : {};
-    return (<div {...dragProps} className={`relative flex h-full min-h-[250px] flex-col items-center justify-center p-4 text-center transition-colors xl:min-h-0 xl:p-2 ${dragging ? "bg-[#F6D9A8] ring-4 ring-inset ring-[#DC2626]/60" : "bg-[#E3D6B8]"}`}>
-      <div className={`ai-drop-icon mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-[#F2E8D2] text-[#DC2626] transition-transform ${dragging ? "scale-125" : ""}`}>
+    return (<div {...dragProps} className={`relative flex h-full min-h-[250px] flex-col items-center justify-center p-4 text-center transition-colors xl:min-h-0 xl:p-2 ${dragging ? "bg-[color:var(--t-highlight)] ring-4 ring-inset ring-[color:var(--t-accent)]/60" : "bg-[color:var(--t-line)]"}`}>
+      <div className={`ai-drop-icon mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-[color:var(--t-bg-3)] text-[color:var(--t-accent)] transition-transform ${dragging ? "scale-125" : ""}`}>
         <Upload size={18}/>
       </div>
 
-      <h3 className="mb-1 text-sm font-medium text-[#3B2F1E]">{dragging ? t("Drop the photo here") : <AiT>{title}</AiT>}</h3>
+      <h3 className="mb-1 text-sm font-medium text-[color:var(--t-ink)]">{dragging ? t("Drop the photo here") : <AiT>{title}</AiT>}</h3>
 
-      {subtitle && !dragging && (<p className="ai-drop-sub mb-1 text-[12px] leading-tight text-[#3B2F1E]/70">
+      {subtitle && !dragging && (<p className="ai-drop-sub mb-1 text-[12px] leading-tight text-[color:var(--t-ink)]/70">
           <AiT>{subtitle}</AiT>
         </p>)}
 
-      {onFile && !dragging && (<p className="mb-3 text-[12px] font-medium leading-tight text-[#B91C1C]">
+      {onFile && !dragging && (<p className="mb-3 text-[12px] font-medium leading-tight text-[color:var(--t-accent-dark)]">
           <AiT>{"Or drag and drop a photo here"}</AiT>
         </p>)}
 
-      {!dragging && (<button type="button" onClick={onUpload} className="flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#DC2626] px-3.5 py-1.5 text-[13px] font-medium text-white shadow-md transition hover:bg-[#DC2626]/90 active:scale-95">
+      {!dragging && (<button type="button" onClick={onUpload} className="flex cursor-pointer items-center gap-1.5 rounded-xl bg-[color:var(--t-accent)] px-3.5 py-1.5 text-[13px] font-medium text-white shadow-md transition hover:bg-[color:var(--t-accent)]/90 active:scale-95">
         <Upload size={12}/><AiT>{"Upload Photo\n      "}</AiT></button>)}
     </div>);
 }
@@ -584,19 +584,19 @@ function PhotoCard({ image, label, boxInfo, background, onRemove, showBorder = t
 }) {
     const { t } = useAiEditorText();
     return (<div className="flex min-w-0 flex-col items-center gap-1.5 xl:min-h-0">
-      <span className="max-w-full shrink-0 truncate text-sm font-semibold uppercase tracking-wider text-[#3B2F1E]">
+      <span className="max-w-full shrink-0 truncate text-sm font-semibold uppercase tracking-wider text-[color:var(--t-ink)]">
         <AiT>{label}</AiT>
       </span>
 
-      <FitFrame info={boxInfo} imageSrc={image} className={`overflow-hidden rounded-2xl shadow-xl ${showBorder ? "border-2 border-[#E3D6B8]" : ""}`} style={getBackgroundStyle(background)}>
+      <FitFrame info={boxInfo} imageSrc={image} className={`overflow-hidden rounded-2xl shadow-xl ${showBorder ? "border-2 border-[color:var(--t-line)]" : ""}`} style={getBackgroundStyle(background)}>
         {image ? (<div className="group relative h-full w-full">
             <img src={image} alt={t(label)} className="h-full w-full object-contain" style={filter ? { filter } : undefined}/>
 
-            <button type="button" onClick={onRemove} aria-label={t(`Remove ${label}`)} className="absolute right-2 top-2 z-10 cursor-pointer rounded-full bg-[#3B2F1E]/80 p-1.5 text-white opacity-0 transition hover:bg-red-600 group-hover:opacity-100">
+            <button type="button" onClick={onRemove} aria-label={t(`Remove ${label}`)} className="absolute right-2 top-2 z-10 cursor-pointer rounded-full bg-[color:var(--t-ink)]/80 p-1.5 text-white opacity-0 transition hover:bg-red-600 group-hover:opacity-100">
               <X size={14}/>
             </button>
 
-            <div className="pointer-events-none absolute bottom-2 left-1/2 z-10 -translate-x-1/2 rounded-full bg-[#3B2F1E]/70 px-2 py-0.5 text-[11px] text-white backdrop-blur-sm">
+            <div className="pointer-events-none absolute bottom-2 left-1/2 z-10 -translate-x-1/2 rounded-full bg-[color:var(--t-ink)]/70 px-2 py-0.5 text-[11px] text-white backdrop-blur-sm">
               <AiT>{boxInfo.text}</AiT>
             </div>
           </div>) : (<EmptyUploadBox title={`Upload ${label.toLowerCase()}`} onUpload={onRemove}/>)}
@@ -607,11 +607,11 @@ function PhotoCard({ image, label, boxInfo, background, onRemove, showBorder = t
 }
 function ResultInfoChips({ info }: { info: { size: string; bgColor: string; clothing: string } }) {
     const transparent = info.bgColor === "transparent";
-    const chip = "flex items-center gap-1.5 rounded-lg border border-[#E3D6B8] bg-white/60 px-2.5 py-1 text-[12px] text-[#3B2F1E]";
+    const chip = "flex items-center gap-1.5 rounded-lg border border-[color:var(--t-line)] bg-white/60 px-2.5 py-1 text-[12px] text-[color:var(--t-ink)]";
     return (<div className="flex shrink-0 flex-wrap items-center justify-center gap-2">
       <div className={chip}>
         <span className="text-stone-500"><AiT>{"Photo Size:"}</AiT></span>
-        <span className="font-bold text-[#DC2626]">{info.size}</span>
+        <span className="font-bold text-[color:var(--t-accent)]">{info.size}</span>
       </div>
       <div className={chip}>
         <span className="text-stone-500"><AiT>{"Background:"}</AiT></span>
@@ -639,16 +639,16 @@ export default function PhotoPreviewArea({
         setOriginalImageForDual(null);
         setIsDualPreviewActive(false);
     };
-    return (<div className="relative flex max-h-[85vh] min-h-[540px] flex-1 flex-col items-center justify-center overflow-y-auto rounded-2xl border border-[#E3D6B8] bg-[#F2E8D2] p-4 shadow-lg sm:p-6 xl:max-h-none xl:min-h-0 xl:overflow-hidden xl:p-4">
+    return (<div className="relative flex max-h-[85vh] min-h-[540px] flex-1 flex-col items-center justify-center overflow-y-auto rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--t-bg-3)] p-4 shadow-lg sm:p-6 xl:max-h-none xl:min-h-0 xl:overflow-hidden xl:p-4">
       {/* Deleting keeps the simple overlay. Generating uses the door animation on the photo frame. */}
-      {isDeleting && (<div className="absolute inset-0 z-50 flex flex-col items-center justify-center rounded-2xl bg-[#F2E8D2]/90 p-4 text-center backdrop-blur-md">
+      {isDeleting && (<div className="absolute inset-0 z-50 flex flex-col items-center justify-center rounded-2xl bg-[color:var(--t-bg-3)]/90 p-4 text-center backdrop-blur-md">
           <div className="mb-5 h-16 w-16 animate-spin rounded-full border-4 border-red-500/20 border-t-red-500"/>
 
-          <h3 className="mb-1 text-lg font-semibold tracking-wide text-[#3B2F1E]"><AiT>{"Deleting Photo...\n          "}</AiT></h3>
+          <h3 className="mb-1 text-lg font-semibold tracking-wide text-[color:var(--t-ink)]"><AiT>{"Deleting Photo...\n          "}</AiT></h3>
 
-          <p className="max-w-xs text-sm leading-relaxed text-[#3B2F1E]/70"><AiT>{"Removing your photo, please wait...\n          "}</AiT></p>
+          <p className="max-w-xs text-sm leading-relaxed text-[color:var(--t-ink)]/70"><AiT>{"Removing your photo, please wait...\n          "}</AiT></p>
 
-          <div className="mt-5 h-1.5 w-48 overflow-hidden rounded-full border border-[#E3D6B8] bg-[#E3D6B8]">
+          <div className="mt-5 h-1.5 w-48 overflow-hidden rounded-full border border-[color:var(--t-line)] bg-[color:var(--t-line)]">
             <div className="h-full w-full animate-pulse rounded-full bg-red-500"/>
           </div>
         </div>)}
@@ -660,15 +660,15 @@ export default function PhotoPreviewArea({
               <PhotoCard image={uploadedImage} label="Edited Photo" boxInfo={activeBoxInfo} background={currentBgColorValue} onRemove={handleRemoveSingle} isScanning={isGenerating} filter={resultFilter}/>
             </div>) : (<FitFrame info={activeBoxInfo} imageSrc={uploadedImage} className={`overflow-hidden rounded-2xl shadow-xl ${uploadedImage
                     ? "border-2 border-transparent"
-                    : "border-2 border-dashed border-[#DC2626]/40"}`}>
+                    : "border-2 border-dashed border-[color:var(--t-accent)]/40"}`}>
               {uploadedImage ? (<div className="group relative h-full w-full" style={getBackgroundStyle(currentBgColorValue)}>
                   <ProtectedImage src={uploadedImage} alt="Uploaded or generated preview" className="h-full w-full object-contain" style={resultFilter ? { filter: resultFilter } : undefined}/>
 
-                  <button type="button" onClick={handleRemoveSingle} className="absolute right-2 top-2 z-10 cursor-pointer rounded-full bg-[#3B2F1E]/80 p-1.5 text-white opacity-0 transition hover:bg-red-600 group-hover:opacity-100" aria-label={t("Remove current photo")}>
+                  <button type="button" onClick={handleRemoveSingle} className="absolute right-2 top-2 z-10 cursor-pointer rounded-full bg-[color:var(--t-ink)]/80 p-1.5 text-white opacity-0 transition hover:bg-red-600 group-hover:opacity-100" aria-label={t("Remove current photo")}>
                     <X size={14}/>
                   </button>
 
-                  <div className="pointer-events-none absolute bottom-2 left-1/2 z-10 -translate-x-1/2 rounded-full bg-[#3B2F1E]/70 px-2 py-0.5 text-[11px] text-white backdrop-blur-sm">
+                  <div className="pointer-events-none absolute bottom-2 left-1/2 z-10 -translate-x-1/2 rounded-full bg-[color:var(--t-ink)]/70 px-2 py-0.5 text-[11px] text-white backdrop-blur-sm">
                     {activeBoxInfo.text}
                   </div>
                 </div>) : (<EmptyUploadBox title="Upload a Photo" subtitle={`Click or scan QR code to upload (${activeBoxInfo.text})`} onUpload={() => triggerUpload("single")} onFile={onDropFile && !isGenerating ? (file) => onDropFile("single", file) : undefined} />)}
@@ -676,15 +676,15 @@ export default function PhotoPreviewArea({
               <GateOverlay active={isGenerating} image={uploadedImage} background={currentBgColorValue}/>
             </FitFrame>)}
 
-          {!isDualPreviewActive && (<button type="button" onClick={enableDualMode} className="flex shrink-0 cursor-pointer items-center gap-2 rounded-xl border border-[#E3D6B8] bg-[#E3D6B8]/60 px-4 py-2 text-sm font-medium text-[#3B2F1E] shadow-sm transition hover:bg-[#E3D6B8]">
-              <ImageIcon size={14} className="text-[#DC2626]"/><AiT>{"Upload 2 separate images\n            "}</AiT></button>)}
+          {!isDualPreviewActive && (<button type="button" onClick={enableDualMode} className="flex shrink-0 cursor-pointer items-center gap-2 rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-line)]/60 px-4 py-2 text-sm font-medium text-[color:var(--t-ink)] shadow-sm transition hover:bg-[color:var(--t-line)]">
+              <ImageIcon size={14} className="text-[color:var(--t-accent)]"/><AiT>{"Upload 2 separate images\n            "}</AiT></button>)}
 
           {resultInfo && !isGenerating && <ResultInfoChips info={resultInfo}/>}
         </div>) : (dualResultImage || isGenerating) ? (<div className="flex w-full max-w-[1000px] flex-col items-center gap-5 xl:min-h-0 xl:flex-1 xl:gap-3">
-          <span className="shrink-0 text-center text-sm font-semibold uppercase tracking-wider text-[#3B2F1E]"><AiT>{"Dual Photo\n          "}</AiT></span>
+          <span className="shrink-0 text-center text-sm font-semibold uppercase tracking-wider text-[color:var(--t-ink)]"><AiT>{"Dual Photo\n          "}</AiT></span>
 
           {/* ONE wide frame and ONE gate: both photos fall in together, one group photo comes out. */}
-          <FitFrame info={dualBoxInfo ?? { text: "90×55 mm", style: { width: "540px", height: "330px" } }} imageSrc={dualResultImage || leftImage} className="overflow-hidden rounded-2xl border-2 border-[#E3D6B8] shadow-xl">
+          <FitFrame info={dualBoxInfo ?? { text: "90×55 mm", style: { width: "540px", height: "330px" } }} imageSrc={dualResultImage || leftImage} className="overflow-hidden rounded-2xl border-2 border-[color:var(--t-line)] shadow-xl">
             <div className="group relative h-full w-full" style={getBackgroundStyle(currentBgColorValue)}>
               {dualResultImage ? (<ProtectedImage src={dualResultImage} alt={t("Dual photo")} className="h-full w-full object-contain" style={resultFilter ? { filter: resultFilter } : undefined}/>) : (<div className="flex h-full w-full">
                   <div className="h-full w-1/2" style={getBackgroundStyle(currentBgColorValue)}>
@@ -695,7 +695,7 @@ export default function PhotoPreviewArea({
                   </div>
                 </div>)}
 
-              {dualResultImage && !isGenerating && (<button type="button" onClick={() => setDualResultImage?.(null)} className="absolute right-2 top-2 z-10 cursor-pointer rounded-full bg-[#3B2F1E]/80 p-1.5 text-white transition hover:bg-red-600" aria-label={t("Remove current photo")}>
+              {dualResultImage && !isGenerating && (<button type="button" onClick={() => setDualResultImage?.(null)} className="absolute right-2 top-2 z-10 cursor-pointer rounded-full bg-[color:var(--t-ink)]/80 p-1.5 text-white transition hover:bg-red-600" aria-label={t("Remove current photo")}>
                   <X size={14}/>
                 </button>)}
             </div>
@@ -704,7 +704,7 @@ export default function PhotoPreviewArea({
           </FitFrame>
 
           {!isGenerating && (<div className="flex shrink-0 items-center gap-3">
-            <button type="button" onClick={() => setDualResultImage?.(null)} className="flex cursor-pointer items-center gap-2 rounded-xl border border-[#E3D6B8] bg-[#E3D6B8] px-3.5 py-1.5 text-sm font-medium text-[#3B2F1E] transition hover:bg-[#E3D6B8]/80">
+            <button type="button" onClick={() => setDualResultImage?.(null)} className="flex cursor-pointer items-center gap-2 rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-line)] px-3.5 py-1.5 text-sm font-medium text-[color:var(--t-ink)] transition hover:bg-[color:var(--t-line)]/80">
               <RefreshCw size={14}/><AiT>{"Edit photos again\n            "}</AiT></button>
 
             <button type="button" onClick={() => {
@@ -720,9 +720,9 @@ export default function PhotoPreviewArea({
         </div>) : (<div className="flex w-full max-w-[1000px] flex-col items-center gap-5 xl:min-h-0 xl:flex-1 xl:gap-3">
           <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 xl:min-h-0 xl:flex-1 xl:grid-rows-[minmax(0,1fr)]">
             <div className="flex min-w-0 flex-col gap-1.5 xl:min-h-0">
-              <span className="shrink-0 text-center text-sm font-semibold uppercase tracking-wider text-[#3B2F1E]"><AiT>{"Left Person\n              "}</AiT></span>
+              <span className="shrink-0 text-center text-sm font-semibold uppercase tracking-wider text-[color:var(--t-ink)]"><AiT>{"Left Person\n              "}</AiT></span>
 
-              <FitFrame info={activeBoxInfo} imageSrc={leftImage} className="overflow-hidden rounded-2xl border-2 border-[#E3D6B8] shadow-xl">
+              <FitFrame info={activeBoxInfo} imageSrc={leftImage} className="overflow-hidden rounded-2xl border-2 border-[color:var(--t-line)] shadow-xl">
                 {leftImage ? (<SlotRecentDrop onRecent={onDropRecent && !isGenerating ? (url, payload) => onDropRecent("left", url, payload) : undefined}><div className="group relative h-full w-full" style={getBackgroundStyle(currentBgColorValue)}>
                     <img src={leftImage} alt="Left person" className="h-full w-full object-contain"/>
 
@@ -736,9 +736,9 @@ export default function PhotoPreviewArea({
             </div>
 
             <div className="flex min-w-0 flex-col gap-1.5 xl:min-h-0">
-              <span className="shrink-0 text-center text-sm font-semibold uppercase tracking-wider text-[#3B2F1E]"><AiT>{"Right Person\n              "}</AiT></span>
+              <span className="shrink-0 text-center text-sm font-semibold uppercase tracking-wider text-[color:var(--t-ink)]"><AiT>{"Right Person\n              "}</AiT></span>
 
-              <FitFrame info={activeBoxInfo} imageSrc={rightImage} className="overflow-hidden rounded-2xl border-2 border-[#E3D6B8] shadow-xl">
+              <FitFrame info={activeBoxInfo} imageSrc={rightImage} className="overflow-hidden rounded-2xl border-2 border-[color:var(--t-line)] shadow-xl">
                 {rightImage ? (<SlotRecentDrop onRecent={onDropRecent && !isGenerating ? (url, payload) => onDropRecent("right", url, payload) : undefined}><div className="group relative h-full w-full" style={getBackgroundStyle(currentBgColorValue)}>
                     <img src={rightImage} alt="Right person" className="h-full w-full object-contain"/>
 
@@ -756,7 +756,7 @@ export default function PhotoPreviewArea({
             <button type="button" onClick={() => {
                 setLeftImage(rightImage);
                 setRightImage(leftImage);
-            }} className="cursor-pointer rounded-xl border border-[#E3D6B8] bg-[#E3D6B8] p-2 text-[#3B2F1E] transition hover:bg-[#E3D6B8]/80" title="Swap images" aria-label={t("Swap images")}>
+            }} className="cursor-pointer rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-line)] p-2 text-[color:var(--t-ink)] transition hover:bg-[color:var(--t-line)]/80" title="Swap images" aria-label={t("Swap images")}>
               <ArrowLeftRight size={16}/>
             </button>
 

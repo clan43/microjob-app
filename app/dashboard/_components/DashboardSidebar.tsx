@@ -2,7 +2,8 @@
 "use client";
 import SiteBrandLogo from "@/app/_components/SiteBrandLogo";
 import { useSiteSettings } from "@/app/_components/SiteSettingsProvider";
-import { useState, useEffect, useMemo } from "react";
+import { useActiveBrand } from "@/app/_components/useActiveBrand";
+import { useState, useEffect, useMemo, useId, type ComponentType } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { X, User as UserIcon, LayoutDashboard, FileText, Languages, Wallet, Settings, MessageCircle, PlayCircle, LogOut, Sparkles, PenLine, Images, LayoutTemplate, Printer, Wrench, Users, FolderOpen, type LucideIcon, } from "lucide-react";
@@ -24,14 +25,53 @@ type Badge = "New" | "Free";
 type Tone = "blue" | "indigo" | "emerald" | "rose" | "slate";
 // আইকনের ছোট বক্সের রঙ — ইচ্ছা করেই কম সংখ্যক ও হালকা রাখা হয়েছে
 const TONES: Record<Tone, string> = {
-    blue: "bg-[#FEE9E9]/70 text-[#DC2626]/90 ring-[#DC2626]/10",
-    indigo: "bg-[#FEE9E9]/70 text-[#DC2626]/90 ring-[#DC2626]/10",
+    blue: "bg-[color:var(--t-accent-soft)]/70 text-[color:var(--t-accent)]/90 ring-[color:var(--t-accent)]/10",
+    indigo: "bg-[color:var(--t-accent-soft)]/70 text-[color:var(--t-accent)]/90 ring-[color:var(--t-accent)]/10",
     emerald: "bg-emerald-50/70 text-emerald-600/90 ring-emerald-600/10",
-    rose: "bg-[#FEE9E9]/70 text-[#DC2626] ring-[#DC2626]/10",
-    slate: "bg-[#F3E9D2]/80 text-[#5A4A32] ring-[#7A6A50]/10",
+    rose: "bg-[color:var(--t-accent-soft)]/70 text-[color:var(--t-accent)] ring-[color:var(--t-accent)]/10",
+    slate: "bg-[color:var(--t-card-3)]/80 text-[color:var(--t-ink-2)] ring-[color:var(--t-muted)]/10",
 };
+/** Lucide icons and our own custom SVG icons share this shape (size + strokeWidth). */
+type SidebarIcon = LucideIcon | ComponentType<{
+    size?: number;
+    strokeWidth?: number;
+}>;
+/**
+ * AI Design: a vector pen nib drawing a bezier curve on an artboard, with an AI sparkle.
+ * Same artwork as the navbar icon, drawn as a line icon so it follows the chip colour.
+ */
+function AIDesignGlyph({ size = 15, strokeWidth = 1.9 }: {
+    size?: number;
+    strokeWidth?: number;
+}) {
+    const u = useId().replace(/[^a-zA-Z0-9]/g, "");
+    const nibBody = "M0 6.2L-3.3-.9Q-4-3.3-2.3-4.7H2.3Q4-3.3 3.3-.9Z";
+    return (<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <defs>
+        <mask id={`${u}mk`} maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+          <rect width="24" height="24" fill="#fff"/>
+          <g transform="translate(15.5 15.5) rotate(135)" fill="#000" stroke="#000" strokeWidth="3.4">
+            <path d={nibBody}/>
+            <rect x="-2.9" y="-7.3" width="5.8" height="2.6" rx=".9"/>
+          </g>
+        </mask>
+      </defs>
+      <g mask={`url(#${u}mk)`}>
+        <rect fill="currentColor" fillOpacity=".18" x="3" y="4" width="14.6" height="14.6" rx="4"/>
+        <path d="M6.4 14.9C5.3 7.8 12.7 6 10.9 11"/>
+        <rect x="4.9" y="13.4" width="2.8" height="2.8" rx=".7" fill="currentColor" stroke="none"/>
+      </g>
+      <g transform="translate(15.5 15.5) rotate(135)">
+        <path fill="currentColor" fillOpacity=".38" d={nibBody}/>
+        <path d="M0 6.2V.7"/>
+        <circle cx="0" cy="-1.1" r=".9" fill="currentColor" stroke="none"/>
+        <rect fill="currentColor" fillOpacity=".38" x="-2.9" y="-7.3" width="5.8" height="2.6" rx=".9"/>
+      </g>
+      <path fill="currentColor" stroke="none" d="M20 1.6l.6 1.35 1.35.6-1.35.6-.6 1.35-.6-1.35-1.35-.6 1.35-.6z"/>
+    </svg>);
+}
 function IconChip({ icon: Icon, tone }: {
-    icon: LucideIcon;
+    icon: SidebarIcon;
     tone: Tone;
 }) {
     return (<span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset ${TONES[tone]}`}>
@@ -41,7 +81,7 @@ function IconChip({ icon: Icon, tone }: {
 interface NavItem {
     label: string;
     href: string;
-    icon: LucideIcon;
+    icon: SidebarIcon;
     tone: Tone;
     badge?: Badge;
     whatsapp?: boolean;
@@ -93,6 +133,13 @@ const NAV_SECTIONS: NavSection[] = [
                 href: "/ai-template",
                 icon: LayoutTemplate,
                 tone: "indigo",
+            },
+            {
+                label: "AI Design",
+                href: "/ai-design",
+                icon: AIDesignGlyph,
+                tone: "rose",
+                badge: "New",
             },
             {
                 label: "Question Papers",
@@ -154,7 +201,7 @@ function NavBadge({ type }: {
 }) {
     const styles = type === "Free"
         ? "bg-emerald-50 text-emerald-700 ring-emerald-600/20"
-        : "bg-[#FEE9E9] text-[#B91C1C] ring-[#DC2626]/20";
+        : "bg-[color:var(--t-accent-soft)] text-[color:var(--t-accent-dark)] ring-[color:var(--t-accent)]/20";
     return (<span className={`rounded-md px-1.5 py-0.5 text-[12px] font-bold leading-none ring-1 ring-inset ${styles}`}>
       {type}
     </span>);
@@ -165,12 +212,15 @@ function NavLink({ item, active, onClick, }: {
     onClick: () => void;
 }) {
     const { settings } = useSiteSettings();
-    const label = item.label === "Seba Lagbe Tools" && settings.branding.siteName !== "Seba Lagbe"
-        ? `${settings.branding.siteName} Tools`
-        : item.label;
-    const linkClass = `relative flex cursor-pointer items-center gap-3 rounded-lg px-2.5 py-1.5 text-[15.5px] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 ${active
-            ? "bg-[#F6D9A8] text-[#3B2F1E]"
-            : "text-[#3B2F1E] hover:bg-[#EFE3C8] hover:text-[#3B2F1E]"}`;
+    const userBrand = useActiveBrand();
+    const label = item.label === "Seba Lagbe Tools" && userBrand.on && userBrand.name
+        ? `${userBrand.name} Tools`
+        : item.label === "Seba Lagbe Tools" && settings.branding.siteName !== "Seba Lagbe"
+            ? `${settings.branding.siteName} Tools`
+            : item.label;
+    const linkClass = `relative flex cursor-pointer items-center gap-3 rounded-lg px-2.5 py-1.5 text-[15.5px] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40 ${active
+            ? "bg-[color:var(--t-highlight)] text-[color:var(--t-ink)]"
+            : "text-[color:var(--t-ink)] hover:bg-[color:var(--t-hover)] hover:text-[color:var(--t-ink)]"}`;
     if (item.whatsapp) {
         // Opens the same WhatsApp support group as the floating button (admin can change it in Site Settings).
         const footerExtra = settings.footer as unknown as {
@@ -183,7 +233,7 @@ function NavLink({ item, active, onClick, }: {
     </a>);
     }
     return (<Link href={item.href} onClick={onClick} aria-current={active ? "page" : undefined} className={linkClass}>
-      {active && (<span aria-hidden className="absolute -left-3 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-[#DC2626]"/>)}
+      {active && (<span aria-hidden className="absolute -left-3 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-[color:var(--t-accent)]"/>)}
       <IconChip icon={item.icon} tone={item.tone}/>
       <span className="flex-1 truncate">{<DT>{label}</DT>}</span>
       {item.badge && <NavBadge type={item.badge}/>}
@@ -228,27 +278,27 @@ export default function DashboardSidebar({ isOpen, onClose, user, onLogout, }: D
         return null;
     return (<div className="navbar-font fixed inset-0 z-[999] flex justify-start antialiased">
       {/* Backdrop */}
-      <div className="fixed inset-0 cursor-pointer bg-[#3B2F1E]/40 backdrop-blur-[1px]" onClick={onClose} aria-hidden/>
+      <div className="fixed inset-0 cursor-pointer bg-[color:var(--t-ink)]/40 backdrop-blur-[1px]" onClick={onClose} aria-hidden/>
 
       {/* Drawer */}
-      <aside role="dialog" aria-modal="true" aria-label={t("Main navigation")} className="relative z-10 flex h-full w-[300px] max-w-[85vw] flex-col border-r border-[#E3D6B8] bg-[#F2E8D2] shadow-xl">
+      <aside role="dialog" aria-modal="true" aria-label={t("Main navigation")} className="relative z-10 flex h-full w-[300px] max-w-[85vw] flex-col border-r border-[color:var(--t-line)] bg-[color:var(--t-bg-3)] shadow-xl">
         {/* Header */}
-        <div className="flex h-16 shrink-0 items-center justify-between border-b border-[#E3D6B8] px-4">
+        <div className="flex h-16 shrink-0 items-center justify-between border-b border-[color:var(--t-line)] px-4">
           <Link href="/dashboard" onClick={onClose} translate="no" className="flex cursor-pointer items-center gap-2.5">
             <SiteBrandLogo width={140} height={45} className="h-[36px] w-auto" />
           </Link>
-          <button onClick={onClose} aria-label={t("Close menu")} className="cursor-pointer rounded-lg p-2 text-[#7A6A50] transition-colors hover:bg-[#EFE3C8] hover:text-[#5A4A32] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40">
+          <button onClick={onClose} aria-label={t("Close menu")} className="cursor-pointer rounded-lg p-2 text-[color:var(--t-muted)] transition-colors hover:bg-[color:var(--t-hover)] hover:text-[color:var(--t-ink-2)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40">
             <X size={18} strokeWidth={1.75}/>
           </button>
         </div>
 
         {/* Scrollable body */}
         <nav className="scroll flex-1 overflow-y-auto px-3 py-4">
-          <Link href="/subscription" onClick={onClose} className="mb-5 flex w-full cursor-pointer items-center justify-center rounded-lg bg-[#DC2626] px-4 py-3 text-base font-semibold tracking-[0.01em] text-white shadow-sm transition-colors hover:bg-[#B91C1C] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 focus-visible:ring-offset-2"><DT>{"Buy Subscription\n          "}</DT></Link>
+          <Link href="/subscription" onClick={onClose} className="mb-5 flex w-full cursor-pointer items-center justify-center rounded-lg bg-[color:var(--t-accent)] px-4 py-3 text-base font-semibold tracking-[0.01em] text-white shadow-sm transition-colors hover:bg-[color:var(--t-accent-dark)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40 focus-visible:ring-offset-2"><DT>{"Buy Subscription\n          "}</DT></Link>
 
           <div className="space-y-6">
             {NAV_SECTIONS.map((section, i) => (<div key={section.title ?? `section-${i}`}>
-                {section.title && (<p className="mb-1.5 px-3 text-sm font-bold text-[#7A6A50]">
+                {section.title && (<p className="mb-1.5 px-3 text-sm font-bold text-[color:var(--t-muted)]">
                     {<DT>{section.title}</DT>}
                   </p>)}
                 <div className="space-y-0.5">
@@ -256,14 +306,14 @@ export default function DashboardSidebar({ isOpen, onClose, user, onLogout, }: D
 
                   {/* Language switcher — sits at the end of "Other" */}
                   {section.title === "Other" && (<div className="flex items-center justify-between rounded-lg px-2.5 py-1.5">
-                      <div className="flex items-center gap-3 text-[15.5px] font-semibold text-[#3B2F1E]">
+                      <div className="flex items-center gap-3 text-[15.5px] font-semibold text-[color:var(--t-ink)]">
                         <IconChip icon={Languages} tone="blue"/>
                         <span><DT>{"Language"}</DT></span>
                       </div>
-                      <div role="group" aria-label={t("Language")} className="flex rounded-md bg-[#F3E9D2] p-0.5 text-[13px] font-bold" translate="no">
+                      <div role="group" aria-label={t("Language")} className="flex rounded-md bg-[color:var(--t-card-3)] p-0.5 text-[13px] font-bold" translate="no">
                         {(["EN", "BN"] as const).map((code) => (<button key={code} onClick={() => changeLanguage(code)} aria-pressed={(locale === "bn" ? "BN" : "EN") === code} className={`cursor-pointer rounded px-2 py-1 transition-colors ${(locale === "bn" ? "BN" : "EN") === code
-                        ? "bg-[#FBF6E8] text-[#B91C1C] shadow-sm"
-                        : "text-[#7A6A50] hover:text-[#3B2F1E]"}`}>
+                        ? "bg-[color:var(--t-card)] text-[color:var(--t-accent-dark)] shadow-sm"
+                        : "text-[color:var(--t-muted)] hover:text-[color:var(--t-ink)]"}`}>
                             {code === "EN" ? "EN" : "বাংলা"}
                           </button>))}
                       </div>
@@ -274,20 +324,20 @@ export default function DashboardSidebar({ isOpen, onClose, user, onLogout, }: D
         </nav>
 
         {/* User footer */}
-        <div className="shrink-0 border-t border-[#E3D6B8] p-3">
+        <div className="shrink-0 border-t border-[color:var(--t-line)] p-3">
           <div className="flex items-center gap-3 rounded-lg px-2 py-1.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FEE9E9] text-sm font-semibold text-[#B91C1C] ring-1 ring-inset ring-[#DC2626]/15" translate="no">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[color:var(--t-accent-soft)] text-sm font-semibold text-[color:var(--t-accent-dark)] ring-1 ring-inset ring-[color:var(--t-accent)]/15" translate="no">
               {getInitials(user?.fullName)}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-base font-bold text-[#3B2F1E]">
+              <p className="truncate text-base font-bold text-[color:var(--t-ink)]">
                 <DT>{user?.fullName || "Guest"}</DT>
               </p>
-              <p className="truncate text-sm font-medium text-[#5A4A32]">
+              <p className="truncate text-sm font-medium text-[color:var(--t-ink-2)]">
                 {user?.phoneNumber || user?.email || ""}
               </p>
             </div>
-            <button onClick={onLogout} aria-label={t("Log out")} title="Log out" className="cursor-pointer rounded-lg p-2 text-[#7A6A50] transition-colors hover:bg-red-50 hover:text-red-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500/40">
+            <button onClick={onLogout} aria-label={t("Log out")} title="Log out" className="cursor-pointer rounded-lg p-2 text-[color:var(--t-muted)] transition-colors hover:bg-red-50 hover:text-red-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500/40">
               <LogOut size={17} strokeWidth={1.75}/>
             </button>
           </div>

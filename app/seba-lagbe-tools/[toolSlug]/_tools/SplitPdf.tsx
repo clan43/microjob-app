@@ -346,11 +346,11 @@ export default function SplitPdf() {
         !isProcessing &&
         (splitMode === "all" || rangesInput.trim().length > 0);
     return (<div className="relative w-full">
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 bg-gradient-to-b from-[#E9DDC3] to-[#EFE5CE]" />
-      <div className="sohoj-split-pdf page-font relative z-10 w-full space-y-5 text-[#3B2F1E]">
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 bg-gradient-to-b from-[color:var(--t-bg)] to-[color:var(--t-bg-2)]" />
+      <div className="sohoj-split-pdf page-font relative z-10 w-full space-y-5 text-[color:var(--t-ink)]">
       {/* Breadcrumb Navigation */}
-      <div className="flex items-center gap-2 text-sm text-[#7A6A50]">
-        <Link href="/seba-lagbe-tools" className="flex items-center gap-1 hover:text-[#3B2F1E] transition-colors">
+      <div className="flex items-center gap-2 text-sm text-[color:var(--t-muted)]">
+        <Link href="/seba-lagbe-tools" className="flex items-center gap-1 hover:text-[color:var(--t-ink)] transition-colors">
           <ArrowLeft size={14}/>
           <span><T>{"Back to Tools"}</T></span>
         </Link>
@@ -359,33 +359,33 @@ export default function SplitPdf() {
         <span><T>{"PDF Tools"}</T></span>
         <span><T>{"/"}</T></span>
 
-        <span className="font-semibold text-[#3B2F1E]"><T>{"Split PDF"}</T></span>
+        <span className="font-semibold text-[color:var(--t-ink)]"><T>{"Split PDF"}</T></span>
       </div>
 
       {/* Header Card */}
-      <div className="bg-[#FBF6E8] p-5 rounded-2xl border border-[#E3D6B8] shadow-xs flex items-center justify-between">
+      <div className="bg-[color:var(--t-card)] p-5 rounded-2xl border border-[color:var(--t-line)] shadow-xs flex items-center justify-between">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 bg-[#FEE9E9] text-[#DC2626] rounded-xl flex items-center justify-center shrink-0 border border-[#FBB6B6]">
+          <div className="w-12 h-12 bg-[color:var(--t-accent-soft)] text-[color:var(--t-accent)] rounded-xl flex items-center justify-center shrink-0 border border-[color:var(--t-accent-border)]">
             <FileCode size={24}/>
           </div>
 
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold text-[#3B2F1E]"><T>{"Split PDF"}</T></h1>
+              <h1 className="text-xl font-bold text-[color:var(--t-ink)]"><T>{"Split PDF"}</T></h1>
 
-              <span className="bg-[#F6EEDB] text-[#5A4A32] text-[12px] font-bold px-2 py-0.5 rounded-full border border-[#E3D6B8]"><T>{"Free\n              "}</T></span>
+              <span className="bg-[color:var(--t-card-2)] text-[color:var(--t-ink-2)] text-[12px] font-bold px-2 py-0.5 rounded-full border border-[color:var(--t-line)]"><T>{"Free\n              "}</T></span>
             </div>
 
-            <p className="text-sm text-[#7A6A50] font-medium mt-0.5"><T>{"Extract specific pages or split every page into separate files.\n            "}</T></p>
+            <p className="text-sm text-[color:var(--t-muted)] font-medium mt-0.5"><T>{"Extract specific pages or split every page into separate files.\n            "}</T></p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          <button aria-label={translateSplitPdfText("Add to favorites", locale)} title={translateSplitPdfText("Add to favorites", locale)} className="p-2 text-[#7A6A50] hover:text-[#B91C1C] bg-[#F6EEDB] hover:bg-[#EFE3C8] rounded-xl transition-all border border-[#E3D6B8]">
+          <button aria-label={translateSplitPdfText("Add to favorites", locale)} title={translateSplitPdfText("Add to favorites", locale)} className="p-2 text-[color:var(--t-muted)] hover:text-[color:var(--t-accent-dark)] bg-[color:var(--t-card-2)] hover:bg-[color:var(--t-hover)] rounded-xl transition-all border border-[color:var(--t-line)]">
             <Star size={16}/>
           </button>
 
-          <button aria-label={translateSplitPdfText("Share this tool", locale)} title={translateSplitPdfText("Share this tool", locale)} className="p-2 text-[#7A6A50] hover:text-[#B91C1C] bg-[#F6EEDB] hover:bg-[#EFE3C8] rounded-xl transition-all border border-[#E3D6B8]">
+          <button aria-label={translateSplitPdfText("Share this tool", locale)} title={translateSplitPdfText("Share this tool", locale)} className="p-2 text-[color:var(--t-muted)] hover:text-[color:var(--t-accent-dark)] bg-[color:var(--t-card-2)] hover:bg-[color:var(--t-hover)] rounded-xl transition-all border border-[color:var(--t-line)]">
             <Share2 size={16}/>
           </button>
         </div>
@@ -395,11 +395,11 @@ export default function SplitPdf() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Left Side: Upload Box */}
         <div className="lg:col-span-4 space-y-4">
-          <div className="bg-[#FBF6E8] p-5 rounded-2xl border border-[#E3D6B8] shadow-xs space-y-3">
+          <div className="bg-[color:var(--t-card)] p-5 rounded-2xl border border-[color:var(--t-line)] shadow-xs space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-bold text-[#3B2F1E]"><T>{`Files (${selectedFile ? 1 : 0})`}</T></h2>
+              <h2 className="text-sm font-bold text-[color:var(--t-ink)]"><T>{`Files (${selectedFile ? 1 : 0})`}</T></h2>
 
-              <label className="inline-flex items-center gap-1 text-[13px] font-bold text-[#DC2626] bg-[#F6EEDB] hover:bg-[#FEE9E9] px-2.5 py-1 rounded-lg cursor-pointer transition-colors border border-[#FBB6B6]">
+              <label className="inline-flex items-center gap-1 text-[13px] font-bold text-[color:var(--t-accent)] bg-[color:var(--t-card-2)] hover:bg-[color:var(--t-accent-soft)] px-2.5 py-1 rounded-lg cursor-pointer transition-colors border border-[color:var(--t-accent-border)]">
                 <Plus size={12}/>
                 <span><T>{"Add"}</T></span>
 
@@ -407,28 +407,28 @@ export default function SplitPdf() {
               </label>
             </div>
 
-            {!selectedFile ? (<label className="border-2 border-dashed border-[#B0A080] bg-[#F6EEDB]/50 hover:bg-[#EFE3C8] rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer transition-all group">
-                <div className="w-10 h-10 bg-[#FEE9E9] text-[#DC2626] rounded-xl flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
+            {!selectedFile ? (<label className="border-2 border-dashed border-[color:var(--t-muted-2)] bg-[color:var(--t-card-2)]/50 hover:bg-[color:var(--t-hover)] rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer transition-all group">
+                <div className="w-10 h-10 bg-[color:var(--t-accent-soft)] text-[color:var(--t-accent)] rounded-xl flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
                   <Upload size={20}/>
                 </div>
 
-                <span className="text-sm font-bold text-[#3B2F1E]"><T>{"Drop a PDF here or click to upload\n                "}</T></span>
+                <span className="text-sm font-bold text-[color:var(--t-ink)]"><T>{"Drop a PDF here or click to upload\n                "}</T></span>
 
-                <span className="text-[12px] text-[#7A6A50] font-medium mt-1"><T>{"1 PDF file, max 500 MB\n                "}</T></span>
+                <span className="text-[12px] text-[color:var(--t-muted)] font-medium mt-1"><T>{"1 PDF file, max 500 MB\n                "}</T></span>
 
                 <input type="file" accept="application/pdf" onChange={handleFileChange} className="hidden"/>
-              </label>) : (<div className="bg-[#F6EEDB] border border-[#E3D6B8] rounded-xl p-3 flex items-center justify-between">
+              </label>) : (<div className="bg-[color:var(--t-card-2)] border border-[color:var(--t-line)] rounded-xl p-3 flex items-center justify-between">
                 <div className="flex items-center gap-2.5 overflow-hidden">
-                  <div className="w-8 h-8 bg-[#FEE9E9] text-[#DC2626] rounded-lg flex items-center justify-center shrink-0">
+                  <div className="w-8 h-8 bg-[color:var(--t-accent-soft)] text-[color:var(--t-accent)] rounded-lg flex items-center justify-center shrink-0">
                     <FileText size={16}/>
                   </div>
 
                   <div className="truncate">
-                    <p className="text-sm font-bold text-[#3B2F1E] truncate">
+                    <p className="text-sm font-bold text-[color:var(--t-ink)] truncate">
                       {selectedFile.name}
                     </p>
 
-                    <p className="text-[12px] text-[#7A6A50]">
+                    <p className="text-[12px] text-[color:var(--t-muted)]">
                       {(selectedFile.size / (1024 * 1024)).toLocaleString(String(locale ?? "en").toLowerCase().startsWith("bn") ? "bn-BD" : "en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}<T>{" MB"}</T>{isLoadingFile
             ? <T>{" · reading…"}</T> : pageCount
             ? ` · ${translateSplitPdfText(`${pageCount} page${pageCount === 1 ? "" : "s"}`, locale)}`
@@ -437,51 +437,51 @@ export default function SplitPdf() {
                   </div>
                 </div>
 
-                <button onClick={handleReset} aria-label={translateSplitPdfText("Remove PDF", locale)} title={translateSplitPdfText("Remove PDF", locale)} className="p-1 text-[#7A6A50] hover:text-[#B91C1C] rounded-lg transition-colors">
+                <button onClick={handleReset} aria-label={translateSplitPdfText("Remove PDF", locale)} title={translateSplitPdfText("Remove PDF", locale)} className="p-1 text-[color:var(--t-muted)] hover:text-[color:var(--t-accent-dark)] rounded-lg transition-colors">
                   <X size={16}/>
                 </button>
               </div>)}
           </div>
 
           {/* Split Options Card */}
-          {selectedFile && pageCount && (<div className="bg-[#FBF6E8] p-5 rounded-2xl border border-[#E3D6B8] shadow-xs space-y-4">
-              <h2 className="text-sm font-bold text-[#3B2F1E]"><T>{"Split options\n              "}</T></h2>
+          {selectedFile && pageCount && (<div className="bg-[color:var(--t-card)] p-5 rounded-2xl border border-[color:var(--t-line)] shadow-xs space-y-4">
+              <h2 className="text-sm font-bold text-[color:var(--t-ink)]"><T>{"Split options\n              "}</T></h2>
 
               {/* Toggle Tabs */}
-              <div className="bg-[#F3E9D2] p-1 rounded-xl flex items-center gap-1">
+              <div className="bg-[color:var(--t-card-3)] p-1 rounded-xl flex items-center gap-1">
                 <button onClick={() => setSplitMode("all")} className={`flex-1 py-1.5 rounded-lg text-sm font-bold transition-all ${splitMode === "all"
-                ? "bg-[#FBF6E8] text-[#3B2F1E] shadow-xs"
-                : "text-[#7A6A50] hover:text-[#3B2F1E]"}`}><T>{"All pages\n                "}</T></button>
+                ? "bg-[color:var(--t-card)] text-[color:var(--t-ink)] shadow-xs"
+                : "text-[color:var(--t-muted)] hover:text-[color:var(--t-ink)]"}`}><T>{"All pages\n                "}</T></button>
 
                 <button onClick={() => setSplitMode("ranges")} className={`flex-1 py-1.5 rounded-lg text-sm font-bold transition-all ${splitMode === "ranges"
-                ? "bg-[#FBF6E8] text-[#3B2F1E] shadow-xs"
-                : "text-[#7A6A50] hover:text-[#3B2F1E]"}`}><T>{"Page ranges\n                "}</T></button>
+                ? "bg-[color:var(--t-card)] text-[color:var(--t-ink)] shadow-xs"
+                : "text-[color:var(--t-muted)] hover:text-[color:var(--t-ink)]"}`}><T>{"Page ranges\n                "}</T></button>
               </div>
 
-              {splitMode === "all" ? (<p className="text-[13px] text-[#7A6A50] leading-relaxed">{String(locale ?? "en").toLowerCase().startsWith("bn") ? `প্রতিটি পৃষ্ঠা আলাদা PDF ফাইল হবে—মোট ${splitPdfDigits(pageCount)}টি ফাইল তৈরি হবে।` : `Every page becomes its own PDF — ${pageCount} file${pageCount === 1 ? "" : "s"} in total.`}</p>) : (<div className="space-y-2">
-                  <label className="text-[13px] font-bold text-[#5A4A32] block"><T>{"Pages or ranges\n                  "}</T></label>
+              {splitMode === "all" ? (<p className="text-[13px] text-[color:var(--t-muted)] leading-relaxed">{String(locale ?? "en").toLowerCase().startsWith("bn") ? `প্রতিটি পৃষ্ঠা আলাদা PDF ফাইল হবে—মোট ${splitPdfDigits(pageCount)}টি ফাইল তৈরি হবে।` : `Every page becomes its own PDF — ${pageCount} file${pageCount === 1 ? "" : "s"} in total.`}</p>) : (<div className="space-y-2">
+                  <label className="text-[13px] font-bold text-[color:var(--t-ink-2)] block"><T>{"Pages or ranges\n                  "}</T></label>
 
-                  <input type="text" value={rangesInput} onChange={(e) => setRangesInput(e.target.value)} placeholder={String(locale ?? "en").toLowerCase().startsWith("bn") ? "যেমন: 1-3, 5" : "e.g. 1-3, 5"} className="w-full bg-[#FBF6E8] border border-[#E3D6B8] rounded-xl px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#DC2626]/20"/>
+                  <input type="text" value={rangesInput} onChange={(e) => setRangesInput(e.target.value)} placeholder={String(locale ?? "en").toLowerCase().startsWith("bn") ? "যেমন: 1-3, 5" : "e.g. 1-3, 5"} className="w-full bg-[color:var(--t-card)] border border-[color:var(--t-line)] rounded-xl px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[color:var(--t-accent)]/20"/>
 
-                  <p className="text-[12px] text-[#7A6A50]">{String(locale ?? "en").toLowerCase().startsWith("bn") ? `এই PDF-এ ${splitPdfDigits(pageCount)}টি পৃষ্ঠা আছে। একাধিক পরিসর কমা দিয়ে আলাদা করুন—প্রতিটি পরিসরের জন্য আলাদা ফাইল তৈরি হবে।` : `This PDF has ${pageCount} page${pageCount === 1 ? "" : "s"}. Separate multiple ranges with commas — each one becomes its own file.`}</p>
+                  <p className="text-[12px] text-[color:var(--t-muted)]">{String(locale ?? "en").toLowerCase().startsWith("bn") ? `এই PDF-এ ${splitPdfDigits(pageCount)}টি পৃষ্ঠা আছে। একাধিক পরিসর কমা দিয়ে আলাদা করুন—প্রতিটি পরিসরের জন্য আলাদা ফাইল তৈরি হবে।` : `This PDF has ${pageCount} page${pageCount === 1 ? "" : "s"}. Separate multiple ranges with commas — each one becomes its own file.`}</p>
                 </div>)}
             </div>)}
         </div>
 
         {/* Right Side: Split Preview */}
-        <div className="lg:col-span-8 bg-[#FBF6E8] p-5 rounded-2xl border border-[#E3D6B8] shadow-xs flex flex-col justify-between min-h-[480px]">
+        <div className="lg:col-span-8 bg-[color:var(--t-card)] p-5 rounded-2xl border border-[color:var(--t-line)] shadow-xs flex flex-col justify-between min-h-[480px]">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold text-[#3B2F1E]"><T>{"Preview"}</T></h2>
+            <h2 className="text-sm font-bold text-[color:var(--t-ink)]"><T>{"Preview"}</T></h2>
 
             <span className={`text-[12px] font-bold px-2.5 py-0.5 rounded-full ${errorMessage
             ? "bg-red-100 text-red-600"
             : results
                 ? "bg-[#D1FAE5] text-[#047857]"
                 : isProcessing || isLoadingFile
-                    ? "bg-[#F3E9D2] text-[#DC2626]"
+                    ? "bg-[color:var(--t-card-3)] text-[color:var(--t-accent)]"
                     : selectedFile
-                        ? "bg-[#FEE9E9] text-[#DC2626]"
-                        : "bg-[#F3E9D2] text-[#7A6A50]"}`}>
+                        ? "bg-[color:var(--t-accent-soft)] text-[color:var(--t-accent)]"
+                        : "bg-[color:var(--t-card-3)] text-[color:var(--t-muted)]"}`}>
               {errorMessage
         ? <T>{"Error"}</T> : results
         ? translateSplitPdfText(`${results.length} file${results.length === 1 ? "" : "s"}`, locale)
@@ -495,14 +495,14 @@ export default function SplitPdf() {
             </span>
           </div>
 
-          {isProcessing || isLoadingFile ? (<div className="bg-[#F6EEDB]/70 rounded-2xl border border-dashed border-[#E3D6B8] p-8 flex flex-col items-center justify-center my-auto text-center py-24">
-              <Loader2 size={28} className="text-[#DC2626] animate-spin mb-3"/>
+          {isProcessing || isLoadingFile ? (<div className="bg-[color:var(--t-card-2)]/70 rounded-2xl border border-dashed border-[color:var(--t-line)] p-8 flex flex-col items-center justify-center my-auto text-center py-24">
+              <Loader2 size={28} className="text-[color:var(--t-accent)] animate-spin mb-3"/>
 
-              <p className="text-sm font-bold text-[#3B2F1E]">
+              <p className="text-sm font-bold text-[color:var(--t-ink)]">
                 {isProcessing ? <T>{"Splitting your PDF…"}</T> : <T>{"Reading your PDF…"}</T>}
               </p>
 
-              <p className="text-[13px] text-[#7A6A50] mt-1"><T>{"Everything runs in your browser \u2014 larger files take a little\n                longer.\n              "}</T></p>
+              <p className="text-[13px] text-[color:var(--t-muted)] mt-1"><T>{"Everything runs in your browser \u2014 larger files take a little\n                longer.\n              "}</T></p>
             </div>) : errorMessage ? (<div className="bg-red-50/60 rounded-2xl border border-dashed border-red-200 p-8 flex flex-col items-center justify-center my-auto text-center py-24">
               <div className="w-10 h-10 bg-red-100 text-red-500 rounded-xl flex items-center justify-center mb-3 border border-red-200">
                 <AlertCircle size={20}/>
@@ -520,43 +520,43 @@ export default function SplitPdf() {
                     <CheckCircle2 size={16}/>
                   </div>
 
-                  <p className="text-sm font-bold text-[#3B2F1E]">
+                  <p className="text-sm font-bold text-[color:var(--t-ink)]">
                     {translateSplitPdfText(`${results.length} file${results.length === 1 ? "" : "s"} ready`, locale)}</p>
                 </div>
 
-                {results.length > 1 && (<button onClick={handleDownloadAll} className="flex items-center gap-1.5 px-3 py-1.5 bg-[#DC2626] text-white text-[13px] font-bold rounded-lg shadow-xs hover:bg-[#B91C1C] transition-all">
+                {results.length > 1 && (<button onClick={handleDownloadAll} className="flex items-center gap-1.5 px-3 py-1.5 bg-[color:var(--t-accent)] text-white text-[13px] font-bold rounded-lg shadow-xs hover:bg-[color:var(--t-accent-dark)] transition-all">
                     <Download size={12}/><T>{"Download all\n                  "}</T></button>)}
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 max-h-[320px] overflow-y-auto scroll pr-1">
-                {results.map((result, index) => (<div key={`${result.label}-${index}`} className="bg-[#F6EEDB] border border-[#E3D6B8] p-3 rounded-xl flex flex-col items-center text-center gap-1.5">
-                    <div className="w-11 h-14 bg-[#FBF6E8] border border-[#E3D6B8] rounded-md shadow-2xs flex items-center justify-center text-[#DC2626]">
+                {results.map((result, index) => (<div key={`${result.label}-${index}`} className="bg-[color:var(--t-card-2)] border border-[color:var(--t-line)] p-3 rounded-xl flex flex-col items-center text-center gap-1.5">
+                    <div className="w-11 h-14 bg-[color:var(--t-card)] border border-[color:var(--t-line)] rounded-md shadow-2xs flex items-center justify-center text-[color:var(--t-accent)]">
                       <FileText size={18}/>
                     </div>
 
-                    <p className="text-[13px] font-bold text-[#3B2F1E] truncate w-full">
+                    <p className="text-[13px] font-bold text-[color:var(--t-ink)] truncate w-full">
                       {<T>{result.label}</T>}
                     </p>
 
-                    <p className="text-[12px] text-[#7A6A50]">
+                    <p className="text-[12px] text-[color:var(--t-muted)]">
                       {formatBytes(result.size, locale)}
                     </p>
 
-                    <button onClick={() => downloadResult(result)} className="mt-1 w-full flex items-center justify-center gap-1 px-2 py-1 border border-[#E3D6B8] text-[#3B2F1E] text-[12px] font-bold rounded-lg hover:bg-[#EFE3C8] transition-all">
+                    <button onClick={() => downloadResult(result)} className="mt-1 w-full flex items-center justify-center gap-1 px-2 py-1 border border-[color:var(--t-line)] text-[color:var(--t-ink)] text-[12px] font-bold rounded-lg hover:bg-[color:var(--t-hover)] transition-all">
                       <Download size={11}/><T>{"Download\n                    "}</T></button>
                   </div>))}
               </div>
-            </div>) : (<div className="bg-[#F6EEDB]/70 rounded-2xl border border-dashed border-[#E3D6B8] p-8 flex flex-col items-center justify-center my-auto text-center py-24">
-              <div className="w-10 h-10 bg-[#F6EEDB] text-[#DC2626] rounded-xl flex items-center justify-center mb-3 border border-[#FBB6B6]">
+            </div>) : (<div className="bg-[color:var(--t-card-2)]/70 rounded-2xl border border-dashed border-[color:var(--t-line)] p-8 flex flex-col items-center justify-center my-auto text-center py-24">
+              <div className="w-10 h-10 bg-[color:var(--t-card-2)] text-[color:var(--t-accent)] rounded-xl flex items-center justify-center mb-3 border border-[color:var(--t-accent-border)]">
                 <FileText size={20}/>
               </div>
 
-              <p className="text-sm font-bold text-[#3B2F1E]">
+              <p className="text-sm font-bold text-[color:var(--t-ink)]">
                 {selectedFile
             ? <T>{"Choose your split options"}</T> : <T>{"Add files to get started"}</T>}
               </p>
 
-              <p className="text-[13px] text-[#7A6A50] mt-1"><T>{"Your result will appear here after you run the tool.\n              "}</T></p>
+              <p className="text-[13px] text-[color:var(--t-muted)] mt-1"><T>{"Your result will appear here after you run the tool.\n              "}</T></p>
             </div>)}
 
           <div />
@@ -564,15 +564,15 @@ export default function SplitPdf() {
       </div>
 
       {/* Bottom Status & Actions Bar */}
-      <div className="bg-[#FBF6E8] p-3.5 rounded-2xl border border-[#E3D6B8] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-2 text-sm font-medium text-[#7A6A50]">
+      <div className="bg-[color:var(--t-card)] p-3.5 rounded-2xl border border-[color:var(--t-line)] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-2 text-sm font-medium text-[color:var(--t-muted)]">
           <span className={`w-2 h-2 rounded-full shrink-0 ${errorMessage
-            ? "bg-[#DC2626]"
+            ? "bg-[color:var(--t-accent)]"
             : results
                 ? "bg-[#10B981]"
                 : isProcessing || isLoadingFile
-                    ? "bg-[#DC2626] animate-pulse"
-                    : "bg-[#B0A080]"}`}/>
+                    ? "bg-[color:var(--t-accent)] animate-pulse"
+                    : "bg-[color:var(--t-muted-2)]"}`}/>
 
           <span>
             {errorMessage
@@ -589,11 +589,11 @@ export default function SplitPdf() {
         </div>
 
         <div className="flex items-center gap-2">
-          <button onClick={handleReset} className="px-4 py-2 border border-[#E3D6B8] text-[#3B2F1E] text-sm font-bold rounded-xl hover:bg-[#EFE3C8] transition-all"><T>{"Reset\n          "}</T></button>
+          <button onClick={handleReset} className="px-4 py-2 border border-[color:var(--t-line)] text-[color:var(--t-ink)] text-sm font-bold rounded-xl hover:bg-[color:var(--t-hover)] transition-all"><T>{"Reset\n          "}</T></button>
 
           <button onClick={handleSplit} disabled={!canSplit} className={`px-5 py-2 text-sm font-bold rounded-xl flex items-center gap-1.5 transition-all ${canSplit
-            ? "bg-[#DC2626] text-white shadow-xs hover:bg-[#B91C1C]"
-            : "bg-[#F3E9D2] text-[#7A6A50] cursor-not-allowed"}`}>
+            ? "bg-[color:var(--t-accent)] text-white shadow-xs hover:bg-[color:var(--t-accent-dark)]"
+            : "bg-[color:var(--t-card-3)] text-[color:var(--t-muted)] cursor-not-allowed"}`}>
             {isProcessing ? (<Loader2 size={14} className="animate-spin"/>) : (<FileCode size={14}/>)}
 
             <span>{isProcessing ? <T>{"Splitting…"}</T> : <T>{"Split PDF"}</T>}</span>
@@ -609,45 +609,45 @@ export default function SplitPdf() {
       </div>
 
       {/* How to use Accordion */}
-      <div className="bg-[#FBF6E8] rounded-2xl border border-[#E3D6B8] shadow-xs overflow-hidden">
-        <button onClick={() => setShowHowToUse(!showHowToUse)} className="w-full px-5 py-3.5 flex items-center justify-between text-sm font-bold text-[#3B2F1E] hover:bg-[#EFE3C8] transition-colors">
+      <div className="bg-[color:var(--t-card)] rounded-2xl border border-[color:var(--t-line)] shadow-xs overflow-hidden">
+        <button onClick={() => setShowHowToUse(!showHowToUse)} className="w-full px-5 py-3.5 flex items-center justify-between text-sm font-bold text-[color:var(--t-ink)] hover:bg-[color:var(--t-hover)] transition-colors">
           <div className="flex items-center gap-2">
-            <span className="text-[#DC2626]"><T>{"?"}</T></span>
+            <span className="text-[color:var(--t-accent)]"><T>{"?"}</T></span>
             <span><T>{"How to use"}</T></span>
           </div>
 
           {showHowToUse ? <ChevronUp size={16}/> : <ChevronDown size={16}/>}
         </button>
 
-        {showHowToUse && (<div className="px-5 pb-4 text-sm text-[#7A6A50] leading-relaxed border-t border-[#E3D6B8] pt-3"><T>{"Upload your PDF file, choose the pages you want to extract or select\n            page ranges, then click \"Split PDF\" to save them as separate files.\n          "}</T></div>)}
+        {showHowToUse && (<div className="px-5 pb-4 text-sm text-[color:var(--t-muted)] leading-relaxed border-t border-[color:var(--t-line)] pt-3"><T>{"Upload your PDF file, choose the pages you want to extract or select\n            page ranges, then click \"Split PDF\" to save them as separate files.\n          "}</T></div>)}
       </div>
 
       {/* Tools in Same Category */}
       <div className="space-y-3 pt-2">
-        <h3 className="text-sm font-bold text-[#3B2F1E]"><T>{"Tools in the same category\n        "}</T></h3>
+        <h3 className="text-sm font-bold text-[color:var(--t-ink)]"><T>{"Tools in the same category\n        "}</T></h3>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Link href="/seba-lagbe-tools/compress-pdf" className="bg-[#FBF6E8] p-4 rounded-2xl border border-[#E3D6B8] shadow-xs hover:border-[#DC2626]/50 transition-all flex items-start gap-3 group">
-            <div className="w-8 h-8 bg-[#FEE9E9] text-[#DC2626] rounded-lg flex items-center justify-center shrink-0">
+          <Link href="/seba-lagbe-tools/compress-pdf" className="bg-[color:var(--t-card)] p-4 rounded-2xl border border-[color:var(--t-line)] shadow-xs hover:border-[color:var(--t-accent)]/50 transition-all flex items-start gap-3 group">
+            <div className="w-8 h-8 bg-[color:var(--t-accent-soft)] text-[color:var(--t-accent)] rounded-lg flex items-center justify-center shrink-0">
               <Minimize2 size={16}/>
             </div>
 
             <div>
-              <h4 className="text-sm font-bold text-[#3B2F1E] group-hover:text-[#B91C1C] transition-colors"><T>{"Compress PDF\n              "}</T></h4>
+              <h4 className="text-sm font-bold text-[color:var(--t-ink)] group-hover:text-[color:var(--t-accent-dark)] transition-colors"><T>{"Compress PDF\n              "}</T></h4>
 
-              <p className="text-[12px] text-[#7A6A50] mt-0.5 line-clamp-1"><T>{"Shrink embedded photos and scans inside a PDF \u2014 text stays\n                sharp.\n              "}</T></p>
+              <p className="text-[12px] text-[color:var(--t-muted)] mt-0.5 line-clamp-1"><T>{"Shrink embedded photos and scans inside a PDF \u2014 text stays\n                sharp.\n              "}</T></p>
             </div>
           </Link>
 
-          <Link href="/seba-lagbe-tools/merge-pdfs" className="bg-[#FBF6E8] p-4 rounded-2xl border border-[#E3D6B8] shadow-xs hover:border-[#DC2626]/50 transition-all flex items-start gap-3 group">
-            <div className="w-8 h-8 bg-[#FEE9E9] text-[#DC2626] rounded-lg flex items-center justify-center shrink-0">
+          <Link href="/seba-lagbe-tools/merge-pdfs" className="bg-[color:var(--t-card)] p-4 rounded-2xl border border-[color:var(--t-line)] shadow-xs hover:border-[color:var(--t-accent)]/50 transition-all flex items-start gap-3 group">
+            <div className="w-8 h-8 bg-[color:var(--t-accent-soft)] text-[color:var(--t-accent)] rounded-lg flex items-center justify-center shrink-0">
               <Combine size={16}/>
             </div>
 
             <div>
-              <h4 className="text-sm font-bold text-[#3B2F1E] group-hover:text-[#B91C1C] transition-colors"><T>{"Merge PDFs\n              "}</T></h4>
+              <h4 className="text-sm font-bold text-[color:var(--t-ink)] group-hover:text-[color:var(--t-accent-dark)] transition-colors"><T>{"Merge PDFs\n              "}</T></h4>
 
-              <p className="text-[12px] text-[#7A6A50] mt-0.5 line-clamp-1"><T>{"Combine multiple PDF files into one document in your chosen\n                order.\n              "}</T></p>
+              <p className="text-[12px] text-[color:var(--t-muted)] mt-0.5 line-clamp-1"><T>{"Combine multiple PDF files into one document in your chosen\n                order.\n              "}</T></p>
             </div>
           </Link>
         </div>
@@ -681,7 +681,7 @@ export default function SplitPdf() {
         .sohoj-split-pdf button:focus-visible,
         .sohoj-split-pdf a:focus-visible,
         .sohoj-split-pdf label:focus-within {
-          outline: 2px solid #DC2626;
+          outline: 2px solid var(--t-accent);
           outline-offset: 2px;
         }
 
@@ -696,19 +696,19 @@ export default function SplitPdf() {
 
         .sohoj-split-pdf input:not([type="file"]) {
           min-height: 42px;
-          background-color: #FBF6E8;
-          border-color: #E3D6B8;
-          color: #3B2F1E;
+          background-color: var(--t-card);
+          border-color: var(--t-line);
+          color: var(--t-ink);
           font-size: 15px;
         }
 
         .sohoj-split-pdf input::placeholder {
-          color: #B0A080;
+          color: var(--t-muted-2);
         }
 
         .sohoj-split-pdf .scroll {
           scrollbar-width: thin;
-          scrollbar-color: #F87171 transparent;
+          scrollbar-color: var(--t-accent-light) transparent;
         }
 
         .sohoj-split-pdf .scroll::-webkit-scrollbar {
@@ -722,14 +722,14 @@ export default function SplitPdf() {
         }
 
         .sohoj-split-pdf .scroll::-webkit-scrollbar-thumb {
-          background: linear-gradient(180deg, #F87171, #DC2626);
+          background: linear-gradient(180deg, var(--t-accent-light), var(--t-accent));
           border-radius: 999px;
-          border: 3px solid #F2E8D2;
+          border: 3px solid var(--t-bg-3);
           min-height: 48px;
         }
 
         .sohoj-split-pdf .scroll::-webkit-scrollbar-thumb:hover {
-          background: linear-gradient(180deg, #EF4444, #B91C1C);
+          background: linear-gradient(180deg, #EF4444, var(--t-accent-dark));
         }
       `}</style>
       </div>

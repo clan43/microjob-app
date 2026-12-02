@@ -15,7 +15,10 @@ import PaidAccessWelcomePopup from "./_components/PaidAccessWelcomePopup";
 import UserAlertPopup from "./_components/UserAlertPopup";
 import PrePaintScript from "./_components/PrePaintScript";
 import ToolAccessGuard from "./_components/ToolAccessGuard";
+import HideOnPublicShop from "./_components/HideOnPublicShop";
 import { SiteSettingsProvider } from "./_components/SiteSettingsProvider";
+import { UserBrandProvider } from "./_components/UserBrandProvider";
+import UserBrandChrome from "./_components/UserBrandChrome";
 import { DEFAULT_SITE_SETTINGS, buildSiteTitle } from "@/lib/siteSettings";
 import { getServerSiteSettings } from "@/lib/serverSiteSettings";
 import { I18nProvider } from "@/components/i18n/I18nProvider";
@@ -111,6 +114,8 @@ export default async function RootLayout({
       >
         <SiteSettingsProvider initialSettings={initialSiteSettings}>
         <I18nProvider initialLocale={initialLocale}>
+        <UserBrandProvider>
+          <UserBrandChrome />
           <DevToolsGuard />
           <ActivityTracker />
           <ImpersonationBanner />
@@ -121,13 +126,16 @@ export default async function RootLayout({
             <Navbar />
           </ConditionalSiteNavbar>
           <ToolAccessGuard>{children}</ToolAccessGuard>
-          <FloatingSupportGroup />
-          <FloatingUserAdminChat />
-          <MyFilesSavedPopup />
-          <FileExpiryPopup />
-          <PaidAccessWelcomePopup />
-          <UserAlertPopup />
+          <HideOnPublicShop>
+            <FloatingSupportGroup />
+            <FloatingUserAdminChat />
+            <MyFilesSavedPopup />
+            <FileExpiryPopup />
+            <PaidAccessWelcomePopup />
+            <UserAlertPopup />
+          </HideOnPublicShop>
           <LoginSuccessOverlay />
+        </UserBrandProvider>
         </I18nProvider>
         </SiteSettingsProvider>
       </body>

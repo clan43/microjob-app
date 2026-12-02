@@ -625,11 +625,11 @@ export default function EditPdf() {
         }
     };
     return (<div className="relative w-full">
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 bg-gradient-to-b from-[#E9DDC3] to-[#EFE5CE]" />
-      <div className="sohoj-edit-pdf page-font relative w-full space-y-5 text-[#3B2F1E]">
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 bg-gradient-to-b from-[color:var(--t-bg)] to-[color:var(--t-bg-2)]" />
+      <div className="sohoj-edit-pdf page-font relative w-full space-y-5 text-[color:var(--t-ink)]">
       {/* Breadcrumb Navigation */}
-      <div className="flex items-center gap-2 text-sm text-[#7A6A50]">
-        <Link href="/seba-lagbe-tools" className="flex items-center gap-1 hover:text-[#3B2F1E] transition-colors">
+      <div className="flex items-center gap-2 text-sm text-[color:var(--t-muted)]">
+        <Link href="/seba-lagbe-tools" className="flex items-center gap-1 hover:text-[color:var(--t-ink)] transition-colors">
           <ArrowLeft size={14}/>
 
           <span><EditPdfText>{"Back to Tools"}</EditPdfText></span>
@@ -641,33 +641,33 @@ export default function EditPdf() {
 
         <span><EditPdfText>{"/"}</EditPdfText></span>
 
-        <span className="font-semibold text-[#3B2F1E]"><EditPdfText>{"Edit PDF"}</EditPdfText></span>
+        <span className="font-semibold text-[color:var(--t-ink)]"><EditPdfText>{"Edit PDF"}</EditPdfText></span>
       </div>
 
       {/* Header Card */}
-      <div className="bg-[#FBF6E8] p-5 rounded-2xl border border-[#E3D6B8] shadow-xs flex items-center justify-between">
+      <div className="bg-[color:var(--t-card)] p-5 rounded-2xl border border-[color:var(--t-line)] shadow-xs flex items-center justify-between">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 bg-[#F6EEDB] text-[#DC2626] rounded-xl flex items-center justify-center shrink-0 border border-[#E3D6B8]">
+          <div className="w-12 h-12 bg-[color:var(--t-card-2)] text-[color:var(--t-accent)] rounded-xl flex items-center justify-center shrink-0 border border-[color:var(--t-line)]">
             <Pencil size={24}/>
           </div>
 
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold text-[#3B2F1E]"><EditPdfText>{"Edit PDF"}</EditPdfText></h1>
+              <h1 className="text-xl font-bold text-[color:var(--t-ink)]"><EditPdfText>{"Edit PDF"}</EditPdfText></h1>
 
-              <span className="bg-[#F6EEDB] text-[#5A4A32] text-[12px] font-bold px-2 py-0.5 rounded-full border border-[#E3D6B8]"><EditPdfText>{"Free\n              "}</EditPdfText></span>
+              <span className="bg-[color:var(--t-card-2)] text-[color:var(--t-ink-2)] text-[12px] font-bold px-2 py-0.5 rounded-full border border-[color:var(--t-line)]"><EditPdfText>{"Free\n              "}</EditPdfText></span>
             </div>
 
-            <p className="text-sm text-[#7A6A50] font-medium mt-0.5"><EditPdfText>{"Open any PDF in a full-screen editor \u2014 add or edit text, draw,\n              highlight, sign, stamp, insert images and rearrange pages.\n            "}</EditPdfText></p>
+            <p className="text-sm text-[color:var(--t-muted)] font-medium mt-0.5"><EditPdfText>{"Open any PDF in a full-screen editor \u2014 add or edit text, draw,\n              highlight, sign, stamp, insert images and rearrange pages.\n            "}</EditPdfText></p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          <button aria-label={EL("Add to favorites")} title={EL("Add to favorites")} className="p-2 text-[#7A6A50] hover:text-[#B91C1C] bg-[#F6EEDB] hover:bg-[#EFE3C8] rounded-xl transition-all border border-[#E3D6B8]">
+          <button aria-label={EL("Add to favorites")} title={EL("Add to favorites")} className="p-2 text-[color:var(--t-muted)] hover:text-[color:var(--t-accent-dark)] bg-[color:var(--t-card-2)] hover:bg-[color:var(--t-hover)] rounded-xl transition-all border border-[color:var(--t-line)]">
             <Star size={16}/>
           </button>
 
-          <button aria-label={EL("Share this tool")} title={EL("Share this tool")} className="p-2 text-[#7A6A50] hover:text-[#B91C1C] bg-[#F6EEDB] hover:bg-[#EFE3C8] rounded-xl transition-all border border-[#E3D6B8]">
+          <button aria-label={EL("Share this tool")} title={EL("Share this tool")} className="p-2 text-[color:var(--t-muted)] hover:text-[color:var(--t-accent-dark)] bg-[color:var(--t-card-2)] hover:bg-[color:var(--t-hover)] rounded-xl transition-all border border-[color:var(--t-line)]">
             <Share2 size={16}/>
           </button>
         </div>
@@ -676,12 +676,12 @@ export default function EditPdf() {
       {/* Main Content Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Left Side: Upload Box */}
-        <div className="lg:col-span-4 bg-[#FBF6E8] p-5 rounded-2xl border border-[#E3D6B8] shadow-xs flex flex-col justify-between">
+        <div className="lg:col-span-4 bg-[color:var(--t-card)] p-5 rounded-2xl border border-[color:var(--t-line)] shadow-xs flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-3">
-              <h2 className="text-sm font-bold text-[#3B2F1E]"><EditPdfText>{"Files ("}</EditPdfText>{selectedFile ? 1 : 0}<EditPdfText>{")\n              "}</EditPdfText></h2>
+              <h2 className="text-sm font-bold text-[color:var(--t-ink)]"><EditPdfText>{"Files ("}</EditPdfText>{selectedFile ? 1 : 0}<EditPdfText>{")\n              "}</EditPdfText></h2>
 
-              <label className="inline-flex items-center gap-1 text-[13px] font-bold text-[#DC2626] bg-[#F6EEDB] hover:bg-[#EFE3C8] px-2 py-0.5 rounded-md cursor-pointer transition-colors border border-[#E3D6B8]">
+              <label className="inline-flex items-center gap-1 text-[13px] font-bold text-[color:var(--t-accent)] bg-[color:var(--t-card-2)] hover:bg-[color:var(--t-hover)] px-2 py-0.5 rounded-md cursor-pointer transition-colors border border-[color:var(--t-line)]">
                 <Plus size={12}/>
 
                 <span><EditPdfText>{"Add"}</EditPdfText></span>
@@ -690,33 +690,33 @@ export default function EditPdf() {
               </label>
             </div>
 
-            {!selectedFile ? (<label className="border border-dashed border-[#DC2626] bg-[#F6EEDB]/20 hover:bg-[#EFE3C8]/40 rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer transition-all group min-h-[220px]">
-                <div className="w-10 h-10 bg-[#F3E9D2]/80 text-[#DC2626] rounded-xl flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
+            {!selectedFile ? (<label className="border border-dashed border-[color:var(--t-accent)] bg-[color:var(--t-card-2)]/20 hover:bg-[color:var(--t-hover)]/40 rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer transition-all group min-h-[220px]">
+                <div className="w-10 h-10 bg-[color:var(--t-card-3)]/80 text-[color:var(--t-accent)] rounded-xl flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
                   <Upload size={20}/>
                 </div>
 
-                <span className="text-sm font-bold text-[#3B2F1E]"><EditPdfText>{"Drop a PDF here or click to upload\n                "}</EditPdfText></span>
+                <span className="text-sm font-bold text-[color:var(--t-ink)]"><EditPdfText>{"Drop a PDF here or click to upload\n                "}</EditPdfText></span>
 
-                <span className="text-[12px] text-[#7A6A50] font-medium mt-1"><EditPdfText>{"1 PDF file, max 300 MB\n                "}</EditPdfText></span>
+                <span className="text-[12px] text-[color:var(--t-muted)] font-medium mt-1"><EditPdfText>{"1 PDF file, max 300 MB\n                "}</EditPdfText></span>
 
                 <input type="file" accept="application/pdf" onChange={handleFileChange} className="hidden"/>
-              </label>) : (<div className="bg-[#F6EEDB] border border-[#E3D6B8] rounded-xl p-3 flex items-center justify-between">
+              </label>) : (<div className="bg-[color:var(--t-card-2)] border border-[color:var(--t-line)] rounded-xl p-3 flex items-center justify-between">
                 <div className="flex items-center gap-2.5 overflow-hidden">
-                  <div className="w-8 h-8 bg-[#F3E9D2] text-[#DC2626] rounded-lg flex items-center justify-center shrink-0">
+                  <div className="w-8 h-8 bg-[color:var(--t-card-3)] text-[color:var(--t-accent)] rounded-lg flex items-center justify-center shrink-0">
                     <FileText size={16}/>
                   </div>
 
                   <div className="truncate">
-                    <p className="text-sm font-bold text-[#3B2F1E] truncate">
+                    <p className="text-sm font-bold text-[color:var(--t-ink)] truncate">
                       {selectedFile.name}
                     </p>
 
-                    <p className="text-[12px] text-[#7A6A50]">
+                    <p className="text-[12px] text-[color:var(--t-muted)]">
                       {(selectedFile.size / (1024 * 1024)).toFixed(2)}<EditPdfText>{"MB\n                    "}</EditPdfText></p>
                   </div>
                 </div>
 
-                <button onClick={handleReset} aria-label={EL("Remove PDF")} title={EL("Remove PDF")} className="p-1 text-[#7A6A50] hover:text-[#B91C1C] rounded-lg transition-colors">
+                <button onClick={handleReset} aria-label={EL("Remove PDF")} title={EL("Remove PDF")} className="p-1 text-[color:var(--t-muted)] hover:text-[color:var(--t-accent-dark)] rounded-lg transition-colors">
                   <X size={16}/>
                 </button>
               </div>)}
@@ -724,27 +724,27 @@ export default function EditPdf() {
         </div>
 
         {/* Right Side: Preview Box */}
-        <div className="lg:col-span-8 bg-[#FBF6E8] p-5 rounded-2xl border border-[#E3D6B8] shadow-xs flex flex-col justify-between min-h-[380px]">
+        <div className="lg:col-span-8 bg-[color:var(--t-card)] p-5 rounded-2xl border border-[color:var(--t-line)] shadow-xs flex flex-col justify-between min-h-[380px]">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold text-[#3B2F1E]"><EditPdfText>{"Preview"}</EditPdfText></h2>
+            <h2 className="text-sm font-bold text-[color:var(--t-ink)]"><EditPdfText>{"Preview"}</EditPdfText></h2>
 
-            <span className="bg-[#F3E9D2] text-[#7A6A50] text-[12px] font-bold px-2.5 py-0.5 rounded-full">
+            <span className="bg-[color:var(--t-card-3)] text-[color:var(--t-muted)] text-[12px] font-bold px-2.5 py-0.5 rounded-full">
               {selectedFile ? <EditPdfText>{"Ready"}</EditPdfText> : <EditPdfText>{"Empty"}</EditPdfText>}
             </span>
           </div>
 
           {/* Empty Preview Placeholder */}
-          <div className="bg-[#F6EEDB]/60 rounded-2xl border border-dashed border-[#E3D6B8] p-8 flex flex-col items-center justify-center my-auto text-center py-20">
-            <div className="w-10 h-10 bg-[#F6EEDB] text-[#DC2626] rounded-xl flex items-center justify-center mb-3 border border-[#E3D6B8]">
+          <div className="bg-[color:var(--t-card-2)]/60 rounded-2xl border border-dashed border-[color:var(--t-line)] p-8 flex flex-col items-center justify-center my-auto text-center py-20">
+            <div className="w-10 h-10 bg-[color:var(--t-card-2)] text-[color:var(--t-accent)] rounded-xl flex items-center justify-center mb-3 border border-[color:var(--t-line)]">
               <FileText size={20}/>
             </div>
 
-            <p className="text-sm font-bold text-[#3B2F1E]">
+            <p className="text-sm font-bold text-[color:var(--t-ink)]">
               {selectedFile
         ? <EditPdfText>{"Ready to open in the editor"}</EditPdfText> : <EditPdfText>{"Add files to get started"}</EditPdfText>}
             </p>
 
-            <p className="text-[13px] text-[#7A6A50] mt-1">
+            <p className="text-[13px] text-[color:var(--t-muted)] mt-1">
               {selectedFile
         ? <EditPdfText>{'Click "Open editor" below to add text, drawings and highlights.'}</EditPdfText> : <EditPdfText>{"Your result will appear here after you run the tool."}</EditPdfText>}
             </p>
@@ -762,9 +762,9 @@ export default function EditPdf() {
         </div>)}
 
       {/* Bottom Action Controls Bar */}
-      <div className="bg-[#FBF6E8] p-3.5 rounded-2xl border border-[#E3D6B8] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-2 text-sm font-medium text-[#7A6A50]">
-          <span className="w-2 h-2 rounded-full bg-[#B0A080] shrink-0"/>
+      <div className="bg-[color:var(--t-card)] p-3.5 rounded-2xl border border-[color:var(--t-line)] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-2 text-sm font-medium text-[color:var(--t-muted)]">
+          <span className="w-2 h-2 rounded-full bg-[color:var(--t-muted-2)] shrink-0"/>
 
           <span>
             {selectedFile
@@ -773,11 +773,11 @@ export default function EditPdf() {
         </div>
 
         <div className="flex items-center gap-2">
-          <button onClick={handleReset} className="px-4 py-2 border border-[#E3D6B8] text-[#3B2F1E] text-sm font-bold rounded-xl hover:bg-[#EFE3C8] transition-all"><EditPdfText>{"Reset\n          "}</EditPdfText></button>
+          <button onClick={handleReset} className="px-4 py-2 border border-[color:var(--t-line)] text-[color:var(--t-ink)] text-sm font-bold rounded-xl hover:bg-[color:var(--t-hover)] transition-all"><EditPdfText>{"Reset\n          "}</EditPdfText></button>
 
           <button onClick={handleOpenEditor} disabled={!selectedFile} className={`px-5 py-2 text-sm font-bold rounded-xl flex items-center gap-1.5 transition-all ${selectedFile
-            ? "bg-[#D42020] text-white shadow-xs hover:bg-[#AE1717]"
-            : "bg-[#F3E9D2] text-[#7A6A50] cursor-not-allowed"}`}>
+            ? "bg-[color:var(--t-accent)] text-white shadow-xs hover:bg-[color:var(--t-accent-dark)]"
+            : "bg-[color:var(--t-card-3)] text-[color:var(--t-muted)] cursor-not-allowed"}`}>
             <Pencil size={14}/>
 
             <span><EditPdfText>{"Open editor"}</EditPdfText></span>
@@ -793,10 +793,10 @@ export default function EditPdf() {
       </div>
 
       {/* How to use Section */}
-      <div className="bg-[#FBF6E8] rounded-2xl border border-[#E3D6B8] shadow-xs overflow-hidden">
-        <button onClick={() => setShowHowToUse(!showHowToUse)} className="w-full px-5 py-3.5 flex items-center justify-between text-sm font-bold text-[#3B2F1E] hover:bg-[#EFE3C8] transition-colors">
+      <div className="bg-[color:var(--t-card)] rounded-2xl border border-[color:var(--t-line)] shadow-xs overflow-hidden">
+        <button onClick={() => setShowHowToUse(!showHowToUse)} className="w-full px-5 py-3.5 flex items-center justify-between text-sm font-bold text-[color:var(--t-ink)] hover:bg-[color:var(--t-hover)] transition-colors">
           <div className="flex items-center gap-2">
-            <span className="text-[#DC2626] font-bold"><EditPdfText>{"?"}</EditPdfText></span>
+            <span className="text-[color:var(--t-accent)] font-bold"><EditPdfText>{"?"}</EditPdfText></span>
 
             <span><EditPdfText>{"How to use"}</EditPdfText></span>
           </div>
@@ -804,35 +804,35 @@ export default function EditPdf() {
           {showHowToUse ? <ChevronUp size={16}/> : <ChevronDown size={16}/>}
         </button>
 
-        {showHowToUse && (<div className="px-5 pb-4 text-sm text-[#7A6A50] leading-relaxed border-t border-[#E3D6B8]/70 pt-3"><EditPdfText>{"Upload your PDF, click \"Open editor\" to open the interactive editor,\n            add text, shapes, or signatures, and save your edited document.\n          "}</EditPdfText></div>)}
+        {showHowToUse && (<div className="px-5 pb-4 text-sm text-[color:var(--t-muted)] leading-relaxed border-t border-[color:var(--t-line)]/70 pt-3"><EditPdfText>{"Upload your PDF, click \"Open editor\" to open the interactive editor,\n            add text, shapes, or signatures, and save your edited document.\n          "}</EditPdfText></div>)}
       </div>
 
       {/* Same Category Tools */}
       <div className="space-y-3 pt-2">
-        <h3 className="text-sm font-bold text-[#3B2F1E]"><EditPdfText>{"Tools in the same category\n        "}</EditPdfText></h3>
+        <h3 className="text-sm font-bold text-[color:var(--t-ink)]"><EditPdfText>{"Tools in the same category\n        "}</EditPdfText></h3>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Link href="/seba-lagbe-tools/compress-pdf" className="bg-[#FBF6E8] p-4 rounded-2xl border border-[#E3D6B8] shadow-xs hover:border-[#E3D6B8] transition-all flex items-start gap-3 group">
-            <div className="w-8 h-8 bg-[#F6EEDB] text-[#DC2626] rounded-lg flex items-center justify-center shrink-0">
+          <Link href="/seba-lagbe-tools/compress-pdf" className="bg-[color:var(--t-card)] p-4 rounded-2xl border border-[color:var(--t-line)] shadow-xs hover:border-[color:var(--t-line)] transition-all flex items-start gap-3 group">
+            <div className="w-8 h-8 bg-[color:var(--t-card-2)] text-[color:var(--t-accent)] rounded-lg flex items-center justify-center shrink-0">
               <Minimize2 size={16}/>
             </div>
 
             <div>
-              <h4 className="text-sm font-bold text-[#3B2F1E] group-hover:text-[#B91C1C] transition-colors"><EditPdfText>{"Compress PDF\n              "}</EditPdfText></h4>
+              <h4 className="text-sm font-bold text-[color:var(--t-ink)] group-hover:text-[color:var(--t-accent-dark)] transition-colors"><EditPdfText>{"Compress PDF\n              "}</EditPdfText></h4>
 
-              <p className="text-[12px] text-[#7A6A50] mt-0.5 line-clamp-1"><EditPdfText>{"Shrink embedded photos and scans inside a PDF \u2014 text stays\n                sharp.\n              "}</EditPdfText></p>
+              <p className="text-[12px] text-[color:var(--t-muted)] mt-0.5 line-clamp-1"><EditPdfText>{"Shrink embedded photos and scans inside a PDF \u2014 text stays\n                sharp.\n              "}</EditPdfText></p>
             </div>
           </Link>
 
-          <Link href="/seba-lagbe-tools/merge-pdfs" className="bg-[#FBF6E8] p-4 rounded-2xl border border-[#E3D6B8] shadow-xs hover:border-[#E3D6B8] transition-all flex items-start gap-3 group">
-            <div className="w-8 h-8 bg-[#F6EEDB] text-[#DC2626] rounded-lg flex items-center justify-center shrink-0">
+          <Link href="/seba-lagbe-tools/merge-pdfs" className="bg-[color:var(--t-card)] p-4 rounded-2xl border border-[color:var(--t-line)] shadow-xs hover:border-[color:var(--t-line)] transition-all flex items-start gap-3 group">
+            <div className="w-8 h-8 bg-[color:var(--t-card-2)] text-[color:var(--t-accent)] rounded-lg flex items-center justify-center shrink-0">
               <Combine size={16}/>
             </div>
 
             <div>
-              <h4 className="text-sm font-bold text-[#3B2F1E] group-hover:text-[#B91C1C] transition-colors"><EditPdfText>{"Merge PDFs\n              "}</EditPdfText></h4>
+              <h4 className="text-sm font-bold text-[color:var(--t-ink)] group-hover:text-[color:var(--t-accent-dark)] transition-colors"><EditPdfText>{"Merge PDFs\n              "}</EditPdfText></h4>
 
-              <p className="text-[12px] text-[#7A6A50] mt-0.5 line-clamp-1"><EditPdfText>{"Combine multiple PDF files into one document in your chosen\n                order.\n              "}</EditPdfText></p>
+              <p className="text-[12px] text-[color:var(--t-muted)] mt-0.5 line-clamp-1"><EditPdfText>{"Combine multiple PDF files into one document in your chosen\n                order.\n              "}</EditPdfText></p>
             </div>
           </Link>
         </div>
@@ -840,65 +840,65 @@ export default function EditPdf() {
 
       {/* Full-screen Editor */}
       {isEditorOpen && (<div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-3 sm:p-6">
-          <div className="bg-[#F2E8D2] w-full h-full max-w-6xl max-h-[92vh] rounded-2xl shadow-xl flex flex-col overflow-hidden border border-[#E3D6B8]">
+          <div className="bg-[color:var(--t-bg-3)] w-full h-full max-w-6xl max-h-[92vh] rounded-2xl shadow-xl flex flex-col overflow-hidden border border-[color:var(--t-line)]">
             {/* Toolbar */}
-            <div className="flex flex-wrap items-center gap-2 px-4 py-3 border-b border-[#E3D6B8] shrink-0">
+            <div className="flex flex-wrap items-center gap-2 px-4 py-3 border-b border-[color:var(--t-line)] shrink-0">
               <div className="flex items-center gap-2 mr-2">
-                <div className="w-8 h-8 bg-[#F6EEDB] text-[#DC2626] rounded-lg flex items-center justify-center">
+                <div className="w-8 h-8 bg-[color:var(--t-card-2)] text-[color:var(--t-accent)] rounded-lg flex items-center justify-center">
                   <Pencil size={16}/>
                 </div>
 
-                <span className="text-sm font-bold text-[#3B2F1E] truncate max-w-[160px]">
+                <span className="text-sm font-bold text-[color:var(--t-ink)] truncate max-w-[160px]">
                   {selectedFile?.name}
                 </span>
               </div>
 
-              <div className="flex items-center gap-1 bg-[#F6EEDB] border border-[#E3D6B8] rounded-xl p-1">
+              <div className="flex items-center gap-1 bg-[color:var(--t-card-2)] border border-[color:var(--t-line)] rounded-xl p-1">
                 <button onClick={() => setTool("select")} title={EL("Select / pan")} className={`p-2 rounded-lg transition-all ${tool === "select"
-                ? "bg-[#FBF6E8] shadow-xs text-[#DC2626] border border-[#E3D6B8]"
-                : "text-[#7A6A50] hover:text-[#3B2F1E]"}`}>
+                ? "bg-[color:var(--t-card)] shadow-xs text-[color:var(--t-accent)] border border-[color:var(--t-line)]"
+                : "text-[color:var(--t-muted)] hover:text-[color:var(--t-ink)]"}`}>
                   <MousePointer2 size={16}/>
                 </button>
 
                 <button onClick={() => setTool("text")} title={EL("Add text")} className={`p-2 rounded-lg transition-all ${tool === "text"
-                ? "bg-[#FBF6E8] shadow-xs text-[#DC2626] border border-[#E3D6B8]"
-                : "text-[#7A6A50] hover:text-[#3B2F1E]"}`}>
+                ? "bg-[color:var(--t-card)] shadow-xs text-[color:var(--t-accent)] border border-[color:var(--t-line)]"
+                : "text-[color:var(--t-muted)] hover:text-[color:var(--t-ink)]"}`}>
                   <Type size={16}/>
                 </button>
 
                 <button onClick={() => setTool("draw")} title={EL("Draw / sign")} className={`p-2 rounded-lg transition-all ${tool === "draw"
-                ? "bg-[#FBF6E8] shadow-xs text-[#DC2626] border border-[#E3D6B8]"
-                : "text-[#7A6A50] hover:text-[#3B2F1E]"}`}>
+                ? "bg-[color:var(--t-card)] shadow-xs text-[color:var(--t-accent)] border border-[color:var(--t-line)]"
+                : "text-[color:var(--t-muted)] hover:text-[color:var(--t-ink)]"}`}>
                   <PenTool size={16}/>
                 </button>
 
                 <button onClick={() => setTool("highlight")} title={EL("Highlight")} className={`p-2 rounded-lg transition-all ${tool === "highlight"
-                ? "bg-[#FBF6E8] shadow-xs text-[#DC2626] border border-[#E3D6B8]"
-                : "text-[#7A6A50] hover:text-[#3B2F1E]"}`}>
+                ? "bg-[color:var(--t-card)] shadow-xs text-[color:var(--t-accent)] border border-[color:var(--t-line)]"
+                : "text-[color:var(--t-muted)] hover:text-[color:var(--t-ink)]"}`}>
                   <Highlighter size={16}/>
                 </button>
               </div>
 
               <div className="flex items-center gap-1">
                 {PEN_COLORS.map((c) => (<button key={c} onClick={() => setPenColor(c)} title={c} className={`w-5 h-5 rounded-full border-2 transition-all ${penColor === c
-                    ? "border-[#5A4A32] scale-110"
+                    ? "border-[color:var(--t-ink-2)] scale-110"
                     : "border-white"}`} style={{
                     backgroundColor: c,
                 }}/>))}
               </div>
 
               <button onClick={handleUndo} disabled={annotations.length === 0} title={EL("Undo last action")} className={`p-2 rounded-lg transition-all ${annotations.length === 0
-                ? "text-[#B0A080] cursor-not-allowed"
-                : "text-[#7A6A50] hover:bg-[#EFE3C8]"}`}>
+                ? "text-[color:var(--t-muted-2)] cursor-not-allowed"
+                : "text-[color:var(--t-muted)] hover:bg-[color:var(--t-hover)]"}`}>
                 <Undo2 size={16}/>
               </button>
 
               <div className="flex-1"/>
 
-              {numPages > 0 && (<div className="flex items-center gap-2 text-sm font-bold text-[#5A4A32]">
+              {numPages > 0 && (<div className="flex items-center gap-2 text-sm font-bold text-[color:var(--t-ink-2)]">
                   <button onClick={() => goToPage(-1)} disabled={currentPage <= 1} className={`p-1.5 rounded-lg ${currentPage <= 1
-                    ? "text-[#B0A080] cursor-not-allowed"
-                    : "text-[#7A6A50] hover:bg-[#EFE3C8]"}`}>
+                    ? "text-[color:var(--t-muted-2)] cursor-not-allowed"
+                    : "text-[color:var(--t-muted)] hover:bg-[color:var(--t-hover)]"}`}>
                     <ChevronLeft size={16}/>
                   </button>
 
@@ -906,21 +906,21 @@ export default function EditPdf() {
                   </span>
 
                   <button onClick={() => goToPage(1)} disabled={currentPage >= numPages} className={`p-1.5 rounded-lg ${currentPage >= numPages
-                    ? "text-[#B0A080] cursor-not-allowed"
-                    : "text-[#7A6A50] hover:bg-[#EFE3C8]"}`}>
+                    ? "text-[color:var(--t-muted-2)] cursor-not-allowed"
+                    : "text-[color:var(--t-muted)] hover:bg-[color:var(--t-hover)]"}`}>
                     <ChevronRight size={16}/>
                   </button>
                 </div>)}
 
               <button onClick={handleExport} disabled={!pdfDoc || isExporting} className={`ml-2 px-4 py-2 text-sm font-bold rounded-xl flex items-center gap-1.5 transition-all ${!pdfDoc || isExporting
-                ? "bg-[#F3E9D2] text-[#7A6A50] cursor-not-allowed"
-                : "bg-[#D42020] text-white shadow-xs hover:bg-[#AE1717]"}`}>
+                ? "bg-[color:var(--t-card-3)] text-[color:var(--t-muted)] cursor-not-allowed"
+                : "bg-[color:var(--t-accent)] text-white shadow-xs hover:bg-[color:var(--t-accent-dark)]"}`}>
                 {isExporting ? (<Loader2 size={14} className="animate-spin"/>) : (<Download size={14}/>)}
 
                 <span>{isExporting ? <EditPdfText>{"Saving..."}</EditPdfText> : <EditPdfText>{"Save & Download"}</EditPdfText>}</span>
               </button>
 
-              <button onClick={() => setIsEditorOpen(false)} aria-label={EL("Close editor")} title={EL("Close editor")} className="p-2 text-[#7A6A50] hover:text-[#3B2F1E] rounded-lg transition-colors">
+              <button onClick={() => setIsEditorOpen(false)} aria-label={EL("Close editor")} title={EL("Close editor")} className="p-2 text-[color:var(--t-muted)] hover:text-[color:var(--t-ink)] rounded-lg transition-colors">
                 <X size={18}/>
               </button>
             </div>
@@ -932,8 +932,8 @@ export default function EditPdf() {
               </div>)}
 
             {/* Canvas area */}
-            <div className="scroll flex-1 overflow-auto bg-[#F3E9D2] flex items-start justify-center p-6">
-              {isLoadingPdf ? (<div className="flex flex-col items-center justify-center gap-2 text-[#7A6A50] mt-20">
+            <div className="scroll flex-1 overflow-auto bg-[color:var(--t-card-3)] flex items-start justify-center p-6">
+              {isLoadingPdf ? (<div className="flex flex-col items-center justify-center gap-2 text-[color:var(--t-muted)] mt-20">
                   <Loader2 size={28} className="animate-spin"/>
 
                   <span className="text-sm font-bold"><EditPdfText>{"Loading PDF\u2026"}</EditPdfText></span>
@@ -961,7 +961,7 @@ export default function EditPdf() {
                             setTextInputPos(null);
                             setTextInputValue("");
                         }
-                    }} className="absolute px-1 text-[18px] leading-none bg-[#FBF6E8]/90 border border-[#DC2626] rounded outline-none pdf-annotation-input" style={{
+                    }} className="absolute px-1 text-[18px] leading-none bg-[color:var(--t-card)]/90 border border-[color:var(--t-accent)] rounded outline-none pdf-annotation-input" style={{
                         left: textInputPos.x,
                         top: textInputPos.y - 18,
                         color: penColor,
@@ -1000,7 +1000,7 @@ export default function EditPdf() {
         .sohoj-edit-pdf button:focus-visible,
         .sohoj-edit-pdf a:focus-visible,
         .sohoj-edit-pdf label:focus-within {
-          outline: 2px solid #DC2626;
+          outline: 2px solid var(--t-accent);
           outline-offset: 2px;
         }
 
@@ -1015,14 +1015,14 @@ export default function EditPdf() {
 
         .sohoj-edit-pdf input:not([type="file"]):not(.pdf-annotation-input) {
           min-height: 42px;
-          background-color: #FBF6E8;
-          border-color: #E3D6B8;
-          color: #3B2F1E;
+          background-color: var(--t-card);
+          border-color: var(--t-line);
+          color: var(--t-ink);
           font-size: 15px;
         }
 
         .sohoj-edit-pdf input:not(.pdf-annotation-input)::placeholder {
-          color: #B0A080;
+          color: var(--t-muted-2);
         }
 
         .sohoj-edit-pdf .pdf-annotation-input {
@@ -1034,7 +1034,7 @@ export default function EditPdf() {
 
         .sohoj-edit-pdf .scroll {
           scrollbar-width: thin;
-          scrollbar-color: #F87171 transparent;
+          scrollbar-color: var(--t-accent-light) transparent;
         }
 
         .sohoj-edit-pdf .scroll::-webkit-scrollbar {
@@ -1048,14 +1048,14 @@ export default function EditPdf() {
         }
 
         .sohoj-edit-pdf .scroll::-webkit-scrollbar-thumb {
-          background: linear-gradient(180deg, #F87171, #DC2626);
+          background: linear-gradient(180deg, var(--t-accent-light), var(--t-accent));
           border-radius: 999px;
-          border: 3px solid #F2E8D2;
+          border: 3px solid var(--t-bg-3);
           min-height: 48px;
         }
 
         .sohoj-edit-pdf .scroll::-webkit-scrollbar-thumb:hover {
-          background: linear-gradient(180deg, #EF4444, #B91C1C);
+          background: linear-gradient(180deg, #EF4444, var(--t-accent-dark));
         }
       `}</style>
     </div>);

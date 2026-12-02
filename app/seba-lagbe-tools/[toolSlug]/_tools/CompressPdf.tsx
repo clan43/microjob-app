@@ -474,7 +474,7 @@ export default function CompressPdf() {
     const reductionPercent = result
         ? Math.max(0, Math.round((1 - result.compressedSize / result.originalSize) * 100))
         : 0;
-    return (<div id="compress-pdf-tool" className="page-font relative isolate min-h-screen w-full min-w-0 max-w-full space-y-5 bg-transparent text-[#3B2F1E] font-sans">
+    return (<div id="compress-pdf-tool" className="page-font relative isolate min-h-screen w-full min-w-0 max-w-full space-y-5 bg-transparent text-[color:var(--t-ink)] font-sans">
       {/* Pointer cursor on every clickable element of this tool */}
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
@@ -484,7 +484,7 @@ export default function CompressPdf() {
           isolation: isolate;
           min-height: 100vh;
           min-width: 0;
-          color: #3B2F1E;
+          color: var(--t-ink);
           font-family: "Plus Jakarta Sans", "Hind Siliguri", "Noto Sans Bengali", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
           font-optical-sizing: auto;
           line-height: 1.45;
@@ -500,7 +500,7 @@ export default function CompressPdf() {
           inset: 0;
           z-index: -1;
           pointer-events: none;
-          background: linear-gradient(180deg, #E9DDC3 0%, #EFE5CE 100%);
+          background: linear-gradient(180deg, var(--t-bg) 0%, var(--t-bg-2) 100%);
         }
 
         #compress-pdf-tool.page-font.page-font,
@@ -554,35 +554,35 @@ export default function CompressPdf() {
         #compress-pdf-tool button:disabled { cursor: not-allowed; opacity: 0.7; }
         #compress-pdf-tool :is(button, a[href], input, select, label[for]):focus-visible {
           outline: none;
-          box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.2);
+          box-shadow: 0 0 0 3px color-mix(in srgb, var(--t-accent) 20%, transparent);
         }
 
         #compress-pdf-tool input[type="number"],
         #compress-pdf-tool select {
-          background-color: #FBF6E8;
-          color: #3B2F1E;
-          border-color: #E3D6B8;
+          background-color: var(--t-card);
+          color: var(--t-ink);
+          border-color: var(--t-line);
           font-size: 16px;
         }
-        #compress-pdf-tool input::placeholder { color: #B0A080; opacity: 1; }
+        #compress-pdf-tool input::placeholder { color: var(--t-muted-2); opacity: 1; }
         #compress-pdf-tool input[type="number"]:focus,
         #compress-pdf-tool select:focus {
-          border-color: #DC2626;
-          box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.16);
+          border-color: var(--t-accent);
+          box-shadow: 0 0 0 3px color-mix(in srgb, var(--t-accent) 16%, transparent);
           outline: none;
         }
-        #compress-pdf-tool label:has(input[type="file"]) { border-color: #B0A080; }
+        #compress-pdf-tool label:has(input[type="file"]) { border-color: var(--t-muted-2); }
         #compress-pdf-tool label:has(input[type="file"]):hover,
         #compress-pdf-tool label:has(input[type="file"]):focus-within {
-          border-color: rgba(220, 38, 38, 0.5);
+          border-color: color-mix(in srgb, var(--t-accent) 50%, transparent);
         }
         #compress-pdf-tool label:has(input[type="file"]):focus-within {
-          box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+          box-shadow: 0 0 0 3px color-mix(in srgb, var(--t-accent) 12%, transparent);
         }
 
         #compress-pdf-tool .scroll {
           scrollbar-width: thin;
-          scrollbar-color: #F87171 transparent;
+          scrollbar-color: var(--t-accent-light) transparent;
         }
         #compress-pdf-tool .scroll::-webkit-scrollbar { width: 12px; }
         #compress-pdf-tool .scroll::-webkit-scrollbar-track {
@@ -591,13 +591,13 @@ export default function CompressPdf() {
           margin: 10px 0;
         }
         #compress-pdf-tool .scroll::-webkit-scrollbar-thumb {
-          background: linear-gradient(180deg, #F87171, #DC2626);
+          background: linear-gradient(180deg, var(--t-accent-light), var(--t-accent));
           border-radius: 999px;
-          border: 3px solid #F2E8D2;
+          border: 3px solid var(--t-bg-3);
           min-height: 48px;
         }
         #compress-pdf-tool .scroll::-webkit-scrollbar-thumb:hover {
-          background: linear-gradient(180deg, #EF4444, #B91C1C);
+          background: linear-gradient(180deg, #EF4444, var(--t-accent-dark));
         }
 
         @media (max-width: 640px) {
@@ -611,8 +611,8 @@ export default function CompressPdf() {
       `}</style>
 
       {/* Breadcrumb Navigation */}
-      <div className="flex items-center gap-2 text-sm text-[#3B2F1E]">
-        <Link href="/seba-lagbe-tools" className="flex items-center gap-1 hover:text-[#3B2F1E] transition-colors">
+      <div className="flex items-center gap-2 text-sm text-[color:var(--t-ink)]">
+        <Link href="/seba-lagbe-tools" className="flex items-center gap-1 hover:text-[color:var(--t-ink)] transition-colors">
           <ArrowLeft size={14}/>
           <span><CompressT>{"Back to Tools"}</CompressT></span>
         </Link>
@@ -623,33 +623,33 @@ export default function CompressPdf() {
 
         <span><CompressT>{"/"}</CompressT></span>
 
-        <span className="font-semibold text-[#3B2F1E]"><CompressT>{"Compress PDF"}</CompressT></span>
+        <span className="font-semibold text-[color:var(--t-ink)]"><CompressT>{"Compress PDF"}</CompressT></span>
       </div>
 
       {/* Header Card */}
-      <div className="bg-[#FBF6E8] p-5 rounded-2xl border border-[#E3D6B8] shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-[color:var(--t-card)] p-5 rounded-2xl border border-[color:var(--t-line)] shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 bg-[#DC2626]/10 text-[#DC2626] rounded-xl flex items-center justify-center shrink-0 border border-[#DC2626]/20">
+          <div className="w-12 h-12 bg-[color:var(--t-accent)]/10 text-[color:var(--t-accent)] rounded-xl flex items-center justify-center shrink-0 border border-[color:var(--t-accent)]/20">
             <Minimize2 size={24}/>
           </div>
 
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold text-[#3B2F1E]"><CompressT>{"Compress PDF"}</CompressT></h1>
+              <h1 className="text-xl font-bold text-[color:var(--t-ink)]"><CompressT>{"Compress PDF"}</CompressT></h1>
 
               <span className="bg-[#10B981]/10 text-[#10B981] text-[12px] font-bold px-2 py-0.5 rounded-full"><CompressT>{"Free\n              "}</CompressT></span>
             </div>
 
-            <p className="text-sm text-[#3B2F1E] font-medium mt-0.5"><CompressT>{"Shrink embedded photos and scans inside a PDF \u2014 text stays sharp.\n            "}</CompressT></p>
+            <p className="text-sm text-[color:var(--t-ink)] font-medium mt-0.5"><CompressT>{"Shrink embedded photos and scans inside a PDF \u2014 text stays sharp.\n            "}</CompressT></p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          <button aria-label={tx("Add to favorites")} title={tx("Add to favorites")} className="p-2 text-[#3B2F1E] hover:text-[#DC2626] bg-[#F6EEDB] hover:bg-[#EFE3C8] rounded-xl transition-all border border-[#E3D6B8]">
+          <button aria-label={tx("Add to favorites")} title={tx("Add to favorites")} className="p-2 text-[color:var(--t-ink)] hover:text-[color:var(--t-accent)] bg-[color:var(--t-card-2)] hover:bg-[color:var(--t-hover)] rounded-xl transition-all border border-[color:var(--t-line)]">
             <Star size={16}/>
           </button>
 
-          <button aria-label={tx("Share this tool")} title={tx("Share this tool")} className="p-2 text-[#3B2F1E] hover:text-[#DC2626] bg-[#F6EEDB] hover:bg-[#EFE3C8] rounded-xl transition-all border border-[#E3D6B8]">
+          <button aria-label={tx("Share this tool")} title={tx("Share this tool")} className="p-2 text-[color:var(--t-ink)] hover:text-[color:var(--t-accent)] bg-[color:var(--t-card-2)] hover:bg-[color:var(--t-hover)] rounded-xl transition-all border border-[color:var(--t-line)]">
             <Share2 size={16}/>
           </button>
         </div>
@@ -660,112 +660,112 @@ export default function CompressPdf() {
         {/* Left Side: Upload & Options */}
         <div className="lg:col-span-4 space-y-4">
           {/* Upload Card */}
-          <div className="bg-[#FBF6E8] p-5 rounded-2xl border border-[#E3D6B8] shadow-sm space-y-3">
-            <h2 className="text-sm font-bold text-[#3B2F1E]">{tx(`Files (${selectedFile ? 1 : 0})`)}</h2>
+          <div className="bg-[color:var(--t-card)] p-5 rounded-2xl border border-[color:var(--t-line)] shadow-sm space-y-3">
+            <h2 className="text-sm font-bold text-[color:var(--t-ink)]">{tx(`Files (${selectedFile ? 1 : 0})`)}</h2>
 
-            {!selectedFile ? (<label className="border-2 border-dashed border-[#DC2626]/30 bg-[#F6EEDB] hover:bg-[#FEE9E9] rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer transition-all group">
-                <div className="w-10 h-10 bg-[#DC2626]/10 text-[#DC2626] rounded-xl flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
+            {!selectedFile ? (<label className="border-2 border-dashed border-[color:var(--t-accent)]/30 bg-[color:var(--t-card-2)] hover:bg-[color:var(--t-accent-soft)] rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer transition-all group">
+                <div className="w-10 h-10 bg-[color:var(--t-accent)]/10 text-[color:var(--t-accent)] rounded-xl flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
                   <Upload size={20}/>
                 </div>
 
-                <span className="text-sm font-bold text-[#3B2F1E]"><CompressT>{"Drop PDF files here or click to upload\n                "}</CompressT></span>
+                <span className="text-sm font-bold text-[color:var(--t-ink)]"><CompressT>{"Drop PDF files here or click to upload\n                "}</CompressT></span>
 
-                <span className="text-[12px] text-[#3B2F1E] font-medium mt-1"><CompressT>{"PDF files, max 500 MB each\n                "}</CompressT></span>
+                <span className="text-[12px] text-[color:var(--t-ink)] font-medium mt-1"><CompressT>{"PDF files, max 500 MB each\n                "}</CompressT></span>
 
                 <input type="file" accept="application/pdf" onChange={handleFileChange} className="hidden"/>
-              </label>) : (<div className="bg-[#F6EEDB] border border-[#E3D6B8] rounded-xl p-3 flex items-center justify-between">
+              </label>) : (<div className="bg-[color:var(--t-card-2)] border border-[color:var(--t-line)] rounded-xl p-3 flex items-center justify-between">
                 <div className="flex items-center gap-2.5 overflow-hidden">
-                  <div className="w-8 h-8 bg-[#DC2626]/10 text-[#DC2626] rounded-lg flex items-center justify-center shrink-0">
+                  <div className="w-8 h-8 bg-[color:var(--t-accent)]/10 text-[color:var(--t-accent)] rounded-lg flex items-center justify-center shrink-0">
                     <FileText size={16}/>
                   </div>
 
                   <div className="truncate">
-                    <p className="text-sm font-bold text-[#3B2F1E] truncate">
+                    <p className="text-sm font-bold text-[color:var(--t-ink)] truncate">
                       {selectedFile.name}
                     </p>
 
-                    <p className="text-[12px] text-[#3B2F1E]">
+                    <p className="text-[12px] text-[color:var(--t-ink)]">
                       {(selectedFile.size / (1024 * 1024)).toFixed(2)}<CompressT>{"MB\n                    "}</CompressT></p>
                   </div>
                 </div>
 
-                <button onClick={handleReset} className="p-1 text-[#3B2F1E] hover:text-[#DC2626] rounded-lg transition-colors">
+                <button onClick={handleReset} className="p-1 text-[color:var(--t-ink)] hover:text-[color:var(--t-accent)] rounded-lg transition-colors">
                   <X size={16}/>
                 </button>
               </div>)}
           </div>
 
           {/* Compression Settings Card */}
-          <div className="bg-[#FBF6E8] p-5 rounded-2xl border border-[#E3D6B8] shadow-sm space-y-4">
-            <h2 className="text-sm font-bold text-[#3B2F1E]"><CompressT>{"Compression settings\n            "}</CompressT></h2>
+          <div className="bg-[color:var(--t-card)] p-5 rounded-2xl border border-[color:var(--t-line)] shadow-sm space-y-4">
+            <h2 className="text-sm font-bold text-[color:var(--t-ink)]"><CompressT>{"Compression settings\n            "}</CompressT></h2>
 
             {/* Toggle Tabs */}
-            <div className="bg-[#F6EEDB] p-1 rounded-xl flex items-center gap-1">
+            <div className="bg-[color:var(--t-card-2)] p-1 rounded-xl flex items-center gap-1">
               <button onClick={() => setTabMode("preset")} className={`flex-1 py-1.5 rounded-lg text-sm font-bold transition-all ${tabMode === "preset"
-            ? "bg-[#F6D9A8] text-[#3B2F1E] border border-[#DC2626] shadow-sm"
-            : "text-[#3B2F1E] hover:text-[#DC2626]"}`}><CompressT>{"Quality preset\n              "}</CompressT></button>
+            ? "bg-[color:var(--t-highlight)] text-[color:var(--t-ink)] border border-[color:var(--t-accent)] shadow-sm"
+            : "text-[color:var(--t-ink)] hover:text-[color:var(--t-accent)]"}`}><CompressT>{"Quality preset\n              "}</CompressT></button>
 
               <button onClick={() => setTabMode("target")} className={`flex-1 py-1.5 rounded-lg text-sm font-bold transition-all ${tabMode === "target"
-            ? "bg-[#F6D9A8] text-[#3B2F1E] border border-[#DC2626] shadow-sm"
-            : "text-[#3B2F1E] hover:text-[#DC2626]"}`}><CompressT>{"Target file size\n              "}</CompressT></button>
+            ? "bg-[color:var(--t-highlight)] text-[color:var(--t-ink)] border border-[color:var(--t-accent)] shadow-sm"
+            : "text-[color:var(--t-ink)] hover:text-[color:var(--t-accent)]"}`}><CompressT>{"Target file size\n              "}</CompressT></button>
             </div>
 
             {tabMode === "preset" ? (<div className="space-y-2">
-                <span className="text-[13px] font-bold text-[#3B2F1E] block"><CompressT>{"Compression level\n                "}</CompressT></span>
+                <span className="text-[13px] font-bold text-[color:var(--t-ink)] block"><CompressT>{"Compression level\n                "}</CompressT></span>
 
                 {/* Level 1: Balanced */}
                 <button onClick={() => setCompressionLevel("balanced")} className={`relative w-full text-left p-3 pr-10 rounded-xl border transition-all ${compressionLevel === "balanced"
-                ? "border-[#DC2626] bg-[#F6D9A8] ring-2 ring-[#DC2626]/40"
-                : "border-[#E3D6B8] bg-[#F6EEDB] hover:bg-[#EFE3C8]"}`}>
-                  {compressionLevel === "balanced" && <span aria-hidden="true" className="absolute top-2 right-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#DC2626] text-white"><CheckCircle2 size={12}/></span>}
-                  <div className="text-sm font-bold text-[#3B2F1E]"><CompressT>{"Balanced\n                  "}</CompressT></div>
+                ? "border-[color:var(--t-accent)] bg-[color:var(--t-highlight)] ring-2 ring-[color:var(--t-accent)]/40"
+                : "border-[color:var(--t-line)] bg-[color:var(--t-card-2)] hover:bg-[color:var(--t-hover)]"}`}>
+                  {compressionLevel === "balanced" && <span aria-hidden="true" className="absolute top-2 right-2 flex h-5 w-5 items-center justify-center rounded-full bg-[color:var(--t-accent)] text-white"><CheckCircle2 size={12}/></span>}
+                  <div className="text-sm font-bold text-[color:var(--t-ink)]"><CompressT>{"Balanced\n                  "}</CompressT></div>
 
-                  <div className="text-[12px] text-[#3B2F1E] mt-0.5"><CompressT>{"Good balance for mixed text and images\n                  "}</CompressT></div>
+                  <div className="text-[12px] text-[color:var(--t-ink)] mt-0.5"><CompressT>{"Good balance for mixed text and images\n                  "}</CompressT></div>
                 </button>
 
                 {/* Level 2: Light */}
                 <button onClick={() => setCompressionLevel("light")} className={`relative w-full text-left p-3 pr-10 rounded-xl border transition-all ${compressionLevel === "light"
-                ? "border-[#DC2626] bg-[#F6D9A8] ring-2 ring-[#DC2626]/40"
-                : "border-[#E3D6B8] bg-[#F6EEDB] hover:bg-[#EFE3C8]"}`}>
-                  {compressionLevel === "light" && <span aria-hidden="true" className="absolute top-2 right-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#DC2626] text-white"><CheckCircle2 size={12}/></span>}
-                  <div className="text-sm font-bold text-[#3B2F1E]"><CompressT>{"Light compression\n                  "}</CompressT></div>
+                ? "border-[color:var(--t-accent)] bg-[color:var(--t-highlight)] ring-2 ring-[color:var(--t-accent)]/40"
+                : "border-[color:var(--t-line)] bg-[color:var(--t-card-2)] hover:bg-[color:var(--t-hover)]"}`}>
+                  {compressionLevel === "light" && <span aria-hidden="true" className="absolute top-2 right-2 flex h-5 w-5 items-center justify-center rounded-full bg-[color:var(--t-accent)] text-white"><CheckCircle2 size={12}/></span>}
+                  <div className="text-sm font-bold text-[color:var(--t-ink)]"><CompressT>{"Light compression\n                  "}</CompressT></div>
 
-                  <div className="text-[12px] text-[#3B2F1E] mt-0.5"><CompressT>{"Gentle image reduction, best for text-heavy PDFs\n                  "}</CompressT></div>
+                  <div className="text-[12px] text-[color:var(--t-ink)] mt-0.5"><CompressT>{"Gentle image reduction, best for text-heavy PDFs\n                  "}</CompressT></div>
                 </button>
 
                 {/* Level 3: Strong */}
                 <button onClick={() => setCompressionLevel("strong")} className={`relative w-full text-left p-3 pr-10 rounded-xl border transition-all ${compressionLevel === "strong"
-                ? "border-[#DC2626] bg-[#F6D9A8] ring-2 ring-[#DC2626]/40"
-                : "border-[#E3D6B8] bg-[#F6EEDB] hover:bg-[#EFE3C8]"}`}>
-                  {compressionLevel === "strong" && <span aria-hidden="true" className="absolute top-2 right-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#DC2626] text-white"><CheckCircle2 size={12}/></span>}
-                  <div className="text-sm font-bold text-[#3B2F1E]"><CompressT>{"Strong compression\n                  "}</CompressT></div>
+                ? "border-[color:var(--t-accent)] bg-[color:var(--t-highlight)] ring-2 ring-[color:var(--t-accent)]/40"
+                : "border-[color:var(--t-line)] bg-[color:var(--t-card-2)] hover:bg-[color:var(--t-hover)]"}`}>
+                  {compressionLevel === "strong" && <span aria-hidden="true" className="absolute top-2 right-2 flex h-5 w-5 items-center justify-center rounded-full bg-[color:var(--t-accent)] text-white"><CheckCircle2 size={12}/></span>}
+                  <div className="text-sm font-bold text-[color:var(--t-ink)]"><CompressT>{"Strong compression\n                  "}</CompressT></div>
 
-                  <div className="text-[12px] text-[#3B2F1E] mt-0.5"><CompressT>{"Smaller images, ideal for scans and photos\n                  "}</CompressT></div>
+                  <div className="text-[12px] text-[color:var(--t-ink)] mt-0.5"><CompressT>{"Smaller images, ideal for scans and photos\n                  "}</CompressT></div>
                 </button>
               </div>) : (<div className="pt-2 space-y-2">
-                <label className="text-[13px] font-bold text-[#3B2F1E] block"><CompressT>{"Target size (MB)\n                "}</CompressT></label>
+                <label className="text-[13px] font-bold text-[color:var(--t-ink)] block"><CompressT>{"Target size (MB)\n                "}</CompressT></label>
 
-                <input type="number" min="0.1" step="0.1" value={targetSizeMB} onChange={(e) => setTargetSizeMB(e.target.value)} placeholder={tx("e.g. 2")} className="w-full bg-[#F6EEDB] border border-[#E3D6B8] rounded-xl px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#DC2626]/20"/>
+                <input type="number" min="0.1" step="0.1" value={targetSizeMB} onChange={(e) => setTargetSizeMB(e.target.value)} placeholder={tx("e.g. 2")} className="w-full bg-[color:var(--t-card-2)] border border-[color:var(--t-line)] rounded-xl px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[color:var(--t-accent)]/20"/>
 
-                <p className="text-[12px] text-[#3B2F1E]"><CompressT>{"We'll try a few quality levels and use the closest match at or\n                  under your target.\n                "}</CompressT></p>
+                <p className="text-[12px] text-[color:var(--t-ink)]"><CompressT>{"We'll try a few quality levels and use the closest match at or\n                  under your target.\n                "}</CompressT></p>
               </div>)}
           </div>
         </div>
 
         {/* Right Side: Compression Preview */}
-        <div className="lg:col-span-8 bg-[#FBF6E8] p-5 rounded-2xl border border-[#E3D6B8] shadow-sm flex flex-col justify-between min-h-[480px]">
+        <div className="lg:col-span-8 bg-[color:var(--t-card)] p-5 rounded-2xl border border-[color:var(--t-line)] shadow-sm flex flex-col justify-between min-h-[480px]">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold text-[#3B2F1E]"><CompressT>{"Compression preview\n            "}</CompressT></h2>
+            <h2 className="text-sm font-bold text-[color:var(--t-ink)]"><CompressT>{"Compression preview\n            "}</CompressT></h2>
 
             <span className={`text-[12px] font-bold px-2.5 py-0.5 rounded-full ${errorMessage
-            ? "bg-[#FEE9E9] text-[#3B2F1E]"
+            ? "bg-[color:var(--t-accent-soft)] text-[color:var(--t-ink)]"
             : result
                 ? "bg-[#10B981]/10 text-[#10B981]"
                 : isProcessing
-                    ? "bg-[#F3E9D2] text-[#DC2626]"
+                    ? "bg-[color:var(--t-card-3)] text-[color:var(--t-accent)]"
                     : selectedFile
-                        ? "bg-[#DC2626]/10 text-[#DC2626]"
-                        : "bg-[#F6EEDB] text-[#3B2F1E]"}`}>
+                        ? "bg-[color:var(--t-accent)]/10 text-[color:var(--t-accent)]"
+                        : "bg-[color:var(--t-card-2)] text-[color:var(--t-ink)]"}`}>
               {errorMessage
         ? <CompressT>{"Error"}</CompressT> : result
         ? tx("Done")
@@ -777,20 +777,20 @@ export default function CompressPdf() {
             </span>
           </div>
 
-          {isProcessing ? (<div className="bg-[#F6EEDB] rounded-2xl border border-dashed border-[#E3D6B8] p-8 flex flex-col items-center justify-center my-auto text-center py-24">
-              <Loader2 size={28} className="text-[#DC2626] animate-spin mb-3"/>
+          {isProcessing ? (<div className="bg-[color:var(--t-card-2)] rounded-2xl border border-dashed border-[color:var(--t-line)] p-8 flex flex-col items-center justify-center my-auto text-center py-24">
+              <Loader2 size={28} className="text-[color:var(--t-accent)] animate-spin mb-3"/>
 
-              <p className="text-sm font-bold text-[#3B2F1E]"><CompressT>{"Compressing your PDF\u2026\n              "}</CompressT></p>
+              <p className="text-sm font-bold text-[color:var(--t-ink)]"><CompressT>{"Compressing your PDF\u2026\n              "}</CompressT></p>
 
-              <p className="text-[13px] text-[#3B2F1E] mt-1"><CompressT>{"Everything runs in your browser \u2014 larger files take a little\n                longer.\n              "}</CompressT></p>
-            </div>) : errorMessage ? (<div className="bg-[#FEE9E9] rounded-2xl border border-dashed border-[#FBB6B6] p-8 flex flex-col items-center justify-center my-auto text-center py-24">
-              <div className="w-10 h-10 bg-[#DC2626]/10 text-[#DC2626] rounded-xl flex items-center justify-center mb-3 border border-[#DC2626]/20">
+              <p className="text-[13px] text-[color:var(--t-ink)] mt-1"><CompressT>{"Everything runs in your browser \u2014 larger files take a little\n                longer.\n              "}</CompressT></p>
+            </div>) : errorMessage ? (<div className="bg-[color:var(--t-accent-soft)] rounded-2xl border border-dashed border-[color:var(--t-accent-border)] p-8 flex flex-col items-center justify-center my-auto text-center py-24">
+              <div className="w-10 h-10 bg-[color:var(--t-accent)]/10 text-[color:var(--t-accent)] rounded-xl flex items-center justify-center mb-3 border border-[color:var(--t-accent)]/20">
                 <AlertCircle size={20}/>
               </div>
 
-              <p className="text-sm font-bold text-[#3B2F1E]"><CompressT>{"Compression failed\n              "}</CompressT></p>
+              <p className="text-sm font-bold text-[color:var(--t-ink)]"><CompressT>{"Compression failed\n              "}</CompressT></p>
 
-              <p className="text-[13px] text-[#3B2F1E] mt-1 max-w-xs">
+              <p className="text-[13px] text-[color:var(--t-ink)] mt-1 max-w-xs">
                 {errorMessage}
               </p>
             </div>) : result ? (<div className="my-auto py-10 flex flex-col items-center gap-5">
@@ -800,17 +800,17 @@ export default function CompressPdf() {
 
               <div className="flex items-center gap-4 sm:gap-8">
                 <div className="text-center">
-                  <p className="text-[12px] font-bold text-[#3B2F1E] uppercase tracking-wide"><CompressT>{"Original\n                  "}</CompressT></p>
+                  <p className="text-[12px] font-bold text-[color:var(--t-ink)] uppercase tracking-wide"><CompressT>{"Original\n                  "}</CompressT></p>
 
-                  <p className="text-base font-bold text-[#3B2F1E]">
+                  <p className="text-base font-bold text-[color:var(--t-ink)]">
                     {formatBytes(result.originalSize)}
                   </p>
                 </div>
 
-                <span className="text-[#3B2F1E]/40 text-xl"><CompressT>{"\u2192"}</CompressT></span>
+                <span className="text-[color:var(--t-ink)]/40 text-xl"><CompressT>{"\u2192"}</CompressT></span>
 
                 <div className="text-center">
-                  <p className="text-[12px] font-bold text-[#3B2F1E] uppercase tracking-wide"><CompressT>{"Compressed\n                  "}</CompressT></p>
+                  <p className="text-[12px] font-bold text-[color:var(--t-ink)] uppercase tracking-wide"><CompressT>{"Compressed\n                  "}</CompressT></p>
 
                   <p className="text-base font-bold text-[#10B981]">
                     {formatBytes(result.compressedSize)}
@@ -823,16 +823,16 @@ export default function CompressPdf() {
             ? <CompressT>{`${reductionPercent}% smaller`}</CompressT> : <CompressT>{"Already well optimized"}</CompressT>}
               </span>
 
-              <button onClick={handleDownload} className="flex items-center gap-2 px-5 py-2.5 bg-[#D42020] text-white text-sm font-bold rounded-xl shadow-sm hover:bg-[#AE1717] active:bg-[#991B1B] transition-all">
+              <button onClick={handleDownload} className="flex items-center gap-2 px-5 py-2.5 bg-[color:var(--t-accent)] text-white text-sm font-bold rounded-xl shadow-sm hover:bg-[color:var(--t-accent-dark)] active:bg-[color:var(--t-accent-darker)] transition-all">
                 <Download size={14}/><CompressT>{"Download compressed PDF\n              "}</CompressT></button>
-            </div>) : (<div className="bg-[#F6EEDB] rounded-2xl border border-dashed border-[#E3D6B8] p-8 flex flex-col items-center justify-center my-auto text-center py-24">
-              <div className="w-10 h-10 bg-[#DC2626]/10 text-[#DC2626] rounded-xl flex items-center justify-center mb-3 border border-[#DC2626]/20">
+            </div>) : (<div className="bg-[color:var(--t-card-2)] rounded-2xl border border-dashed border-[color:var(--t-line)] p-8 flex flex-col items-center justify-center my-auto text-center py-24">
+              <div className="w-10 h-10 bg-[color:var(--t-accent)]/10 text-[color:var(--t-accent)] rounded-xl flex items-center justify-center mb-3 border border-[color:var(--t-accent)]/20">
                 <FileText size={20}/>
               </div>
 
-              <p className="text-sm font-bold text-[#3B2F1E]"><CompressT>{"Add a PDF to get started\n              "}</CompressT></p>
+              <p className="text-sm font-bold text-[color:var(--t-ink)]"><CompressT>{"Add a PDF to get started\n              "}</CompressT></p>
 
-              <p className="text-[13px] text-[#3B2F1E] mt-1"><CompressT>{"The compressed file will appear here after processing.\n              "}</CompressT></p>
+              <p className="text-[13px] text-[color:var(--t-ink)] mt-1"><CompressT>{"The compressed file will appear here after processing.\n              "}</CompressT></p>
             </div>)}
 
           <div />
@@ -840,15 +840,15 @@ export default function CompressPdf() {
       </div>
 
       {/* Bottom Status & Actions */}
-      <div className="bg-[#FBF6E8] p-3.5 rounded-2xl border border-[#E3D6B8] shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-2 text-sm font-medium text-[#3B2F1E]">
+      <div className="bg-[color:var(--t-card)] p-3.5 rounded-2xl border border-[color:var(--t-line)] shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-2 text-sm font-medium text-[color:var(--t-ink)]">
           <span className={`w-2 h-2 rounded-full shrink-0 ${errorMessage
-            ? "bg-[#DC2626]"
+            ? "bg-[color:var(--t-accent)]"
             : result
                 ? "bg-[#10B981]"
                 : isProcessing
-                    ? "bg-[#DC2626] animate-pulse"
-                    : "bg-[#3B2F1E]/40"}`}/>
+                    ? "bg-[color:var(--t-accent)] animate-pulse"
+                    : "bg-[color:var(--t-ink)]/40"}`}/>
 
           <span>
             {errorMessage
@@ -863,11 +863,11 @@ export default function CompressPdf() {
         </div>
 
         <div className="flex items-center gap-2">
-          <button onClick={handleReset} className="px-4 py-2 border border-[#D8C9A6] text-[#B91C1C] text-sm font-bold rounded-xl bg-[#FBF6E8] hover:bg-[#FEE9E9] transition-all"><CompressT>{"Reset\n          "}</CompressT></button>
+          <button onClick={handleReset} className="px-4 py-2 border border-[color:var(--t-line-2)] text-[color:var(--t-accent-dark)] text-sm font-bold rounded-xl bg-[color:var(--t-card)] hover:bg-[color:var(--t-accent-soft)] transition-all"><CompressT>{"Reset\n          "}</CompressT></button>
 
           <button onClick={handleCompress} disabled={!selectedFile || isProcessing} className={`px-5 py-2 text-sm font-bold rounded-xl transition-all flex items-center gap-2 ${selectedFile && !isProcessing
-            ? "bg-[#D42020] text-white shadow-sm hover:bg-[#AE1717] active:bg-[#991B1B]"
-            : "bg-[#F3E9D2] text-[#3B2F1E]/45 cursor-not-allowed"}`}>
+            ? "bg-[color:var(--t-accent)] text-white shadow-sm hover:bg-[color:var(--t-accent-dark)] active:bg-[color:var(--t-accent-darker)]"
+            : "bg-[color:var(--t-card-3)] text-[color:var(--t-ink)]/45 cursor-not-allowed"}`}>
             {isProcessing && <Loader2 size={14} className="animate-spin"/>}
 
             {isProcessing ? <CompressT>{"Compressing…"}</CompressT> : <CompressT>{"Compress PDF"}</CompressT>}
@@ -876,17 +876,17 @@ export default function CompressPdf() {
       </div>
 
       {/* Security Info Banner */}
-      <div className="bg-[#10B981]/5 border border-[#10B981]/20 p-3 rounded-2xl flex items-center gap-2 text-sm text-[#3B2F1E] font-medium">
+      <div className="bg-[#10B981]/5 border border-[#10B981]/20 p-3 rounded-2xl flex items-center gap-2 text-sm text-[color:var(--t-ink)] font-medium">
         <Lock size={15} className="text-[#10B981] shrink-0"/>
 
         <span><CompressT>{"Your files are processed in the browser \u2014 they are not uploaded to any\n          server.\n        "}</CompressT></span>
       </div>
 
       {/* How to use Accordion */}
-      <div className="bg-[#FBF6E8] rounded-2xl border border-[#E3D6B8] shadow-sm overflow-hidden">
-        <button onClick={() => setShowHowToUse(!showHowToUse)} className="w-full px-5 py-3.5 flex items-center justify-between text-sm font-bold text-[#3B2F1E] hover:bg-[#FEE9E9]/60 transition-colors">
+      <div className="bg-[color:var(--t-card)] rounded-2xl border border-[color:var(--t-line)] shadow-sm overflow-hidden">
+        <button onClick={() => setShowHowToUse(!showHowToUse)} className="w-full px-5 py-3.5 flex items-center justify-between text-sm font-bold text-[color:var(--t-ink)] hover:bg-[color:var(--t-accent-soft)]/60 transition-colors">
           <div className="flex items-center gap-2">
-            <span className="text-[#DC2626]"><CompressT>{"?"}</CompressT></span>
+            <span className="text-[color:var(--t-accent)]"><CompressT>{"?"}</CompressT></span>
 
             <span><CompressT>{"How to use"}</CompressT></span>
           </div>
@@ -894,35 +894,35 @@ export default function CompressPdf() {
           {showHowToUse ? <ChevronUp size={16}/> : <ChevronDown size={16}/>}
         </button>
 
-        {showHowToUse && (<div className="px-5 pb-4 text-sm text-[#3B2F1E] leading-relaxed border-t border-[#E3D6B8] pt-3"><CompressT>{"Drag and drop your PDF file into the upload box or click to select a\n            file. Choose your preferred compression quality or target file size,\n            then click \"Compress PDF\" to start shrinking your document.\n          "}</CompressT></div>)}
+        {showHowToUse && (<div className="px-5 pb-4 text-sm text-[color:var(--t-ink)] leading-relaxed border-t border-[color:var(--t-line)] pt-3"><CompressT>{"Drag and drop your PDF file into the upload box or click to select a\n            file. Choose your preferred compression quality or target file size,\n            then click \"Compress PDF\" to start shrinking your document.\n          "}</CompressT></div>)}
       </div>
 
       {/* Related Tools Section */}
       <div className="space-y-3 pt-2">
-        <h3 className="text-sm font-bold text-[#3B2F1E]"><CompressT>{"Tools in the same category\n        "}</CompressT></h3>
+        <h3 className="text-sm font-bold text-[color:var(--t-ink)]"><CompressT>{"Tools in the same category\n        "}</CompressT></h3>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Link href="/seba-lagbe-tools/merge-pdfs" className="bg-[#F3E9D2] p-4 rounded-2xl border border-[#E3D6B8] shadow-sm hover:border-[#DC2626]/40 transition-all flex items-start gap-3 group">
-            <div className="w-8 h-8 bg-[#DC2626]/10 text-[#DC2626] rounded-lg flex items-center justify-center shrink-0">
+          <Link href="/seba-lagbe-tools/merge-pdfs" className="bg-[color:var(--t-card-3)] p-4 rounded-2xl border border-[color:var(--t-line)] shadow-sm hover:border-[color:var(--t-accent)]/40 transition-all flex items-start gap-3 group">
+            <div className="w-8 h-8 bg-[color:var(--t-accent)]/10 text-[color:var(--t-accent)] rounded-lg flex items-center justify-center shrink-0">
               <Combine size={16}/>
             </div>
 
             <div>
-              <h4 className="text-sm font-bold text-[#3B2F1E] group-hover:text-[#DC2626] transition-colors"><CompressT>{"Merge PDFs\n              "}</CompressT></h4>
+              <h4 className="text-sm font-bold text-[color:var(--t-ink)] group-hover:text-[color:var(--t-accent)] transition-colors"><CompressT>{"Merge PDFs\n              "}</CompressT></h4>
 
-              <p className="text-[12px] text-[#3B2F1E] mt-0.5 line-clamp-1"><CompressT>{"Combine multiple PDF files into one document in your chosen\n                order.\n              "}</CompressT></p>
+              <p className="text-[12px] text-[color:var(--t-ink)] mt-0.5 line-clamp-1"><CompressT>{"Combine multiple PDF files into one document in your chosen\n                order.\n              "}</CompressT></p>
             </div>
           </Link>
 
-          <Link href="/seba-lagbe-tools/split-pdf" className="bg-[#F3E9D2] p-4 rounded-2xl border border-[#E3D6B8] shadow-sm hover:border-[#DC2626]/40 transition-all flex items-start gap-3 group">
-            <div className="w-8 h-8 bg-[#DC2626]/10 text-[#DC2626] rounded-lg flex items-center justify-center shrink-0">
+          <Link href="/seba-lagbe-tools/split-pdf" className="bg-[color:var(--t-card-3)] p-4 rounded-2xl border border-[color:var(--t-line)] shadow-sm hover:border-[color:var(--t-accent)]/40 transition-all flex items-start gap-3 group">
+            <div className="w-8 h-8 bg-[color:var(--t-accent)]/10 text-[color:var(--t-accent)] rounded-lg flex items-center justify-center shrink-0">
               <FileCode size={16}/>
             </div>
 
             <div>
-              <h4 className="text-sm font-bold text-[#3B2F1E] group-hover:text-[#DC2626] transition-colors"><CompressT>{"Split PDF\n              "}</CompressT></h4>
+              <h4 className="text-sm font-bold text-[color:var(--t-ink)] group-hover:text-[color:var(--t-accent)] transition-colors"><CompressT>{"Split PDF\n              "}</CompressT></h4>
 
-              <p className="text-[12px] text-[#3B2F1E] mt-0.5 line-clamp-1"><CompressT>{"Extract specific pages or split every page into separate files.\n              "}</CompressT></p>
+              <p className="text-[12px] text-[color:var(--t-ink)] mt-0.5 line-clamp-1"><CompressT>{"Extract specific pages or split every page into separate files.\n              "}</CompressT></p>
             </div>
           </Link>
         </div>

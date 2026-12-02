@@ -470,7 +470,7 @@ export default function LockUnlockPdf() {
   return (
     <div
       ref={pageRef}
-      className="lock-unlock-pdf-page relative -mt-5 left-1/2 -ml-[50vw] w-screen max-w-[100vw] min-w-0 min-h-[calc(100dvh-72px)] bg-gradient-to-b from-[#E9DDC3] to-[#EFE5CE] px-4 py-5 sm:px-6"
+      className="lock-unlock-pdf-page relative -mt-5 left-1/2 -ml-[50vw] w-screen max-w-[100vw] min-w-0 min-h-[calc(100dvh-72px)] bg-gradient-to-b from-[color:var(--t-bg)] to-[color:var(--t-bg-2)] px-4 py-5 sm:px-6"
     >
       <style>{`@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
         .lock-unlock-pdf-font.lock-unlock-pdf-font, .lock-unlock-pdf-font.lock-unlock-pdf-font *:not(.font-mono):not(svg):not(svg *) {
@@ -543,12 +543,12 @@ export default function LockUnlockPdf() {
           .lock-unlock-pdf-related > div > a p { line-height: 1.3 !important; }
         }
       `}</style>
-      <div className="lock-unlock-pdf-content mx-auto w-full max-w-[1440px] space-y-5 text-[#3B2F1E] font-sans lock-unlock-pdf-font">
+      <div className="lock-unlock-pdf-content mx-auto w-full max-w-[1440px] space-y-5 text-[color:var(--t-ink)] font-sans lock-unlock-pdf-font">
         {/* Breadcrumb Navigation */}
-        <div className="lock-unlock-pdf-breadcrumb flex items-center gap-2 text-sm text-[#6B5A40]">
+        <div className="lock-unlock-pdf-breadcrumb flex items-center gap-2 text-sm text-[color:var(--t-ink-3)]">
           <Link
             href="/seba-lagbe-tools"
-            className="flex items-center gap-1 hover:text-[#3B2F1E] transition-colors"
+            className="flex items-center gap-1 hover:text-[color:var(--t-ink)] transition-colors"
           >
             <ArrowLeft size={14} />
 
@@ -569,21 +569,21 @@ export default function LockUnlockPdf() {
             <PdfT>{"/"}</PdfT>
           </span>
 
-          <span className="font-semibold text-[#3B2F1E]">
+          <span className="font-semibold text-[color:var(--t-ink)]">
             <PdfT>{"Lock / Unlock PDF"}</PdfT>
           </span>
         </div>
 
         {/* Header Card */}
-        <div className="lock-unlock-pdf-hero bg-[#FBF6E8] p-5 rounded-2xl border border-[#E3D6B8] shadow-xs flex items-center justify-between">
+        <div className="lock-unlock-pdf-hero bg-[color:var(--t-card)] p-5 rounded-2xl border border-[color:var(--t-line)] shadow-xs flex items-center justify-between">
           <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 bg-[#F6EEDB] text-[#DC2626] rounded-xl flex items-center justify-center shrink-0 border border-[#E3D6B8]">
+            <div className="w-12 h-12 bg-[color:var(--t-card-2)] text-[color:var(--t-accent)] rounded-xl flex items-center justify-center shrink-0 border border-[color:var(--t-line)]">
               <Lock size={24} />
             </div>
 
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-xl md:text-2xl font-bold text-[#3B2F1E]">
+                <h1 className="text-xl md:text-2xl font-bold text-[color:var(--t-ink)]">
                   <PdfT>{"Lock / Unlock PDF\n              "}</PdfT>
                 </h1>
 
@@ -592,7 +592,7 @@ export default function LockUnlockPdf() {
                 </span>
               </div>
 
-              <p className="text-sm text-[#6B5A40] font-medium mt-0.5">
+              <p className="text-sm text-[color:var(--t-ink-3)] font-medium mt-0.5">
                 <PdfT>
                   {
                     "Add a password to protect your PDF or remove an existing password.\n            "
@@ -607,7 +607,7 @@ export default function LockUnlockPdf() {
               type="button"
               aria-label={tx("Add to favorites")}
               title={tx("Add to favorites")}
-              className="p-2 text-[#7A6A50] hover:text-[#5A4A32] bg-[#F6EEDB] hover:bg-[#EFE3C8] rounded-xl transition-all border border-[#E3D6B8]"
+              className="p-2 text-[color:var(--t-muted)] hover:text-[color:var(--t-ink-2)] bg-[color:var(--t-card-2)] hover:bg-[color:var(--t-hover)] rounded-xl transition-all border border-[color:var(--t-line)]"
             >
               <Star size={16} />
             </button>
@@ -616,7 +616,7 @@ export default function LockUnlockPdf() {
               type="button"
               aria-label={tx("Share this tool")}
               title={tx("Share this tool")}
-              className="p-2 text-[#7A6A50] hover:text-[#5A4A32] bg-[#F6EEDB] hover:bg-[#EFE3C8] rounded-xl transition-all border border-[#E3D6B8]"
+              className="p-2 text-[color:var(--t-muted)] hover:text-[color:var(--t-ink-2)] bg-[color:var(--t-card-2)] hover:bg-[color:var(--t-hover)] rounded-xl transition-all border border-[color:var(--t-line)]"
             >
               <Share2 size={16} />
             </button>
@@ -627,16 +627,16 @@ export default function LockUnlockPdf() {
         <div className="lock-unlock-pdf-main grid grid-cols-1 lg:grid-cols-12 gap-5">
           {/* Left Side: Upload Box + Password Settings */}
           <div className="lock-unlock-pdf-controls lg:col-span-4 space-y-4">
-            <div className="bg-[#FBF6E8] p-5 rounded-2xl border border-[#E3D6B8] shadow-xs space-y-3 flex flex-col justify-between">
+            <div className="bg-[color:var(--t-card)] p-5 rounded-2xl border border-[color:var(--t-line)] shadow-xs space-y-3 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between mb-3">
-                  <h2 className="text-sm font-bold text-[#3B2F1E]">
+                  <h2 className="text-sm font-bold text-[color:var(--t-ink)]">
                     <PdfT>{"Files ("}</PdfT>
                     {selectedFile ? 1 : 0}
                     <PdfT>{")\n                "}</PdfT>
                   </h2>
 
-                  <label className="inline-flex items-center gap-1 text-[13px] font-bold text-[#DC2626] bg-[#F6EEDB] hover:bg-[#EFE3C8] px-2.5 py-1 rounded-lg cursor-pointer transition-colors border border-[#E3D6B8]">
+                  <label className="inline-flex items-center gap-1 text-[13px] font-bold text-[color:var(--t-accent)] bg-[color:var(--t-card-2)] hover:bg-[color:var(--t-hover)] px-2.5 py-1 rounded-lg cursor-pointer transition-colors border border-[color:var(--t-line)]">
                     <Plus size={12} />
 
                     <span>
@@ -653,12 +653,12 @@ export default function LockUnlockPdf() {
                 </div>
 
                 {!selectedFile ? (
-                  <label className="lock-unlock-pdf-dropzone border-2 border-dashed border-[#B0A080] bg-[#F6EEDB]/50 hover:bg-[#EFE3C8] rounded-2xl p-8 flex flex-col items-center justify-center text-center cursor-pointer transition-all group min-h-[220px]">
-                    <div className="w-10 h-10 bg-[#FEE9E9]/80 text-[#DC2626] rounded-xl flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
+                  <label className="lock-unlock-pdf-dropzone border-2 border-dashed border-[color:var(--t-muted-2)] bg-[color:var(--t-card-2)]/50 hover:bg-[color:var(--t-hover)] rounded-2xl p-8 flex flex-col items-center justify-center text-center cursor-pointer transition-all group min-h-[220px]">
+                    <div className="w-10 h-10 bg-[color:var(--t-accent-soft)]/80 text-[color:var(--t-accent)] rounded-xl flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
                       <Upload size={20} />
                     </div>
 
-                    <span className="text-sm font-bold text-[#3B2F1E]">
+                    <span className="text-sm font-bold text-[color:var(--t-ink)]">
                       <PdfT>
                         {
                           "Drop a PDF here or click to upload\n                  "
@@ -666,7 +666,7 @@ export default function LockUnlockPdf() {
                       </PdfT>
                     </span>
 
-                    <span className="text-[12px] text-[#7A6A50] font-medium mt-1">
+                    <span className="text-[12px] text-[color:var(--t-muted)] font-medium mt-1">
                       <PdfT>
                         {"1 PDF file, max 500 MB\n                  "}
                       </PdfT>
@@ -680,18 +680,18 @@ export default function LockUnlockPdf() {
                     />
                   </label>
                 ) : (
-                  <div className="bg-[#F6EEDB] border border-[#E3D6B8] rounded-xl p-3 flex items-center justify-between">
+                  <div className="bg-[color:var(--t-card-2)] border border-[color:var(--t-line)] rounded-xl p-3 flex items-center justify-between">
                     <div className="flex items-center gap-2.5 overflow-hidden">
-                      <div className="w-8 h-8 bg-[#FEE9E9] text-[#DC2626] rounded-lg flex items-center justify-center shrink-0">
+                      <div className="w-8 h-8 bg-[color:var(--t-accent-soft)] text-[color:var(--t-accent)] rounded-lg flex items-center justify-center shrink-0">
                         <FileText size={16} />
                       </div>
 
                       <div className="truncate">
-                        <p className="text-sm font-bold text-[#3B2F1E] truncate">
+                        <p className="text-sm font-bold text-[color:var(--t-ink)] truncate">
                           {selectedFile.name}
                         </p>
 
-                        <p className="text-[12px] text-[#7A6A50]">
+                        <p className="text-[12px] text-[color:var(--t-muted)]">
                           {(selectedFile.size / (1024 * 1024)).toFixed(2)}
                           <PdfT>{"MB\n                      "}</PdfT>
                         </p>
@@ -703,7 +703,7 @@ export default function LockUnlockPdf() {
                       onClick={handleReset}
                       aria-label={tx("Remove selected PDF")}
                       title={tx("Remove selected PDF")}
-                      className="p-1 text-[#7A6A50] hover:text-[#B91C1C] rounded-lg transition-colors"
+                      className="p-1 text-[color:var(--t-muted)] hover:text-[color:var(--t-accent-dark)] rounded-lg transition-colors"
                     >
                       <X size={16} />
                     </button>
@@ -714,19 +714,19 @@ export default function LockUnlockPdf() {
 
             {/* Password Settings Card */}
             {selectedFile && (
-              <div className="bg-[#FBF6E8] p-5 rounded-2xl border border-[#E3D6B8] shadow-xs space-y-4">
-                <h2 className="text-sm font-bold text-[#3B2F1E]">
+              <div className="bg-[color:var(--t-card)] p-5 rounded-2xl border border-[color:var(--t-line)] shadow-xs space-y-4">
+                <h2 className="text-sm font-bold text-[color:var(--t-ink)]">
                   <PdfT>{"Password settings\n              "}</PdfT>
                 </h2>
 
                 {/* Toggle Tabs */}
-                <div className="bg-[#F3E9D2] p-1 rounded-xl flex items-center gap-1">
+                <div className="bg-[color:var(--t-card-3)] p-1 rounded-xl flex items-center gap-1">
                   <button
                     onClick={() => handleModeChange("lock")}
                     className={`flex-1 py-1.5 rounded-lg text-sm font-bold transition-all flex items-center justify-center gap-1.5 ${
                       mode === "lock"
-                        ? "bg-[#F6D9A8] text-[#B91C1C] shadow-sm border border-[#DC2626] ring-2 ring-[#DC2626]/20"
-                        : "text-[#6B5A40] hover:text-[#3B2F1E]"
+                        ? "bg-[color:var(--t-highlight)] text-[color:var(--t-accent-dark)] shadow-sm border border-[color:var(--t-accent)] ring-2 ring-[color:var(--t-accent)]/20"
+                        : "text-[color:var(--t-ink-3)] hover:text-[color:var(--t-ink)]"
                     }`}
                   >
                     <Lock size={12} />
@@ -737,8 +737,8 @@ export default function LockUnlockPdf() {
                     onClick={() => handleModeChange("unlock")}
                     className={`flex-1 py-1.5 rounded-lg text-sm font-bold transition-all flex items-center justify-center gap-1.5 ${
                       mode === "unlock"
-                        ? "bg-[#F6D9A8] text-[#B91C1C] shadow-sm border border-[#DC2626] ring-2 ring-[#DC2626]/20"
-                        : "text-[#6B5A40] hover:text-[#3B2F1E]"
+                        ? "bg-[color:var(--t-highlight)] text-[color:var(--t-accent-dark)] shadow-sm border border-[color:var(--t-accent)] ring-2 ring-[color:var(--t-accent)]/20"
+                        : "text-[color:var(--t-ink-3)] hover:text-[color:var(--t-ink)]"
                     }`}
                   >
                     <KeyRound size={12} />
@@ -749,7 +749,7 @@ export default function LockUnlockPdf() {
                 {mode === "lock" ? (
                   <div className="space-y-3">
                     <div className="space-y-1.5">
-                      <label className="text-[13px] font-bold text-[#5A4A32] block">
+                      <label className="text-[13px] font-bold text-[color:var(--t-ink-2)] block">
                         <PdfT>{"New password\n                    "}</PdfT>
                       </label>
 
@@ -759,7 +759,7 @@ export default function LockUnlockPdf() {
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
                           placeholder={tx("At least 4 characters")}
-                          className="w-full bg-[#FBF6E8] border border-[#E3D6B8] rounded-xl pl-3 pr-9 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#DC2626]/20"
+                          className="w-full bg-[color:var(--t-card)] border border-[color:var(--t-line)] rounded-xl pl-3 pr-9 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[color:var(--t-accent)]/20"
                         />
 
                         <button
@@ -771,7 +771,7 @@ export default function LockUnlockPdf() {
                           title={tx(
                             showPassword ? "Hide password" : "Show password",
                           )}
-                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#7A6A50] hover:text-[#5A4A32]"
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[color:var(--t-muted)] hover:text-[color:var(--t-ink-2)]"
                         >
                           {showPassword ? (
                             <EyeOff size={14} />
@@ -783,7 +783,7 @@ export default function LockUnlockPdf() {
                     </div>
 
                     <div className="space-y-1.5">
-                      <label className="text-[13px] font-bold text-[#5A4A32] block">
+                      <label className="text-[13px] font-bold text-[color:var(--t-ink-2)] block">
                         <PdfT>{"Confirm password\n                    "}</PdfT>
                       </label>
 
@@ -792,15 +792,15 @@ export default function LockUnlockPdf() {
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
                         placeholder={tx("Re-enter password")}
-                        className={`w-full bg-[#FBF6E8] border rounded-xl px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 ${
+                        className={`w-full bg-[color:var(--t-card)] border rounded-xl px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 ${
                           passwordsMismatch
-                            ? "border-[#FBB6B6] focus:ring-[#DC2626]/20"
-                            : "border-[#E3D6B8] focus:ring-[#DC2626]/20"
+                            ? "border-[color:var(--t-accent-border)] focus:ring-[color:var(--t-accent)]/20"
+                            : "border-[color:var(--t-line)] focus:ring-[color:var(--t-accent)]/20"
                         }`}
                       />
 
                       {passwordsMismatch && (
-                        <p className="text-[12px] text-[#DC2626] font-medium">
+                        <p className="text-[12px] text-[color:var(--t-accent)] font-medium">
                           <PdfT>
                             {"Passwords don't match.\n                      "}
                           </PdfT>
@@ -808,7 +808,7 @@ export default function LockUnlockPdf() {
                       )}
                     </div>
 
-                    <p className="text-[12px] text-[#7A6A50] leading-relaxed">
+                    <p className="text-[12px] text-[color:var(--t-muted)] leading-relaxed">
                       <PdfT>
                         {
                           "This password will be required to open the PDF. Anyone\n                    without it won't be able to view the document.\n                  "
@@ -818,7 +818,7 @@ export default function LockUnlockPdf() {
                   </div>
                 ) : (
                   <div className="space-y-1.5">
-                    <label className="text-[13px] font-bold text-[#5A4A32] block">
+                    <label className="text-[13px] font-bold text-[color:var(--t-ink-2)] block">
                       <PdfT>{"Current password\n                  "}</PdfT>
                     </label>
 
@@ -828,7 +828,7 @@ export default function LockUnlockPdf() {
                         value={unlockPassword}
                         onChange={(e) => setUnlockPassword(e.target.value)}
                         placeholder={tx("Enter the PDF's password")}
-                        className="w-full bg-[#FBF6E8] border border-[#E3D6B8] rounded-xl pl-3 pr-9 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#DC2626]/20"
+                        className="w-full bg-[color:var(--t-card)] border border-[color:var(--t-line)] rounded-xl pl-3 pr-9 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[color:var(--t-accent)]/20"
                       />
 
                       <button
@@ -840,7 +840,7 @@ export default function LockUnlockPdf() {
                         title={tx(
                           showPassword ? "Hide password" : "Show password",
                         )}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#7A6A50] hover:text-[#5A4A32]"
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[color:var(--t-muted)] hover:text-[color:var(--t-ink-2)]"
                       >
                         {showPassword ? (
                           <EyeOff size={14} />
@@ -850,7 +850,7 @@ export default function LockUnlockPdf() {
                       </button>
                     </div>
 
-                    <p className="text-[12px] text-[#7A6A50] leading-relaxed pt-1">
+                    <p className="text-[12px] text-[color:var(--t-muted)] leading-relaxed pt-1">
                       <PdfT>
                         {
                           "We'll use this to remove the password and produce an\n                    open-access copy of your PDF.\n                  "
@@ -864,9 +864,9 @@ export default function LockUnlockPdf() {
           </div>
 
           {/* Right Side: Lock Preview Box */}
-          <div className="lock-unlock-pdf-preview lg:col-span-8 bg-[#FBF6E8] p-5 rounded-2xl border border-[#E3D6B8] shadow-xs flex flex-col justify-between min-h-[380px]">
+          <div className="lock-unlock-pdf-preview lg:col-span-8 bg-[color:var(--t-card)] p-5 rounded-2xl border border-[color:var(--t-line)] shadow-xs flex flex-col justify-between min-h-[380px]">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-bold text-[#3B2F1E]">
+              <h2 className="text-sm font-bold text-[color:var(--t-ink)]">
                 <PdfT>{"Preview"}</PdfT>
               </h2>
 
@@ -877,10 +877,10 @@ export default function LockUnlockPdf() {
                     : result
                       ? "bg-emerald-100 text-emerald-700"
                       : isProcessing
-                        ? "bg-[#F3E9D2] text-[#B91C1C]"
+                        ? "bg-[color:var(--t-card-3)] text-[color:var(--t-accent-dark)]"
                         : selectedFile
-                          ? "bg-[#FEE9E9] text-[#B91C1C]"
-                          : "bg-[#F3E9D2] text-[#6B5A40]"
+                          ? "bg-[color:var(--t-accent-soft)] text-[color:var(--t-accent-dark)]"
+                          : "bg-[color:var(--t-card-3)] text-[color:var(--t-ink-3)]"
                 }`}
               >
                 {errorMessage ? (
@@ -902,13 +902,13 @@ export default function LockUnlockPdf() {
             </div>
 
             {isProcessing ? (
-              <div className="bg-[#FFFCF4] rounded-2xl border border-dashed border-[#E3D6B8] p-8 flex flex-col items-center justify-center my-auto text-center py-20">
+              <div className="bg-[#FFFCF4] rounded-2xl border border-dashed border-[color:var(--t-line)] p-8 flex flex-col items-center justify-center my-auto text-center py-20">
                 <Loader2
                   size={28}
-                  className="text-[#DC2626] animate-spin mb-3"
+                  className="text-[color:var(--t-accent)] animate-spin mb-3"
                 />
 
-                <p className="text-sm font-bold text-[#3B2F1E]">
+                <p className="text-sm font-bold text-[color:var(--t-ink)]">
                   {mode === "lock" ? (
                     <PdfT>{"Encrypting your PDF…"}</PdfT>
                   ) : (
@@ -916,7 +916,7 @@ export default function LockUnlockPdf() {
                   )}
                 </p>
 
-                <p className="text-[13px] text-[#7A6A50] mt-1">
+                <p className="text-[13px] text-[color:var(--t-muted)] mt-1">
                   <PdfT>
                     {
                       "Everything runs in your browser \u2014 larger files take a little\n                longer.\n              "
@@ -925,12 +925,12 @@ export default function LockUnlockPdf() {
                 </p>
               </div>
             ) : errorMessage ? (
-              <div className="bg-[#FEE9E9]/80 rounded-2xl border border-dashed border-[#FBB6B6] p-8 flex flex-col items-center justify-center my-auto text-center py-20">
+              <div className="bg-[color:var(--t-accent-soft)]/80 rounded-2xl border border-dashed border-[color:var(--t-accent-border)] p-8 flex flex-col items-center justify-center my-auto text-center py-20">
                 <div className="w-10 h-10 bg-red-100 text-red-500 rounded-xl flex items-center justify-center mb-3 border border-red-200">
                   <AlertCircle size={20} />
                 </div>
 
-                <p className="text-sm font-bold text-[#B91C1C]">
+                <p className="text-sm font-bold text-[color:var(--t-accent-dark)]">
                   {mode === "lock" ? (
                     <PdfT>{"Locking failed"}</PdfT>
                   ) : (
@@ -949,7 +949,7 @@ export default function LockUnlockPdf() {
                 </div>
 
                 <div className="text-center">
-                  <p className="text-sm font-bold text-[#3B2F1E]">
+                  <p className="text-sm font-bold text-[color:var(--t-ink)]">
                     {mode === "lock" ? (
                       <PdfT>{"Your PDF is password-protected"}</PdfT>
                     ) : (
@@ -957,14 +957,14 @@ export default function LockUnlockPdf() {
                     )}
                   </p>
 
-                  <p className="text-[13px] text-[#7A6A50] mt-1">
+                  <p className="text-[13px] text-[color:var(--t-muted)] mt-1">
                     {formatBytes(result.size)}
                   </p>
                 </div>
 
                 <button
                   onClick={handleDownload}
-                  className="flex items-center gap-2 px-5 py-2.5 bg-[#DC2626] text-white text-sm font-bold rounded-xl shadow-xs hover:bg-[#B91C1C] transition-all"
+                  className="flex items-center gap-2 px-5 py-2.5 bg-[color:var(--t-accent)] text-white text-sm font-bold rounded-xl shadow-xs hover:bg-[color:var(--t-accent-dark)] transition-all"
                 >
                   <Download size={14} />
 
@@ -976,12 +976,12 @@ export default function LockUnlockPdf() {
                 </button>
               </div>
             ) : (
-              <div className="bg-[#FFFCF4] rounded-2xl border border-dashed border-[#E3D6B8] p-8 flex flex-col items-center justify-center my-auto text-center py-20">
-                <div className="w-10 h-10 bg-[#F6EEDB] text-[#DC2626] rounded-xl flex items-center justify-center mb-3 border border-[#E3D6B8]">
+              <div className="bg-[#FFFCF4] rounded-2xl border border-dashed border-[color:var(--t-line)] p-8 flex flex-col items-center justify-center my-auto text-center py-20">
+                <div className="w-10 h-10 bg-[color:var(--t-card-2)] text-[color:var(--t-accent)] rounded-xl flex items-center justify-center mb-3 border border-[color:var(--t-line)]">
                   <KeyRound size={20} />
                 </div>
 
-                <p className="text-sm font-bold text-[#3B2F1E]">
+                <p className="text-sm font-bold text-[color:var(--t-ink)]">
                   {selectedFile ? (
                     <PdfT>{"Enter a password to continue"}</PdfT>
                   ) : (
@@ -989,7 +989,7 @@ export default function LockUnlockPdf() {
                   )}
                 </p>
 
-                <p className="text-[13px] text-[#7A6A50] mt-1">
+                <p className="text-[13px] text-[color:var(--t-muted)] mt-1">
                   <PdfT>
                     {
                       "Your result will appear here after you run the tool.\n              "
@@ -1004,17 +1004,17 @@ export default function LockUnlockPdf() {
         </div>
 
         {/* Bottom Action Controls Bar */}
-        <div className="lock-unlock-pdf-actions bg-[#FBF6E8] p-3.5 rounded-2xl border border-[#E3D6B8] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-sm font-medium text-[#6B5A40]">
+        <div className="lock-unlock-pdf-actions bg-[color:var(--t-card)] p-3.5 rounded-2xl border border-[color:var(--t-line)] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-sm font-medium text-[color:var(--t-ink-3)]">
             <span
               className={`w-2 h-2 rounded-full shrink-0 ${
                 errorMessage
-                  ? "bg-[#DC2626]"
+                  ? "bg-[color:var(--t-accent)]"
                   : result
                     ? "bg-emerald-500"
                     : isProcessing
-                      ? "bg-[#DC2626] animate-pulse"
-                      : "bg-[#B0A080]"
+                      ? "bg-[color:var(--t-accent)] animate-pulse"
+                      : "bg-[color:var(--t-muted-2)]"
               }`}
             />
 
@@ -1040,7 +1040,7 @@ export default function LockUnlockPdf() {
           <div className="flex items-center gap-2">
             <button
               onClick={handleReset}
-              className="px-4 py-2 border border-[#E3D6B8] text-[#3B2F1E] text-sm font-bold rounded-xl hover:bg-[#EFE3C8] transition-all"
+              className="px-4 py-2 border border-[color:var(--t-line)] text-[color:var(--t-ink)] text-sm font-bold rounded-xl hover:bg-[color:var(--t-hover)] transition-all"
             >
               <PdfT>{"Reset\n          "}</PdfT>
             </button>
@@ -1050,8 +1050,8 @@ export default function LockUnlockPdf() {
               disabled={!canSubmit}
               className={`px-5 py-2 text-sm font-bold rounded-xl flex items-center gap-1.5 transition-all ${
                 canSubmit
-                  ? "bg-[#DC2626] text-white shadow-xs hover:bg-[#B91C1C]"
-                  : "bg-[#F3E9D2] text-[#7A6A50] cursor-not-allowed"
+                  ? "bg-[color:var(--t-accent)] text-white shadow-xs hover:bg-[color:var(--t-accent-dark)]"
+                  : "bg-[color:var(--t-card-3)] text-[color:var(--t-muted)] cursor-not-allowed"
               }`}
             >
               {isProcessing ? (
@@ -1093,13 +1093,13 @@ export default function LockUnlockPdf() {
         </div>
 
         {/* How to use Accordion */}
-        <div className="lock-unlock-pdf-howto bg-[#FBF6E8] rounded-2xl border border-[#E3D6B8] shadow-xs overflow-hidden">
+        <div className="lock-unlock-pdf-howto bg-[color:var(--t-card)] rounded-2xl border border-[color:var(--t-line)] shadow-xs overflow-hidden">
           <button
             onClick={() => setShowHowToUse(!showHowToUse)}
-            className="w-full px-5 py-3.5 flex items-center justify-between text-sm font-bold text-[#3B2F1E] hover:bg-[#EFE3C8]/70 transition-colors"
+            className="w-full px-5 py-3.5 flex items-center justify-between text-sm font-bold text-[color:var(--t-ink)] hover:bg-[color:var(--t-hover)]/70 transition-colors"
           >
             <div className="flex items-center gap-2">
-              <span className="text-[#DC2626] font-bold">
+              <span className="text-[color:var(--t-accent)] font-bold">
                 <PdfT>{"?"}</PdfT>
               </span>
 
@@ -1112,7 +1112,7 @@ export default function LockUnlockPdf() {
           </button>
 
           {showHowToUse && (
-            <div className="px-5 pb-4 text-sm text-[#6B5A40] leading-relaxed border-t border-[#E3D6B8]/60 pt-3">
+            <div className="px-5 pb-4 text-sm text-[color:var(--t-ink-3)] leading-relaxed border-t border-[color:var(--t-line)]/60 pt-3">
               <PdfT>
                 {
                   "Upload your PDF, choose Lock to add a password or Unlock to remove\n            one, enter the password, then run the tool to download the result.\n          "
@@ -1124,25 +1124,25 @@ export default function LockUnlockPdf() {
 
         {/* Same Category Tools */}
         <div className="lock-unlock-pdf-related space-y-3 pt-2">
-          <h3 className="text-sm font-bold text-[#3B2F1E]">
+          <h3 className="text-sm font-bold text-[color:var(--t-ink)]">
             <PdfT>{"Tools in the same category\n        "}</PdfT>
           </h3>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <Link
               href="/seba-lagbe-tools/compress-pdf"
-              className="bg-[#FBF6E8] p-4 rounded-2xl border border-[#E3D6B8] shadow-xs hover:border-[#DC2626]/60 transition-all flex items-start gap-3 group"
+              className="bg-[color:var(--t-card)] p-4 rounded-2xl border border-[color:var(--t-line)] shadow-xs hover:border-[color:var(--t-accent)]/60 transition-all flex items-start gap-3 group"
             >
-              <div className="w-8 h-8 bg-[#F6EEDB] text-[#DC2626] rounded-lg flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 bg-[color:var(--t-card-2)] text-[color:var(--t-accent)] rounded-lg flex items-center justify-center shrink-0">
                 <Minimize2 size={16} />
               </div>
 
               <div>
-                <h4 className="text-sm font-bold text-[#3B2F1E] group-hover:text-[#B91C1C] transition-colors">
+                <h4 className="text-sm font-bold text-[color:var(--t-ink)] group-hover:text-[color:var(--t-accent-dark)] transition-colors">
                   <PdfT>{"Compress PDF\n              "}</PdfT>
                 </h4>
 
-                <p className="text-[12px] text-[#7A6A50] mt-0.5 line-clamp-1">
+                <p className="text-[12px] text-[color:var(--t-muted)] mt-0.5 line-clamp-1">
                   <PdfT>
                     {
                       "Shrink embedded photos and scans inside a PDF \u2014 text stays\n                sharp.\n              "
@@ -1154,18 +1154,18 @@ export default function LockUnlockPdf() {
 
             <Link
               href="/seba-lagbe-tools/merge-pdfs"
-              className="bg-[#FBF6E8] p-4 rounded-2xl border border-[#E3D6B8] shadow-xs hover:border-[#DC2626]/60 transition-all flex items-start gap-3 group"
+              className="bg-[color:var(--t-card)] p-4 rounded-2xl border border-[color:var(--t-line)] shadow-xs hover:border-[color:var(--t-accent)]/60 transition-all flex items-start gap-3 group"
             >
-              <div className="w-8 h-8 bg-[#F6EEDB] text-[#DC2626] rounded-lg flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 bg-[color:var(--t-card-2)] text-[color:var(--t-accent)] rounded-lg flex items-center justify-center shrink-0">
                 <Combine size={16} />
               </div>
 
               <div>
-                <h4 className="text-sm font-bold text-[#3B2F1E] group-hover:text-[#B91C1C] transition-colors">
+                <h4 className="text-sm font-bold text-[color:var(--t-ink)] group-hover:text-[color:var(--t-accent-dark)] transition-colors">
                   <PdfT>{"Merge PDFs\n              "}</PdfT>
                 </h4>
 
-                <p className="text-[12px] text-[#7A6A50] mt-0.5 line-clamp-1">
+                <p className="text-[12px] text-[color:var(--t-muted)] mt-0.5 line-clamp-1">
                   <PdfT>
                     {
                       "Combine multiple PDF files into one document in your chosen\n                order.\n              "

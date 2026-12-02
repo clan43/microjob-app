@@ -5,8 +5,8 @@ import { useCallback, useEffect, useRef, useState, type MouseEvent as ReactMouse
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { fetchAuthMe, getClientSession } from "@/lib/clientAuth";
-import { ArrowRight, CalendarCheck, CalendarClock, Check, Layers, LayoutGrid, PenTool, Printer, SlidersHorizontal, Wallet, type LucideIcon } from "lucide-react";
-import { getSlug, REQUIRE_SUBSCRIPTION, toolsData } from "@/app/_components/toolsData";
+import { ArrowRight, CalendarCheck, CalendarClock, Check, Layers, LayoutGrid, Palette, PenTool, Printer, SlidersHorizontal, Wallet, type LucideIcon } from "lucide-react";
+import { getToolSlug, REQUIRE_SUBSCRIPTION, toolsData } from "@/app/_components/toolsData";
 import { motion, type Variants } from "framer-motion";
 import FaqSection from "@/components/FaqSection";
 import CtaBanner from "@/components/CtaBanner";
@@ -226,6 +226,15 @@ const featuredToolLinks: FeaturedToolItem[] = [
         access: "paid",
         bg: "bg-indigo-50",
         text: "text-indigo-600",
+    },
+    {
+        id: "ai-design",
+        href: "/ai-design",
+        icon: Palette,
+        title: "AI Design",
+        access: "paid",
+        bg: "bg-amber-50",
+        text: "text-amber-600",
     },
     {
         id: "print-media",
@@ -773,7 +782,7 @@ export default function PricingPage() {
             {toolsData.map((tool) => {
               const IconComponent = tool.icon;
               const isPaid = tool.access === "paid";
-              const toolHref = `/seba-lagbe-tools/${getSlug(tool.name)}`;
+              const toolHref = `/seba-lagbe-tools/${getToolSlug(tool)}`;
               return (
                 <Link
                   key={`tool-${tool.id}`}

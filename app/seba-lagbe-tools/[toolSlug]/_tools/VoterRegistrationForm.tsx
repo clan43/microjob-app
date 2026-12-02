@@ -739,19 +739,19 @@ function FieldLabel({
   hint?: string;
 }) {
   return (
-    <div className="mb-1.5 flex items-center justify-between gap-2 text-[13px] font-semibold text-[#5A4A32]">
+    <div className="mb-1.5 flex items-center justify-between gap-2 text-[13px] font-semibold text-[color:var(--t-ink-2)]">
       <span>{children}</span>
       {hint ? (
-        <span className="font-normal text-[12px] text-[#7A6A50]">{hint}</span>
+        <span className="font-normal text-[12px] text-[color:var(--t-muted)]">{hint}</span>
       ) : null}
     </div>
   );
 }
 const INPUT_CLASS =
-  "h-9 w-full rounded-md border bg-[#FBF6E8]/80 px-3 text-[13px] text-[#3B2F1E] outline-none transition placeholder:text-[#B0A080] focus:bg-[#FBF6E8] focus:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
-const INPUT_OK = "border-[#E3D6B8] focus:border-[#DC2626] focus:ring-[#DC2626]/20";
+  "h-9 w-full rounded-md border bg-[color:var(--t-card)]/80 px-3 text-[13px] text-[color:var(--t-ink)] outline-none transition placeholder:text-[color:var(--t-muted-2)] focus:bg-[color:var(--t-card)] focus:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
+const INPUT_OK = "border-[color:var(--t-line)] focus:border-[color:var(--t-accent)] focus:ring-[color:var(--t-accent)]/20";
 const INPUT_BAD =
-  "border-[#E3A0A6] focus:border-[#DC2626] focus:ring-[#F2C4C8]";
+  "border-[#E3A0A6] focus:border-[color:var(--t-accent)] focus:ring-[#F2C4C8]";
 function FieldError({ message }: { message: string }) {
   const vt = useVoterText();
   return (
@@ -850,7 +850,7 @@ function DateField({
           type="button"
           onClick={openPicker}
           aria-label={vt("Open calendar")}
-          className="absolute left-2 top-2 z-10 text-[#7A6A50] hover:text-[#DC2626]"
+          className="absolute left-2 top-2 z-10 text-[color:var(--t-muted)] hover:text-[color:var(--t-accent)]"
         >
           <CalendarDays className="h-4 w-4" />
         </button>
@@ -905,8 +905,8 @@ function ChoicePill({
       className={cx(
         "rounded-md border px-3 py-2 text-[12px] font-medium transition",
         active
-          ? "border-[#DC2626] bg-[#F6D9A8] text-[#B91C1C]"
-          : "border-[#E3D6B8] bg-[#FBF6E8]/80 text-[#5A4A32] hover:border-[#D8C9A6] hover:bg-[#EFE3C8]",
+          ? "border-[color:var(--t-accent)] bg-[color:var(--t-highlight)] text-[color:var(--t-accent-dark)]"
+          : "border-[color:var(--t-line)] bg-[color:var(--t-card)]/80 text-[color:var(--t-ink-2)] hover:border-[color:var(--t-line-2)] hover:bg-[color:var(--t-hover)]",
       )}
     >
       {children}
@@ -928,15 +928,15 @@ function CheckBox({
       role="checkbox"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className="flex items-center gap-2 text-left text-[12px] text-[#5A4A32]"
+      className="flex items-center gap-2 text-left text-[12px] text-[color:var(--t-ink-2)]"
     >
       <span
         className={cx(
-          "flex h-4 w-4 shrink-0 items-center justify-center rounded border bg-[#FBF6E8] transition",
-          checked ? "border-[#DC2626] bg-[#F6D9A8]" : "border-[#DCCFB0]",
+          "flex h-4 w-4 shrink-0 items-center justify-center rounded border bg-[color:var(--t-card)] transition",
+          checked ? "border-[color:var(--t-accent)] bg-[color:var(--t-highlight)]" : "border-[#DCCFB0]",
         )}
       >
-        {checked ? <Check className="h-3 w-3 text-[#DC2626]" /> : null}
+        {checked ? <Check className="h-3 w-3 text-[color:var(--t-accent)]" /> : null}
       </span>
       {label}
     </button>
@@ -954,15 +954,15 @@ function SectionCard({
   children: ReactNode;
 }) {
   return (
-    <section className="rounded-2xl border border-[#E3D6B8] bg-[#FBF6E8] p-3.5 shadow-[0_3px_12px_rgba(119,93,41,0.05)]">
+    <section className="rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] p-3.5 shadow-[0_3px_12px_rgba(119,93,41,0.05)]">
       <div className="mb-3">
-        <h2 className="text-[14px] font-bold text-[#DC2626]">
+        <h2 className="text-[14px] font-bold text-[color:var(--t-accent)]">
           {number}
           <T>{". "}</T>
           {title}
         </h2>
         {description ? (
-          <p className="mt-1 text-[12px] leading-4 text-[#7A6A50]">
+          <p className="mt-1 text-[12px] leading-4 text-[color:var(--t-muted)]">
             {description}
           </p>
         ) : null}
@@ -2521,24 +2521,24 @@ function PreviewFrame({
     setPage(target);
   };
   return (
-    <div className="rounded-2xl border border-[#E3D6B8] bg-[#FBF6E8] p-3 shadow-[0_5px_20px_rgba(119,93,41,0.08)]">
+    <div className="rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] p-3 shadow-[0_5px_20px_rgba(119,93,41,0.08)]">
       <div className="mb-2 flex items-center justify-between px-1">
-        <span className="text-[14px] font-semibold text-[#5A4A32]">
+        <span className="text-[14px] font-semibold text-[color:var(--t-ink-2)]">
           <VT>{"Preview\n        "}</VT>
         </span>
         <div className="flex items-center gap-2">
-          <div className="flex h-8 items-center overflow-hidden rounded-md border border-[#E3D6B8] bg-[#FBF6E8]/85">
+          <div className="flex h-8 items-center overflow-hidden rounded-md border border-[color:var(--t-line)] bg-[color:var(--t-card)]/85">
             <button
               type="button"
               title={vt("Zoom out")}
               aria-label={vt("Zoom out")}
               disabled={zoom <= ZOOM_MIN}
               onClick={() => nudgeZoom(-ZOOM_STEP)}
-              className="h-full px-2 text-[#7A6A50] hover:bg-[#EFE3C8] disabled:cursor-not-allowed disabled:opacity-40"
+              className="h-full px-2 text-[color:var(--t-muted)] hover:bg-[color:var(--t-hover)] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Minus className="h-3.5 w-3.5" />
             </button>
-            <span className="min-w-11 text-center text-[12px] font-semibold text-[#5A4A32]">
+            <span className="min-w-11 text-center text-[12px] font-semibold text-[color:var(--t-ink-2)]">
               {zoom}
               <VT>{"%\n            "}</VT>
             </span>
@@ -2548,7 +2548,7 @@ function PreviewFrame({
               aria-label={vt("Zoom in")}
               disabled={zoom >= ZOOM_MAX}
               onClick={() => nudgeZoom(ZOOM_STEP)}
-              className="h-full px-2 text-[#7A6A50] hover:bg-[#EFE3C8] disabled:cursor-not-allowed disabled:opacity-40"
+              className="h-full px-2 text-[color:var(--t-muted)] hover:bg-[color:var(--t-hover)] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Plus className="h-3.5 w-3.5" />
             </button>
@@ -2558,7 +2558,7 @@ function PreviewFrame({
               aria-label={vt("Reset zoom to 100%")}
               disabled={zoom === 100}
               onClick={() => setZoom(100)}
-              className="h-full border-l border-[#E3D6B8] px-2 text-[#7A6A50] hover:bg-[#EFE3C8] disabled:cursor-not-allowed disabled:opacity-40"
+              className="h-full border-l border-[color:var(--t-line)] px-2 text-[color:var(--t-muted)] hover:bg-[color:var(--t-hover)] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Search className="h-3.5 w-3.5" />
             </button>
@@ -2567,7 +2567,7 @@ function PreviewFrame({
             className={cx(
               "rounded-md px-2.5 py-1.5 text-[12px] font-semibold",
               hasData
-                ? "bg-[#FEE9E9] text-[#B91C1C]"
+                ? "bg-[color:var(--t-accent-soft)] text-[color:var(--t-accent-dark)]"
                 : "bg-[#F6E7B4] text-[#796838]",
             )}
           >
@@ -2576,8 +2576,8 @@ function PreviewFrame({
         </div>
       </div>
 
-      <div className="mb-2 flex items-center gap-1.5 px-1 text-[12px] text-[#5A4A32]">
-        <span className="inline-flex h-3.5 w-3.5 items-center justify-center rounded-sm border border-[#D8C9A6] bg-[#FBF6E8]">
+      <div className="mb-2 flex items-center gap-1.5 px-1 text-[12px] text-[color:var(--t-ink-2)]">
+        <span className="inline-flex h-3.5 w-3.5 items-center justify-center rounded-sm border border-[color:var(--t-line-2)] bg-[color:var(--t-card)]">
           <Check className="h-2.5 w-2.5 text-[#7E786E]" />
         </span>
         <VT>{"Live preview\n      "}</VT>
@@ -3130,7 +3130,7 @@ export default function VoterRegistrationForm() {
   return (
     <div
       id="voter-registration-tool"
-      className="relative isolate page-font -mx-4 -mt-6 min-h-[calc(100vh-72px)] px-4 pb-28 pt-5 text-[#3B2F1E] print:bg-white print:shadow-none"
+      className="relative isolate page-font -mx-4 -mt-6 min-h-[calc(100vh-72px)] px-4 pb-28 pt-5 text-[color:var(--t-ink)] print:bg-white print:shadow-none"
     >
       <style>{PRINT_CSS}</style>
       {/* Pointer cursor on every clickable element of this tool */}
@@ -3143,7 +3143,7 @@ export default function VoterRegistrationForm() {
           inset: 0;
           z-index: -1;
           pointer-events: none;
-          background: linear-gradient(180deg, #E9DDC3 0%, #EFE5CE 100%);
+          background: linear-gradient(180deg, var(--t-bg) 0%, var(--t-bg-2) 100%);
         }
         #voter-registration-tool.page-font,
         #voter-registration-tool.page-font *:not(.font-mono):not(svg):not(svg *):not([data-voter-paper]):not([data-voter-paper] *):not([data-form-page]):not([data-form-page] *) {
@@ -3161,14 +3161,14 @@ export default function VoterRegistrationForm() {
         #voter-registration-tool :where(input, select, textarea):focus-visible,
         #voter-registration-tool button:focus-visible,
         #voter-registration-tool a:focus-visible {
-          outline: 2px solid #DC2626;
+          outline: 2px solid var(--t-accent);
           outline-offset: 2px;
         }
         #voter-registration-tool .scroll,
         #voter-registration-tool [class*="overflow-auto"],
         #voter-registration-tool [class*="overflow-y-auto"] {
           scrollbar-width: thin;
-          scrollbar-color: #F87171 transparent;
+          scrollbar-color: var(--t-accent-light) transparent;
         }
         #voter-registration-tool .scroll::-webkit-scrollbar,
         #voter-registration-tool [class*="overflow-auto"]::-webkit-scrollbar,
@@ -3181,13 +3181,13 @@ export default function VoterRegistrationForm() {
         #voter-registration-tool .scroll::-webkit-scrollbar-thumb,
         #voter-registration-tool [class*="overflow-auto"]::-webkit-scrollbar-thumb,
         #voter-registration-tool [class*="overflow-y-auto"]::-webkit-scrollbar-thumb {
-          background: linear-gradient(180deg, #F87171, #DC2626);
-          border-radius: 999px; border: 3px solid #F2E8D2; min-height: 48px;
+          background: linear-gradient(180deg, var(--t-accent-light), var(--t-accent));
+          border-radius: 999px; border: 3px solid var(--t-bg-3); min-height: 48px;
         }
         #voter-registration-tool .scroll::-webkit-scrollbar-thumb:hover,
         #voter-registration-tool [class*="overflow-auto"]::-webkit-scrollbar-thumb:hover,
         #voter-registration-tool [class*="overflow-y-auto"]::-webkit-scrollbar-thumb:hover {
-          background: linear-gradient(180deg, #EF4444, #B91C1C);
+          background: linear-gradient(180deg, #EF4444, var(--t-accent-dark));
         }
         @media print { #voter-registration-tool::before { display: none !important; } }
 
@@ -3215,7 +3215,7 @@ export default function VoterRegistrationForm() {
       </datalist>
 
       <div className="mx-auto max-w-[1180px]">
-        <div className="mb-2 flex items-center gap-2 px-1 text-[12px] text-[#7A6A50]">
+        <div className="mb-2 flex items-center gap-2 px-1 text-[12px] text-[color:var(--t-muted)]">
           <span>
             <VT>{"\u2302"}</VT>
           </span>
@@ -3234,7 +3234,7 @@ export default function VoterRegistrationForm() {
           <span>
             <VT>{"/"}</VT>
           </span>
-          <span className="font-semibold text-[#5A4A32]">
+          <span className="font-semibold text-[color:var(--t-ink-2)]">
             <VT>{"Voter Registration Form\n          "}</VT>
           </span>
         </div>
@@ -3242,22 +3242,22 @@ export default function VoterRegistrationForm() {
         <div className="mb-4 flex items-start justify-between gap-4 px-1">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#F6D9A8] text-[#DC2626]">
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[color:var(--t-highlight)] text-[color:var(--t-accent)]">
                 <FileText className="h-4 w-4" />
               </span>
-              <h1 className="text-[23px] font-bold tracking-[-0.02em] text-[#3B2F1E]">
+              <h1 className="text-[23px] font-bold tracking-[-0.02em] text-[color:var(--t-ink)]">
                 <VT>{"Voter Registration Form\n              "}</VT>
               </h1>
               <span className="rounded-full bg-[#DDF2D4] px-2 py-1 text-[12px] font-bold text-[#4B8C44]">
                 <VT>{"Free\n              "}</VT>
               </span>
-              <span className="text-[12px] text-[#7A6A50]">
+              <span className="text-[12px] text-[color:var(--t-muted)]">
                 <VT>{"\u2713 Used "}</VT>
                 {usedCount}{" "}
                 {usedCount === 1 ? <VT>{"time"}</VT> : <VT>{"times"}</VT>}
               </span>
             </div>
-            <p className="mt-1 pl-10 text-[12px] text-[#5A4A32]">
+            <p className="mt-1 pl-10 text-[12px] text-[color:var(--t-ink-2)]">
               <VT>
                 {
                   "Fill in your details on the left \u2014 see the live Form-2 on the\n              right and download it as PDF.\n            "
@@ -3274,10 +3274,10 @@ export default function VoterRegistrationForm() {
               aria-pressed={favorite}
               onClick={toggleFavorite}
               className={cx(
-                "flex h-9 w-9 items-center justify-center rounded-lg border bg-[#FBF6E8]/80 transition",
+                "flex h-9 w-9 items-center justify-center rounded-lg border bg-[color:var(--t-card)]/80 transition",
                 favorite
                   ? "border-[#E6C37F] text-[#C58C2C]"
-                  : "border-[#E3D6B8] text-[#7A6A50] hover:bg-[#EFE3C8]",
+                  : "border-[color:var(--t-line)] text-[color:var(--t-muted)] hover:bg-[color:var(--t-hover)]",
               )}
             >
               <Star className={cx("h-4 w-4", favorite && "fill-current")} />
@@ -3287,7 +3287,7 @@ export default function VoterRegistrationForm() {
               title={vt("Share")}
               aria-label={vt("Share")}
               onClick={share}
-              className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#E3D6B8] bg-[#FBF6E8]/80 text-[#7A6A50] transition hover:bg-[#EFE3C8]"
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-[color:var(--t-line)] bg-[color:var(--t-card)]/80 text-[color:var(--t-muted)] transition hover:bg-[color:var(--t-hover)]"
             >
               <Share2 className="h-4 w-4" />
             </button>
@@ -3833,10 +3833,10 @@ export default function VoterRegistrationForm() {
           <h2 className="border-b border-[#CDE9D8] pb-2 text-[13px] font-bold text-[#2F6B5E]">
             <VT>{"Important notes:\n          "}</VT>
           </h2>
-          <p className="mt-3 text-[12px] text-[#5A4A32]">
+          <p className="mt-3 text-[12px] text-[color:var(--t-ink-2)]">
             <VT>{"Bring the following with the form:\n          "}</VT>
           </p>
-          <ul className="mt-2 list-disc space-y-1.5 pl-5 text-[12px] text-[#5A4A32]">
+          <ul className="mt-2 list-disc space-y-1.5 pl-5 text-[12px] text-[color:var(--t-ink-2)]">
             <li>
               <VT>{"A photocopy of the birth registration certificate."}</VT>
             </li>
@@ -3871,13 +3871,13 @@ export default function VoterRegistrationForm() {
         </section>
       </div>
 
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 border-t border-[#F3E9D2] bg-[#F2E8D2]/95 shadow-[0_-6px_24px_rgba(59,47,30,0.12)] backdrop-blur print:hidden">
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 border-t border-[color:var(--t-card-3)] bg-[color:var(--t-bg-3)]/95 shadow-[0_-6px_24px_color-mix(in_srgb,var(--t-ink)_12%,transparent)] backdrop-blur print:hidden">
         <div className="pointer-events-auto mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2.5">
-          <div className="flex items-center gap-2 text-[12px] font-medium text-[#3B2F1E]">
+          <div className="flex items-center gap-2 text-[12px] font-medium text-[color:var(--t-ink)]">
             <span
               className={cx(
                 "h-2 w-2 rounded-full",
-                hasData ? "bg-[#10B981]" : "bg-[#7A6A50]",
+                hasData ? "bg-[#10B981]" : "bg-[color:var(--t-muted)]",
               )}
             />
             {hasData ? (
@@ -3891,7 +3891,7 @@ export default function VoterRegistrationForm() {
               type="button"
               disabled={!hasData}
               onClick={clearAll}
-              className="inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-[12px] font-semibold text-[#3B2F1E] hover:bg-[#F3E9D2] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
+              className="inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-[12px] font-semibold text-[color:var(--t-ink)] hover:bg-[color:var(--t-card-3)] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
             >
               <X className="h-3.5 w-3.5" />
               <VT>{"Clear all\n            "}</VT>
@@ -3899,7 +3899,7 @@ export default function VoterRegistrationForm() {
             <button
               type="button"
               onClick={restoreLast}
-              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#D8C9A6] bg-[#F3E9D2] px-3 text-[12px] font-semibold text-[#3B2F1E] hover:bg-[#D8C9A6]"
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[color:var(--t-line-2)] bg-[color:var(--t-card-3)] px-3 text-[12px] font-semibold text-[color:var(--t-ink)] hover:bg-[color:var(--t-line-2)]"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <VT>{"Restore last form\n            "}</VT>
@@ -3908,7 +3908,7 @@ export default function VoterRegistrationForm() {
               type="button"
               disabled={pdfBusy}
               onClick={print}
-              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#D8C9A6] bg-[#F3E9D2] px-3 text-[12px] font-semibold text-[#3B2F1E] hover:bg-[#D8C9A6] disabled:cursor-wait disabled:opacity-60"
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[color:var(--t-line-2)] bg-[color:var(--t-card-3)] px-3 text-[12px] font-semibold text-[color:var(--t-ink)] hover:bg-[color:var(--t-line-2)] disabled:cursor-wait disabled:opacity-60"
             >
               <Printer className="h-3.5 w-3.5" />
               <VT>{"Print\n            "}</VT>
@@ -3917,7 +3917,7 @@ export default function VoterRegistrationForm() {
               type="button"
               disabled={pdfBusy}
               onClick={downloadPdf}
-              className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[#DC2626] px-3.5 text-[12px] font-bold text-white shadow-sm hover:bg-[#B91C1C] disabled:cursor-wait disabled:opacity-70"
+              className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[color:var(--t-accent)] px-3.5 text-[12px] font-bold text-white shadow-sm hover:bg-[color:var(--t-accent-dark)] disabled:cursor-wait disabled:opacity-70"
             >
               <FileDown className="h-3.5 w-3.5" />
               {pdfBusy ? <VT>{"Processing..."}</VT> : <VT>{"Download PDF"}</VT>}
@@ -3937,7 +3937,7 @@ export default function VoterRegistrationForm() {
             className={cx(
               "pointer-events-auto flex items-start gap-2 rounded-lg border px-3 py-2.5 shadow-lg",
               toast.kind === "success" && "border-[#BFE3CF] bg-[#F1FBF4]",
-              toast.kind === "info" && "border-[#EADFC4] bg-[#FBF6E8]",
+              toast.kind === "info" && "border-[#EADFC4] bg-[color:var(--t-card)]",
               toast.kind === "error" && "border-[#EBB4B9] bg-[#FFF3F3]",
             )}
           >
@@ -3952,12 +3952,12 @@ export default function VoterRegistrationForm() {
                     ? "text-[#2F7A4B]"
                     : toast.kind === "error"
                       ? "text-[#B4232F]"
-                      : "text-[#5A4A32]",
+                      : "text-[color:var(--t-ink-2)]",
                 )}
               >
                 {vt(toast.title)}
               </p>
-              <p className="mt-0.5 text-[12px] leading-4 text-[#5A4A32]">
+              <p className="mt-0.5 text-[12px] leading-4 text-[color:var(--t-ink-2)]">
                 {vt(toast.message)}
               </p>
             </div>
@@ -3965,7 +3965,7 @@ export default function VoterRegistrationForm() {
               type="button"
               aria-label={vt("Dismiss")}
               onClick={() => dismissToast(toast.id)}
-              className="text-[#7A6A50] hover:text-[#5A4A32]"
+              className="text-[color:var(--t-muted)] hover:text-[color:var(--t-ink-2)]"
             >
               <X className="h-3 w-3" />
             </button>

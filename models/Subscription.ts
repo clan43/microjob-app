@@ -29,6 +29,15 @@ const SubscriptionSchema = new Schema(
       required: true,
     },
 
+    // Snapshot of the plan's "Branding Unlock" flag taken when the order is
+    // created, so later admin edits to a plan never change what a customer who
+    // already paid received. Records created before this field existed are false.
+    brandingUnlocked: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+
     months: {
       type: Number,
       required: true,

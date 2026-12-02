@@ -46,7 +46,7 @@ export default function ConfirmDeleteModal({
       aria-modal="true"
       aria-labelledby="delete-photo-title"
     >
-      <div className="relative w-full max-w-[400px] max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-3xl border border-white/70 bg-[#FBF6E8] shadow-[0_24px_70px_-12px_rgba(15,23,42,0.45)] animate-in zoom-in-95 slide-in-from-bottom-2 duration-200">
+      <div className="relative w-full max-w-[400px] max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-3xl border border-white/70 bg-[color:var(--t-card)] shadow-[0_24px_70px_-12px_rgba(15,23,42,0.45)] animate-in zoom-in-95 slide-in-from-bottom-2 duration-200">
         <div className="h-1.5 w-full bg-gradient-to-r from-rose-400 via-red-500 to-rose-600" />
 
         <button
@@ -95,7 +95,7 @@ export default function ConfirmDeleteModal({
               ref={cancelRef}
               type="button"
               onClick={onCancel}
-              className="rounded-xl border border-stone-200 bg-[#FBF6E8] py-2.5 text-base font-semibold text-stone-700 transition hover:bg-[#F6EEDB] active:scale-[0.98] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-stone-300"
+              className="rounded-xl border border-stone-200 bg-[color:var(--t-card)] py-2.5 text-base font-semibold text-stone-700 transition hover:bg-[color:var(--t-card-2)] active:scale-[0.98] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-stone-300"
             >
               {count > 1 ? "ছবিগুলো রাখুন" : <AiT>{"Keep photo"}</AiT>}
             </button>

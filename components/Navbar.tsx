@@ -1,6 +1,7 @@
 "use client";
 
 import SiteBrandLogo from "@/app/_components/SiteBrandLogo";
+import { useActiveBrand } from "@/app/_components/useActiveBrand";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
@@ -187,6 +188,7 @@ const hiddenExact = [
   "/ai-editor",
   "/subscription",
   "/settings",
+  "/my-brand",
   "/income-expenses",
   "/customers-invoices",
 ];
@@ -195,6 +197,7 @@ const hiddenPrefixes = [
   "/manual-editor",
   "/bulk-photo-edit",
   "/ai-template",
+  "/ai-design",
   "/questions-create",
   "/jobs",
   "/print-media",
@@ -353,6 +356,8 @@ const dropdownMotion = {
 };
 
 export default function Navbar() {
+  // Branding Unlock: the user's own brand colour tints the reading-progress line (own screen only).
+  const userBrand = useActiveBrand();
   const { t } = useI18n();
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
@@ -431,8 +436,8 @@ export default function Navbar() {
             className="pointer-events-none absolute inset-x-8 bottom-0 h-[2px] overflow-hidden rounded-full"
           >
             <motion.span
-              style={{ scaleX: progress }}
-              className="block h-full origin-left bg-gradient-to-r from-blue-500 via-indigo-500 to-violet-500"
+              style={userBrand.color ? { scaleX: progress, backgroundColor: userBrand.color } : { scaleX: progress }}
+              className={`block h-full origin-left ${userBrand.color ? "" : "bg-gradient-to-r from-blue-500 via-indigo-500 to-violet-500"}`}
             />
           </span>
 

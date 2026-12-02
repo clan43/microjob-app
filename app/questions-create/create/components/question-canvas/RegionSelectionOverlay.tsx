@@ -457,7 +457,7 @@ export function RegionSelectionOverlay({ pageIndex, pageCount, activeRegion, sel
               {value}
             </div>);
         })}
-      {activeRegion ? (<div data-region-selection-outline="true" className="screen-only pointer-events-none absolute z-[65] box-border border-2 border-dashed border-[#DC2626] bg-[#DC2626]/5" style={{
+      {activeRegion ? (<div data-region-selection-outline="true" className="screen-only pointer-events-none absolute z-[65] box-border border-2 border-dashed border-[color:var(--t-accent)] bg-[color:var(--t-accent)]/5" style={{
                 left: `${activeRegion.x}%`,
                 top: `${activeRegion.y}%`,
                 width: `${activeRegion.width}%`,
@@ -470,7 +470,7 @@ export function RegionSelectionOverlay({ pageIndex, pageCount, activeRegion, sel
                 event.preventDefault();
                 event.stopPropagation();
                 clearActiveSelection();
-            }} className="screen-only pointer-events-auto absolute right-0 top-0 flex h-5 w-5 -translate-y-1/2 translate-x-1/2 items-center justify-center rounded-full border border-[#E3D6B8] bg-[#FBF6E8] text-[#6B5A40] shadow-sm transition duration-150 hover:border-red-200 hover:bg-red-50 hover:text-red-500 focus:outline-none">
+            }} className="screen-only pointer-events-auto absolute right-0 top-0 flex h-5 w-5 -translate-y-1/2 translate-x-1/2 items-center justify-center rounded-full border border-[color:var(--t-line)] bg-[color:var(--t-card)] text-[color:var(--t-ink-3)] shadow-sm transition duration-150 hover:border-red-200 hover:bg-red-50 hover:text-red-500 focus:outline-none">
             <X size={8} strokeWidth={2.4}/>
           </button>
         </div>) : null}
@@ -508,7 +508,7 @@ export function RegionSelectionOverlay({ pageIndex, pageCount, activeRegion, sel
                     event.preventDefault();
                     editorRef.current?.blur();
                 }
-            }} className="pointer-events-auto block min-h-[24px] w-full resize-none overflow-hidden rounded-sm border border-dashed border-[#DC2626] bg-[#FBF6E8]/95 px-1.5 py-1 text-[13px] leading-[1.35] text-[#3B2F1E] shadow-md outline-none focus:border-[#DC2626] focus:ring-2 focus:ring-[#DC2626]/20" style={{
+            }} className="pointer-events-auto block min-h-[24px] w-full resize-none overflow-hidden rounded-sm border border-dashed border-[color:var(--t-accent)] bg-[color:var(--t-card)]/95 px-1.5 py-1 text-[13px] leading-[1.35] text-[color:var(--t-ink)] shadow-md outline-none focus:border-[color:var(--t-accent)] focus:ring-2 focus:ring-[color:var(--t-accent)]/20" style={{
                 minHeight: `${Math.max(24, Number(activeCanvasEditorRect.height) * 0.01)}px`,
             }}/>
         </div>) : null}
@@ -519,14 +519,14 @@ export function RegionSelectionOverlay({ pageIndex, pageCount, activeRegion, sel
             }} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerCancel || onPointerUp} onClick={(event) => event.stopPropagation()} aria-label="Select a region to edit directly on the page">
           {selectionRect &&
                 selectionRect.width >= 0.15 &&
-                selectionRect.height >= 0.15 ? (<div className="pointer-events-none absolute box-border border-2 border-dashed border-[#DC2626] bg-[#DC2626]/5" style={{
+                selectionRect.height >= 0.15 ? (<div className="pointer-events-none absolute box-border border-2 border-dashed border-[color:var(--t-accent)] bg-[color:var(--t-accent)]/5" style={{
                     left: `${selectionRect.x}%`,
                     top: `${selectionRect.y}%`,
                     width: `${selectionRect.width}%`,
                     height: `${selectionRect.height}%`,
                 }}/>) : null}
         </div>) : null}
-      <div className="ui-font screen-only pointer-events-none absolute bottom-2 left-1/2 z-[30] -translate-x-1/2 rounded-full bg-[#3B2F1E]/80 px-3 py-1 text-[12px] font-bold text-[#FBF6E8]"><T>{"Page "}</T>{pageIndex + 1}
+      <div className="ui-font screen-only pointer-events-none absolute bottom-2 left-1/2 z-[30] -translate-x-1/2 rounded-full bg-[color:var(--t-ink)]/80 px-3 py-1 text-[12px] font-bold text-[color:var(--t-card)]"><T>{"Page "}</T>{pageIndex + 1}
         {pageCount ? <T>{` / ${pageCount}`}</T> : <T>{""}</T>}
       </div>
     </>);

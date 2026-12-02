@@ -31,6 +31,7 @@ import {
   Mail,
   Menu,
   MessageCircle,
+  Palette,
   Percent,
   Phone,
   ReceiptText,
@@ -40,6 +41,7 @@ import {
   ShieldAlert,
   ShieldCheck,
   Settings2,
+  Store,
   Trash2,
   TrendingUp,
   Unlock,
@@ -62,6 +64,7 @@ import MailCampaignPanel from "./_components/MailCampaignPanel";
 import WithdrawalCard from "./_components/WithdrawalCard";
 import SubscriptionPlansPanel from "./_components/SubscriptionPlansPanel";
 import SubscriptionActivityPanel from "./_components/SubscriptionActivityPanel";
+import ShopsPanel from "./_components/ShopsPanel";
 import BotStatusPanel from "./_components/BotStatusPanel";
 import UserAlertsPanel, { type AlertPrefill } from "./_components/UserAlertsPanel";
 import { useSiteSettings } from "@/app/_components/SiteSettingsProvider";
@@ -69,7 +72,7 @@ import "./admin-theme.css";
 import { visibleInterval } from "@/app/_lib/visiblePolling";
 import { ADMIN_CHAT_BADGE_POLL_MS } from "@/lib/presenceConstants";
 
-type TabKey = "overview" | "users" | "subscriptions" | "chats" | "generations" | "settings" | "payment-gateway" | "smtp" | "subscription-plans" | "subscription-activity" | "bot-status" | "user-alerts";
+type TabKey = "overview" | "users" | "subscriptions" | "chats" | "generations" | "settings" | "payment-gateway" | "smtp" | "subscription-plans" | "subscription-activity" | "bot-status" | "user-alerts" | "shops";
 // useLayoutEffect in the browser (before paint), useEffect on the server (no SSR warning).
 const useIsoLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
@@ -103,6 +106,14 @@ type UserRow = {
     expiresAt?: string | null;
     grantedAt?: string | null;
     grantedBy?: string;
+  };
+  branding?: {
+    hasPackage: boolean;
+    planName?: string;
+    expiresAt?: string | null;
+    disabledByAdmin: boolean;
+    disabledAt?: string | null;
+    disabledBy?: string;
   };
   subscription: null | {
     planName: string;
@@ -864,6 +875,49 @@ export default function AdminDashboardClient() {
     }
   };
 
+  const [brandingBusy, setBrandingBusy] = useState(false);
+
+  const updateBranding = async (action: "disable" | "enable") => {
+    const target = accessModalUser;
+    if (!target || brandingBusy) return;
+
+    const name = target.fullName || target.email;
+    const prompt =
+      action === "disable"
+        ? `Turn off branding for ${name}? Their own logo and name will stop appearing on screens, prints and PDFs. Their payment and saved brand are not deleted.`
+        : `Turn branding on again for ${name}?`;
+    if (!window.confirm(prompt)) return;
+
+    setBrandingBusy(true);
+    setAccessError("");
+    try {
+      const response = await fetch(
+        `/api/admin/users/${encodeURIComponent(target.id)}/branding`,
+        {
+          method: "PATCH",
+          credentials: "include",
+          cache: "no-store",
+          headers: { ...authHeaders(), "Content-Type": "application/json" },
+          body: JSON.stringify({ action }),
+        },
+      );
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data?.success) {
+        throw new Error(data?.message || "Could not update branding access.");
+      }
+
+      setUsersNotice(data.message || "Branding updated.");
+      setAccessModalUser(null);
+      await loadAllUsers({ quiet: true });
+    } catch (error) {
+      setAccessError(
+        error instanceof Error ? error.message : "Could not update branding access.",
+      );
+    } finally {
+      setBrandingBusy(false);
+    }
+  };
+
   const performUserAction = async (
     action: "ban" | "unban" | "grant-admin" | "remove-admin" | "reset-password",
   ) => {
@@ -1354,6 +1408,12 @@ export default function AdminDashboardClient() {
         icon: Bell,
         badgeCount: 0,
       },
+      {
+        key: "shops" as const,
+        label: "Public Shops",
+        icon: Store,
+        badgeCount: 0,
+      },
     ],
     [chatUnreadCount],
   );
@@ -1380,7 +1440,9 @@ export default function AdminDashboardClient() {
                       ? "Image bot status"
                       : tab === "user-alerts"
                         ? "User alerts & popups"
-                        : "Website settings";
+                        : tab === "shops"
+                          ? "Public shop pages"
+                          : "Website settings";
 
   // Users -> "Send popup": jump to User Alerts with this user already selected
   const sendPopupTo = (user: { email?: string; fullName?: string }) => {
@@ -2929,6 +2991,7 @@ export default function AdminDashboardClient() {
           {tab === "subscription-activity" && <SubscriptionActivityPanel />}
           {tab === "bot-status" && <BotStatusPanel />}
           {tab === "user-alerts" && <UserAlertsPanel prefill={alertPrefill} onPrefillUsed={() => setAlertPrefill(null)} />}
+          {tab === "shops" && <ShopsPanel />}
 
           {accessModalUser && (
             <div
@@ -3056,6 +3119,43 @@ export default function AdminDashboardClient() {
                   )}
                   {userActionError && <p role="alert" className="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs leading-5 text-rose-700">{userActionError}</p>}
                 </div>
+
+                {accessModalUser.branding && (accessModalUser.branding.hasPackage || accessModalUser.branding.disabledByAdmin) && (
+                  <div className="mt-4 rounded-xl border border-slate-200 bg-white p-4">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Palette size={16} className="text-rose-600" />
+                      <h3 className="text-sm font-semibold text-slate-900">Branding</h3>
+                      <StatusPill
+                        label={accessModalUser.branding.disabledByAdmin ? "Turned off by admin" : "Branding active"}
+                        tone={accessModalUser.branding.disabledByAdmin ? "red" : "green"}
+                      />
+                    </div>
+                    <p className="mt-2 text-xs leading-5 text-slate-500">
+                      {accessModalUser.branding.hasPackage
+                        ? `Branding package: ${accessModalUser.branding.planName || "Branding Unlock"}${accessModalUser.branding.expiresAt ? `, valid until ${formatDate(accessModalUser.branding.expiresAt, true)}` : ""}.`
+                        : "The branding package is no longer running for this user."}
+                    </p>
+                    {accessModalUser.branding.disabledByAdmin ? (
+                      <p className="mt-1 text-xs leading-5 text-slate-500">
+                        Turned off{accessModalUser.branding.disabledBy ? ` by ${accessModalUser.branding.disabledBy}` : ""}
+                        {accessModalUser.branding.disabledAt ? ` on ${formatDate(accessModalUser.branding.disabledAt, true)}` : ""}. The user's brand is hidden, but nothing is deleted.
+                      </p>
+                    ) : (
+                      <p className="mt-1 text-xs leading-5 text-slate-500">
+                        Turning it off hides the user's own logo and name everywhere. Payment records and the saved brand stay as they are.
+                      </p>
+                    )}
+                    <button
+                      type="button"
+                      disabled={brandingBusy || userActionBusy || userDeleting || confirmingUserDelete}
+                      onClick={() => void updateBranding(accessModalUser.branding?.disabledByAdmin ? "enable" : "disable")}
+                      className={`mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg border px-3 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${accessModalUser.branding.disabledByAdmin ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100" : "border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100"}`}
+                    >
+                      {accessModalUser.branding.disabledByAdmin ? <Unlock size={15} /> : <Ban size={15} />}
+                      {brandingBusy ? "Saving…" : accessModalUser.branding.disabledByAdmin ? "Turn branding on again" : "Turn branding off"}
+                    </button>
+                  </div>
+                )}
 
                 <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50/40 p-4">
                   <div className="flex items-start gap-3">

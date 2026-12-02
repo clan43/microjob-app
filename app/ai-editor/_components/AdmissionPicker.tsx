@@ -23,7 +23,7 @@ const GROUPS: { key: "university" | "job" | "general"; title: string }[] = [
 ];
 
 const inputCls =
-  "w-full rounded-lg border border-[#E3D6B8] bg-white px-2 py-1.5 text-[13px] text-[#3B2F1E] outline-none focus:border-[#DC2626]";
+  "w-full rounded-lg border border-[color:var(--t-line)] bg-white px-2 py-1.5 text-[13px] text-[color:var(--t-ink)] outline-none focus:border-[color:var(--t-accent)]";
 
 /**
  * Admission photo picker: ready-made university/job presets plus a "custom" box
@@ -87,19 +87,19 @@ export default function AdmissionPicker({ selectedLabel, onSelect }: AdmissionPi
                     onClick={() => onSelect(label)}
                     className={`relative cursor-pointer rounded-lg border px-3 py-2 text-left transition-all ${
                       on
-                        ? "border-[#DC2626] bg-[#DC2626]/10"
-                        : "border-[#E3D6B8] bg-[#FBF6E8] hover:bg-[#EFE3C8]"
+                        ? "border-[color:var(--t-accent)] bg-[color:var(--t-accent)]/10"
+                        : "border-[color:var(--t-line)] bg-[color:var(--t-card)] hover:bg-[color:var(--t-hover)]"
                     }`}
                   >
                     {on && (
-                      <span className="absolute right-2 top-2 rounded-full bg-[#DC2626] p-0.5 text-white">
+                      <span className="absolute right-2 top-2 rounded-full bg-[color:var(--t-accent)] p-0.5 text-white">
                         <Check size={9} />
                       </span>
                     )}
-                    <span className={`block text-[13px] font-bold leading-tight ${on ? "text-[#DC2626]" : "text-[#3B2F1E]"}`}>
+                    <span className={`block text-[13px] font-bold leading-tight ${on ? "text-[color:var(--t-accent)]" : "text-[color:var(--t-ink)]"}`}>
                       {preset.title}
                     </span>
-                    <span className="mt-0.5 block text-[11.5px] font-semibold text-[#5A4A32]">
+                    <span className="mt-0.5 block text-[11.5px] font-semibold text-[color:var(--t-ink-2)]">
                       {preset.widthPx}×{preset.heightPx} px · {preset.minKB ? `${preset.minKB}–` : "সর্বোচ্চ "}
                       {preset.maxKB} KB · {preset.format === "jpg" ? "JPG" : preset.format === "png" ? "PNG" : "JPG/PNG"}
                     </span>
@@ -116,10 +116,10 @@ export default function AdmissionPicker({ selectedLabel, onSelect }: AdmissionPi
 
       <div
         className={`rounded-lg border p-2.5 ${
-          !isPreset && parsed ? "border-[#DC2626] bg-[#DC2626]/5" : "border-[#E3D6B8] bg-[#F7EFD9]"
+          !isPreset && parsed ? "border-[color:var(--t-accent)] bg-[color:var(--t-accent)]/5" : "border-[color:var(--t-line)] bg-[color:var(--k-F7EFD9)]"
         }`}
       >
-        <p className="mb-1.5 text-[12px] font-bold text-[#3B2F1E]">নিজের মাপ দিন (অন্য যেকোনো ভর্তি/আবেদন)</p>
+        <p className="mb-1.5 text-[12px] font-bold text-[color:var(--t-ink)]">নিজের মাপ দিন (অন্য যেকোনো ভর্তি/আবেদন)</p>
         <div className="grid grid-cols-2 gap-1.5">
           <label className="text-[11px] text-stone-600">
             প্রস্থ (px)
@@ -146,8 +146,8 @@ export default function AdmissionPicker({ selectedLabel, onSelect }: AdmissionPi
               onClick={() => setFormat(f)}
               className={`cursor-pointer rounded-md border px-2.5 py-1 text-[12px] font-bold transition ${
                 format === f
-                  ? "border-[#DC2626] bg-[#DC2626] text-white"
-                  : "border-[#E3D6B8] bg-[#FBF6E8] text-[#3B2F1E] hover:bg-[#EFE3C8]"
+                  ? "border-[color:var(--t-accent)] bg-[color:var(--t-accent)] text-white"
+                  : "border-[color:var(--t-line)] bg-[color:var(--t-card)] text-[color:var(--t-ink)] hover:bg-[color:var(--t-hover)]"
               }`}
             >
               {f === "any" ? "JPG/PNG" : f.toUpperCase()}
@@ -161,7 +161,7 @@ export default function AdmissionPicker({ selectedLabel, onSelect }: AdmissionPi
             এই মাপ নিন
           </button>
         </div>
-        {error && <p className="mt-1 text-[11px] font-semibold text-[#DC2626]">{error}</p>}
+        {error && <p className="mt-1 text-[11px] font-semibold text-[color:var(--t-accent)]">{error}</p>}
       </div>
     </div>
   );

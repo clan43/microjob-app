@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Clock, Crown, Hourglass, X } from "lucide-react";
 import { useI18n } from "@/components/i18n/I18nProvider";
+import { useUserBrand } from "./UserBrandProvider";
 
 type Kind = "welcome" | "expiring" | "expired";
 type Welcome = { kind: Kind; key: string; months: number; planName?: string; expiresAt: string };
@@ -203,6 +204,14 @@ export default function PaidAccessWelcomePopup() {
   const pathname = usePathname();
   const bn = locale === "bn";
   const lang = bn ? COPY.bn : COPY.en;
+  // Branding Unlock: only the "welcome" popup can be switched off. The "expiring" and
+  // "expired" warnings always show, because they protect the user's own paid access.
+  const { switches, ready: brandReady } = useUserBrand();
+  const welcomeOn = switches.showPopups;
+  const welcomeOnRef = useRef(welcomeOn);
+  welcomeOnRef.current = welcomeOn;
+  const brandReadyRef = useRef(brandReady);
+  brandReadyRef.current = brandReady;
 
   const [welcome, setWelcome] = useState<Welcome | null>(null);
   const checkingRef = useRef(false);
@@ -235,6 +244,8 @@ export default function PaidAccessWelcomePopup() {
       }
       const kind: Kind = data.kind === "expired" ? "expired" : data.kind === "expiring" ? "expiring" : "welcome";
       if (data.key === dismissedKeyRef.current || data.key === readLocalSeen(kind)) return;
+      // Wait for the user's brand answer first, so a switched-off welcome never flashes.
+      if (kind === "welcome" && (!brandReadyRef.current || !welcomeOnRef.current)) return;
       // Someone already on the buying screens does not need the "expired" nudge.
       const path = window.location.pathname;
       if ((kind === "expired" || kind === "expiring") && (path.startsWith("/subscription") || path.startsWith("/payment"))) return;
@@ -268,6 +279,19 @@ export default function PaidAccessWelcomePopup() {
     }
     void check();
   }, [pathname, check]);
+
+  // The brand answer arrived or the switch changed: re-check at once / close an open welcome.
+  useEffect(() => {
+    if (!brandReady) return;
+    if (!welcomeOn && welcomeRef.current?.kind === "welcome") {
+      welcomeRef.current = null;
+      setWelcome(null);
+    }
+    if (welcomeOn && !isExcluded(window.location.pathname)) {
+      lastCheckRef.current = 0;
+      void check();
+    }
+  }, [brandReady, welcomeOn, check]);
 
   // The user may have paid in another tab: check again when they come back.
   useEffect(() => {
@@ -390,7 +414,7 @@ export default function PaidAccessWelcomePopup() {
         .paw-backdrop {
           position: fixed; inset: 0; z-index: 2147483100;
           display: grid; place-items: center; padding: 16px;
-          background: rgba(43, 33, 19, 0.58);
+          background: color-mix(in srgb, var(--k-2B2113) 58%, transparent);
           backdrop-filter: blur(5px);
           animation: pawFade 0.3s ease both;
         }
@@ -398,15 +422,15 @@ export default function PaidAccessWelcomePopup() {
           position: relative; overflow: hidden; outline: none;
           width: min(430px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto;
           padding: 40px 30px 22px; border-radius: 22px; text-align: center;
-          background: linear-gradient(180deg, #FFFDF7 0%, #FBF3DD 100%);
-          border: 1px solid #E8D4A2;
-          box-shadow: 0 32px 80px rgba(43, 33, 19, 0.4), 0 2px 6px rgba(43, 33, 19, 0.12),
+          background: linear-gradient(180deg, var(--k-FFFDF7) 0%, var(--k-FBF3DD) 100%);
+          border: 1px solid var(--k-E8D4A2);
+          box-shadow: 0 32px 80px color-mix(in srgb, var(--k-2B2113) 40%, transparent), 0 2px 6px color-mix(in srgb, var(--k-2B2113) 12%, transparent),
             inset 0 1px 0 #fff;
           animation: pawIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         .paw-card::before {
           content: ""; position: absolute; inset: 0 0 auto 0; height: 4px;
-          background: linear-gradient(90deg, #B8791A, #F2CB7A 50%, #B8791A);
+          background: linear-gradient(90deg, #B8791A, var(--k-F2CB7A) 50%, #B8791A);
         }
         .paw-card::after {
           content: ""; position: absolute; inset: 0 0 auto 0; height: 210px; pointer-events: none;
@@ -415,29 +439,29 @@ export default function PaidAccessWelcomePopup() {
         .paw-close {
           position: absolute; top: 14px; right: 14px; z-index: 2;
           width: 32px; height: 32px; border: 0; border-radius: 999px; cursor: pointer;
-          display: grid; place-items: center; background: transparent; color: #8A7753;
+          display: grid; place-items: center; background: transparent; color: var(--k-8A7753);
         }
-        .paw-close:hover { background: rgba(43, 33, 19, 0.07); color: #2B2113; }
+        .paw-close:hover { background: color-mix(in srgb, var(--k-2B2113) 7%, transparent); color: var(--k-2B2113); }
         .paw-hero { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; }
         .paw-emblem {
           width: 80px; height: 80px; border-radius: 999px; display: grid; place-items: center;
-          color: #F2CB7A;
-          background: radial-gradient(circle at 50% 30%, #4A3519 0%, #2B2113 78%);
+          color: var(--k-F2CB7A);
+          background: radial-gradient(circle at 50% 30%, #4A3519 0%, var(--k-2B2113) 78%);
           border: 2px solid #D9A441;
-          box-shadow: 0 0 0 7px rgba(217, 164, 65, 0.16), 0 14px 30px rgba(43, 33, 19, 0.35);
+          box-shadow: 0 0 0 7px rgba(217, 164, 65, 0.16), 0 14px 30px color-mix(in srgb, var(--k-2B2113) 35%, transparent);
           animation: pawEmblem 0.7s 0.15s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
-        .paw-title { margin: 24px 0 0; font-size: 25px; line-height: 1.4; font-weight: 800; color: #2B2113; }
-        .paw-body { margin: 10px 0 0; max-width: 340px; font-size: 14.5px; line-height: 1.75; color: #6B5A3E; }
+        .paw-title { margin: 24px 0 0; font-size: 25px; line-height: 1.4; font-weight: 800; color: var(--k-2B2113); }
+        .paw-body { margin: 10px 0 0; max-width: 340px; font-size: 14.5px; line-height: 1.75; color: var(--k-6B5A3E); }
         .paw-facts {
           position: relative; z-index: 1; margin: 24px 0 0; padding: 0;
           display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-          border-top: 1px solid #E8D4A2; border-bottom: 1px solid #E8D4A2;
+          border-top: 1px solid var(--k-E8D4A2); border-bottom: 1px solid var(--k-E8D4A2);
         }
         .paw-facts > div { padding: 14px 10px; }
-        .paw-facts > div + div { border-left: 1px solid #E8D4A2; }
-        .paw-facts dt { font-size: 12px; font-weight: 600; color: #8A7753; }
-        .paw-facts dd { margin: 4px 0 0; font-size: 16px; font-weight: 800; color: #2B2113; }
+        .paw-facts > div + div { border-left: 1px solid var(--k-E8D4A2); }
+        .paw-facts dt { font-size: 12px; font-weight: 600; color: var(--k-8A7753); }
+        .paw-facts dd { margin: 4px 0 0; font-size: 16px; font-weight: 800; color: var(--k-2B2113); }
         .paw-actions { position: relative; z-index: 1; margin-top: 22px; display: grid; gap: 6px; }
         .paw-cta {
           height: 50px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center;
@@ -449,27 +473,27 @@ export default function PaidAccessWelcomePopup() {
         .paw-cta:hover { filter: brightness(1.06); transform: translateY(-1px); }
         .paw-later {
           height: 40px; border: 0; background: transparent; cursor: pointer;
-          font-size: 14px; font-weight: 600; color: #8A7753; border-radius: 10px;
+          font-size: 14px; font-weight: 600; color: var(--k-8A7753); border-radius: 10px;
         }
-        .paw-later:hover { color: #2B2113; background: rgba(43, 33, 19, 0.06); }
+        .paw-later:hover { color: var(--k-2B2113); background: color-mix(in srgb, var(--k-2B2113) 6%, transparent); }
         .paw-cta:focus-visible, .paw-later:focus-visible, .paw-close:focus-visible {
           outline: 2px solid #D42020; outline-offset: 2px;
         }
         .paw-card--expired .paw-emblem {
-          color: #E8D4A2; border-color: #B9A67F;
-          box-shadow: 0 0 0 7px rgba(138, 119, 83, 0.14), 0 14px 30px rgba(43, 33, 19, 0.3);
+          color: var(--k-E8D4A2); border-color: var(--k-B9A67F);
+          box-shadow: 0 0 0 7px color-mix(in srgb, var(--k-8A7753) 14%, transparent), 0 14px 30px color-mix(in srgb, var(--k-2B2113) 30%, transparent);
         }
         .paw-card--expiring .paw-emblem {
           color: #F6C453; border-color: #E0A030;
-          box-shadow: 0 0 0 7px rgba(224, 160, 48, 0.2), 0 14px 30px rgba(43, 33, 19, 0.35);
+          box-shadow: 0 0 0 7px rgba(224, 160, 48, 0.2), 0 14px 30px color-mix(in srgb, var(--k-2B2113) 35%, transparent);
         }
         .paw-card--expiring::before { background: linear-gradient(90deg, #C2410C, #F6C453 50%, #C2410C); }
         .paw-pill {
           margin-top: 14px; padding: 6px 16px; border-radius: 999px;
           font-size: 14px; font-weight: 800; color: #B45309;
-          background: #FFF1CC; border: 1px solid #F0D58A;
+          background: var(--k-FFF1CC); border: 1px solid var(--k-F0D58A);
         }
-        .paw-card--expired::before { background: linear-gradient(90deg, #8A7753, #D9C79A 50%, #8A7753); }
+        .paw-card--expired::before { background: linear-gradient(90deg, var(--k-8A7753), var(--k-D9C79A) 50%, var(--k-8A7753)); }
         @keyframes pawFade { from { opacity: 0; } to { opacity: 1; } }
         @keyframes pawIn {
           from { opacity: 0; transform: translateY(16px) scale(0.97); }

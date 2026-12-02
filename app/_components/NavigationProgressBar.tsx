@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { useActiveBrand } from "@/app/_components/useActiveBrand";
 
 // How fast the bar creeps while the page is still loading. It always moves
 // (never freezes at a number), slowing down as it gets close to CAP.
@@ -68,6 +69,7 @@ export default function NavigationProgressBar({
   suppressInitial?: boolean;
 }) {
   const pathname = usePathname() || "/";
+  const userBrand = useActiveBrand();
   const [initialPhase] = useState(
     () =>
       !initialLoadHandled &&
@@ -444,7 +446,7 @@ export default function NavigationProgressBar({
         <div className="nav-loader__tip" />
         <div className="nav-loader__center" aria-hidden="true">
           <span className="nav-loader__pct" />
-          <span className="nav-loader__brand">SebaLagbe.com</span>
+          <span className="nav-loader__brand">{userBrand.on && userBrand.name ? userBrand.name : "SebaLagbe.com"}</span>
         </div>
       </div>
     </div>

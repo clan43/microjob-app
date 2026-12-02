@@ -139,22 +139,22 @@ export default function GenerationQuotaNotice({
     return (
       <div
         role="status"
-        className={`mb-3 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border px-3 py-1.5 xl:mb-0 xl:flex-1 ${low ? "border-amber-400 bg-amber-50 text-amber-900" : "border-[#DC2626]/30 bg-[#FFF3E0] text-[#3B2F1E]"}`}
+        className={`mb-3 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border px-3 py-1.5 xl:mb-0 xl:flex-1 ${low ? "border-amber-400 bg-amber-50 text-amber-900" : "border-[color:var(--t-accent)]/30 bg-[color:var(--k-FFF3E0)] text-[color:var(--t-ink)]"}`}
       >
-        <ImagePlus size={20} className="shrink-0 text-[#DC2626]" />
+        <ImagePlus size={20} className="shrink-0 text-[color:var(--t-accent)]" />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="text-[14px] font-extrabold leading-tight">
-              {bn ? <>১ ঘণ্টায় সর্বোচ্চ <span className="text-[#DC2626]">{num(hourlyLimit)}টি</span> ছবি</> : <>Max <span className="text-[#DC2626]">{num(hourlyLimit)}</span> images per hour</>}
+              {bn ? <>১ ঘণ্টায় সর্বোচ্চ <span className="text-[color:var(--t-accent)]">{num(hourlyLimit)}টি</span> ছবি</> : <>Max <span className="text-[color:var(--t-accent)]">{num(hourlyLimit)}</span> images per hour</>}
             </span>
-            <span className="rounded-md border border-[#E3D6B8] bg-white px-2 py-0.5 text-[12.5px] font-bold tabular-nums">
+            <span className="rounded-md border border-[color:var(--t-line)] bg-white px-2 py-0.5 text-[12.5px] font-bold tabular-nums">
               {bn ? "গত ১ ঘণ্টায় করেছেন" : "Made in last hour"} {num(used)}/{num(hourlyLimit)}
             </span>
             <span className={`rounded-md px-2 py-0.5 text-[12.5px] font-extrabold tabular-nums ${low ? "bg-amber-200 text-amber-900" : "bg-emerald-100 text-emerald-800"}`}>
               {bn ? <>আর পারবেন {num(remaining)}টি</> : <>{num(remaining)} left</>}
             </span>
           </div>
-          <p className="mt-0.5 text-[12px] font-semibold leading-tight text-[#5A4A32]">
+          <p className="mt-0.5 text-[12px] font-semibold leading-tight text-[color:var(--t-ink-2)]">
             {bn ? "শুধু জরুরি ও দরকারি ছবিই তৈরি করুন, ভুল বা উল্টাপাল্টা ছবিতে লিমিট শেষ করবেন না।" : "Only generate photos you really need - don't use up the limit on wrong or test photos."}
           </p>
         </div>
@@ -166,21 +166,21 @@ export default function GenerationQuotaNotice({
     return (
       <div
         role="status"
-        className={`mb-4 rounded-xl border-2 px-4 py-4 sm:px-5 ${low ? "border-amber-400 bg-amber-50 text-amber-900" : "border-[#DC2626]/40 bg-[#FFF3E0] text-[#3B2F1E]"}`}
+        className={`mb-4 rounded-xl border-2 px-4 py-4 sm:px-5 ${low ? "border-amber-400 bg-amber-50 text-amber-900" : "border-[color:var(--t-accent)]/40 bg-[color:var(--k-FFF3E0)] text-[color:var(--t-ink)]"}`}
       >
         <div className="flex items-start gap-3">
-          <ImagePlus size={28} className="mt-1 shrink-0 text-[#DC2626]" />
+          <ImagePlus size={28} className="mt-1 shrink-0 text-[color:var(--t-accent)]" />
           <div className="min-w-0 flex-1">
             <p className="text-xl font-extrabold leading-snug sm:text-2xl">
-              {bn ? <>১ ঘণ্টায় সর্বোচ্চ <span className="text-[#DC2626]">{num(hourlyLimit)}টি</span> ছবি তৈরি করা যাবে</> : <>You can generate up to <span className="text-[#DC2626]">{num(hourlyLimit)}</span> images in 1 hour</>}
+              {bn ? <>১ ঘণ্টায় সর্বোচ্চ <span className="text-[color:var(--t-accent)]">{num(hourlyLimit)}টি</span> ছবি তৈরি করা যাবে</> : <>You can generate up to <span className="text-[color:var(--t-accent)]">{num(hourlyLimit)}</span> images in 1 hour</>}
             </p>
             <div className="mt-3 flex flex-wrap gap-3">
-              <div className="rounded-lg border border-[#E3D6B8] bg-white/80 px-4 py-2">
-                <div className="text-sm font-semibold text-[#5A4A32]">{bn ? "গত ১ ঘণ্টায় তৈরি করেছেন" : "Made in the last hour"}</div>
-                <div className="text-3xl font-extrabold tabular-nums">{num(used)}<span className="text-lg font-bold text-[#7A6A50]"> / {num(hourlyLimit)}</span></div>
+              <div className="rounded-lg border border-[color:var(--t-line)] bg-white/80 px-4 py-2">
+                <div className="text-sm font-semibold text-[color:var(--t-ink-2)]">{bn ? "গত ১ ঘণ্টায় তৈরি করেছেন" : "Made in the last hour"}</div>
+                <div className="text-3xl font-extrabold tabular-nums">{num(used)}<span className="text-lg font-bold text-[color:var(--t-muted)]"> / {num(hourlyLimit)}</span></div>
               </div>
               <div className={`rounded-lg border px-4 py-2 ${low ? "border-amber-400 bg-amber-100" : "border-emerald-300 bg-emerald-50"}`}>
-                <div className="text-sm font-semibold text-[#5A4A32]">{bn ? "আর তৈরি করতে পারবেন" : "Still available"}</div>
+                <div className="text-sm font-semibold text-[color:var(--t-ink-2)]">{bn ? "আর তৈরি করতে পারবেন" : "Still available"}</div>
                 <div className={`text-3xl font-extrabold tabular-nums ${low ? "text-amber-800" : "text-emerald-700"}`}>{num(remaining)}{bn ? "টি" : ""}</div>
               </div>
             </div>
@@ -198,7 +198,7 @@ export default function GenerationQuotaNotice({
   return (
     <div
       role="status"
-      className={`mb-2 flex items-start gap-2 rounded-xl border px-3 py-2 text-[13px] leading-snug ${low ? "border-amber-300 bg-amber-50 text-amber-900" : "border-[#E3D6B8] bg-[#FFFDF6] text-[#5A4A32]"}`}
+      className={`mb-2 flex items-start gap-2 rounded-xl border px-3 py-2 text-[13px] leading-snug ${low ? "border-amber-300 bg-amber-50 text-amber-900" : "border-[color:var(--t-line)] bg-[color:var(--k-FFFDF6)] text-[color:var(--t-ink-2)]"}`}
     >
       <ImagePlus size={16} className="mt-0.5 shrink-0" />
       <span>

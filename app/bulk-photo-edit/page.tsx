@@ -18,6 +18,8 @@ import { BULK_RESULT_SAVED_EVENT } from "./components/BulkRecentResults";
 import PhotoSetupTour from "./components/PhotoSetupTour";
 import { buildUniversalBulkPrompt } from "./components/bulkUniversalPrompt";
 import RetentionNotice from "@/app/_components/RetentionNotice";
+import { useActiveBrand } from "@/app/_components/useActiveBrand";
+import { applyBrandWatermarkToBlob, prepareOutputBranding } from "@/app/_lib/outputBranding";
 import GenerationQuotaNotice from "@/app/_components/GenerationQuotaNotice";
 import { buildPrintStudioPayload } from "@/app/ai-editor/_components/photoExport";
 import { buildBulkPrintSources, downloadPdf, downloadSizedPhoto, downloadZip, findSizeOption, type BulkOutputFormat, type BulkPrintSource, } from "./components/bulkOutput";
@@ -53,11 +55,11 @@ const PAGE_STYLES = `
 .bulk-toast { animation: bulkToastIn 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 .bulk-toast-shimmer { animation: bulkToastShimmer 1.8s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .bulk-toast, .bulk-toast-shimmer { animation: none; } }
-.scroll { scrollbar-width: thin; scrollbar-color: #F87171 transparent; }
+.scroll { scrollbar-width: thin; scrollbar-color: var(--t-accent-light) transparent; }
 .scroll::-webkit-scrollbar { width: 12px; }
 .scroll::-webkit-scrollbar-track { background: rgba(148,163,184,0.18); border-radius: 999px; margin: 10px 0; }
-.scroll::-webkit-scrollbar-thumb { background: linear-gradient(180deg,#F87171,#DC2626); border-radius: 999px; border: 3px solid #F2E8D2; min-height: 48px; }
-.scroll::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg,#EF4444,#B91C1C); }
+.scroll::-webkit-scrollbar-thumb { background: linear-gradient(180deg,var(--t-accent-light),var(--t-accent)); border-radius: 999px; border: 3px solid var(--t-bg-3); min-height: 48px; }
+.scroll::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg,#EF4444,var(--t-accent-dark)); }
 `;
 const MAX_FILE_SIZE = 15 * 1024 * 1024;
 const MAX_PHOTOS = 20;
@@ -125,9 +127,9 @@ function getMessageKind(message: string): BulkMessageKind {
     return "info";
 }
 const MESSAGE_THEME: Record<BulkMessageKind, { label: string; badge: string; line: string; glow: string }> = {
-    info: { label: "In progress", badge: "from-[#F7D774] to-[#C9961A] text-[#3B2A00]", line: "via-[#F7D774]", glow: "rgba(247,215,116,0.35)" },
+    info: { label: "In progress", badge: "from-[color:var(--k-F7D774)] to-[#C9961A] text-[#3B2A00]", line: "via-[color:var(--k-F7D774)]", glow: "color-mix(in srgb, var(--k-F7D774) 35%, transparent)" },
     success: { label: "All done", badge: "from-[#6EE7B7] to-[#059669] text-[#04281D]", line: "via-[#6EE7B7]", glow: "rgba(110,231,183,0.35)" },
-    error: { label: "Something went wrong", badge: "from-[#FCA5A5] to-[#DC2626] text-white", line: "via-[#FCA5A5]", glow: "rgba(252,165,165,0.35)" },
+    error: { label: "Something went wrong", badge: "from-[#FCA5A5] to-[color:var(--t-accent)] text-white", line: "via-[#FCA5A5]", glow: "rgba(252,165,165,0.35)" },
 };
 export default function BulkPhotoEditPage() {
     const { t } = useBulkPhotoText();
@@ -561,6 +563,7 @@ export default function BulkPhotoEditPage() {
         setTourOpen(false);
         void runEnhance();
     }, [runEnhance]);
+    const activeBrand = useActiveBrand();
     const downloadResult = useCallback(async (photo: PhotoItem) => {
         if (!photo.resultUrl)
             return;
@@ -568,7 +571,7 @@ export default function BulkPhotoEditPage() {
         const ownSize = sizeFor(photo.id);
         if (ownSize) {
             try {
-                await downloadSizedPhoto(photo.resultUrl, ownSize, outputFormat, getBaseName(photo.file.name));
+                await downloadSizedPhoto(photo.resultUrl, ownSize, outputFormat, getBaseName(photo.file.name), await prepareOutputBranding(activeBrand));
             }
             catch (error) {
                 setMessage(error instanceof Error ? error.message : "The photo could not be downloaded. Please try again.");
@@ -577,12 +580,27 @@ export default function BulkPhotoEditPage() {
         }
         const extension = getDataUrlExtension(photo.resultUrl);
         const anchor = document.createElement("a");
+        let objectHref = "";
         anchor.href = photo.resultUrl;
+        // Branding Unlock: stamp the user's brand on the plain download too (falls back to the original on any problem).
+        if (activeBrand.on) {
+            try {
+                const brand = await prepareOutputBranding(activeBrand);
+                if (brand) {
+                    const source = await (await fetch(photo.resultUrl)).blob();
+                    const stamped = await applyBrandWatermarkToBlob(source, brand, extension === "png" ? "image/png" : "image/jpeg");
+                    objectHref = URL.createObjectURL(stamped);
+                    anchor.href = objectHref;
+                }
+            }
+            catch { /* keep the original download */ }
+        }
         anchor.download = `${getBaseName(photo.file.name)}-ai-edited.${extension}`;
         document.body.appendChild(anchor);
         anchor.click();
         anchor.remove();
-    }, [sizeFor, outputFormat]);
+        if (objectHref) setTimeout(() => URL.revokeObjectURL(objectHref), 2000);
+    }, [sizeFor, outputFormat, activeBrand]);
     const getReadyResults = useCallback(() => photosRef.current.filter((photo) => photo.status === "success" && photo.resultUrl), []);
     // One ZIP instead of many separate downloads (browsers often block those).
     const downloadAllResults = useCallback(async () => {
@@ -592,7 +610,7 @@ export default function BulkPhotoEditPage() {
         setIsExporting(true);
         setMessage("");
         try {
-            await downloadZip(ready.map((photo) => ({ url: photo.resultUrl as string, sizeValue: sizeFor(photo.id) })), outputFormat);
+            await downloadZip(ready.map((photo) => ({ url: photo.resultUrl as string, sizeValue: sizeFor(photo.id) })), outputFormat, await prepareOutputBranding(activeBrand));
         }
         catch (error) {
             setMessage(error instanceof Error ? error.message : "The ZIP could not be created. Please try again.");
@@ -600,7 +618,7 @@ export default function BulkPhotoEditPage() {
         finally {
             setIsExporting(false);
         }
-    }, [getReadyResults, isExporting, sizeFor, outputFormat]);
+    }, [getReadyResults, isExporting, sizeFor, outputFormat, activeBrand]);
     const downloadPdfResults = useCallback(async () => {
         const ready = getReadyResults();
         if (ready.length === 0 || isExporting)
@@ -608,7 +626,7 @@ export default function BulkPhotoEditPage() {
         setIsExporting(true);
         setMessage("");
         try {
-            await downloadPdf(ready.map((photo) => ({ url: photo.resultUrl as string, sizeValue: sizeFor(photo.id) })));
+            await downloadPdf(ready.map((photo) => ({ url: photo.resultUrl as string, sizeValue: sizeFor(photo.id) })), await prepareOutputBranding(activeBrand));
         }
         catch (error) {
             setMessage(error instanceof Error ? error.message : "The PDF could not be created. Please try again.");
@@ -616,7 +634,7 @@ export default function BulkPhotoEditPage() {
         finally {
             setIsExporting(false);
         }
-    }, [getReadyResults, isExporting, sizeFor]);
+    }, [getReadyResults, isExporting, sizeFor, activeBrand]);
     // Opens the AI Editor's Print Studio with every finished photo placed on the sheets.
     const openPrintSheet = useCallback(async () => {
         const ready = getReadyResults();
@@ -711,11 +729,11 @@ export default function BulkPhotoEditPage() {
     }, [isProcessing, photos, updatePhoto, extrasFor]);
     if (!isAuthenticated) {
         return (
-          <div className="page-font flex min-h-screen items-center justify-center bg-gradient-to-b from-[#E9DDC3] to-[#EFE5CE] text-[#3B2F1E]">
+          <div className="page-font flex min-h-screen items-center justify-center bg-gradient-to-b from-[color:var(--t-bg)] to-[color:var(--t-bg-2)] text-[color:var(--t-ink)]">
             <style>{PAGE_STYLES}</style>
             <main className="flex items-center justify-center px-4">
-              <div role="status" aria-live="polite" className="flex items-center gap-3 rounded-xl border border-[#E3D6B8] bg-[#FBF6E8] px-5 py-4 text-base font-medium text-[#5A4A32] shadow-sm">
-                <span aria-hidden="true" className="h-4 w-4 animate-spin rounded-full border-2 border-[#DC2626] border-t-transparent" />
+              <div role="status" aria-live="polite" className="flex items-center gap-3 rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] px-5 py-4 text-base font-medium text-[color:var(--t-ink-2)] shadow-sm">
+                <span aria-hidden="true" className="h-4 w-4 animate-spin rounded-full border-2 border-[color:var(--t-accent)] border-t-transparent" />
                 <BulkT>{"Verifying your login..."}</BulkT>
               </div>
             </main>
@@ -723,7 +741,7 @@ export default function BulkPhotoEditPage() {
         );
     }
     return (<div
-      className="page-font flex min-h-screen select-none flex-col bg-gradient-to-b from-[#E9DDC3] to-[#EFE5CE] text-[#3B2F1E] xl:h-[100dvh] xl:min-h-0 xl:overflow-hidden"
+      className="page-font flex min-h-screen select-none flex-col bg-gradient-to-b from-[color:var(--t-bg)] to-[color:var(--t-bg-2)] text-[color:var(--t-ink)] xl:h-[100dvh] xl:min-h-0 xl:overflow-hidden"
       aria-hidden={Boolean(cropSession)}
       style={{ display: cropSession ? "none" : undefined }}
     >
@@ -740,7 +758,7 @@ export default function BulkPhotoEditPage() {
         <div className="flex flex-col gap-4 lg:flex-row lg:flex-wrap xl:min-h-0 xl:flex-1 xl:flex-nowrap">
           <PhotoUploader photos={photos} onAddPhotos={addPhotos} onRemovePhoto={removePhoto} onClearPhotos={clearPhotos} disabled={isProcessing} maxPhotos={MAX_PHOTOS}/>
 
-          <main ref={resultsRef} className="relative order-3 flex min-h-[420px] min-w-0 flex-1 flex-col overflow-hidden rounded-2xl bg-[#F2E8D2] shadow-sm lg:w-full lg:flex-none xl:order-2 xl:w-auto xl:min-h-0 xl:flex-1 scroll-mt-16">
+          <main ref={resultsRef} className="relative order-3 flex min-h-[420px] min-w-0 flex-1 flex-col overflow-hidden rounded-2xl bg-[color:var(--t-bg-3)] shadow-sm lg:w-full lg:flex-none xl:order-2 xl:w-auto xl:min-h-0 xl:flex-1 scroll-mt-16">
             <BulkPhotoStage photos={photos} onAddPhotos={addPhotos} onDownloadResult={downloadResult} onDownloadAll={downloadAllResults} onDownloadPdf={downloadPdfResults} onPrintSheet={openPrintSheet} isExporting={isExporting} sizeSummary={sizeSummary} onRetryPhoto={retryFailedPhoto} isProcessing={isProcessing} processedCount={processedCount}/>
 
             {message && (() => {
@@ -748,14 +766,14 @@ export default function BulkPhotoEditPage() {
                 const theme = MESSAGE_THEME[kind];
                 const Icon = kind === "success" ? CheckCircle2 : kind === "error" ? AlertCircle : Sparkles;
                 return (<div className="pointer-events-none absolute inset-x-3 bottom-4 z-[60] flex justify-center">
-                <div key={message} role="status" aria-live="polite" className="bulk-toast pointer-events-auto relative z-[60] flex w-full max-w-2xl items-center gap-3 overflow-hidden rounded-2xl border border-[#E7C56B]/35 bg-gradient-to-br from-[#2B2113]/95 via-[#3B2F1E]/95 to-[#2B2113]/95 py-3 pl-3.5 pr-3 text-[#FBF6E8] backdrop-blur-md" style={{ boxShadow: `0 18px 40px -14px rgba(43,33,19,0.65), 0 0 0 1px rgba(255,255,255,0.04) inset, 0 0 28px -8px ${theme.glow}` }}>
+                <div key={message} role="status" aria-live="polite" className="bulk-toast pointer-events-auto relative z-[60] flex w-full max-w-2xl items-center gap-3 overflow-hidden rounded-2xl border border-[color:var(--k-E7C56B)]/35 bg-gradient-to-br from-[color:var(--k-2B2113)]/95 via-[color:var(--t-ink)]/95 to-[color:var(--k-2B2113)]/95 py-3 pl-3.5 pr-3 text-[color:var(--t-card)] backdrop-blur-md" style={{ boxShadow: `0 18px 40px -14px color-mix(in srgb, var(--k-2B2113) 65%, transparent), 0 0 0 1px rgba(255,255,255,0.04) inset, 0 0 28px -8px ${theme.glow}` }}>
                   <span aria-hidden="true" className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent"/>
                   <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-b shadow-md ${theme.badge}`}><Icon size={19} strokeWidth={2.4}/></span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-[#E7C56B]"><BulkT>{theme.label}</BulkT></p>
-                    <p className="mt-0.5 text-[13.5px] font-medium leading-[1.55] text-[#FBF6E8]/95"><BulkT>{message}</BulkT></p>
+                    <p className="text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-[color:var(--k-E7C56B)]"><BulkT>{theme.label}</BulkT></p>
+                    <p className="mt-0.5 text-[13.5px] font-medium leading-[1.55] text-[color:var(--t-card)]/95"><BulkT>{message}</BulkT></p>
                   </div>
-                  <button type="button" onClick={() => setMessage("")} aria-label="Close" className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#FBF6E8]/70 transition hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E7C56B]/60">
+                  <button type="button" onClick={() => setMessage("")} aria-label="Close" className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-[color:var(--t-card)]/70 transition hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--k-E7C56B)]/60">
                     <X size={14}/>
                   </button>
                   {kind === "info" && (<span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] overflow-hidden bg-white/10"><span className={`bulk-toast-shimmer block h-full w-1/3 bg-gradient-to-r from-transparent to-transparent ${theme.line}`}/></span>)}

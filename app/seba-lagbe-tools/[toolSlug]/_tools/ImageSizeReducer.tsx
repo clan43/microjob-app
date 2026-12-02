@@ -958,13 +958,13 @@ export default function ImageSizeReducer() {
             showNotification("The tool link could not be shared.", "error");
         }
     }, [showNotification, IL]);
-    return (<div id="image-size-reducer-tool" className="w-full space-y-5 text-[#3B2F1E] font-sans pb-32 sm:pb-24 relative isolate">
+    return (<div id="image-size-reducer-tool" className="w-full space-y-5 text-[color:var(--t-ink)] font-sans pb-32 sm:pb-24 relative isolate">
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
         #image-size-reducer-tool {
           isolation: isolate;
-          color: #3B2F1E;
+          color: var(--t-ink);
         }
         #image-size-reducer-tool::before {
           content: "";
@@ -972,7 +972,7 @@ export default function ImageSizeReducer() {
           inset: 0;
           z-index: -1;
           pointer-events: none;
-          background: linear-gradient(180deg, #E9DDC3 0%, #EFE5CE 100%);
+          background: linear-gradient(180deg, var(--t-bg) 0%, var(--t-bg-2) 100%);
         }
         #image-size-reducer-tool,
         #image-size-reducer-tool *:not(.font-mono):not(svg):not(svg *) {
@@ -1016,7 +1016,7 @@ export default function ImageSizeReducer() {
           opacity: 0.7;
           cursor: not-allowed;
         }
-        #image-size-reducer-tool input[type="range"] { accent-color: #DC2626; }
+        #image-size-reducer-tool input[type="range"] { accent-color: var(--t-accent); }
         #image-size-reducer-tool button:not(:disabled),
         #image-size-reducer-tool a[href] {
           transition-duration: 180ms;
@@ -1028,7 +1028,7 @@ export default function ImageSizeReducer() {
         #image-size-reducer-tool button:focus-visible,
         #image-size-reducer-tool a[href]:focus-visible,
         #image-size-reducer-tool [role="button"]:focus-visible {
-          outline: 2px solid rgba(220, 38, 38, 0.45);
+          outline: 2px solid color-mix(in srgb, var(--t-accent) 45%, transparent);
           outline-offset: 2px;
         }
         @media (prefers-reduced-motion: reduce) {
@@ -1058,7 +1058,7 @@ export default function ImageSizeReducer() {
             </p>
           </div>
 
-          <button onClick={() => setShowToast(false)} className="ml-2 text-[#7A6A50] hover:text-[#5A4A32] cursor-pointer shrink-0" aria-label={IL("Close notification")}>
+          <button onClick={() => setShowToast(false)} className="ml-2 text-[color:var(--t-muted)] hover:text-[color:var(--t-ink-2)] cursor-pointer shrink-0" aria-label={IL("Close notification")}>
             <X size={14}/>
           </button>
         </div>)}
@@ -1067,37 +1067,37 @@ export default function ImageSizeReducer() {
       <input type="file" ref={fileInputRef} onChange={handleFileChange} multiple accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" className="hidden"/>
 
       {/* Breadcrumb Navigation */}
-      <div className="flex flex-wrap items-center gap-2 text-sm text-[#7A6A50]">
-        <Link className="flex items-center gap-1 hover:text-[#3B2F1E] transition-colors cursor-pointer" href="/seba-lagbe-tools">
+      <div className="flex flex-wrap items-center gap-2 text-sm text-[color:var(--t-muted)]">
+        <Link className="flex items-center gap-1 hover:text-[color:var(--t-ink)] transition-colors cursor-pointer" href="/seba-lagbe-tools">
           <ArrowLeft size={14}/>
           <span><ImageSizeT>{"Back to Tools"}</ImageSizeT></span>
         </Link>
         <span><ImageSizeT>{"/"}</ImageSizeT></span>
         <span><ImageSizeT>{"Image Tools"}</ImageSizeT></span>
         <span><ImageSizeT>{"/"}</ImageSizeT></span>
-        <span className="font-semibold text-[#3B2F1E]"><ImageSizeT>{"Image Size Reducer"}</ImageSizeT></span>
+        <span className="font-semibold text-[color:var(--t-ink)]"><ImageSizeT>{"Image Size Reducer"}</ImageSizeT></span>
       </div>
 
       {/* Header Card */}
-      <div className="bg-[#FBF6E8] p-5 rounded-2xl border border-[#E3D6B8] shadow-xs flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-[color:var(--t-card)] p-5 rounded-2xl border border-[color:var(--t-line)] shadow-xs flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 bg-[#F6EEDB] text-[#DC2626] rounded-xl flex items-center justify-center shrink-0 border border-[#E3D6B8]">
+          <div className="w-12 h-12 bg-[color:var(--t-card-2)] text-[color:var(--t-accent)] rounded-xl flex items-center justify-center shrink-0 border border-[color:var(--t-line)]">
             <ImageIcon size={24}/>
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-bold text-[#3B2F1E] min-w-0"><ImageSizeT>{"Image Size Reducer\n              "}</ImageSizeT></h1>
+              <h1 className="text-2xl font-bold text-[color:var(--t-ink)] min-w-0"><ImageSizeT>{"Image Size Reducer\n              "}</ImageSizeT></h1>
               <span className="bg-emerald-100 text-emerald-700 text-[12px] font-bold px-2 py-0.5 rounded-full"><ImageSizeT>{"Free\n              "}</ImageSizeT></span>
             </div>
-            <p className="text-sm text-[#7A6A50] font-medium mt-0.5"><ImageSizeT>{"Shrink JPG, PNG, and WebP photos in your browser \u2014 quality stays\n              sharp.\n            "}</ImageSizeT></p>
+            <p className="text-sm text-[color:var(--t-muted)] font-medium mt-0.5"><ImageSizeT>{"Shrink JPG, PNG, and WebP photos in your browser \u2014 quality stays\n              sharp.\n            "}</ImageSizeT></p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          <button className="p-2 text-[#7A6A50] hover:text-[#5A4A32] bg-[#F6EEDB] hover:bg-[#F3E9D2] rounded-xl transition-all border border-[#E3D6B8] cursor-pointer">
+          <button className="p-2 text-[color:var(--t-muted)] hover:text-[color:var(--t-ink-2)] bg-[color:var(--t-card-2)] hover:bg-[color:var(--t-card-3)] rounded-xl transition-all border border-[color:var(--t-line)] cursor-pointer">
             <Star size={16}/>
           </button>
-          <button onClick={handleShare} title={IL("Share this tool")} aria-label={IL("Share this tool")} className="p-2 text-[#7A6A50] hover:text-[#5A4A32] bg-[#F6EEDB] hover:bg-[#F3E9D2] rounded-xl transition-all border border-[#E3D6B8] cursor-pointer">
+          <button onClick={handleShare} title={IL("Share this tool")} aria-label={IL("Share this tool")} className="p-2 text-[color:var(--t-muted)] hover:text-[color:var(--t-ink-2)] bg-[color:var(--t-card-2)] hover:bg-[color:var(--t-card-3)] rounded-xl transition-all border border-[color:var(--t-line)] cursor-pointer">
             <Share2 size={16}/>
           </button>
         </div>
@@ -1108,77 +1108,77 @@ export default function ImageSizeReducer() {
         {/* Left Side: Controls Box */}
         <div className="lg:col-span-4 space-y-4">
           {/* Quality Slider */}
-          <div className="bg-[#FBF6E8] p-4 rounded-2xl border border-[#E3D6B8] shadow-xs space-y-3">
+          <div className="bg-[color:var(--t-card)] p-4 rounded-2xl border border-[color:var(--t-line)] shadow-xs space-y-3">
             <div className="flex items-center justify-between">
-              <label className="text-sm font-bold text-[#3B2F1E]"><ImageSizeT>{"Quality"}</ImageSizeT></label>
-              <span className="text-sm font-bold text-[#3B2F1E]">
+              <label className="text-sm font-bold text-[color:var(--t-ink)]"><ImageSizeT>{"Quality"}</ImageSizeT></label>
+              <span className="text-sm font-bold text-[color:var(--t-ink)]">
                 {quality}<ImageSizeT>{"%\n              "}</ImageSizeT></span>
             </div>
             <input type="range" min="1" max="100" value={quality} onChange={(e) => {
             setQuality(Number(e.target.value));
             setIsCompressed(false);
-        }} className="w-full accent-[#DC2626] bg-[#E3D6B8] rounded-lg h-2 cursor-pointer"/>
-            <p className="text-[12px] text-[#7A6A50] font-medium">
+        }} className="w-full accent-[color:var(--t-accent)] bg-[color:var(--t-line)] rounded-lg h-2 cursor-pointer"/>
+            <p className="text-[12px] text-[color:var(--t-muted)] font-medium">
               {outputFormat === "PNG"
         ? <ImageSizeT>{"PNG is lossless; quality has little effect on size."}</ImageSizeT> : <ImageSizeT>{"Lower quality = smaller file size"}</ImageSizeT>}
             </p>
           </div>
 
           {/* Max Dimension Dropdown */}
-          <div className="bg-[#FBF6E8] p-4 rounded-2xl border border-[#E3D6B8] shadow-xs space-y-2 relative" ref={dropdownRef}>
-            <label className="text-sm font-bold text-[#3B2F1E] block"><ImageSizeT>{"Max dimension\n            "}</ImageSizeT></label>
-            <div onClick={() => setIsDimensionOpen(!isDimensionOpen)} className="w-full flex items-center justify-between p-2.5 bg-[#FBF6E8] border border-[#E3D6B8] rounded-xl text-sm font-medium text-[#3B2F1E] cursor-pointer hover:border-[#DC2626] transition-all shadow-xs">
+          <div className="bg-[color:var(--t-card)] p-4 rounded-2xl border border-[color:var(--t-line)] shadow-xs space-y-2 relative" ref={dropdownRef}>
+            <label className="text-sm font-bold text-[color:var(--t-ink)] block"><ImageSizeT>{"Max dimension\n            "}</ImageSizeT></label>
+            <div onClick={() => setIsDimensionOpen(!isDimensionOpen)} className="w-full flex items-center justify-between p-2.5 bg-[color:var(--t-card)] border border-[color:var(--t-line)] rounded-xl text-sm font-medium text-[color:var(--t-ink)] cursor-pointer hover:border-[color:var(--t-accent)] transition-all shadow-xs">
               <span><ImageSizeT>{maxDimension}</ImageSizeT></span>
-              <ChevronDown size={16} className={`text-[#7A6A50] transition-transform ${isDimensionOpen ? "rotate-180" : ""}`}/>
+              <ChevronDown size={16} className={`text-[color:var(--t-muted)] transition-transform ${isDimensionOpen ? "rotate-180" : ""}`}/>
             </div>
 
-            {isDimensionOpen && (<div className="absolute left-4 right-4 top-20 bg-[#FBF6E8] border border-[#E3D6B8] rounded-xl shadow-lg z-20 overflow-hidden py-1">
+            {isDimensionOpen && (<div className="absolute left-4 right-4 top-20 bg-[color:var(--t-card)] border border-[color:var(--t-line)] rounded-xl shadow-lg z-20 overflow-hidden py-1">
                 {dimensionOptions.map((opt) => (<div key={opt} onClick={() => {
                     setMaxDimension(opt);
                     setIsDimensionOpen(false);
                     setIsCompressed(false);
                 }} className={`px-3 py-2 text-sm font-medium cursor-pointer transition-colors ${maxDimension === opt
-                    ? "bg-[#F6EEDB] text-[#DC2626] font-bold"
-                    : "text-[#3B2F1E] hover:bg-[#F6EEDB]"}`}>
+                    ? "bg-[color:var(--t-card-2)] text-[color:var(--t-accent)] font-bold"
+                    : "text-[color:var(--t-ink)] hover:bg-[color:var(--t-card-2)]"}`}>
                     <ImageSizeT>{opt}</ImageSizeT>
                   </div>))}
               </div>)}
 
-            <p className="text-[12px] text-[#7A6A50] font-medium"><ImageSizeT>{"Images larger than this will be resized\n            "}</ImageSizeT></p>
+            <p className="text-[12px] text-[color:var(--t-muted)] font-medium"><ImageSizeT>{"Images larger than this will be resized\n            "}</ImageSizeT></p>
           </div>
 
           {/* Preserve EXIF */}
-          <div className="bg-[#FBF6E8] p-4 rounded-2xl border border-[#E3D6B8] shadow-xs flex items-center justify-between">
+          <div className="bg-[color:var(--t-card)] p-4 rounded-2xl border border-[color:var(--t-line)] shadow-xs flex items-center justify-between">
             <div className="space-y-0.5">
-              <label className="text-sm font-bold text-[#3B2F1E] block"><ImageSizeT>{"Preserve EXIF\n              "}</ImageSizeT></label>
-              <p className="text-[12px] text-[#7A6A50] font-medium"><ImageSizeT>{"Keep camera & location data\n              "}</ImageSizeT></p>
+              <label className="text-sm font-bold text-[color:var(--t-ink)] block"><ImageSizeT>{"Preserve EXIF\n              "}</ImageSizeT></label>
+              <p className="text-[12px] text-[color:var(--t-muted)] font-medium"><ImageSizeT>{"Keep camera & location data\n              "}</ImageSizeT></p>
             </div>
             <button onClick={() => {
             setPreserveExif(!preserveExif);
             setIsCompressed(false);
-        }} className={`w-11 h-6 flex items-center rounded-full p-1 transition-colors cursor-pointer ${preserveExif ? "bg-[#DC2626]" : "bg-[#E3D6B8]"}`}>
-              <div className={`bg-[#FBF6E8] w-4 h-4 rounded-full shadow-md transform transition-transform ${preserveExif ? "translate-x-5" : "translate-x-0"}`}/>
+        }} className={`w-11 h-6 flex items-center rounded-full p-1 transition-colors cursor-pointer ${preserveExif ? "bg-[color:var(--t-accent)]" : "bg-[color:var(--t-line)]"}`}>
+              <div className={`bg-[color:var(--t-card)] w-4 h-4 rounded-full shadow-md transform transition-transform ${preserveExif ? "translate-x-5" : "translate-x-0"}`}/>
             </button>
           </div>
 
           {/* Keep original name */}
-          <div className="bg-[#FBF6E8] p-4 rounded-2xl border border-[#E3D6B8] shadow-xs flex items-center justify-between">
+          <div className="bg-[color:var(--t-card)] p-4 rounded-2xl border border-[color:var(--t-line)] shadow-xs flex items-center justify-between">
             <div className="space-y-0.5">
-              <label className="text-sm font-bold text-[#3B2F1E] block"><ImageSizeT>{"Keep original name\n              "}</ImageSizeT></label>
-              <p className="text-[12px] text-[#7A6A50] font-medium"><ImageSizeT>{"Don't add the \"-compressed\" suffix\n              "}</ImageSizeT></p>
+              <label className="text-sm font-bold text-[color:var(--t-ink)] block"><ImageSizeT>{"Keep original name\n              "}</ImageSizeT></label>
+              <p className="text-[12px] text-[color:var(--t-muted)] font-medium"><ImageSizeT>{"Don't add the \"-compressed\" suffix\n              "}</ImageSizeT></p>
             </div>
             <button onClick={() => {
             setKeepOriginalName(!keepOriginalName);
             setIsCompressed(false);
-        }} className={`w-11 h-6 flex items-center rounded-full p-1 transition-colors cursor-pointer ${keepOriginalName ? "bg-[#DC2626]" : "bg-[#E3D6B8]"}`}>
-              <div className={`bg-[#FBF6E8] w-4 h-4 rounded-full shadow-md transform transition-transform ${keepOriginalName ? "translate-x-5" : "translate-x-0"}`}/>
+        }} className={`w-11 h-6 flex items-center rounded-full p-1 transition-colors cursor-pointer ${keepOriginalName ? "bg-[color:var(--t-accent)]" : "bg-[color:var(--t-line)]"}`}>
+              <div className={`bg-[color:var(--t-card)] w-4 h-4 rounded-full shadow-md transform transition-transform ${keepOriginalName ? "translate-x-5" : "translate-x-0"}`}/>
             </button>
           </div>
 
           {/* Output Format */}
-          <div className="bg-[#FBF6E8] p-4 rounded-2xl border border-[#E3D6B8] shadow-xs space-y-2">
-            <label className="text-sm font-bold text-[#3B2F1E] block"><ImageSizeT>{"Output format\n            "}</ImageSizeT></label>
-            <div className="grid grid-cols-5 gap-1.5 bg-[#F6EEDB]/80 p-1 rounded-xl border border-[#E3D6B8]">
+          <div className="bg-[color:var(--t-card)] p-4 rounded-2xl border border-[color:var(--t-line)] shadow-xs space-y-2">
+            <label className="text-sm font-bold text-[color:var(--t-ink)] block"><ImageSizeT>{"Output format\n            "}</ImageSizeT></label>
+            <div className="grid grid-cols-5 gap-1.5 bg-[color:var(--t-card-2)]/80 p-1 rounded-xl border border-[color:var(--t-line)]">
               {[
             { name: "Original", icon: Crop },
             { name: "JPG", icon: FileText },
@@ -1191,8 +1191,8 @@ export default function ImageSizeReducer() {
                     setOutputFormat(item.name);
                     setIsCompressed(false);
                 }} className={`py-2 px-1 rounded-lg text-[12px] font-bold flex flex-col items-center gap-1 transition-all cursor-pointer ${outputFormat === item.name
-                    ? "bg-[#FBF6E8] text-[#DC2626] shadow-xs border border-[#E3D6B8]"
-                    : "text-[#7A6A50] hover:text-[#3B2F1E]"}`}>
+                    ? "bg-[color:var(--t-card)] text-[color:var(--t-accent)] shadow-xs border border-[color:var(--t-line)]"
+                    : "text-[color:var(--t-muted)] hover:text-[color:var(--t-ink)]"}`}>
                     <IconComponent size={14}/>
                     <span>{<ImageSizeT>{item.name}</ImageSizeT>}</span>
                   </button>);
@@ -1202,14 +1202,14 @@ export default function ImageSizeReducer() {
         </div>
 
         {/* Right Side: Compression Preview Box */}
-        <div onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop} className={`lg:col-span-8 bg-[#FBF6E8] p-5 rounded-2xl border border-[#E3D6B8] shadow-xs flex flex-col justify-between min-h-[460px] transition-colors ${isDragging ? "bg-[#FEE9E9]/35 border-[#DC2626]" : ""}`}>
+        <div onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop} className={`lg:col-span-8 bg-[color:var(--t-card)] p-5 rounded-2xl border border-[color:var(--t-line)] shadow-xs flex flex-col justify-between min-h-[460px] transition-colors ${isDragging ? "bg-[color:var(--t-accent-soft)]/35 border-[color:var(--t-accent)]" : ""}`}>
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-sm font-bold text-[#3B2F1E]"><ImageSizeT>{"Compression preview\n            "}</ImageSizeT></h2>
+            <h2 className="text-sm font-bold text-[color:var(--t-ink)]"><ImageSizeT>{"Compression preview\n            "}</ImageSizeT></h2>
             <span className={`text-[12px] font-bold px-2.5 py-0.5 rounded-full ${isCompressed
             ? "bg-emerald-100 text-emerald-700"
             : selectedFiles.length > 0
-                ? "bg-[#E3D6B8] text-[#DC2626]"
-                : "bg-[#F3E9D2] text-[#7A6A50]"}`}>
+                ? "bg-[color:var(--t-line)] text-[color:var(--t-accent)]"
+                : "bg-[color:var(--t-card-3)] text-[color:var(--t-muted)]"}`}>
               {isCompressed
         ? <ImageSizeT>{"Done"}</ImageSizeT> : selectedFiles.length > 0
         ? <ImageSizeT>{`${selectedFiles.length} file(s) added`}</ImageSizeT>
@@ -1218,13 +1218,13 @@ export default function ImageSizeReducer() {
           </div>
 
           {previews.length === 0 ? (<div onClick={() => fileInputRef.current?.click()} className={`rounded-2xl border border-dashed p-8 flex flex-col items-center justify-center my-auto text-center py-24 cursor-pointer transition-all ${isDragging
-                ? "border-[#DC2626] bg-[#FEE9E9]/40"
-                : "border-[#E3D6B8] bg-[#F6EEDB]/60 hover:border-[#DC2626] hover:bg-[#FEE9E9]/20"}`}>
-              <div className="w-10 h-10 bg-[#F6EEDB] text-[#DC2626] rounded-xl flex items-center justify-center mb-3 border border-[#E3D6B8]">
+                ? "border-[color:var(--t-accent)] bg-[color:var(--t-accent-soft)]/40"
+                : "border-[color:var(--t-line)] bg-[color:var(--t-card-2)]/60 hover:border-[color:var(--t-accent)] hover:bg-[color:var(--t-accent-soft)]/20"}`}>
+              <div className="w-10 h-10 bg-[color:var(--t-card-2)] text-[color:var(--t-accent)] rounded-xl flex items-center justify-center mb-3 border border-[color:var(--t-line)]">
                 <Upload size={20}/>
               </div>
-              <p className="text-sm font-bold text-[#3B2F1E]"><ImageSizeT>{"Add an image to get started\n              "}</ImageSizeT></p>
-              <p className="text-[13px] text-[#7A6A50] mt-1"><ImageSizeT>{"Before and after previews will appear here after processing.\n              "}</ImageSizeT></p>
+              <p className="text-sm font-bold text-[color:var(--t-ink)]"><ImageSizeT>{"Add an image to get started\n              "}</ImageSizeT></p>
+              <p className="text-[13px] text-[color:var(--t-muted)] mt-1"><ImageSizeT>{"Before and after previews will appear here after processing.\n              "}</ImageSizeT></p>
             </div>) : (<div className="flex flex-wrap gap-4 items-start justify-start overflow-y-auto max-h-[420px] p-1">
               {previews.map((src, index) => {
                 const file = selectedFiles[index];
@@ -1236,10 +1236,10 @@ export default function ImageSizeReducer() {
                             setZoomLevel(100);
                             setActiveCompareIndex(index);
                         }
-                    }} className={`w-44 bg-[#FBF6E8] rounded-2xl border overflow-hidden shadow-xs relative group flex flex-col transition-all ${isCompressed && compRes
+                    }} className={`w-44 bg-[color:var(--t-card)] rounded-2xl border overflow-hidden shadow-xs relative group flex flex-col transition-all ${isCompressed && compRes
                         ? "border-emerald-300 cursor-pointer hover:shadow-md"
-                        : "border-[#E3D6B8] cursor-default"}`}>
-                    <div className="relative w-full h-40 bg-[#F3E9D2] overflow-hidden">
+                        : "border-[color:var(--t-line)] cursor-default"}`}>
+                    <div className="relative w-full h-40 bg-[color:var(--t-card-3)] overflow-hidden">
                       <img src={displaySrc} alt={file?.name || "preview"} className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"/>
 
                       {isCompressed && compRes && (<>
@@ -1255,8 +1255,8 @@ export default function ImageSizeReducer() {
                       </button>
                     </div>
 
-                    <div className="p-3 bg-[#FBF6E8] flex flex-col justify-center">
-                      <p className="text-sm font-bold text-[#3B2F1E] truncate" title={isCompressed && compRes ? compRes.name : file?.name}>
+                    <div className="p-3 bg-[color:var(--t-card)] flex flex-col justify-center">
+                      <p className="text-sm font-bold text-[color:var(--t-ink)] truncate" title={isCompressed && compRes ? compRes.name : file?.name}>
                         {isCompressed && compRes ? compRes.name : file?.name}
                       </p>
 
@@ -1269,7 +1269,7 @@ export default function ImageSizeReducer() {
                             <span>
                               {compRes.width}<ImageSizeT>{"x"}</ImageSizeT>{compRes.height}
                             </span>
-                          </div>) : (<span className="text-[12px] text-[#7A6A50] font-medium">
+                          </div>) : (<span className="text-[12px] text-[color:var(--t-muted)] font-medium">
                             {file ? formatFileSize(file.size) : <ImageSizeT>{"0 B"}</ImageSizeT>}
                           </span>)}
                       </div>
@@ -1277,9 +1277,9 @@ export default function ImageSizeReducer() {
                   </div>);
             })}
 
-              <div onClick={() => fileInputRef.current?.click()} className="w-44 h-52 rounded-2xl border-2 border-dashed border-[#E3D6B8] hover:border-[#DC2626] bg-[#FEE9E9]/40 hover:bg-[#FEE9E9]/20 flex flex-col items-center justify-center text-[#7A6A50] hover:text-[#DC2626] cursor-pointer transition-all shrink-0">
-                <Plus className="text-[#7A6A50]" size={22}/>
-                <span className="text-sm font-semibold text-[#7A6A50] mt-2"><ImageSizeT>{"Add more images\n                "}</ImageSizeT></span>
+              <div onClick={() => fileInputRef.current?.click()} className="w-44 h-52 rounded-2xl border-2 border-dashed border-[color:var(--t-line)] hover:border-[color:var(--t-accent)] bg-[color:var(--t-accent-soft)]/40 hover:bg-[color:var(--t-accent-soft)]/20 flex flex-col items-center justify-center text-[color:var(--t-muted)] hover:text-[color:var(--t-accent)] cursor-pointer transition-all shrink-0">
+                <Plus className="text-[color:var(--t-muted)]" size={22}/>
+                <span className="text-sm font-semibold text-[color:var(--t-muted)] mt-2"><ImageSizeT>{"Add more images\n                "}</ImageSizeT></span>
               </div>
             </div>)}
 
@@ -1289,7 +1289,7 @@ export default function ImageSizeReducer() {
 
       {/* Related tools: clear titles and descriptions help users understand each tool */}
       <div className="space-y-3 pt-4">
-        <h3 className="text-base font-bold text-[#3B2F1E]"><ImageSizeT>{"Tools in the same category"}</ImageSizeT></h3>
+        <h3 className="text-base font-bold text-[color:var(--t-ink)]"><ImageSizeT>{"Tools in the same category"}</ImageSizeT></h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
           {[
             {
@@ -1316,16 +1316,16 @@ export default function ImageSizeReducer() {
               <Link
                 key={tool.name}
                 href={tool.href}
-                className="group flex items-start gap-3 rounded-2xl border border-[#E3D6B8] bg-[#FBF6E8] p-4 shadow-xs transition-all hover:border-[#D8C9A6] hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/30"
+                className="group flex items-start gap-3 rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] p-4 shadow-xs transition-all hover:border-[color:var(--t-line-2)] hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/30"
               >
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#E3D6B8] bg-[#F6EEDB] text-[#DC2626] transition-colors group-hover:bg-[#FEE9E9]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card-2)] text-[color:var(--t-accent)] transition-colors group-hover:bg-[color:var(--t-accent-soft)]">
                   <Icon size={20} aria-hidden="true" />
                 </div>
                 <div className="min-w-0">
-                  <h4 className="text-sm font-bold text-[#3B2F1E] transition-colors group-hover:text-[#DC2626]">
+                  <h4 className="text-sm font-bold text-[color:var(--t-ink)] transition-colors group-hover:text-[color:var(--t-accent)]">
                     <ImageSizeT>{tool.name}</ImageSizeT>
                   </h4>
-                  <p className="mt-1 line-clamp-3 text-[13px] leading-relaxed text-[#7A6A50]">
+                  <p className="mt-1 line-clamp-3 text-[13px] leading-relaxed text-[color:var(--t-muted)]">
                     <ImageSizeT>{tool.description}</ImageSizeT>
                   </p>
                 </div>
@@ -1336,15 +1336,15 @@ export default function ImageSizeReducer() {
       </div>
 
       {/* Bottom Sticky Action Bar */}
-      <div className="fixed bottom-0 left-0 right-0 bg-[#FBF6E8]/95 backdrop-blur-md border-t border-[#E3D6B8] p-3 px-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 z-30 shadow-lg">
-        <div className="flex items-center gap-2 text-sm text-[#7A6A50] min-w-0">
+      <div className="fixed bottom-0 left-0 right-0 bg-[color:var(--t-card)]/95 backdrop-blur-md border-t border-[color:var(--t-line)] p-3 px-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 z-30 shadow-lg">
+        <div className="flex items-center gap-2 text-sm text-[color:var(--t-muted)] min-w-0">
           <span className={`w-2 h-2 rounded-full shrink-0 ${isCompressing
-            ? "bg-[#DC2626] animate-pulse"
+            ? "bg-[color:var(--t-accent)] animate-pulse"
             : isCompressed
                 ? "bg-emerald-500"
                 : selectedFiles.length > 0
-                    ? "bg-[#DC2626]"
-                    : "bg-[#D8C9A6]"}`}></span>
+                    ? "bg-[color:var(--t-accent)]"
+                    : "bg-[color:var(--t-line-2)]"}`}></span>
 
           <span className="truncate">
             {isCompressing
@@ -1355,21 +1355,21 @@ export default function ImageSizeReducer() {
             : <ImageSizeT>{"Add an input to get started"}</ImageSizeT>}
           </span>
 
-          {isCompressing && (<span className="hidden sm:block w-24 h-1.5 bg-[#E3D6B8] rounded-full overflow-hidden shrink-0">
-              <span className="block h-full bg-[#DC2626] transition-all duration-200" style={{ width: `${compressionProgress}%` }}/>
+          {isCompressing && (<span className="hidden sm:block w-24 h-1.5 bg-[color:var(--t-line)] rounded-full overflow-hidden shrink-0">
+              <span className="block h-full bg-[color:var(--t-accent)] transition-all duration-200" style={{ width: `${compressionProgress}%` }}/>
             </span>)}
         </div>
 
         <div className="flex flex-wrap items-center justify-end gap-2">
-          <button onClick={handleReset} className="px-4 py-2 border border-[#E3D6B8] text-[#3B2F1E] text-sm font-bold rounded-xl hover:bg-[#F6EEDB] transition-all cursor-pointer"><ImageSizeT>{"Reset\n          "}</ImageSizeT></button>
+          <button onClick={handleReset} className="px-4 py-2 border border-[color:var(--t-line)] text-[color:var(--t-ink)] text-sm font-bold rounded-xl hover:bg-[color:var(--t-card-2)] transition-all cursor-pointer"><ImageSizeT>{"Reset\n          "}</ImageSizeT></button>
 
           {isCompressed ? (<>
-              <button onClick={() => fileInputRef.current?.click()} className="px-4 py-2 border border-[#E3D6B8] text-[#3B2F1E] text-sm font-bold rounded-xl hover:bg-[#F6EEDB] transition-all cursor-pointer flex items-center gap-1.5">
+              <button onClick={() => fileInputRef.current?.click()} className="px-4 py-2 border border-[color:var(--t-line)] text-[color:var(--t-ink)] text-sm font-bold rounded-xl hover:bg-[color:var(--t-card-2)] transition-all cursor-pointer flex items-center gap-1.5">
                 <RefreshCw size={14}/>
                 <span><ImageSizeT>{"Compress more images"}</ImageSizeT></span>
               </button>
 
-              <button disabled={isZipping} onClick={handleDownloadAll} className="px-5 py-2 text-sm font-bold bg-[#DC2626] text-white rounded-xl hover:bg-[#B91C1C] transition-all cursor-pointer shadow-md flex items-center gap-1.5 disabled:opacity-50">
+              <button disabled={isZipping} onClick={handleDownloadAll} className="px-5 py-2 text-sm font-bold bg-[color:var(--t-accent)] text-white rounded-xl hover:bg-[color:var(--t-accent-dark)] transition-all cursor-pointer shadow-md flex items-center gap-1.5 disabled:opacity-50">
                 {isZipping ? (<Loader2 className="animate-spin" size={14}/>) : compressedResults.length > 1 ? (<Archive size={14}/>) : (<Download size={14}/>)}
                 <span>
                   {isZipping
@@ -1379,8 +1379,8 @@ export default function ImageSizeReducer() {
                 </span>
               </button>
             </>) : (<button disabled={selectedFiles.length === 0 || isCompressing} onClick={handleCompress} className={`px-5 py-2 text-sm font-bold rounded-xl transition-all flex items-center gap-2 ${selectedFiles.length > 0 && !isCompressing
-                ? "bg-[#DC2626] text-white hover:bg-[#B91C1C] cursor-pointer shadow-md"
-                : "bg-[#F3E9D2] text-[#7A6A50] cursor-not-allowed"}`}>
+                ? "bg-[color:var(--t-accent)] text-white hover:bg-[color:var(--t-accent-dark)] cursor-pointer shadow-md"
+                : "bg-[color:var(--t-card-3)] text-[color:var(--t-muted)] cursor-not-allowed"}`}>
               {isCompressing && <Loader2 className="animate-spin" size={14}/>}
               <span>
                 {isCompressing ? <ImageSizeT>{"Compressing..."}</ImageSizeT> : <ImageSizeT>{"Compress images"}</ImageSizeT>}
@@ -1421,12 +1421,12 @@ export default function ImageSizeReducer() {
 
                 {/* Zoom Controls */}
                 <div className="absolute bottom-4 left-4 bg-black/70 backdrop-blur-md border border-white/20 text-white flex items-center gap-3 px-3 py-1.5 rounded-xl text-sm z-10">
-                  <button onClick={() => setZoomLevel((z) => Math.max(50, z - 25))} className="hover:text-[#DC2626] transition-colors cursor-pointer">
+                  <button onClick={() => setZoomLevel((z) => Math.max(50, z - 25))} className="hover:text-[color:var(--t-accent)] transition-colors cursor-pointer">
                     <ZoomOut size={14}/>
                   </button>
                   <span className="font-mono text-[13px] font-bold">
                     {zoomLevel}<ImageSizeT>{"%\n                  "}</ImageSizeT></span>
-                  <button onClick={() => setZoomLevel((z) => Math.min(200, z + 25))} className="hover:text-[#DC2626] transition-colors cursor-pointer">
+                  <button onClick={() => setZoomLevel((z) => Math.min(200, z + 25))} className="hover:text-[color:var(--t-accent)] transition-colors cursor-pointer">
                     <ZoomIn size={14}/>
                   </button>
                 </div>
@@ -1437,7 +1437,7 @@ export default function ImageSizeReducer() {
                 {/* Controls Bar on top right pane */}
                 <div className="absolute top-4 left-4 right-4 flex items-center justify-between z-10">
                   <div className="flex items-center gap-2">
-                    <button onClick={closeCompareModal} className="bg-[#DC2626]/90 hover:bg-[#B91C1C] text-white text-sm font-bold px-3 py-1.5 rounded-md flex items-center gap-1.5 backdrop-blur-md transition-all border border-[#DC2626]/30 cursor-pointer">
+                    <button onClick={closeCompareModal} className="bg-[color:var(--t-accent)]/90 hover:bg-[color:var(--t-accent-dark)] text-white text-sm font-bold px-3 py-1.5 rounded-md flex items-center gap-1.5 backdrop-blur-md transition-all border border-[color:var(--t-accent)]/30 cursor-pointer">
                       <LogOut size={12}/>
                       <span><ImageSizeT>{"Exit"}</ImageSizeT></span>
                     </button>
@@ -1448,7 +1448,7 @@ export default function ImageSizeReducer() {
                       </button>)}
 
                     <button onClick={() => setIsEditing(!isEditing)} className={`text-sm font-bold px-3 py-1.5 rounded-md flex items-center gap-1.5 backdrop-blur-md transition-all border cursor-pointer ${isEditing
-                ? "bg-[#DC2626] hover:bg-[#B91C1C] text-white border-[#DC2626]"
+                ? "bg-[color:var(--t-accent)] hover:bg-[color:var(--t-accent-dark)] text-white border-[color:var(--t-accent)]"
                 : "bg-white/10 hover:bg-white/20 text-white border-white/20"}`}>
                       <Pencil size={12}/>
                       <span><ImageSizeT>{"Edit"}</ImageSizeT></span>
@@ -1468,11 +1468,11 @@ export default function ImageSizeReducer() {
                 </div>
 
                 {/* EDITING SIDEBAR */}
-                {isEditing && (<div className="absolute top-0 right-0 h-full w-64 bg-[#FBF6E8] shadow-2xl z-20 flex flex-col animate-in slide-in-from-right-8 duration-300">
+                {isEditing && (<div className="absolute top-0 right-0 h-full w-64 bg-[color:var(--t-card)] shadow-2xl z-20 flex flex-col animate-in slide-in-from-right-8 duration-300">
                     <div className="p-6 flex flex-col mt-14 overflow-y-auto flex-1">
                       <div className="flex items-center justify-between mb-8">
-                        <h3 className="text-base font-bold text-[#3B2F1E] uppercase tracking-wider"><ImageSizeT>{"Image Editing\n                        "}</ImageSizeT></h3>
-                        <button onClick={() => setIsEditing(false)} className="text-[#7A6A50] hover:text-[#5A4A32] p-1 rounded-md transition-colors cursor-pointer">
+                        <h3 className="text-base font-bold text-[color:var(--t-ink)] uppercase tracking-wider"><ImageSizeT>{"Image Editing\n                        "}</ImageSizeT></h3>
+                        <button onClick={() => setIsEditing(false)} className="text-[color:var(--t-muted)] hover:text-[color:var(--t-ink-2)] p-1 rounded-md transition-colors cursor-pointer">
                           <X size={16}/>
                         </button>
                       </div>
@@ -1480,42 +1480,42 @@ export default function ImageSizeReducer() {
                       <div className="space-y-6 flex-1">
                         {/* Brightness */}
                         <div className="space-y-3">
-                          <div className="flex justify-between items-center text-[12px] font-bold text-[#3B2F1E] uppercase">
+                          <div className="flex justify-between items-center text-[12px] font-bold text-[color:var(--t-ink)] uppercase">
                             <span><ImageSizeT>{"Brightness"}</ImageSizeT></span>
                             <span>{editSettings.brightness}<ImageSizeT>{"%"}</ImageSizeT></span>
                           </div>
                           <input type="range" min="0" max="200" value={editSettings.brightness} onChange={(e) => setEditSettings({
                     ...editSettings,
                     brightness: Number(e.target.value),
-                })} className="w-full h-1.5 bg-[#E3D6B8] rounded-lg appearance-none cursor-pointer accent-[#DC2626]"/>
+                })} className="w-full h-1.5 bg-[color:var(--t-line)] rounded-lg appearance-none cursor-pointer accent-[color:var(--t-accent)]"/>
                         </div>
 
                         {/* Contrast */}
                         <div className="space-y-3">
-                          <div className="flex justify-between items-center text-[12px] font-bold text-[#3B2F1E] uppercase">
+                          <div className="flex justify-between items-center text-[12px] font-bold text-[color:var(--t-ink)] uppercase">
                             <span><ImageSizeT>{"Contrast"}</ImageSizeT></span>
                             <span>{editSettings.contrast}<ImageSizeT>{"%"}</ImageSizeT></span>
                           </div>
                           <input type="range" min="0" max="200" value={editSettings.contrast} onChange={(e) => setEditSettings({
                     ...editSettings,
                     contrast: Number(e.target.value),
-                })} className="w-full h-1.5 bg-[#E3D6B8] rounded-lg appearance-none cursor-pointer accent-[#DC2626]"/>
+                })} className="w-full h-1.5 bg-[color:var(--t-line)] rounded-lg appearance-none cursor-pointer accent-[color:var(--t-accent)]"/>
                         </div>
 
                         {/* Saturation */}
                         <div className="space-y-3">
-                          <div className="flex justify-between items-center text-[12px] font-bold text-[#3B2F1E] uppercase">
+                          <div className="flex justify-between items-center text-[12px] font-bold text-[color:var(--t-ink)] uppercase">
                             <span><ImageSizeT>{"Saturation"}</ImageSizeT></span>
                             <span>{editSettings.saturation}<ImageSizeT>{"%"}</ImageSizeT></span>
                           </div>
                           <input type="range" min="0" max="200" value={editSettings.saturation} onChange={(e) => setEditSettings({
                     ...editSettings,
                     saturation: Number(e.target.value),
-                })} className="w-full h-1.5 bg-[#E3D6B8] rounded-lg appearance-none cursor-pointer accent-[#DC2626]"/>
+                })} className="w-full h-1.5 bg-[color:var(--t-line)] rounded-lg appearance-none cursor-pointer accent-[color:var(--t-accent)]"/>
                         </div>
                       </div>
 
-                      <button onClick={handleApplyEditing} disabled={isApplyingEdit} className="mt-6 w-full py-2.5 bg-[#DC2626] hover:bg-[#B91C1C] text-white text-sm font-bold rounded-xl transition-all cursor-pointer shadow-md disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+                      <button onClick={handleApplyEditing} disabled={isApplyingEdit} className="mt-6 w-full py-2.5 bg-[color:var(--t-accent)] hover:bg-[color:var(--t-accent-dark)] text-white text-sm font-bold rounded-xl transition-all cursor-pointer shadow-md disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2">
                         {isApplyingEdit && (<Loader2 className="animate-spin" size={14}/>)}
                         <span>
                           {isApplyingEdit ? <ImageSizeT>{"Saving..."}</ImageSizeT> : <ImageSizeT>{"Save & Apply Edits"}</ImageSizeT>}

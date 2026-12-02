@@ -24,8 +24,8 @@ export default function ProfileTabs({
           onClick={() => onChange(tab)}
           className={`px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition-all ${
             activeTab === tab
-              ? "bg-[#DC2626] text-white shadow-xs"
-              : "bg-[#FBF6E8] text-[#5A4A32] border border-[#E3D6B8] hover:bg-[#F6EEDB]"
+              ? "bg-[color:var(--t-accent)] text-white shadow-xs"
+              : "bg-[color:var(--t-card)] text-[color:var(--t-ink-2)] border border-[color:var(--t-line)] hover:bg-[color:var(--t-card-2)]"
           }`}
         >
           <T>{tab}</T>

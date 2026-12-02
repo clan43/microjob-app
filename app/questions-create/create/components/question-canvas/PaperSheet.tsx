@@ -728,7 +728,7 @@ export default function PaperSheet({
       }}
       className={`paper-screen-sheet ${paperClass} ${jointFixedClass} relative rounded-sm border bg-white shadow-[0_12px_30px_rgba(59,47,30,0.12)] ${padding} ${
         isActive
-          ? "border-[#DC2626] ring-2 ring-[#DC2626]/40"
+          ? "border-[color:var(--k-DC2626)] ring-2 ring-[color:var(--k-DC2626)]/40"
           : "border-[#E3D6B8]"
       } ${onActivate ? "cursor-pointer" : ""}`}
       style={{
@@ -940,7 +940,7 @@ export default function PaperSheet({
           }}
           onMouseDown={(event) => event.stopPropagation()}
           onDoubleClick={(event) => event.stopPropagation()}
-          className="screen-only print:hidden absolute right-2 top-2 z-[60] flex h-8 w-8 items-center justify-center rounded-lg border border-[#F0D5D1] bg-white/90 text-red-500 opacity-70 shadow-sm transition duration-150 hover:bg-red-50 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400/50 active:scale-[0.95]"
+          className="screen-only print:hidden absolute right-2 top-2 z-[60] flex h-8 w-8 items-center justify-center rounded-lg border border-[color:var(--k-F0D5D1)] bg-white/90 text-red-500 opacity-70 shadow-sm transition duration-150 hover:bg-red-50 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400/50 active:scale-[0.95]"
         >
           <Trash2 size={15} />
         </button>

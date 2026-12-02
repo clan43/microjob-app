@@ -14,20 +14,20 @@ import { ManualEditorProvider, useManualEditor, } from "./_components/manual-edi
 function ManualEditorScreen() {
     const { loading, isAuthenticated } = useManualEditor();
     if (loading) {
-        return (<div className="page-font min-h-screen bg-gradient-to-b from-[#E9DDC3] to-[#EFE5CE] flex items-center justify-center">
+        return (<div className="page-font min-h-screen bg-gradient-to-b from-[color:var(--t-bg)] to-[color:var(--t-bg-2)] flex items-center justify-center">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-8 h-8 border-4 border-[#DC2626] border-t-transparent rounded-full animate-spin"/>
-          <p className="text-sm font-semibold text-[#6B5A40]"><T>{"\u09AF\u09BE\u099A\u09BE\u0987 \u0995\u09B0\u09BE \u09B9\u099A\u09CD\u099B\u09C7...\n          "}</T></p>
+          <div className="w-8 h-8 border-4 border-[color:var(--t-accent)] border-t-transparent rounded-full animate-spin"/>
+          <p className="text-sm font-semibold text-[color:var(--t-ink-3)]"><T>{"\u09AF\u09BE\u099A\u09BE\u0987 \u0995\u09B0\u09BE \u09B9\u099A\u09CD\u099B\u09C7...\n          "}</T></p>
         </div>
       </div>);
     }
     if (!isAuthenticated)
         return null;
-    return (<div className="manual-editor-root min-h-screen lg:h-screen lg:overflow-hidden bg-gradient-to-b from-[#E9DDC3] to-[#EFE5CE] flex flex-col font-sans page-font select-none text-[#3B2F1E]">
+    return (<div className="manual-editor-root min-h-screen lg:h-screen lg:overflow-hidden bg-gradient-to-b from-[color:var(--t-bg)] to-[color:var(--t-bg-2)] flex flex-col font-sans page-font select-none text-[color:var(--t-ink)]">
       <DashboardNavbar />
       <div className="w-full p-3 md:p-4 lg:px-4 lg:py-3 flex flex-col gap-5 lg:gap-3 flex-1 lg:min-h-0">
         <div className="grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-1 gap-6 lg:gap-4 lg:flex-1 lg:min-h-0">
-          <aside className="me-left scroll lg:col-span-3 bg-[#F2E8D2] border border-[#E3D6B8] rounded-3xl p-4 md:p-5 lg:p-4 flex flex-col gap-5 lg:gap-3 shadow-sm overflow-visible lg:overflow-y-auto max-h-[85vh] lg:max-h-none lg:h-full lg:min-h-0">
+          <aside className="me-left scroll lg:col-span-3 bg-[color:var(--t-bg-3)] border border-[color:var(--t-line)] rounded-3xl p-4 md:p-5 lg:p-4 flex flex-col gap-5 lg:gap-3 shadow-sm overflow-visible lg:overflow-y-auto max-h-[85vh] lg:max-h-none lg:h-full lg:min-h-0">
             <PhotoSizePanel />
             <BackgroundPanel />
             <AiToolsPanel />
@@ -44,7 +44,7 @@ function ManualEditorScreen() {
         <GeneratedPhotosPanel />
       </div>
 
-      <footer className="mt-auto shrink-0 border-t border-[#E3D6B8] bg-[#F2E8D2] px-5 py-3 lg:py-1.5 text-[12px] text-[#6B5A40]">
+      <footer className="mt-auto shrink-0 border-t border-[color:var(--t-line)] bg-[color:var(--t-bg-3)] px-5 py-3 lg:py-1.5 text-[12px] text-[color:var(--t-ink-3)]">
         <div className="w-full flex items-center justify-between gap-3">
           <span><T>{"Manual Editor"}</T></span>
           <span><T>{"Browser editing is local; AI processing runs in your browser.\n          "}</T></span>
@@ -64,11 +64,11 @@ function ManualEditorScreen() {
           text-rendering: optimizeLegibility;
         }
         .page-font h1, .page-font h2, .page-font h3, .page-font h4 { letter-spacing: -0.01em; }
-        .scroll { scrollbar-width: thin; scrollbar-color: #F87171 transparent; }
+        .scroll { scrollbar-width: thin; scrollbar-color: var(--t-accent-light) transparent; }
         .scroll::-webkit-scrollbar { width: 12px; }
         .scroll::-webkit-scrollbar-track { background: rgba(148,163,184,0.18); border-radius: 999px; margin: 10px 0; }
-        .scroll::-webkit-scrollbar-thumb { background: linear-gradient(180deg,#F87171,#DC2626); border-radius: 999px; border: 3px solid #F2E8D2; min-height: 48px; }
-        .scroll::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg,#EF4444,#B91C1C); }
+        .scroll::-webkit-scrollbar-thumb { background: linear-gradient(180deg,var(--t-accent-light),var(--t-accent)); border-radius: 999px; border: 3px solid var(--t-bg-3); min-height: 48px; }
+        .scroll::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg,#EF4444,var(--t-accent-dark)); }
 
         .manual-editor-root button:not(:disabled),
         .manual-editor-root [role="button"],

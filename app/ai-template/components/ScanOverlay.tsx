@@ -75,7 +75,7 @@ export function ScanOverlay({ active = true }: { active?: boolean }) {
         className="pp-scan-grid absolute inset-0"
         style={{
           backgroundImage:
-            "linear-gradient(rgba(220,38,38,0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(220,38,38,0.12) 1px, transparent 1px)",
+            "linear-gradient(color-mix(in srgb, var(--t-accent) 12%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--t-accent) 12%, transparent) 1px, transparent 1px)",
           backgroundSize: "24px 24px",
         }}
       />
@@ -88,9 +88,9 @@ export function ScanOverlay({ active = true }: { active?: boolean }) {
           className="absolute inset-x-[8%] top-1/2 h-[18px] -translate-y-1/2 rounded-full"
           style={{
             background:
-              "linear-gradient(180deg, rgba(220,38,38,0) 0%, rgba(220,38,38,0.10) 32%, rgba(248,113,113,0.18) 50%, rgba(220,38,38,0.10) 68%, rgba(220,38,38,0) 100%)",
+              "linear-gradient(180deg, color-mix(in srgb, var(--t-accent) 0%, transparent) 0%, color-mix(in srgb, var(--t-accent) 10%, transparent) 32%, color-mix(in srgb, var(--t-accent-light) 18%, transparent) 50%, color-mix(in srgb, var(--t-accent) 10%, transparent) 68%, color-mix(in srgb, var(--t-accent) 0%, transparent) 100%)",
             boxShadow:
-              "0 0 24px 8px rgba(220,38,38,0.12), 0 0 28px 6px rgba(248,113,113,0.10)",
+              "0 0 24px 8px color-mix(in srgb, var(--t-accent) 12%, transparent), 0 0 28px 6px color-mix(in srgb, var(--t-accent-light) 10%, transparent)",
           }}
         />
 
@@ -98,9 +98,9 @@ export function ScanOverlay({ active = true }: { active?: boolean }) {
           className="absolute inset-x-0 top-1/2 h-[2px] -translate-y-1/2"
           style={{
             background:
-              "linear-gradient(90deg, transparent 0%, rgba(220,38,38,0.75) 18%, #F87171 50%, rgba(220,38,38,0.75) 82%, transparent 100%)",
+              "linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--t-accent) 75%, transparent) 18%, var(--t-accent-light) 50%, color-mix(in srgb, var(--t-accent) 75%, transparent) 82%, transparent 100%)",
             boxShadow:
-              "0 0 10px 2px rgba(220,38,38,0.34), 0 0 16px 3px rgba(248,113,113,0.18)",
+              "0 0 10px 2px color-mix(in srgb, var(--t-accent) 34%, transparent), 0 0 16px 3px color-mix(in srgb, var(--t-accent-light) 18%, transparent)",
           }}
         />
 
@@ -116,7 +116,7 @@ export function ScanOverlay({ active = true }: { active?: boolean }) {
       <div
         className="absolute inset-0"
         style={{
-          boxShadow: "inset 0 0 28px rgba(220,38,38,0.16)",
+          boxShadow: "inset 0 0 28px color-mix(in srgb, var(--t-accent) 16%, transparent)",
         }}
       />
     </div>

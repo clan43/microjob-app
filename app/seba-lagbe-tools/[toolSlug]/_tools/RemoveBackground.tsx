@@ -916,14 +916,14 @@ export default function RemoveBackground() {
   return (
     <div
       id="remove-bg-tool"
-      className={`${jakartaFont.variable} ${hindFont.variable} relative isolate z-0 w-full space-y-5 text-[#3B2F1E] page-font`}
+      className={`${jakartaFont.variable} ${hindFont.variable} relative isolate z-0 w-full space-y-5 text-[color:var(--t-ink)] page-font`}
     >
       {/* Pointer cursor on every clickable element of this tool */}
       <style>{`
         html:has(#remove-bg-tool),
         body:has(#remove-bg-tool),
         main:has(#remove-bg-tool) {
-          background: linear-gradient(to bottom, #E9DDC3, #EFE5CE) !important;
+          background: linear-gradient(to bottom, var(--t-bg), var(--t-bg-2)) !important;
         }
         body:has(#remove-bg-tool) {
           background-attachment: fixed !important;
@@ -945,7 +945,7 @@ export default function RemoveBackground() {
           inset: 0;
           z-index: -1;
           pointer-events: none;
-          background: linear-gradient(to bottom, #E9DDC3, #EFE5CE);
+          background: linear-gradient(to bottom, var(--t-bg), var(--t-bg-2));
         }
         #remove-bg-tool a[href],
         #remove-bg-tool button:not(:disabled),
@@ -973,24 +973,24 @@ export default function RemoveBackground() {
         }
         #remove-bg-tool input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="color"]),
         #remove-bg-tool select {
-          background-color: #FBF6E8;
-          border-color: #E3D6B8;
-          color: #3B2F1E;
+          background-color: var(--t-card);
+          border-color: var(--t-line);
+          color: var(--t-ink);
         }
         #remove-bg-tool button:focus-visible,
         #remove-bg-tool a:focus-visible,
         #remove-bg-tool input:focus-visible,
         #remove-bg-tool select:focus-visible {
-          outline: 2px solid rgba(220, 38, 38, 0.4);
+          outline: 2px solid color-mix(in srgb, var(--t-accent) 40%, transparent);
           outline-offset: 2px;
         }
       `}</style>
 
       {/* Breadcrumb Navigation */}
-      <div className="flex items-center gap-2 text-sm text-[#6B5A40]">
+      <div className="flex items-center gap-2 text-sm text-[color:var(--t-ink-3)]">
         <Link
           href="/seba-lagbe-tools"
-          className="flex items-center gap-1 hover:text-[#B91C1C] transition-colors"
+          className="flex items-center gap-1 hover:text-[color:var(--t-accent-dark)] transition-colors"
         >
           <ArrowLeft size={14} />
           <span>
@@ -1006,27 +1006,27 @@ export default function RemoveBackground() {
         <span>
           <T>{"/"}</T>
         </span>
-        <span className="font-semibold text-[#3B2F1E]">
+        <span className="font-semibold text-[color:var(--t-ink)]">
           <T>{"Remove Background"}</T>
         </span>
       </div>
 
       {/* Header Card */}
-      <div className="bg-[#FBF6E8] p-5 rounded-2xl border border-[#E3D6B8] shadow-sm flex items-center justify-between">
+      <div className="bg-[color:var(--t-card)] p-5 rounded-2xl border border-[color:var(--t-line)] shadow-sm flex items-center justify-between">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 bg-[#F6EEDB] text-[#DC2626] rounded-xl flex items-center justify-center shrink-0 border border-[#E3D6B8]">
+          <div className="w-12 h-12 bg-[color:var(--t-card-2)] text-[color:var(--t-accent)] rounded-xl flex items-center justify-center shrink-0 border border-[color:var(--t-line)]">
             <Scissors size={22} />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold text-[#3B2F1E]">
+              <h1 className="text-xl font-bold text-[color:var(--t-ink)]">
                 <T>{"Remove Background\n              "}</T>
               </h1>
               <span className="bg-emerald-100 text-emerald-700 text-[12px] font-bold px-2 py-0.5 rounded-full">
                 <T>{"Free\n              "}</T>
               </span>
             </div>
-            <p className="text-sm text-[#6B5A40] font-medium mt-0.5">
+            <p className="text-sm text-[color:var(--t-ink-3)] font-medium mt-0.5">
               <span>
                 {tx(
                   "Erase portrait, product, or logo backgrounds in your browser — download a transparent PNG.",
@@ -1042,7 +1042,7 @@ export default function RemoveBackground() {
             onClick={handleShare}
             aria-label={locale === "bn" ? "শেয়ার করুন" : "Share"}
             title={locale === "bn" ? "শেয়ার করুন" : "Share"}
-            className="p-2 text-[#6B5A40] hover:text-[#B91C1C] bg-[#F6EEDB] hover:bg-[#EFE3C8] rounded-xl transition-all border border-[#E3D6B8]"
+            className="p-2 text-[color:var(--t-ink-3)] hover:text-[color:var(--t-accent-dark)] bg-[color:var(--t-card-2)] hover:bg-[color:var(--t-hover)] rounded-xl transition-all border border-[color:var(--t-line)]"
           >
             <Share2 size={16} />
           </button>
@@ -1053,20 +1053,20 @@ export default function RemoveBackground() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Left Side: Controls Panel */}
         <div className="lg:col-span-4 space-y-4">
-          <div className="bg-[#FBF6E8] p-4 rounded-2xl border border-[#E3D6B8] shadow-sm space-y-4">
-            <h2 className="text-sm font-bold text-[#3B2F1E] border-b border-[#E3D6B8] pb-2">
+          <div className="bg-[color:var(--t-card)] p-4 rounded-2xl border border-[color:var(--t-line)] shadow-sm space-y-4">
+            <h2 className="text-sm font-bold text-[color:var(--t-ink)] border-b border-[color:var(--t-line)] pb-2">
               <T>{"New background\n            "}</T>
             </h2>
 
             {/* Background Selector Tabs */}
-            <div className="grid grid-cols-3 gap-1.5 bg-[#F6EEDB] p-1 rounded-xl border border-[#E3D6B8]">
+            <div className="grid grid-cols-3 gap-1.5 bg-[color:var(--t-card-2)] p-1 rounded-xl border border-[color:var(--t-line)]">
               <button
                 type="button"
                 onClick={() => setBgType("transparent")}
                 className={`py-2 text-[13px] font-bold rounded-lg transition-all flex flex-col items-center gap-1 ${
                   bgType === "transparent"
-                    ? "bg-[#FBF6E8] text-[#DC2626] shadow-sm border border-[#E3D6B8]"
-                    : "text-[#6B5A40] hover:text-[#B91C1C]"
+                    ? "bg-[color:var(--t-card)] text-[color:var(--t-accent)] shadow-sm border border-[color:var(--t-line)]"
+                    : "text-[color:var(--t-ink-3)] hover:text-[color:var(--t-accent-dark)]"
                 }`}
               >
                 <Layers size={14} />
@@ -1080,8 +1080,8 @@ export default function RemoveBackground() {
                 onClick={() => setBgType("solid")}
                 className={`py-2 text-[13px] font-bold rounded-lg transition-all flex flex-col items-center gap-1 ${
                   bgType === "solid"
-                    ? "bg-[#FBF6E8] text-[#DC2626] shadow-sm border border-[#E3D6B8]"
-                    : "text-[#6B5A40] hover:text-[#B91C1C]"
+                    ? "bg-[color:var(--t-card)] text-[color:var(--t-accent)] shadow-sm border border-[color:var(--t-line)]"
+                    : "text-[color:var(--t-ink-3)] hover:text-[color:var(--t-accent-dark)]"
                 }`}
               >
                 <Palette size={14} />
@@ -1095,8 +1095,8 @@ export default function RemoveBackground() {
                 onClick={() => setBgType("photo")}
                 className={`py-2 text-[13px] font-bold rounded-lg transition-all flex flex-col items-center gap-1 ${
                   bgType === "photo"
-                    ? "bg-[#FBF6E8] text-[#DC2626] shadow-sm border border-[#E3D6B8]"
-                    : "text-[#6B5A40] hover:text-[#B91C1C]"
+                    ? "bg-[color:var(--t-card)] text-[color:var(--t-accent)] shadow-sm border border-[color:var(--t-line)]"
+                    : "text-[color:var(--t-ink-3)] hover:text-[color:var(--t-accent-dark)]"
                 }`}
               >
                 <ImageIcon size={14} />
@@ -1108,8 +1108,8 @@ export default function RemoveBackground() {
 
             {/* Solid Color Options */}
             {bgType === "solid" && (
-              <div className="space-y-2 pt-1 border-t border-[#E3D6B8]">
-                <span className="text-[13px] font-bold text-[#5A4A32] block">
+              <div className="space-y-2 pt-1 border-t border-[color:var(--t-line)]">
+                <span className="text-[13px] font-bold text-[color:var(--t-ink-2)] block">
                   <T>{"Select Color\n                "}</T>
                 </span>
                 <div className="flex flex-wrap items-center gap-2">
@@ -1128,9 +1128,9 @@ export default function RemoveBackground() {
                       onClick={() => setSelectedColor(color)}
                       aria-label={color}
                       aria-pressed={selectedColor === color}
-                      className={`w-6 h-6 rounded-full border border-[#E3D6B8] transition-transform ${
+                      className={`w-6 h-6 rounded-full border border-[color:var(--t-line)] transition-transform ${
                         selectedColor === color
-                          ? "scale-110 ring-2 ring-[#DC2626]"
+                          ? "scale-110 ring-2 ring-[color:var(--t-accent)]"
                           : ""
                       }`}
                       style={{ backgroundColor: color }}
@@ -1153,7 +1153,7 @@ export default function RemoveBackground() {
 
             {/* Background photo option */}
             {bgType === "photo" && (
-              <div className="space-y-2 pt-1 border-t border-[#E3D6B8]">
+              <div className="space-y-2 pt-1 border-t border-[color:var(--t-line)]">
                 <input
                   ref={bgPhotoInputRef}
                   type="file"
@@ -1164,7 +1164,7 @@ export default function RemoveBackground() {
                 <button
                   type="button"
                   onClick={() => bgPhotoInputRef.current?.click()}
-                  className="w-full py-2.5 border border-dashed border-[#DC2626] text-[#3B2F1E] text-sm font-bold rounded-xl hover:bg-[#EFE3C8] transition-all flex items-center justify-center gap-1.5"
+                  className="w-full py-2.5 border border-dashed border-[color:var(--t-accent)] text-[color:var(--t-ink)] text-sm font-bold rounded-xl hover:bg-[color:var(--t-hover)] transition-all flex items-center justify-center gap-1.5"
                 >
                   <ImageIcon size={14} />
                   <span>
@@ -1176,7 +1176,7 @@ export default function RemoveBackground() {
                   </span>
                 </button>
                 {!bgPhotoUrl && (
-                  <p className="text-[12px] text-[#6B5A40]">
+                  <p className="text-[12px] text-[color:var(--t-ink-3)]">
                     {tx(
                       "Choose a background photo to see it here. Until then the download stays transparent.",
                     )}
@@ -1187,7 +1187,7 @@ export default function RemoveBackground() {
           </div>
 
           {/* Action Buttons Box */}
-          <div className="bg-[#FBF6E8] p-4 rounded-2xl border border-[#E3D6B8] shadow-sm flex flex-col gap-2">
+          <div className="bg-[color:var(--t-card)] p-4 rounded-2xl border border-[color:var(--t-line)] shadow-sm flex flex-col gap-2">
             {errorMessage && (
               <p role="alert" className="text-[13px] text-red-500 font-medium">
                 {tx(errorMessage)}
@@ -1203,7 +1203,7 @@ export default function RemoveBackground() {
               <button
                 type="button"
                 onClick={handleReset}
-                className="w-1/3 py-2.5 border border-[#E3D6B8] text-[#3B2F1E] text-sm font-bold rounded-xl hover:bg-[#EFE3C8] transition-all flex items-center justify-center gap-1"
+                className="w-1/3 py-2.5 border border-[color:var(--t-line)] text-[color:var(--t-ink)] text-sm font-bold rounded-xl hover:bg-[color:var(--t-hover)] transition-all flex items-center justify-center gap-1"
               >
                 <RefreshCw size={12} />
                 <span>
@@ -1217,8 +1217,8 @@ export default function RemoveBackground() {
                 disabled={!imageFile || isProcessing}
                 className={`w-2/3 py-2.5 text-sm font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 ${
                   imageFile && !isProcessing
-                    ? "bg-[#D42020] text-white shadow-sm hover:bg-[#AE1717]"
-                    : "bg-[#F3E9D2] text-[#6B5A40] cursor-not-allowed"
+                    ? "bg-[color:var(--t-accent)] text-white shadow-sm hover:bg-[color:var(--t-accent-dark)]"
+                    : "bg-[color:var(--t-card-3)] text-[color:var(--t-ink-3)] cursor-not-allowed"
                 }`}
               >
                 {isProcessing ? (
@@ -1245,7 +1245,7 @@ export default function RemoveBackground() {
             {isProcessing && (
               <>
                 {phase === "download" && (
-                  <p className="text-[12px] text-[#6B5A40]">
+                  <p className="text-[12px] text-[color:var(--t-ink-3)]">
                     {tx(
                       "First time only: the AI model (about 80 MB) is downloaded once and then saved in your browser.",
                     )}
@@ -1254,7 +1254,7 @@ export default function RemoveBackground() {
                 <button
                   type="button"
                   onClick={handleCancel}
-                  className="w-full py-2 text-[13px] font-semibold text-[#6B5A40] hover:text-[#B91C1C] transition-colors"
+                  className="w-full py-2 text-[13px] font-semibold text-[color:var(--t-ink-3)] hover:text-[color:var(--t-accent-dark)] transition-colors"
                 >
                   {tx("Cancel")}
                 </button>
@@ -1268,15 +1268,15 @@ export default function RemoveBackground() {
               disabled={!processedUrl || isProcessing}
               className={`w-full mt-1 py-2.5 text-sm font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 ${
                 processedUrl && !isProcessing
-                  ? "bg-[#D42020] hover:bg-[#AE1717] text-white shadow-sm"
-                  : "bg-[#F3E9D2] text-[#6B5A40] border border-[#E3D6B8]"
+                  ? "bg-[color:var(--t-accent)] hover:bg-[color:var(--t-accent-dark)] text-white shadow-sm"
+                  : "bg-[color:var(--t-card-3)] text-[color:var(--t-ink-3)] border border-[color:var(--t-line)]"
               }`}
             >
               <Download size={14} />
               <span>{tx("Download Result")}</span>
             </button>
             {!processedUrl && !isProcessing && (
-              <p className="text-[12px] text-[#6B5A40] text-center">
+              <p className="text-[12px] text-[color:var(--t-ink-3)] text-center">
                 {tx(
                   "Click Remove background first. The download button turns red when the result is ready.",
                 )}
@@ -1286,12 +1286,12 @@ export default function RemoveBackground() {
         </div>
 
         {/* Right Side: Canvas / Preview Area */}
-        <div className="lg:col-span-8 bg-[#FBF6E8] p-5 rounded-2xl border border-[#E3D6B8] shadow-sm flex flex-col justify-between min-h-[480px]">
-          <div className="flex items-center justify-between border-b border-[#E3D6B8] pb-3">
-            <h2 className="text-sm font-bold text-[#3B2F1E]">
+        <div className="lg:col-span-8 bg-[color:var(--t-card)] p-5 rounded-2xl border border-[color:var(--t-line)] shadow-sm flex flex-col justify-between min-h-[480px]">
+          <div className="flex items-center justify-between border-b border-[color:var(--t-line)] pb-3">
+            <h2 className="text-sm font-bold text-[color:var(--t-ink)]">
               <T>{"Preview"}</T>
             </h2>
-            <span className="text-[12px] bg-[#F3E9D2] text-[#6B5A40] font-bold px-2.5 py-1 rounded-full">
+            <span className="text-[12px] bg-[color:var(--t-card-3)] text-[color:var(--t-ink-3)] font-bold px-2.5 py-1 rounded-full">
               {processedUrl ? (
                 <T>{"Processed"}</T>
               ) : imageFile ? (
@@ -1310,10 +1310,10 @@ export default function RemoveBackground() {
             }}
             onDragLeave={() => setIsDragging(false)}
             onDrop={handleDrop}
-            className={`bg-[#F6EEDB] border rounded-2xl p-6 my-4 flex-1 flex flex-col justify-center items-center relative overflow-hidden ${
+            className={`bg-[color:var(--t-card-2)] border rounded-2xl p-6 my-4 flex-1 flex flex-col justify-center items-center relative overflow-hidden ${
               isDragging
-                ? "border-[#DC2626] ring-2 ring-[#DC2626]/30"
-                : "border-[#E3D6B8]"
+                ? "border-[color:var(--t-accent)] ring-2 ring-[color:var(--t-accent)]/30"
+                : "border-[color:var(--t-line)]"
             }`}
           >
             {processedUrl || previewUrl ? (
@@ -1345,41 +1345,41 @@ export default function RemoveBackground() {
                         animation: rb-scan 1.6s ease-in-out infinite alternate;
                         background: linear-gradient(
                           to bottom,
-                          rgba(220, 38, 38, 0),
-                          rgba(220, 38, 38, 0.28)
+                          color-mix(in srgb, var(--t-accent) 0%, transparent),
+                          color-mix(in srgb, var(--t-accent) 28%, transparent)
                         );
-                        border-bottom: 2px solid #DC2626;
-                        box-shadow: 0 4px 16px rgba(220, 38, 38, 0.32);
+                        border-bottom: 2px solid var(--t-accent);
+                        box-shadow: 0 4px 16px color-mix(in srgb, var(--t-accent) 32%, transparent);
                       }
                     `}</style>
-                    <div className="absolute inset-0 bg-[#DC2626]/10" />
+                    <div className="absolute inset-0 bg-[color:var(--t-accent)]/10" />
                     <div className="rb-scan-line absolute left-0 right-0" />
                   </div>
                 )}
               </div>
             ) : (
               <label className="flex flex-col items-center justify-center text-center cursor-pointer p-8 w-full h-full">
-                <div className="w-12 h-12 bg-[#F6EEDB] text-[#DC2626] rounded-2xl flex items-center justify-center mb-3 border border-[#E3D6B8]">
+                <div className="w-12 h-12 bg-[color:var(--t-card-2)] text-[color:var(--t-accent)] rounded-2xl flex items-center justify-center mb-3 border border-[color:var(--t-line)]">
                   <ImageIcon size={22} />
                 </div>
-                <h3 className="text-sm font-bold text-[#3B2F1E] mb-1">
+                <h3 className="text-sm font-bold text-[color:var(--t-ink)] mb-1">
                   <T>{"Add an image to get started\n                "}</T>
                 </h3>
-                <p className="text-[13px] text-[#6B5A40] max-w-xs">
+                <p className="text-[13px] text-[color:var(--t-ink-3)] max-w-xs">
                   <T>
                     {
                       "The cut-out preview will appear here after processing.\n                "
                     }
                   </T>
                 </p>
-                <span className="text-[12px] text-[#6B5A40] mt-4 block">
+                <span className="text-[12px] text-[color:var(--t-ink-3)] mt-4 block">
                   <T>
                     {
                       "Or press Ctrl+V to paste a copied image\n                "
                     }
                   </T>
                 </span>
-                <span className="text-[12px] text-[#6B5A40] mt-1 block">
+                <span className="text-[12px] text-[color:var(--t-ink-3)] mt-1 block">
                   {tx("Or drag and drop an image here")}
                 </span>
 
@@ -1397,22 +1397,22 @@ export default function RemoveBackground() {
 
       {/* Tools in the same category */}
       <div className="space-y-3 pt-2">
-        <h3 className="text-sm font-bold text-[#3B2F1E]">
+        <h3 className="text-sm font-bold text-[color:var(--t-ink)]">
           <T>{"Tools in the same category\n        "}</T>
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <Link
             href="/seba-lagbe-tools/image-size-reducer"
-            className="bg-[#FBF6E8] p-4 rounded-2xl border border-[#E3D6B8] shadow-sm hover:border-[#D8C9A6] transition-all flex items-start gap-3 group"
+            className="bg-[color:var(--t-card)] p-4 rounded-2xl border border-[color:var(--t-line)] shadow-sm hover:border-[color:var(--t-line-2)] transition-all flex items-start gap-3 group"
           >
-            <div className="w-8 h-8 bg-[#F6EEDB] text-[#DC2626] rounded-lg flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 bg-[color:var(--t-card-2)] text-[color:var(--t-accent)] rounded-lg flex items-center justify-center shrink-0">
               <ImageIcon size={16} />
             </div>
             <div>
-              <h4 className="text-sm font-bold text-[#3B2F1E] group-hover:text-[#B91C1C] transition-colors">
+              <h4 className="text-sm font-bold text-[color:var(--t-ink)] group-hover:text-[color:var(--t-accent-dark)] transition-colors">
                 <T>{"Image Size Reducer\n              "}</T>
               </h4>
-              <p className="text-[12px] text-[#6B5A40] mt-0.5 line-clamp-2">
+              <p className="text-[12px] text-[color:var(--t-ink-3)] mt-0.5 line-clamp-2">
                 <T>
                   {
                     "Shrink JPG, PNG, and WebP photos in your browser — quality stays\n                sharp.\n              "
@@ -1424,16 +1424,16 @@ export default function RemoveBackground() {
 
           <Link
             href="/seba-lagbe-tools/nid-joiner"
-            className="bg-[#FBF6E8] p-4 rounded-2xl border border-[#E3D6B8] shadow-sm hover:border-[#D8C9A6] transition-all flex items-start gap-3 group"
+            className="bg-[color:var(--t-card)] p-4 rounded-2xl border border-[color:var(--t-line)] shadow-sm hover:border-[color:var(--t-line-2)] transition-all flex items-start gap-3 group"
           >
-            <div className="w-8 h-8 bg-[#F6EEDB] text-[#DC2626] rounded-lg flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 bg-[color:var(--t-card-2)] text-[color:var(--t-accent)] rounded-lg flex items-center justify-center shrink-0">
               <CreditCard size={16} />
             </div>
             <div>
-              <h4 className="text-sm font-bold text-[#3B2F1E] group-hover:text-[#B91C1C] transition-colors">
+              <h4 className="text-sm font-bold text-[color:var(--t-ink)] group-hover:text-[color:var(--t-accent-dark)] transition-colors">
                 <T>{"NID Joiner\n              "}</T>
               </h4>
-              <p className="text-[12px] text-[#6B5A40] mt-0.5 line-clamp-2">
+              <p className="text-[12px] text-[color:var(--t-ink-3)] mt-0.5 line-clamp-2">
                 <T>
                   {
                     "Turn NID card front and back photos into a clean A4 PDF — all in\n                your browser.\n              "
@@ -1445,16 +1445,16 @@ export default function RemoveBackground() {
 
           <Link
             href="/seba-lagbe-tools/passport-joiner"
-            className="bg-[#FBF6E8] p-4 rounded-2xl border border-[#E3D6B8] shadow-sm hover:border-[#D8C9A6] transition-all flex items-start gap-3 group"
+            className="bg-[color:var(--t-card)] p-4 rounded-2xl border border-[color:var(--t-line)] shadow-sm hover:border-[color:var(--t-line-2)] transition-all flex items-start gap-3 group"
           >
-            <div className="w-8 h-8 bg-[#F6EEDB] text-[#DC2626] rounded-lg flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 bg-[color:var(--t-card-2)] text-[color:var(--t-accent)] rounded-lg flex items-center justify-center shrink-0">
               <BookOpen size={16} />
             </div>
             <div>
-              <h4 className="text-sm font-bold text-[#3B2F1E] group-hover:text-[#B91C1C] transition-colors">
+              <h4 className="text-sm font-bold text-[color:var(--t-ink)] group-hover:text-[color:var(--t-accent-dark)] transition-colors">
                 <T>{"Passport Joiner\n              "}</T>
               </h4>
-              <p className="text-[12px] text-[#6B5A40] mt-0.5 line-clamp-2">
+              <p className="text-[12px] text-[color:var(--t-ink-3)] mt-0.5 line-clamp-2">
                 <T>
                   {
                     "Turn passport front and back page photos into a clean A4 PDF —\n                ICAO 88×125 mm layout, all in your browser.\n              "

@@ -32,8 +32,8 @@ export default function BulkStepper({ photosCount, toolsReady, completedCount, i
                 step.done
                   ? "border-emerald-200 bg-emerald-50"
                   : active
-                    ? "border-[#DC2626]/50 bg-[#FBF6E8] shadow-sm ring-2 ring-[#DC2626]/15"
-                    : "border-[#E3D6B8] bg-[#F6EEDB]"
+                    ? "border-[color:var(--t-accent)]/50 bg-[color:var(--t-card)] shadow-sm ring-2 ring-[color:var(--t-accent)]/15"
+                    : "border-[color:var(--t-line)] bg-[color:var(--t-card-2)]"
               }`}
             >
               <span
@@ -41,23 +41,23 @@ export default function BulkStepper({ photosCount, toolsReady, completedCount, i
                   step.done
                     ? "bg-emerald-600 text-white"
                     : active
-                      ? "bg-[#DC2626] text-white"
-                      : "bg-[#E3D6B8] text-[#6B5A40]"
+                      ? "bg-[color:var(--t-accent)] text-white"
+                      : "bg-[color:var(--t-line)] text-[color:var(--t-ink-3)]"
                 }`}
               >
                 {step.done ? <Check size={13} strokeWidth={3} /> : step.n}
               </span>
               <span className="min-w-0 leading-tight">
-                <span className={`block truncate text-[13.5px] font-bold ${step.done ? "text-emerald-800" : "text-[#3B2F1E]"}`}>
+                <span className={`block truncate text-[13.5px] font-bold ${step.done ? "text-emerald-800" : "text-[color:var(--t-ink)]"}`}>
                   <BulkT>{step.title}</BulkT>
                 </span>
-                <span className="hidden truncate text-[11.5px] font-medium text-[#6B5A40] 2xl:block">
+                <span className="hidden truncate text-[11.5px] font-medium text-[color:var(--t-ink-3)] 2xl:block">
                   <BulkT>{step.hint}</BulkT>
                 </span>
               </span>
             </div>
             {index < steps.length - 1 && (
-              <span aria-hidden="true" className={`hidden h-0.5 w-4 rounded-full sm:block ${step.done ? "bg-emerald-400" : "bg-[#D8C9A6]"}`} />
+              <span aria-hidden="true" className={`hidden h-0.5 w-4 rounded-full sm:block ${step.done ? "bg-emerald-400" : "bg-[color:var(--t-line-2)]"}`} />
             )}
           </li>
         );

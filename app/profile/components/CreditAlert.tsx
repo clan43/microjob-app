@@ -5,7 +5,7 @@ export default function CreditAlert({ credits, onBuyCredit, }: {
     onBuyCredit: () => void;
 }) {
     const { t } = useProfileText();
-    return (<div className="bg-[#FEE9E9] border border-[#FBB6B6] rounded-2xl p-3 px-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-red-600">
+    return (<div className="bg-[color:var(--t-accent-soft)] border border-[color:var(--t-accent-border)] rounded-2xl p-3 px-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-red-600">
       <div className="flex items-center gap-2.5 text-sm font-semibold">
         <div className="w-6 h-6 rounded-full bg-red-500 text-white flex items-center justify-center shrink-0">
           <AlertCircle size={14}/>
@@ -18,7 +18,7 @@ export default function CreditAlert({ credits, onBuyCredit, }: {
         </div>
       </div>
 
-      <button type="button" onClick={onBuyCredit} className="bg-[#D42020] hover:bg-[#AE1717] text-white text-sm font-bold px-3 py-1.5 rounded-lg flex items-center gap-1 transition-colors self-end sm:self-auto">
+      <button type="button" onClick={onBuyCredit} className="bg-[color:var(--k-D42020)] hover:bg-[#AE1717] text-white text-sm font-bold px-3 py-1.5 rounded-lg flex items-center gap-1 transition-colors self-end sm:self-auto">
         <span><T>{"Click here to buy credit"}</T></span>
         <ChevronRight size={14}/>
       </button>

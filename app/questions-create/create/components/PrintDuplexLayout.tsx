@@ -825,20 +825,20 @@ export default function PrintDuplexLayout({ manager, renderPaper, hideTools = fa
         setTextScale(selectedText, next === 100 ? null : next);
     };
     return (<>
-      <div className="paper-stage page-font relative rounded-2xl border border-[#E7DCC7] bg-[#F7F2E8] p-3 shadow-[0_3px_14px_rgba(76,57,28,0.05)] sm:p-4">
+      <div className="paper-stage page-font relative rounded-2xl border border-[#E7DCC7] bg-[color:var(--k-F7F2E8)] p-3 shadow-[0_3px_14px_rgba(76,57,28,0.05)] sm:p-4">
         {hideTools ? null : (<>
         <div className="screen-only mb-3 flex items-center justify-between gap-2 rounded-xl border border-[#E7DCC7] bg-white px-3 py-2.5 shadow-sm">
           <div className="flex min-w-0 items-center gap-2">
-            <SquareDashedMousePointer size={16} className={regionSelectMode ? "text-[#DC2626]" : "text-[#6B5A40]"}/>
+            <SquareDashedMousePointer size={16} className={regionSelectMode ? "text-[color:var(--k-DC2626)]" : "text-[color:var(--k-6B5A40)]"}/>
 
-            <span className="truncate text-[14px] font-semibold text-[#3B2F1E]">
+            <span className="truncate text-[14px] font-semibold text-[color:var(--k-3B2F1E)]">
               {regionSelectMode
         ? <T>{"Drag anywhere on the paper to mark a custom text region"}</T> : <T>{"Add a custom text area to your question paper (optional)"}</T>}
             </span>
           </div>
 
-          <button type="button" onClick={() => setRegionSelectMode(!regionSelectMode)} className={`shrink-0 rounded-lg border px-3 py-1.5 text-[12px] font-bold transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/30 active:scale-[0.98] ${regionSelectMode
-            ? "border-[#D42020] bg-[#FFF1EF] text-[#B91C1C]"
+          <button type="button" onClick={() => setRegionSelectMode(!regionSelectMode)} className={`shrink-0 rounded-lg border px-3 py-1.5 text-[12px] font-bold transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--k-DC2626)]/30 active:scale-[0.98] ${regionSelectMode
+            ? "border-[color:var(--k-D42020)] bg-[color:var(--k-FFF1EF)] text-[color:var(--k-B91C1C)]"
             : "border-[#E7DCC7] bg-[#FCF8EF] text-[#51442F] hover:bg-[#F8F0E1]"}`}>
             {regionSelectMode ? <T>{"Cancel area"}</T> : <T>{"Select area"}</T>}
           </button>
@@ -846,9 +846,9 @@ export default function PrintDuplexLayout({ manager, renderPaper, hideTools = fa
 
         {pageSize === "Joint" ? (<div className="screen-only mb-3 flex items-center justify-between gap-2 rounded-xl border border-[#E7DCC7] bg-white px-3 py-2.5 shadow-sm">
             <div className="flex items-center gap-2">
-              <Move size={16} className="text-[#DC2626]"/>
+              <Move size={16} className="text-[color:var(--k-DC2626)]"/>
 
-              <span className="text-[14px] font-semibold text-[#3B2F1E]">
+              <span className="text-[14px] font-semibold text-[color:var(--k-3B2F1E)]">
                 {jointLayoutMode === "manual"
             ? <T>{"Manual page distribution"}</T> : <T>{"Auto-balanced distribution"}</T>}
               </span>
@@ -859,15 +859,15 @@ export default function PrintDuplexLayout({ manager, renderPaper, hideTools = fa
             </div>
 
             <div className="flex items-center gap-1">
-              <button type="button" onClick={handleAutoBalanceJoint} className="rounded-lg border border-[#E3D6B8] bg-[#FBF6E8] px-3 py-1.5 text-[13px] font-bold text-[#3B2F1E] hover:border-[#DC2626] hover:text-[#DC2626] transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 active:scale-[0.98]"><T>{"Auto balance\n              "}</T></button>
+              <button type="button" onClick={handleAutoBalanceJoint} className="rounded-lg border border-[#E3D6B8] bg-[#FBF6E8] px-3 py-1.5 text-[13px] font-bold text-[color:var(--k-3B2F1E)] hover:border-[color:var(--k-DC2626)] hover:text-[color:var(--k-DC2626)] transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--k-DC2626)]/40 active:scale-[0.98]"><T>{"Auto balance\n              "}</T></button>
 
-              <button type="button" onClick={addJointPage} className="rounded-lg border border-[#E3D6B8] bg-[#FBF6E8] px-3 py-1.5 text-[13px] font-bold text-[#3B2F1E] hover:bg-[#EFE3C8] transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 active:scale-[0.98]"><T>{"+ Page\n              "}</T></button>
+              <button type="button" onClick={addJointPage} className="rounded-lg border border-[#E3D6B8] bg-[#FBF6E8] px-3 py-1.5 text-[13px] font-bold text-[color:var(--k-3B2F1E)] hover:bg-[color:var(--k-EFE3C8)] transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--k-DC2626)]/40 active:scale-[0.98]"><T>{"+ Page\n              "}</T></button>
 
-              <button type="button" onClick={removeLastJointPage} disabled={jointPageCount <= 2} className="rounded-lg border border-[#E3D6B8] bg-[#FBF6E8] px-3 py-1.5 text-[13px] font-bold text-[#3B2F1E] hover:bg-[#EFE3C8] disabled:cursor-not-allowed disabled:opacity-70 transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 active:scale-[0.98]"><T>{"\u2212 Page\n              "}</T></button>
+              <button type="button" onClick={removeLastJointPage} disabled={jointPageCount <= 2} className="rounded-lg border border-[#E3D6B8] bg-[#FBF6E8] px-3 py-1.5 text-[13px] font-bold text-[color:var(--k-3B2F1E)] hover:bg-[color:var(--k-EFE3C8)] disabled:cursor-not-allowed disabled:opacity-70 transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--k-DC2626)]/40 active:scale-[0.98]"><T>{"\u2212 Page\n              "}</T></button>
             </div>
           </div>) : null}
 
-        {selectedQuestions.length ? (<div className="screen-only mb-2 flex items-center gap-2 text-[13px] font-medium text-[#6B5A40]">
+        {selectedQuestions.length ? (<div className="screen-only mb-2 flex items-center gap-2 text-[13px] font-medium text-[color:var(--k-6B5A40)]">
             <GripVertical size={15}/>
 
             {regionSelectMode
@@ -883,31 +883,31 @@ export default function PrintDuplexLayout({ manager, renderPaper, hideTools = fa
         }}>
         <div className="screen-only sticky top-0 z-30 mb-2 flex justify-center">
           <div className="inline-flex items-center gap-0.5 rounded-xl border border-[#E3D6B8] bg-[#FBF6E8]/95 p-1 shadow-[0_4px_14px_rgba(76,57,28,0.12)] backdrop-blur">
-            <button type="button" onClick={() => setHandMode((value) => !value)} aria-pressed={handMode} title="Grab & scroll (hold Space)" className={`flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[12px] font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/30 active:scale-[0.97] ${handActive
-            ? "bg-[#D42020] text-white shadow-sm"
-            : "text-[#51442F] hover:bg-[#EFE3C8]"}`}>
+            <button type="button" onClick={() => setHandMode((value) => !value)} aria-pressed={handMode} title="Grab & scroll (hold Space)" className={`flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[12px] font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--k-DC2626)]/30 active:scale-[0.97] ${handActive
+            ? "bg-[color:var(--k-D42020)] text-white shadow-sm"
+            : "text-[#51442F] hover:bg-[color:var(--k-EFE3C8)]"}`}>
               <Hand size={14}/>
               <T>Grab</T>
             </button>
             <span aria-hidden="true" className="mx-1 h-5 w-px bg-[#E3D6B8]"/>
-            <button type="button" onClick={() => setZoom((value) => clampZoom(value / 1.15))} disabled={zoom <= ZOOM_MIN + 0.001} title="Zoom out" className="flex h-8 w-8 items-center justify-center rounded-lg text-[#51442F] transition hover:bg-[#EFE3C8] disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/30 active:scale-[0.97]">
+            <button type="button" onClick={() => setZoom((value) => clampZoom(value / 1.15))} disabled={zoom <= ZOOM_MIN + 0.001} title="Zoom out" className="flex h-8 w-8 items-center justify-center rounded-lg text-[#51442F] transition hover:bg-[color:var(--k-EFE3C8)] disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--k-DC2626)]/30 active:scale-[0.97]">
               <ZoomOut size={15}/>
             </button>
-            <button type="button" onClick={() => setZoom(1)} title="Reset zoom" className="h-8 min-w-[52px] rounded-lg px-1.5 text-[12px] font-extrabold tabular-nums text-[#342B1E] transition hover:bg-[#EFE3C8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/30">
+            <button type="button" onClick={() => setZoom(1)} title="Reset zoom" className="h-8 min-w-[52px] rounded-lg px-1.5 text-[12px] font-extrabold tabular-nums text-[#342B1E] transition hover:bg-[color:var(--k-EFE3C8)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--k-DC2626)]/30">
               {Math.round(scale * 100)}%
             </button>
-            <button type="button" onClick={() => setZoom((value) => clampZoom(value * 1.15))} disabled={zoom >= ZOOM_MAX - 0.001} title="Zoom in" className="flex h-8 w-8 items-center justify-center rounded-lg text-[#51442F] transition hover:bg-[#EFE3C8] disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/30 active:scale-[0.97]">
+            <button type="button" onClick={() => setZoom((value) => clampZoom(value * 1.15))} disabled={zoom >= ZOOM_MAX - 0.001} title="Zoom in" className="flex h-8 w-8 items-center justify-center rounded-lg text-[#51442F] transition hover:bg-[color:var(--k-EFE3C8)] disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--k-DC2626)]/30 active:scale-[0.97]">
               <ZoomIn size={15}/>
             </button>
-            <button type="button" onClick={fitZoom} title="Fit to width" className="flex h-8 w-8 items-center justify-center rounded-lg text-[#51442F] transition hover:bg-[#EFE3C8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/30 active:scale-[0.97]">
+            <button type="button" onClick={fitZoom} title="Fit to width" className="flex h-8 w-8 items-center justify-center rounded-lg text-[#51442F] transition hover:bg-[color:var(--k-EFE3C8)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--k-DC2626)]/30 active:scale-[0.97]">
               <Maximize2 size={14}/>
             </button>
           </div>
         </div>
-        <div ref={scrollBoxRef} onClick={handleStageClick} onPointerDown={handleBackgroundPointerDown} className="scroll paper-print-root overflow-auto rounded-xl border border-[#EAE1D2] bg-[#F1ECE2] p-2 sm:p-3">
+        <div ref={scrollBoxRef} onClick={handleStageClick} onPointerDown={handleBackgroundPointerDown} className="scroll paper-print-root overflow-auto rounded-xl border border-[color:var(--k-EAE1D2)] bg-[color:var(--k-F1ECE2)] p-2 sm:p-3">
           {selectedQuestions.length === 0 ? (<div className="flex min-h-[500px] items-center justify-center px-3 py-8 sm:min-h-[570px] sm:px-6">
               <div className="w-full max-w-[650px] text-center">
-                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-[#F0D5D1] bg-[#FFF1EF] text-[#D42020] shadow-sm">
+                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-[color:var(--k-F0D5D1)] bg-[color:var(--k-FFF1EF)] text-[color:var(--k-D42020)] shadow-sm">
                   <FileText size={25}/>
                 </div>
 
@@ -917,18 +917,18 @@ export default function PrintDuplexLayout({ manager, renderPaper, hideTools = fa
                 <h3 className="mt-3 text-[20px] font-extrabold tracking-tight text-[#342B1E] sm:text-[22px]">
                   <T>{"Your question paper starts here"}</T>
                 </h3>
-                <p className="mx-auto mt-2 max-w-[430px] text-[12px] leading-6 text-[#81725A] sm:text-[13px]">
+                <p className="mx-auto mt-2 max-w-[430px] text-[12px] leading-6 text-[color:var(--k-81725A)] sm:text-[13px]">
                   <T>{"Choose questions from the list in the middle. Each question you add will appear here in your paper layout."}</T>
                 </p>
 
                 <div className="mt-7 grid gap-2.5 text-left sm:grid-cols-3">
                   <div className="rounded-xl border border-[#E7DCC7] bg-white px-3 py-3 shadow-sm">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FCE9E6] text-[11px] font-extrabold text-[#B91C1C]">01</span>
+                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[color:var(--k-FCE9E6)] text-[11px] font-extrabold text-[color:var(--k-B91C1C)]">01</span>
                     <p className="mt-2 text-[11px] font-extrabold text-[#51442F]"><T>{"Choose your class"}</T></p>
                     <p className="mt-1 text-[10px] leading-4 text-[#8A795F]"><T>{"Select class, subject and chapter."}</T></p>
                   </div>
                   <div className="rounded-xl border border-[#E7DCC7] bg-white px-3 py-3 shadow-sm">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FCE9E6] text-[11px] font-extrabold text-[#B91C1C]">02</span>
+                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[color:var(--k-FCE9E6)] text-[11px] font-extrabold text-[color:var(--k-B91C1C)]">02</span>
                     <p className="mt-2 text-[11px] font-extrabold text-[#51442F]"><T>{"Apply the filter"}</T></p>
                     <p className="mt-1 text-[10px] leading-4 text-[#8A795F]"><T>{"Load the matching questions."}</T></p>
                   </div>
@@ -939,7 +939,7 @@ export default function PrintDuplexLayout({ manager, renderPaper, hideTools = fa
                   </div>
                 </div>
 
-                <div className="mx-auto mt-5 inline-flex max-w-full items-center gap-2 rounded-full border border-[#F0D5D1] bg-[#FFF7F5] px-4 py-2 text-[11px] font-bold text-[#A83B33]">
+                <div className="mx-auto mt-5 inline-flex max-w-full items-center gap-2 rounded-full border border-[color:var(--k-F0D5D1)] bg-[color:var(--k-FFF7F5)] px-4 py-2 text-[11px] font-bold text-[color:var(--k-A83B33)]">
                   <ArrowLeft size={14} className="shrink-0"/>
                   <T>{"Choose questions from the middle list"}</T>
                 </div>
@@ -948,9 +948,9 @@ export default function PrintDuplexLayout({ manager, renderPaper, hideTools = fa
               <div className="screen-only sticky top-0 z-20 mb-10 flex max-w-full items-center gap-1 overflow-x-auto rounded-xl border border-[#E3D6B8] bg-[#FBF6E8] p-1 shadow-sm">
                 {jointPageIndices
                 .filter((pageIndex) => pageIndex < jointPageCount)
-                .map((pageIndex) => (<button key={`joint-page-tab-${pageIndex}`} type="button" onClick={() => setActiveJointPage(pageIndex)} className={`shrink-0 rounded-lg px-3.5 py-2 text-[14px] font-bold transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 active:scale-[0.98] ${activeJointPage === pageIndex
-                    ? "bg-[#DC2626] text-white hover:bg-[#B91C1C]"
-                    : "text-[#5A4A32] hover:bg-[#EFE3C8]"}`}><T>{"Page "}</T>{pageIndex + 1}<T>{"\u00B7"}</T>{<T>{" "}</T>}
+                .map((pageIndex) => (<button key={`joint-page-tab-${pageIndex}`} type="button" onClick={() => setActiveJointPage(pageIndex)} className={`shrink-0 rounded-lg px-3.5 py-2 text-[14px] font-bold transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--k-DC2626)]/40 active:scale-[0.98] ${activeJointPage === pageIndex
+                    ? "bg-[color:var(--k-DC2626)] text-white hover:bg-[color:var(--k-B91C1C)]"
+                    : "text-[color:var(--k-5A4A32)] hover:bg-[color:var(--k-EFE3C8)]"}`}><T>{"Page "}</T>{pageIndex + 1}<T>{"\u00B7"}</T>{<T>{" "}</T>}
                       {(jointQuestionsByPage[pageIndex] || []).length}
                     </button>))}
               </div>
@@ -968,7 +968,7 @@ export default function PrintDuplexLayout({ manager, renderPaper, hideTools = fa
                 const firstVisibleIndex = spreadIndex * 2;
                 const spreadPageIndices = visibleJointPageIndices.slice(firstVisibleIndex, firstVisibleIndex + 2);
                 return (<div key={`joint-spread-${spreadIndex}`} className="duplex-spread relative flex w-full items-start justify-center gap-3" data-duplex-sheet={Math.floor(spreadIndex / 2) + 1} data-duplex-side={spreadIndex % 2 === 0 ? "front" : "back"}>
-                      <div className="screen-only pointer-events-none absolute left-1/2 top-[-18px] -translate-x-1/2 rounded-full border border-[#D8C9A6] bg-[#F3E9D2] px-3 py-1 text-[12px] font-bold uppercase tracking-wide text-[#5A4A32]"><T>{"Sheet "}</T>{Math.floor(spreadIndex / 2) + 1}<T>{"\u00B7"}</T>{<T>{" "}</T>}
+                      <div className="screen-only pointer-events-none absolute left-1/2 top-[-18px] -translate-x-1/2 rounded-full border border-[#D8C9A6] bg-[color:var(--k-F3E9D2)] px-3 py-1 text-[12px] font-bold uppercase tracking-wide text-[color:var(--k-5A4A32)]"><T>{"Sheet "}</T>{Math.floor(spreadIndex / 2) + 1}<T>{"\u00B7"}</T>{<T>{" "}</T>}
                         {spreadIndex % 2 === 0 ? <T>{"Front"}</T> : <T>{"Back / Flip"}</T>}
                       </div>
 
@@ -1017,7 +1017,7 @@ export default function PrintDuplexLayout({ manager, renderPaper, hideTools = fa
         </div>
       </div>
 
-      {selectedText ? (<style>{`.paper-print-root [data-region-edit-target="${escapeAttr(selectedText)}"]{outline:1.5px dashed #DC2626;outline-offset:2px;border-radius:2px;}`}</style>) : null}
+      {selectedText ? (<style>{`.paper-print-root [data-region-edit-target="${escapeAttr(selectedText)}"]{outline:1.5px dashed var(--k-DC2626);outline-offset:2px;border-radius:2px;}`}</style>) : null}
 
       {selectedText && !regionSelectMode
         ? createPortal(<div ref={pillRef} data-text-size-pill="true" data-print-control="true" className="ui-font screen-only print:hidden fixed z-[95] flex items-center gap-1 whitespace-nowrap rounded-xl border border-[#E3D6B8] bg-[#FBF6E8] p-1 shadow-[0_8px_24px_rgba(45,35,20,0.22)]" style={{
@@ -1026,14 +1026,14 @@ export default function PrintDuplexLayout({ manager, renderPaper, hideTools = fa
                 visibility: pillPos ? "visible" : "hidden",
             }} onPointerDown={(event) => event.stopPropagation()} onClick={(event) => event.stopPropagation()} onDoubleClick={(event) => event.stopPropagation()}>
             <span className="px-2 text-[11px] font-extrabold uppercase tracking-wide text-[#8A795F]"><T>Text size</T></span>
-            <button type="button" onClick={() => setSelectedPct(selectedPct - 5)} title="Smaller" className="h-8 w-8 rounded-lg text-[13px] font-bold text-[#3B2F1E] transition hover:bg-[#EFE3C8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/30 active:scale-[0.96]">A−</button>
-            <input type="range" min={TEXT_SCALE_MIN} max={TEXT_SCALE_MAX} step={5} value={selectedPct} onChange={(event) => setSelectedPct(Number(event.target.value))} aria-label="Text size" className="h-1.5 w-28 cursor-pointer accent-[#D42020]"/>
-            <button type="button" onClick={() => setSelectedPct(selectedPct + 5)} title="Larger" className="h-8 w-8 rounded-lg text-[15px] font-bold text-[#3B2F1E] transition hover:bg-[#EFE3C8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/30 active:scale-[0.96]">A+</button>
+            <button type="button" onClick={() => setSelectedPct(selectedPct - 5)} title="Smaller" className="h-8 w-8 rounded-lg text-[13px] font-bold text-[color:var(--k-3B2F1E)] transition hover:bg-[color:var(--k-EFE3C8)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--k-DC2626)]/30 active:scale-[0.96]">A−</button>
+            <input type="range" min={TEXT_SCALE_MIN} max={TEXT_SCALE_MAX} step={5} value={selectedPct} onChange={(event) => setSelectedPct(Number(event.target.value))} aria-label="Text size" className="h-1.5 w-28 cursor-pointer accent-[color:var(--k-D42020)]"/>
+            <button type="button" onClick={() => setSelectedPct(selectedPct + 5)} title="Larger" className="h-8 w-8 rounded-lg text-[15px] font-bold text-[color:var(--k-3B2F1E)] transition hover:bg-[color:var(--k-EFE3C8)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--k-DC2626)]/30 active:scale-[0.96]">A+</button>
             <span className="w-11 text-center text-[12px] font-extrabold tabular-nums text-[#342B1E]">{selectedPct}%</span>
-            <button type="button" onClick={() => setSelectedPct(100)} disabled={selectedPct === 100} title="Reset size" className="flex h-8 w-8 items-center justify-center rounded-lg text-[#51442F] transition hover:bg-[#EFE3C8] disabled:opacity-35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/30 active:scale-[0.96]">
+            <button type="button" onClick={() => setSelectedPct(100)} disabled={selectedPct === 100} title="Reset size" className="flex h-8 w-8 items-center justify-center rounded-lg text-[#51442F] transition hover:bg-[color:var(--k-EFE3C8)] disabled:opacity-35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--k-DC2626)]/30 active:scale-[0.96]">
               <RotateCcw size={14}/>
             </button>
-            <button type="button" onClick={() => setSelectedText(null)} title="Close" className="flex h-8 w-8 items-center justify-center rounded-lg text-[#8A795F] transition hover:bg-[#EFE3C8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/30 active:scale-[0.96]">
+            <button type="button" onClick={() => setSelectedText(null)} title="Close" className="flex h-8 w-8 items-center justify-center rounded-lg text-[#8A795F] transition hover:bg-[color:var(--k-EFE3C8)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--k-DC2626)]/30 active:scale-[0.96]">
               <X size={14}/>
             </button>
           </div>, document.body)
@@ -1084,7 +1084,7 @@ export default function PrintDuplexLayout({ manager, renderPaper, hideTools = fa
         .field-label {
           display: block;
           margin-bottom: 6px;
-          color: #6B5A40;
+          color: var(--k-6B5A40);
           font-size: 12px;
           font-weight: 700;
           letter-spacing: 0.06em;

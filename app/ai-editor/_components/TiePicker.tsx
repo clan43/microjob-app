@@ -34,11 +34,11 @@ export default function TiePicker({ value, onChange, compact = false, className 
   const size = compact ? "h-6 w-6" : "h-9 w-9";
   const pill = (on: boolean) =>
     `rounded-lg border px-2.5 py-1 text-[12px] font-bold cursor-pointer transition ${
-      on ? "border-[#DC2626] bg-[#DC2626] text-white" : "border-[#E3D6B8] bg-[#FBF6E8] text-[#3B2F1E] hover:bg-[#EFE3C8]"
+      on ? "border-[color:var(--t-accent)] bg-[color:var(--t-accent)] text-white" : "border-[color:var(--t-line)] bg-[color:var(--t-card)] text-[color:var(--t-ink)] hover:bg-[color:var(--t-hover)]"
     }`;
   return (
-    <div className={`rounded-xl border border-[#E3D6B8] bg-[#FBF6E8] p-2.5 ${className}`}>
-      <p className="mb-1.5 text-[13px] font-bold text-[#3B2F1E]">টাই কেমন চান?</p>
+    <div className={`rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] p-2.5 ${className}`}>
+      <p className="mb-1.5 text-[13px] font-bold text-[color:var(--t-ink)]">টাই কেমন চান?</p>
       <div className="mb-2 flex flex-wrap gap-1.5">
         <button type="button" aria-pressed={value === ""} onClick={() => onChange("")} className={pill(value === "")}>
           স্টাইল অনুযায়ী
@@ -60,7 +60,7 @@ export default function TiePicker({ value, onChange, compact = false, className 
               onClick={() => onChange(on ? "" : c.name)}
               style={{ backgroundColor: c.hex }}
               className={`flex ${size} items-center justify-center rounded-full border-2 cursor-pointer transition ${
-                on ? "border-[#DC2626] ring-2 ring-[#DC2626]/30 scale-110" : "border-white shadow-sm hover:scale-105"
+                on ? "border-[color:var(--t-accent)] ring-2 ring-[color:var(--t-accent)]/30 scale-110" : "border-white shadow-sm hover:scale-105"
               }`}
             >
               {on && <Check size={compact ? 12 : 16} className="text-white drop-shadow" strokeWidth={3} aria-hidden="true" />}

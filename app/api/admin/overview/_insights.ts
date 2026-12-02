@@ -12,6 +12,7 @@ const PLAN_MONTHS: Record<string, number> = { "1-month": 1, "3-month": 3, "6-mon
 const TOOL_LABELS: Record<string, string> = {
   "image-generate": "AI Editor / Bulk Photo Edit",
   "template-generate": "AI Template",
+  "design-generate": "AI Design",
 };
 
 function dayKey(date: Date) {

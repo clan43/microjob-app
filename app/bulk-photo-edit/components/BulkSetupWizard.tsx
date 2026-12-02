@@ -198,8 +198,8 @@ export default function BulkSetupWizard({ open, photos, initial, onApply, onClos
     return (
       <div>
         <div className="mb-2 flex items-center justify-between gap-2">
-          <p className="text-[13px] font-semibold text-[#6B5A40]"><BulkT>{"Select any tools you want to apply."}</BulkT></p>
-          <button type="button" onClick={() => setGroup(preset, !allSelected, photoId)} className="cursor-pointer rounded-lg px-2 py-1 text-[13px] font-bold text-[#B91C1C] transition hover:bg-[#FEE9E9]">
+          <p className="text-[13px] font-semibold text-[color:var(--t-ink-3)]"><BulkT>{"Select any tools you want to apply."}</BulkT></p>
+          <button type="button" onClick={() => setGroup(preset, !allSelected, photoId)} className="cursor-pointer rounded-lg px-2 py-1 text-[13px] font-bold text-[color:var(--t-accent-dark)] transition hover:bg-[color:var(--t-accent-soft)]">
             <BulkT>{allSelected ? "Clear" : "Select all"}</BulkT>
           </button>
         </div>
@@ -207,13 +207,13 @@ export default function BulkSetupWizard({ open, photos, initial, onApply, onClos
           {preset.tools.map((tool) => {
             const checked = selected.includes(tool.name);
             return (
-              <button key={tool.name} type="button" aria-pressed={checked} onClick={() => toggleTool(preset.name, tool.name, photoId)} className={`flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-3 text-left transition active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 ${checked ? "border-[#DC2626] bg-[#FEF1E0]" : "border-[#E3D6B8] bg-white/70 hover:border-[#DC2626]/50"}`}>
-                <span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 ${checked ? "border-[#DC2626] bg-[#DC2626] text-white" : "border-[#D8C9A6] bg-white text-transparent"}`}>
+              <button key={tool.name} type="button" aria-pressed={checked} onClick={() => toggleTool(preset.name, tool.name, photoId)} className={`flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-3 text-left transition active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40 ${checked ? "border-[color:var(--t-accent)] bg-[color:var(--k-FEF1E0)]" : "border-[color:var(--t-line)] bg-white/70 hover:border-[color:var(--t-accent)]/50"}`}>
+                <span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 ${checked ? "border-[color:var(--t-accent)] bg-[color:var(--t-accent)] text-white" : "border-[color:var(--t-line-2)] bg-white text-transparent"}`}>
                   <Check size={15} strokeWidth={3.5} />
                 </span>
                 <span className="min-w-0">
-                  <span className="flex items-center gap-1.5 text-[16px] font-bold leading-snug text-[#3B2F1E]">
-                    <span className="shrink-0 text-[#DC2626]">{tool.icon}</span>
+                  <span className="flex items-center gap-1.5 text-[16px] font-bold leading-snug text-[color:var(--t-ink)]">
+                    <span className="shrink-0 text-[color:var(--t-accent)]">{tool.icon}</span>
                     <BulkT>{tool.name}</BulkT>
                   </span>
                   <span className="mt-0.5 block text-[14px] leading-snug text-stone-600"><BulkT>{tool.description}</BulkT></span>
@@ -228,17 +228,17 @@ export default function BulkSetupWizard({ open, photos, initial, onApply, onClos
 
   const renderIntro = () => (
     <>
-      <div className="mb-3 mt-1 rounded-2xl border-2 border-[#F59E0B] bg-[#FFF7E0] p-3 shadow-sm sm:p-4">
+      <div className="mb-3 mt-1 rounded-2xl border-2 border-[#F59E0B] bg-[color:var(--k-FFF7E0)] p-3 shadow-sm sm:p-4">
         <p className="mb-2 flex items-center gap-2 text-[16px] font-extrabold leading-snug text-[#92400E] sm:text-[19px]">
           <Lightbulb size={22} className="shrink-0" /> {s("Which one should you pick?", "কোনটা বেছে নেবেন? এক নজরে বুঝে নিন")}
         </p>
         <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">
-          <p className="rounded-xl border border-[#059669]/40 bg-[#ECFDF5] px-3 py-2.5 text-[14px] leading-snug text-[#3B2F1E] sm:text-[16px]">
+          <p className="rounded-xl border border-[#059669]/40 bg-[#ECFDF5] px-3 py-2.5 text-[14px] leading-snug text-[color:var(--t-ink)] sm:text-[16px]">
             <b className="text-[#065F46]">{s("All photos need the same fix?", "সব ছবিতে একই কাজ করাতে চান?")}</b>{" "}
             {s("Pick option 1. You answer a few simple questions once.", "তাহলে ১ নম্বর বেছে নিন। একবারই কয়েকটা সহজ প্রশ্নের উত্তর দিতে হবে।")}
           </p>
-          <p className="rounded-xl border border-[#DC2626]/40 bg-[#FEF2F2] px-3 py-2.5 text-[14px] leading-snug text-[#3B2F1E] sm:text-[16px]">
-            <b className="text-[#B91C1C]">{s("Each photo needs something different?", "প্রতিটি ছবিতে আলাদা আলাদা কাজ চান?")}</b>{" "}
+          <p className="rounded-xl border border-[color:var(--t-accent)]/40 bg-[#FEF2F2] px-3 py-2.5 text-[14px] leading-snug text-[color:var(--t-ink)] sm:text-[16px]">
+            <b className="text-[color:var(--t-accent-dark)]">{s("Each photo needs something different?", "প্রতিটি ছবিতে আলাদা আলাদা কাজ চান?")}</b>{" "}
             {s("Pick option 2. We go photo by photo.", "তাহলে ২ নম্বর বেছে নিন। একটা একটা করে ছবি ধরে কাজ হবে।")}
           </p>
         </div>
@@ -248,17 +248,17 @@ export default function BulkSetupWizard({ open, photos, initial, onApply, onClos
           <span className="absolute left-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-[#059669] text-[17px] font-extrabold text-white">{num(1)}</span>
           <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#059669] text-white sm:h-16 sm:w-16"><Layers size={30} /></span>
           <span className="text-[19px] font-extrabold leading-tight text-[#065F46] sm:text-[22px]">{s("Same for all photos", "সব ছবিতে একই")}</span>
-          <span className="text-[15px] leading-snug text-[#3B2F1E]">{s("Choose once. The same fixes are applied to every photo.", "একবার বেছে নিন। প্রতিটি ছবিতে একই কাজ হবে।")}</span>
+          <span className="text-[15px] leading-snug text-[color:var(--t-ink)]">{s("Choose once. The same fixes are applied to every photo.", "একবার বেছে নিন। প্রতিটি ছবিতে একই কাজ হবে।")}</span>
           <span className="rounded-full bg-white/80 px-3 py-1 text-[13px] font-semibold text-[#065F46]">{s(`${TOOL_PRESETS.length} quick questions`, `${num(TOOL_PRESETS.length)}টা সহজ প্রশ্ন`)}</span>
           <span className="rounded-xl bg-[#059669] px-6 py-2.5 text-base font-extrabold text-white">{s("Do this", "এটাই করুন")}</span>
         </button>
-        <button type="button" onClick={() => chooseMode("each")} className="relative flex cursor-pointer flex-col items-center gap-3 rounded-2xl border-4 border-[#E3D6B8] bg-[#FBF6E8] p-4 text-center shadow-md transition hover:-translate-y-0.5 hover:border-[#DC2626] hover:shadow-xl sm:p-6">
-          <span className="absolute left-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-[#DC2626] text-[17px] font-extrabold text-white">{num(2)}</span>
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#DC2626] text-white sm:h-16 sm:w-16"><Hand size={30} /></span>
-          <span className="text-[19px] font-extrabold leading-tight text-[#3B2F1E] sm:text-[22px]">{s("Different for each photo", "প্রতিটি ছবিতে আলাদা")}</span>
-          <span className="text-[15px] leading-snug text-[#3B2F1E]">{s("You see each photo and choose exactly what it needs.", "প্রতিটি ছবি দেখে ঠিক কী কী দরকার তা নিজে বেছে নিন।")}</span>
-          <span className="rounded-full bg-[#F6D9A8] px-3 py-1 text-[13px] font-semibold text-[#3B2F1E]">{s(`${photos.length} photos, one by one`, `${num(photos.length)}টা ছবি, একটা একটা করে`)}</span>
-          <span className="rounded-xl bg-[#DC2626] px-6 py-2.5 text-base font-extrabold text-white">{s("Step by step", "ধাপে ধাপে করব")}</span>
+        <button type="button" onClick={() => chooseMode("each")} className="relative flex cursor-pointer flex-col items-center gap-3 rounded-2xl border-4 border-[color:var(--t-line)] bg-[color:var(--t-card)] p-4 text-center shadow-md transition hover:-translate-y-0.5 hover:border-[color:var(--t-accent)] hover:shadow-xl sm:p-6">
+          <span className="absolute left-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-[color:var(--t-accent)] text-[17px] font-extrabold text-white">{num(2)}</span>
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[color:var(--t-accent)] text-white sm:h-16 sm:w-16"><Hand size={30} /></span>
+          <span className="text-[19px] font-extrabold leading-tight text-[color:var(--t-ink)] sm:text-[22px]">{s("Different for each photo", "প্রতিটি ছবিতে আলাদা")}</span>
+          <span className="text-[15px] leading-snug text-[color:var(--t-ink)]">{s("You see each photo and choose exactly what it needs.", "প্রতিটি ছবি দেখে ঠিক কী কী দরকার তা নিজে বেছে নিন।")}</span>
+          <span className="rounded-full bg-[color:var(--t-highlight)] px-3 py-1 text-[13px] font-semibold text-[color:var(--t-ink)]">{s(`${photos.length} photos, one by one`, `${num(photos.length)}টা ছবি, একটা একটা করে`)}</span>
+          <span className="rounded-xl bg-[color:var(--t-accent)] px-6 py-2.5 text-base font-extrabold text-white">{s("Step by step", "ধাপে ধাপে করব")}</span>
         </button>
       </div>
     </>
@@ -266,8 +266,8 @@ export default function BulkSetupWizard({ open, photos, initial, onApply, onClos
 
   const renderAllStep = (preset: ToolPreset) => (
     <div className="space-y-3">
-      <div className="flex items-start gap-3 rounded-2xl border border-[#E3D6B8] bg-[#F6EEDB] px-3 py-2.5">
-        <span className="mt-0.5 shrink-0 text-[#DC2626]">{preset.icon}</span>
+      <div className="flex items-start gap-3 rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--t-card-2)] px-3 py-2.5">
+        <span className="mt-0.5 shrink-0 text-[color:var(--t-accent)]">{preset.icon}</span>
         <p className="text-[14px] leading-snug text-stone-700 sm:text-[15px]">{L(PRESET_TEXT[preset.id]?.when ?? { en: "", bn: "" })}</p>
       </div>
       {renderToolGrid(preset)}
@@ -278,12 +278,12 @@ export default function BulkSetupWizard({ open, photos, initial, onApply, onClos
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
         {step > 0 && (
-          <button type="button" onClick={copyFromPrevious} className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#E3D6B8] bg-[#F3E9D2] px-3 py-2 text-[14px] font-bold text-[#5A4A32] transition hover:bg-[#E3D6B8]">
+          <button type="button" onClick={copyFromPrevious} className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card-3)] px-3 py-2 text-[14px] font-bold text-[color:var(--t-ink-2)] transition hover:bg-[color:var(--t-line)]">
             <Copy size={15} /> {s("Same as previous photo", "আগের ছবির মতোই করুন")}
           </button>
         )}
         {photos.length > 1 && currentCount > 0 && (
-          <button type="button" onClick={copyToAll} className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#E3D6B8] bg-[#F3E9D2] px-3 py-2 text-[14px] font-bold text-[#5A4A32] transition hover:bg-[#E3D6B8]">
+          <button type="button" onClick={copyToAll} className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card-3)] px-3 py-2 text-[14px] font-bold text-[color:var(--t-ink-2)] transition hover:bg-[color:var(--t-line)]">
             <Copy size={15} /> {s("Use this for all photos", "সব ছবিতে এটাই দিন")}
           </button>
         )}
@@ -293,19 +293,19 @@ export default function BulkSetupWizard({ open, photos, initial, onApply, onClos
           const selected = toolsOf(photo.id)[preset.name] ?? [];
           const expanded = openGroup === preset.id;
           return (
-            <div key={preset.id} className={`overflow-hidden rounded-2xl border-2 bg-white/70 transition ${expanded || selected.length > 0 ? "border-[#DC2626]/60" : "border-[#E3D6B8]"}`}>
-              <button type="button" aria-expanded={expanded} onClick={() => setOpenGroup(expanded ? null : preset.id)} className={`flex w-full cursor-pointer items-center gap-3 px-3 py-3 text-left transition ${expanded ? "bg-[#F6D9A8]/50" : "hover:bg-[#EFE3C8]/60"}`}>
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#E3D6B8] bg-[#F6EEDB]">{preset.icon}</span>
+            <div key={preset.id} className={`overflow-hidden rounded-2xl border-2 bg-white/70 transition ${expanded || selected.length > 0 ? "border-[color:var(--t-accent)]/60" : "border-[color:var(--t-line)]"}`}>
+              <button type="button" aria-expanded={expanded} onClick={() => setOpenGroup(expanded ? null : preset.id)} className={`flex w-full cursor-pointer items-center gap-3 px-3 py-3 text-left transition ${expanded ? "bg-[color:var(--t-highlight)]/50" : "hover:bg-[color:var(--t-hover)]/60"}`}>
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card-2)]">{preset.icon}</span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[16px] font-bold leading-snug text-[#3B2F1E]">{L(PRESET_TEXT[preset.id]?.q ?? { en: preset.name, bn: preset.name })}</span>
+                  <span className="block text-[16px] font-bold leading-snug text-[color:var(--t-ink)]">{L(PRESET_TEXT[preset.id]?.q ?? { en: preset.name, bn: preset.name })}</span>
                   <span className="block truncate text-[13px] text-stone-500"><BulkT>{preset.name}</BulkT></span>
                 </span>
                 {selected.length > 0 && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#DC2626] px-2.5 py-0.5 text-[13px] font-bold text-white"><Check size={12} strokeWidth={3} />{num(selected.length)}</span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[color:var(--t-accent)] px-2.5 py-0.5 text-[13px] font-bold text-white"><Check size={12} strokeWidth={3} />{num(selected.length)}</span>
                 )}
-                <ChevronDown size={18} className={`shrink-0 text-stone-500 transition-transform ${expanded ? "rotate-180 text-[#DC2626]" : ""}`} />
+                <ChevronDown size={18} className={`shrink-0 text-stone-500 transition-transform ${expanded ? "rotate-180 text-[color:var(--t-accent)]" : ""}`} />
               </button>
-              {expanded && <div className="border-t border-[#E3D6B8] bg-[#F6EEDB]/60 p-3">{renderToolGrid(preset, photo.id)}</div>}
+              {expanded && <div className="border-t border-[color:var(--t-line)] bg-[color:var(--t-card-2)]/60 p-3">{renderToolGrid(preset, photo.id)}</div>}
             </div>
           );
         })}
@@ -319,7 +319,7 @@ export default function BulkSetupWizard({ open, photos, initial, onApply, onClos
     return (
       <div className="flex flex-wrap gap-1.5">
         {chips.map((chip) => (
-          <span key={chip.key} className="inline-flex items-center rounded-full bg-[#F6D9A8] px-2.5 py-1 text-[13px] font-semibold text-[#3B2F1E]"><BulkT>{chip.name}</BulkT></span>
+          <span key={chip.key} className="inline-flex items-center rounded-full bg-[color:var(--t-highlight)] px-2.5 py-1 text-[13px] font-semibold text-[color:var(--t-ink)]"><BulkT>{chip.name}</BulkT></span>
         ))}
       </div>
     );
@@ -328,26 +328,26 @@ export default function BulkSetupWizard({ open, photos, initial, onApply, onClos
   const renderConfirm = () => (
     <div className="space-y-3">
       {eachMode ? photos.map((photo, index) => (
-        <div key={photo.id} className="flex items-start gap-3 rounded-xl border border-[#E3D6B8] bg-white/70 p-3">
+        <div key={photo.id} className="flex items-start gap-3 rounded-xl border border-[color:var(--t-line)] bg-white/70 p-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={photo.preview} alt="" draggable={false} className="h-16 w-14 shrink-0 rounded-lg border border-white object-cover shadow" />
           <div className="min-w-0 flex-1">
             <p className="mb-1 text-[13px] text-stone-500">{s(`Photo ${index + 1}`, `ছবি ${num(index + 1)}`)}</p>
             {renderChips(toolsOf(photo.id))}
           </div>
-          <button type="button" onClick={() => { setStep(index); }} className="shrink-0 cursor-pointer rounded-lg bg-[#F3E9D2] px-3 py-1.5 text-[13px] font-semibold text-[#5A4A32] hover:bg-[#E3D6B8]">{s("Change", "বদলান")}</button>
+          <button type="button" onClick={() => { setStep(index); }} className="shrink-0 cursor-pointer rounded-lg bg-[color:var(--t-card-3)] px-3 py-1.5 text-[13px] font-semibold text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-line)]">{s("Change", "বদলান")}</button>
         </div>
       )) : TOOL_PRESETS.map((preset, index) => {
         const names = common[preset.name] ?? [];
         if (names.length === 0) return null;
         return (
-          <div key={preset.id} className="flex items-start gap-3 rounded-xl border border-[#E3D6B8] bg-white/70 p-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#E3D6B8] bg-[#F6EEDB]">{preset.icon}</span>
+          <div key={preset.id} className="flex items-start gap-3 rounded-xl border border-[color:var(--t-line)] bg-white/70 p-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card-2)]">{preset.icon}</span>
             <div className="min-w-0 flex-1">
-              <p className="mb-1 text-[14px] font-bold text-[#3B2F1E]"><BulkT>{preset.name}</BulkT></p>
+              <p className="mb-1 text-[14px] font-bold text-[color:var(--t-ink)]"><BulkT>{preset.name}</BulkT></p>
               {renderChips({ [preset.name]: names })}
             </div>
-            <button type="button" onClick={() => setStep(index)} className="shrink-0 cursor-pointer rounded-lg bg-[#F3E9D2] px-3 py-1.5 text-[13px] font-semibold text-[#5A4A32] hover:bg-[#E3D6B8]">{s("Change", "বদলান")}</button>
+            <button type="button" onClick={() => setStep(index)} className="shrink-0 cursor-pointer rounded-lg bg-[color:var(--t-card-3)] px-3 py-1.5 text-[13px] font-semibold text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-line)]">{s("Change", "বদলান")}</button>
           </div>
         );
       })}
@@ -382,29 +382,29 @@ export default function BulkSetupWizard({ open, photos, initial, onApply, onClos
         if (event.target === event.currentTarget) onClose(dontShowAgain);
       }}
     >
-      <div className="page-font flex h-[100dvh] w-full max-w-[1000px] select-none flex-col overflow-hidden rounded-t-2xl bg-[#FBF6E8] shadow-2xl sm:h-auto sm:max-h-[96dvh] sm:rounded-2xl">
+      <div className="page-font flex h-[100dvh] w-full max-w-[1000px] select-none flex-col overflow-hidden rounded-t-2xl bg-[color:var(--t-card)] shadow-2xl sm:h-auto sm:max-h-[96dvh] sm:rounded-2xl">
         {/* Header + progress */}
-        <div className="shrink-0 border-b border-[#E3D6B8] px-3 pt-2 sm:px-6 sm:pt-3">
+        <div className="shrink-0 border-b border-[color:var(--t-line)] px-3 pt-2 sm:px-6 sm:pt-3">
           <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1 sm:gap-y-2">
             <div className="order-2 flex w-full min-w-0 items-start gap-3 sm:order-none sm:w-auto sm:flex-1">
-              <span className="mt-0.5 hidden rounded-xl bg-[#D42020] p-2 text-white sm:block"><Camera size={20} /></span>
+              <span className="mt-0.5 hidden rounded-xl bg-[color:var(--k-D42020)] p-2 text-white sm:block"><Camera size={20} /></span>
               <div className="min-w-0">
-                <h2 className="text-lg font-extrabold leading-snug text-[#3B2F1E] sm:text-2xl">{title}</h2>
+                <h2 className="text-lg font-extrabold leading-snug text-[color:var(--t-ink)] sm:text-2xl">{title}</h2>
                 <p className="text-[13px] leading-snug text-stone-600 sm:text-[15px]">{hint}</p>
               </div>
             </div>
             <div className="order-1 flex w-full items-center justify-end gap-2 sm:order-none sm:w-auto sm:shrink-0">
               {!intro && (
-                <span className="order-first mr-auto whitespace-nowrap rounded-full bg-[#DC2626] px-3 py-1.5 text-[13px] font-extrabold tabular-nums text-white sm:order-none sm:mr-0 sm:text-sm">
+                <span className="order-first mr-auto whitespace-nowrap rounded-full bg-[color:var(--t-accent)] px-3 py-1.5 text-[13px] font-extrabold tabular-nums text-white sm:order-none sm:mr-0 sm:text-sm">
                   {s(`Step ${step + 1} / ${confirmStep + 1}`, `ধাপ ${num(step + 1)} / ${num(confirmStep + 1)}`)}
                 </span>
               )}
-              <button type="button" onClick={() => onClose(dontShowAgain)} className="cursor-pointer rounded-lg p-2 text-stone-500 hover:bg-[#EFE3C8]" aria-label={s("Close", "বন্ধ করুন")}><X size={20} /></button>
+              <button type="button" onClick={() => onClose(dontShowAgain)} className="cursor-pointer rounded-lg p-2 text-stone-500 hover:bg-[color:var(--t-hover)]" aria-label={s("Close", "বন্ধ করুন")}><X size={20} /></button>
             </div>
           </div>
           {!intro ? (
             <>
-              <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#E3D6B8] sm:mt-3 sm:h-2.5">
+              <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[color:var(--t-line)] sm:mt-3 sm:h-2.5">
                 <div className="h-full rounded-full bg-gradient-to-r from-[#059669] to-[#34D399] transition-[width] duration-500 ease-out" style={{ width: `${progress}%` }} />
               </div>
               <div className="scroll flex items-center gap-1.5 overflow-x-auto pb-2 pt-2 sm:pb-3 sm:pt-3">
@@ -414,8 +414,8 @@ export default function BulkSetupWizard({ open, photos, initial, onApply, onClos
                   const last = i === confirmStep;
                   return (
                     <React.Fragment key={i}>
-                      {i > 0 && <span className={`h-1 min-w-3 flex-1 rounded-full ${i <= step ? "bg-[#059669]" : "bg-[#E3D6B8]"}`} />}
-                      <button type="button" disabled={!done} onClick={() => setStep(i)} aria-label={`${i + 1}`} className={`flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full text-[15px] font-extrabold shadow-sm transition sm:h-10 sm:w-10 ${done ? "cursor-pointer bg-[#059669] text-white" : active ? "bg-[#DC2626] text-white ring-4 ring-[#DC2626]/25" : "bg-[#E3D6B8] text-stone-500"}`}>
+                      {i > 0 && <span className={`h-1 min-w-3 flex-1 rounded-full ${i <= step ? "bg-[#059669]" : "bg-[color:var(--t-line)]"}`} />}
+                      <button type="button" disabled={!done} onClick={() => setStep(i)} aria-label={`${i + 1}`} className={`flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full text-[15px] font-extrabold shadow-sm transition sm:h-10 sm:w-10 ${done ? "cursor-pointer bg-[#059669] text-white" : active ? "bg-[color:var(--t-accent)] text-white ring-4 ring-[color:var(--t-accent)]/25" : "bg-[color:var(--t-line)] text-stone-500"}`}>
                         {done ? <Check size={19} strokeWidth={3.5} /> : last ? <Sparkles size={17} /> : num(i + 1)}
                       </button>
                     </React.Fragment>
@@ -428,7 +428,7 @@ export default function BulkSetupWizard({ open, photos, initial, onApply, onClos
 
         {/* Body */}
         <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-          <div className={`${intro ? "hidden md:flex" : "flex"} shrink-0 items-center gap-2.5 border-b border-[#E3D6B8] bg-[#F3E9D2] px-3 py-2 md:w-[250px] md:flex-col md:items-stretch md:gap-3 md:border-b-0 md:border-r md:p-4`}>
+          <div className={`${intro ? "hidden md:flex" : "flex"} shrink-0 items-center gap-2.5 border-b border-[color:var(--t-line)] bg-[color:var(--t-card-3)] px-3 py-2 md:w-[250px] md:flex-col md:items-stretch md:gap-3 md:border-b-0 md:border-r md:p-4`}>
             {currentPhoto ? (
               <div className="h-14 w-11 shrink-0 overflow-hidden rounded-lg border-2 border-white bg-white shadow-md md:aspect-[45/55] md:h-auto md:w-full md:rounded-xl">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -446,9 +446,9 @@ export default function BulkSetupWizard({ open, photos, initial, onApply, onClos
               <p className="mb-1.5 hidden text-[11px] font-bold uppercase tracking-wide text-stone-500 md:block">{s("Your choices", "আপনার নির্বাচন")}</p>
               <div className="scroll flex gap-1.5 overflow-x-auto pb-0.5 md:block md:max-h-[300px] md:space-y-1.5 md:overflow-y-auto md:overflow-x-visible md:pb-0">
                 {sidebarSummary.map((row) => (
-                  <button key={row.key} type="button" onClick={row.onClick} className={`flex w-[148px] shrink-0 cursor-pointer items-center gap-2 rounded-lg border px-2 py-1 text-left md:w-full md:px-2.5 md:py-1.5 ${row.active ? "border-[#DC2626] bg-white" : "border-[#E3D6B8] bg-[#FBF6E8]"}`}>
-                    <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[12px] font-extrabold ${row.count > 0 ? "bg-[#DC2626] text-white" : "bg-[#E3D6B8] text-stone-500"}`}>{row.count > 0 ? num(row.count) : "–"}</span>
-                    <span className={`min-w-0 flex-1 truncate text-[12.5px] font-semibold ${row.count > 0 ? "text-[#3B2F1E]" : "text-stone-500"}`}>{eachMode ? row.label : <BulkT>{row.label}</BulkT>}</span>
+                  <button key={row.key} type="button" onClick={row.onClick} className={`flex w-[148px] shrink-0 cursor-pointer items-center gap-2 rounded-lg border px-2 py-1 text-left md:w-full md:px-2.5 md:py-1.5 ${row.active ? "border-[color:var(--t-accent)] bg-white" : "border-[color:var(--t-line)] bg-[color:var(--t-card)]"}`}>
+                    <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[12px] font-extrabold ${row.count > 0 ? "bg-[color:var(--t-accent)] text-white" : "bg-[color:var(--t-line)] text-stone-500"}`}>{row.count > 0 ? num(row.count) : "–"}</span>
+                    <span className={`min-w-0 flex-1 truncate text-[12.5px] font-semibold ${row.count > 0 ? "text-[color:var(--t-ink)]" : "text-stone-500"}`}>{eachMode ? row.label : <BulkT>{row.label}</BulkT>}</span>
                   </button>
                 ))}
               </div>
@@ -461,21 +461,21 @@ export default function BulkSetupWizard({ open, photos, initial, onApply, onClos
         </div>
 
         {/* Footer */}
-        <div className="flex shrink-0 flex-col gap-2 border-t border-[#E3D6B8] bg-[#F7EFD9] px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-3">
+        <div className="flex shrink-0 flex-col gap-2 border-t border-[color:var(--t-line)] bg-[color:var(--k-F7EFD9)] px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-3">
           <label className="flex cursor-pointer items-center gap-2 text-[11px] leading-tight text-stone-600 sm:text-xs">
-            <input type="checkbox" checked={dontShowAgain} onChange={(event) => setDontShowAgain(event.target.checked)} className="h-4 w-4 accent-[#DC2626]" />
+            <input type="checkbox" checked={dontShowAgain} onChange={(event) => setDontShowAgain(event.target.checked)} className="h-4 w-4 accent-[color:var(--t-accent)]" />
             {s("Don’t show this guide again (I will choose myself)", "এই গাইড আর দেখাবেন না (আমি নিজে সিলেক্ট করব)")}
           </label>
 
           <div className={`flex flex-wrap items-center justify-end gap-2 ${intro ? "hidden" : ""}`}>
-            <button type="button" onClick={goBack} className="flex shrink-0 cursor-pointer items-center gap-1 rounded-xl bg-[#F3E9D2] px-3 py-3 text-[14px] font-bold text-[#5A4A32] hover:bg-[#E3D6B8] sm:px-4 sm:text-[15px]">
+            <button type="button" onClick={goBack} className="flex shrink-0 cursor-pointer items-center gap-1 rounded-xl bg-[color:var(--t-card-3)] px-3 py-3 text-[14px] font-bold text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-line)] sm:px-4 sm:text-[15px]">
               <ChevronLeft size={16} /> {step === 0 ? s("Back to start", "শুরুতে ফিরুন") : s("Back", "পেছনে")}
             </button>
 
             {!isConfirm ? (
               <>
                 {canStart && (
-                  <button type="button" onClick={() => finish(true)} className="rounded-lg px-3 py-2 text-center text-[13px] font-semibold text-stone-500 underline underline-offset-2 hover:text-[#DC2626] max-sm:order-first max-sm:w-full sm:py-2.5 sm:text-sm cursor-pointer">
+                  <button type="button" onClick={() => finish(true)} className="rounded-lg px-3 py-2 text-center text-[13px] font-semibold text-stone-500 underline underline-offset-2 hover:text-[color:var(--t-accent)] max-sm:order-first max-sm:w-full sm:py-2.5 sm:text-sm cursor-pointer">
                     {s("Skip the rest and start now", "বাকি সব বাদ দিয়ে এখনই শুরু করুন")}
                   </button>
                 )}
@@ -488,7 +488,7 @@ export default function BulkSetupWizard({ open, photos, initial, onApply, onClos
                 <button type="button" onClick={() => finish(false)} className="rounded-lg px-3 py-2 text-center text-[13px] font-semibold text-stone-500 underline underline-offset-2 hover:text-[#059669] max-sm:order-first max-sm:w-full sm:py-2.5 sm:text-sm cursor-pointer">
                   {s("Only apply my choices", "শুধু নির্বাচন প্রয়োগ করুন")}
                 </button>
-                <button type="button" disabled={!canStart} onClick={() => finish(true)} className="flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#D42020] px-4 py-3 text-base font-extrabold text-white shadow-lg hover:bg-[#AE1717] disabled:cursor-not-allowed disabled:opacity-55 sm:flex-none sm:px-8">
+                <button type="button" disabled={!canStart} onClick={() => finish(true)} className="flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[color:var(--k-D42020)] px-4 py-3 text-base font-extrabold text-white shadow-lg hover:bg-[#AE1717] disabled:cursor-not-allowed disabled:opacity-55 sm:flex-none sm:px-8">
                   <Sparkles size={20} /> {s(`Enhance ${photos.length} photos`, `${num(photos.length)}টি ছবিতে শুরু করুন`)}
                 </button>
               </>

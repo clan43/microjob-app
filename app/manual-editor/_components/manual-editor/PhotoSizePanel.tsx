@@ -21,7 +21,7 @@ const ADMISSION_GROUPS: { key: "university" | "job" | "general"; title: string }
     { key: "job", title: "সরকারি চাকরি" },
     { key: "general", title: "অন্যান্য" },
 ];
-const inputCls = "mt-1 w-full rounded-lg border border-[#E3D6B8] bg-[#FBF6E8] px-2 py-1.5 text-[14px] font-bold text-[#3B2F1E] outline-none focus:border-[#DC2626]";
+const inputCls = "mt-1 w-full rounded-lg border border-[color:var(--t-line)] bg-[color:var(--t-card)] px-2 py-1.5 text-[14px] font-bold text-[color:var(--t-ink)] outline-none focus:border-[color:var(--t-accent)]";
 
 type Unit = "mm" | "cm" | "in" | "px";
 const UNIT_LABEL: Record<Unit, string> = { mm: "mm", cm: "cm", in: "inch", px: "px" };
@@ -105,22 +105,22 @@ function AdmissionCustomForm({ active, initial, onApply, bn, }: {
         && (current!.minKB ?? 0) === (minKB.trim() ? Number(minKB) : 0)
         && (current!.maxKB ?? 0) === (maxKB.trim() ? Number(maxKB) : 0)
         && current!.format === format;
-    return (<div className={`rounded-xl border p-2.5 ${active ? "border-[#DC2626] bg-[#DC2626]/5" : "border-[#E3D6B8] bg-[#F7EFD9]"}`} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); apply(); } }}>
-      <p className="mb-1.5 text-[14px] font-extrabold text-[#3B2F1E]">{tx("✏️ নিজের মাপ দিন (অন্য যেকোনো ভর্তি/আবেদন)", "✏️ Type your own size (any other admission / application)")}</p>
+    return (<div className={`rounded-xl border p-2.5 ${active ? "border-[color:var(--t-accent)] bg-[color:var(--t-accent)]/5" : "border-[color:var(--t-line)] bg-[#F7EFD9]"}`} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); apply(); } }}>
+      <p className="mb-1.5 text-[14px] font-extrabold text-[color:var(--t-ink)]">{tx("✏️ নিজের মাপ দিন (অন্য যেকোনো ভর্তি/আবেদন)", "✏️ Type your own size (any other admission / application)")}</p>
       <div className="grid grid-cols-2 gap-1.5">
-        <label className="text-[13px] font-bold text-[#5A4A32]">{tx("প্রস্থ (px)", "Width (px)")}<input className={inputCls} inputMode="numeric" value={w} onChange={(e) => setW(digits(e.target.value))}/></label>
-        <label className="text-[13px] font-bold text-[#5A4A32]">{tx("উচ্চতা (px)", "Height (px)")}<input className={inputCls} inputMode="numeric" value={h} onChange={(e) => setH(digits(e.target.value))}/></label>
-        <label className="text-[13px] font-bold text-[#5A4A32]">{tx("সর্বনিম্ন KB (না থাকলে খালি)", "Min KB (blank if none)")}<input className={inputCls} inputMode="numeric" value={minKB} onChange={(e) => setMinKB(digits(e.target.value))}/></label>
-        <label className="text-[13px] font-bold text-[#5A4A32]">{tx("সর্বোচ্চ KB", "Max KB")}<input className={inputCls} inputMode="numeric" value={maxKB} onChange={(e) => setMaxKB(digits(e.target.value))}/></label>
+        <label className="text-[13px] font-bold text-[color:var(--t-ink-2)]">{tx("প্রস্থ (px)", "Width (px)")}<input className={inputCls} inputMode="numeric" value={w} onChange={(e) => setW(digits(e.target.value))}/></label>
+        <label className="text-[13px] font-bold text-[color:var(--t-ink-2)]">{tx("উচ্চতা (px)", "Height (px)")}<input className={inputCls} inputMode="numeric" value={h} onChange={(e) => setH(digits(e.target.value))}/></label>
+        <label className="text-[13px] font-bold text-[color:var(--t-ink-2)]">{tx("সর্বনিম্ন KB (না থাকলে খালি)", "Min KB (blank if none)")}<input className={inputCls} inputMode="numeric" value={minKB} onChange={(e) => setMinKB(digits(e.target.value))}/></label>
+        <label className="text-[13px] font-bold text-[color:var(--t-ink-2)]">{tx("সর্বোচ্চ KB", "Max KB")}<input className={inputCls} inputMode="numeric" value={maxKB} onChange={(e) => setMaxKB(digits(e.target.value))}/></label>
       </div>
       <div className="mt-2 flex items-center gap-1.5">
-        {(["jpg", "png", "any"] as AdmissionFormat[]).map((f) => (<button key={f} type="button" onClick={() => setFormat(f)} className={`cursor-pointer rounded-md border px-2 py-1 text-[13px] font-bold transition ${format === f ? "border-[#DC2626] bg-[#DC2626] text-white" : "border-[#E3D6B8] bg-[#FBF6E8] text-[#3B2F1E] hover:bg-[#EFE3C8]"}`}>
+        {(["jpg", "png", "any"] as AdmissionFormat[]).map((f) => (<button key={f} type="button" onClick={() => setFormat(f)} className={`cursor-pointer rounded-md border px-2 py-1 text-[13px] font-bold transition ${format === f ? "border-[color:var(--t-accent)] bg-[color:var(--t-accent)] text-white" : "border-[color:var(--t-line)] bg-[color:var(--t-card)] text-[color:var(--t-ink)] hover:bg-[color:var(--t-hover)]"}`}>
             {f === "any" ? "JPG/PNG" : f.toUpperCase()}
           </button>))}
         <button type="button" onClick={apply} className="ml-auto cursor-pointer rounded-md bg-[#059669] px-3 py-1.5 text-[13px] font-extrabold text-white transition hover:bg-[#047857]">{inSync ? tx("✓ ব্যবহৃত হচ্ছে", "✓ In use") : tx("এই মাপ নিন", "Use this size")}</button>
       </div>
       {!inSync && !error && (<p className="mt-1 text-[12.5px] font-bold text-[#B45309]">{tx("মাপ লিখে «এই মাপ নিন» চাপুন (বা Enter)।", "After typing, press “Use this size” (or Enter).")}</p>)}
-      {error && <p className="mt-1 text-[13px] font-bold text-[#DC2626]">{error}</p>}
+      {error && <p className="mt-1 text-[13px] font-bold text-[color:var(--t-accent)]">{error}</p>}
     </div>);
 }
 
@@ -195,22 +195,22 @@ function FreeSizeForm({ bn, }: {
         setFreeHeight(result.hm);
         setFreeSizeOpen(false);
     };
-    return (<div className="rounded-2xl border-2 border-[#DC2626] bg-[#F0DDB5] p-3 shadow-xl" onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); apply(); } }}>
-      <p className="text-[14px] font-extrabold text-[#3B2F1E] mb-2">{tx("📐 নিজের মাপ লিখুন", "📐 Type your own size")}</p>
+    return (<div className="rounded-2xl border-2 border-[color:var(--t-accent)] bg-[color:var(--t-pop)] p-3 shadow-xl" onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); apply(); } }}>
+      <p className="text-[14px] font-extrabold text-[color:var(--t-ink)] mb-2">{tx("📐 নিজের মাপ লিখুন", "📐 Type your own size")}</p>
       <div className="mb-2 flex items-center gap-1.5">
-        {(["mm", "cm", "in", "px"] as Unit[]).map((u) => (<button key={u} type="button" onClick={() => changeUnit(u)} className={`cursor-pointer rounded-md border px-2.5 py-1 text-[13px] font-bold transition ${unit === u ? "border-[#DC2626] bg-[#DC2626] text-white" : "border-[#E3D6B8] bg-[#FBF6E8] text-[#3B2F1E] hover:bg-[#EFE3C8]"}`}>{UNIT_LABEL[u]}</button>))}
+        {(["mm", "cm", "in", "px"] as Unit[]).map((u) => (<button key={u} type="button" onClick={() => changeUnit(u)} className={`cursor-pointer rounded-md border px-2.5 py-1 text-[13px] font-bold transition ${unit === u ? "border-[color:var(--t-accent)] bg-[color:var(--t-accent)] text-white" : "border-[color:var(--t-line)] bg-[color:var(--t-card)] text-[color:var(--t-ink)] hover:bg-[color:var(--t-hover)]"}`}>{UNIT_LABEL[u]}</button>))}
       </div>
       <div className="grid grid-cols-2 gap-2">
-        <label className="text-[13px] font-bold text-[#5A4A32]">{tx("প্রস্থ", "Width")} ({UNIT_LABEL[unit]})
+        <label className="text-[13px] font-bold text-[color:var(--t-ink-2)]">{tx("প্রস্থ", "Width")} ({UNIT_LABEL[unit]})
           <input className={inputCls} inputMode="decimal" value={w} onChange={(e) => setW(unit === "px" ? digits(e.target.value) : cleanDecimal(e.target.value))}/>
         </label>
-        <label className="text-[13px] font-bold text-[#5A4A32]">{tx("উচ্চতা", "Height")} ({UNIT_LABEL[unit]})
+        <label className="text-[13px] font-bold text-[color:var(--t-ink-2)]">{tx("উচ্চতা", "Height")} ({UNIT_LABEL[unit]})
           <input className={inputCls} inputMode="decimal" value={h} onChange={(e) => setH(unit === "px" ? digits(e.target.value) : cleanDecimal(e.target.value))}/>
         </label>
       </div>
-      {livePx && (<p className="mt-2 text-[13px] font-bold text-[#6B5A40]">{tx("ডাউনলোড হবে:", "Download will be:")} {livePx.w} × {livePx.h} px ({DPI} DPI)</p>)}
-      {error && <p className="mt-1 text-[13px] font-bold text-[#DC2626]">{error}</p>}
-      <button type="button" onClick={apply} className="mt-2 w-full rounded-xl bg-[#D42020] px-3 py-2 text-[14px] font-extrabold text-white hover:bg-[#AE1717] active:scale-[0.98] transition-colors cursor-pointer">{tx("এই মাপ নিন", "Apply size")}</button>
+      {livePx && (<p className="mt-2 text-[13px] font-bold text-[color:var(--t-ink-3)]">{tx("ডাউনলোড হবে:", "Download will be:")} {livePx.w} × {livePx.h} px ({DPI} DPI)</p>)}
+      {error && <p className="mt-1 text-[13px] font-bold text-[color:var(--t-accent)]">{error}</p>}
+      <button type="button" onClick={apply} className="mt-2 w-full rounded-xl bg-[color:var(--k-D42020)] px-3 py-2 text-[14px] font-extrabold text-white hover:bg-[#AE1717] active:scale-[0.98] transition-colors cursor-pointer">{tx("এই মাপ নিন", "Apply size")}</button>
     </div>);
 }
 
@@ -252,10 +252,10 @@ export default function PhotoSizePanel() {
 
     return (<section className="flex flex-col gap-3">
       {/* What you have chosen: always visible, so nobody has to guess the size */}
-      <div className="rounded-2xl border border-[#E3D6B8] bg-[#FBF6E8] px-3 py-2.5">
-        <p className="flex items-center gap-1.5 text-[13px] font-bold text-[#6B5A40]"><Ruler size={14}/>{tx("আপনার বেছে নেওয়া মাপ", "Your chosen size")}</p>
-        <p className="mt-0.5 text-[20px] font-extrabold leading-tight text-[#DC2626]">{summary.px}</p>
-        <p className="text-[13px] font-bold text-[#5A4A32]">
+      <div className="rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] px-3 py-2.5">
+        <p className="flex items-center gap-1.5 text-[13px] font-bold text-[color:var(--t-ink-3)]"><Ruler size={14}/>{tx("আপনার বেছে নেওয়া মাপ", "Your chosen size")}</p>
+        <p className="mt-0.5 text-[20px] font-extrabold leading-tight text-[color:var(--t-accent)]">{summary.px}</p>
+        <p className="text-[13px] font-bold text-[color:var(--t-ink-2)]">
           {summary.admission
             ? `${summary.admission.maxKB ? `${summary.admission.minKB ? `${summary.admission.minKB}–` : tx("সর্বোচ্চ ", "max ")}${summary.admission.maxKB} KB · ` : ""}${formatName(summary.admission.format)} · ${summary.mm}`
             : `${summary.mm} · ${summary.inch} · ${DPI} DPI`}
@@ -267,32 +267,32 @@ export default function PhotoSizePanel() {
             {
                 id: "passport" as const,
                 label: "Passport",
-                icon: <ImageIcon className="w-6 h-6 text-[#7A6A50]"/>,
+                icon: <ImageIcon className="w-6 h-6 text-[color:var(--t-muted)]"/>,
             },
             {
                 id: "dual" as const,
                 label: "Dual",
-                icon: <Users className="w-6 h-6 text-[#7A6A50]"/>,
+                icon: <Users className="w-6 h-6 text-[color:var(--t-muted)]"/>,
             },
             {
                 id: "visa" as const,
                 label: selectedVisaLabel,
-                icon: <Plane className="w-6 h-6 text-[#7A6A50]"/>,
+                icon: <Plane className="w-6 h-6 text-[color:var(--t-muted)]"/>,
             },
             {
                 id: "rsizes" as const,
                 label: selectedRSizeLabel,
-                icon: <Printer className="w-6 h-6 text-[#7A6A50]"/>,
+                icon: <Printer className="w-6 h-6 text-[color:var(--t-muted)]"/>,
             },
             {
                 id: "freesize" as const,
                 label: "Free size",
-                icon: <Maximize2 className="w-6 h-6 text-[#7A6A50]"/>,
+                icon: <Maximize2 className="w-6 h-6 text-[color:var(--t-muted)]"/>,
             },
             {
                 id: "admission" as const,
                 label: "Admission",
-                icon: <GraduationCap className="w-6 h-6 text-[#7A6A50]"/>,
+                icon: <GraduationCap className="w-6 h-6 text-[color:var(--t-muted)]"/>,
             },
         ].map((item) => {
             const isActive = photoMode === item.id;
@@ -313,16 +313,16 @@ export default function PhotoSizePanel() {
                     setSizeMenu(null);
                     setFreeSizeOpen(false);
                 }} className={`relative flex w-full min-w-0 flex-col items-center justify-center p-2 rounded-2xl border text-[14px] font-bold transition h-[84px] cursor-pointer ${isActive
-                    ? "border-[#DC2626] bg-[#F6D9A8] ring-1 ring-[#DC2626]"
-                    : "border-[#E3D6B8] bg-[#FBF6E8] hover:border-[#DC2626]/40"}`}>
+                    ? "border-[color:var(--t-accent)] bg-[color:var(--t-highlight)] ring-1 ring-[color:var(--t-accent)]"
+                    : "border-[color:var(--t-line)] bg-[color:var(--t-card)] hover:border-[color:var(--t-accent)]/40"}`}>
                 <span className="mb-1.5 shrink-0">{item.icon}</span>
 
-                <span title={t(item.label)} className={`w-full text-center text-[13px] leading-tight font-bold ${isActive ? "text-[#DC2626]" : "text-[#3B2F1E]"}`}>
+                <span title={t(item.label)} className={`w-full text-center text-[13px] leading-tight font-bold ${isActive ? "text-[color:var(--t-accent)]" : "text-[color:var(--t-ink)]"}`}>
                   {<T>{item.label}</T>}
                 </span>
               </button>
 
-              {isPresetMode && isActive && (<button type="button" aria-label={t(`Open ${item.label} size menu`)} onClick={() => setSizeMenu(sizeMenu === item.id ? null : item.id)} className="absolute -right-1 -top-1 rounded-full bg-[#FBF6E8] border border-[#E3D6B8] shadow-sm text-[#6B5A40] hover:text-[#3B2F1E] cursor-pointer">
+              {isPresetMode && isActive && (<button type="button" aria-label={t(`Open ${item.label} size menu`)} onClick={() => setSizeMenu(sizeMenu === item.id ? null : item.id)} className="absolute -right-1 -top-1 rounded-full bg-[color:var(--t-card)] border border-[color:var(--t-line)] shadow-sm text-[color:var(--t-ink-3)] hover:text-[color:var(--t-ink)] cursor-pointer">
                   <ChevronDown size={12}/>
                 </button>)}
             </div>);
@@ -330,48 +330,48 @@ export default function PhotoSizePanel() {
       </div>
 
       {/* Visa Size Menu */}
-      {photoMode === "visa" && sizeMenu === "visa" && (<div className="rounded-2xl border-2 border-[#DC2626] bg-[#F0DDB5] p-3 shadow-xl">
-          <p className="text-[14px] font-extrabold text-[#3B2F1E] mb-2"><T>{"Visa Photo Size"}</T></p>
+      {photoMode === "visa" && sizeMenu === "visa" && (<div className="rounded-2xl border-2 border-[color:var(--t-accent)] bg-[color:var(--t-pop)] p-3 shadow-xl">
+          <p className="text-[14px] font-extrabold text-[color:var(--t-ink)] mb-2"><T>{"Visa Photo Size"}</T></p>
 
           <div className="grid grid-cols-2 gap-2 scroll max-h-64 overflow-y-auto pr-1">
             {VISA_PRESETS.map((preset) => {
                 const px = pixelsOf(preset);
                 const on = selectedPreset?.id === preset.id;
                 return (<button key={preset.id} type="button" onClick={() => selectPreset(preset, "visa")} className={`rounded-xl border px-2 py-2 text-[13px] font-bold transition-colors cursor-pointer ${on
-                    ? "border-[#DC2626] bg-[#F6D9A8] text-[#DC2626]"
-                    : "border-[#E3D6B8] bg-[#FBF6E8] text-[#3B2F1E] hover:border-[#DC2626]/40"}`}>
+                    ? "border-[color:var(--t-accent)] bg-[color:var(--t-highlight)] text-[color:var(--t-accent)]"
+                    : "border-[color:var(--t-line)] bg-[color:var(--t-card)] text-[color:var(--t-ink)] hover:border-[color:var(--t-accent)]/40"}`}>
                 <span className="block"><T>{preset.label}</T></span>
-                <span className="block text-[12px] font-semibold text-[#7A6A50]">{px.w}×{px.h} px</span>
+                <span className="block text-[12px] font-semibold text-[color:var(--t-muted)]">{px.w}×{px.h} px</span>
               </button>);
             })}
           </div>
         </div>)}
 
       {/* Print Size Menu */}
-      {photoMode === "rsizes" && sizeMenu === "rsizes" && (<div className="rounded-2xl border-2 border-[#DC2626] bg-[#F0DDB5] p-3 shadow-xl">
-          <p className="text-[14px] font-extrabold text-[#3B2F1E] mb-2"><T>{"Print Size"}</T></p>
+      {photoMode === "rsizes" && sizeMenu === "rsizes" && (<div className="rounded-2xl border-2 border-[color:var(--t-accent)] bg-[color:var(--t-pop)] p-3 shadow-xl">
+          <p className="text-[14px] font-extrabold text-[color:var(--t-ink)] mb-2"><T>{"Print Size"}</T></p>
 
           <div className="grid grid-cols-3 gap-2 scroll max-h-64 overflow-y-auto pr-1">
             {R_SIZE_PRESETS.map((preset) => {
                 const px = pixelsOf(preset);
                 const on = selectedPreset?.id === preset.id;
                 return (<button key={preset.id} type="button" onClick={() => selectPreset(preset, "rsizes")} className={`rounded-xl border px-1.5 py-2 text-[13px] font-bold transition-colors cursor-pointer ${on
-                    ? "border-[#DC2626] bg-[#DC2626] text-white shadow-sm"
-                    : "border-[#E3D6B8] bg-[#FBF6E8] text-[#3B2F1E] hover:border-[#DC2626]/40"}`}>
+                    ? "border-[color:var(--t-accent)] bg-[color:var(--t-accent)] text-white shadow-sm"
+                    : "border-[color:var(--t-line)] bg-[color:var(--t-card)] text-[color:var(--t-ink)] hover:border-[color:var(--t-accent)]/40"}`}>
                 <span className="block"><T>{compactPresetLabel(preset.label)}</T></span>
-                <span className={`block text-[11.5px] font-semibold ${on ? "text-white/90" : "text-[#7A6A50]"}`}>{px.w}×{px.h}</span>
+                <span className={`block text-[11.5px] font-semibold ${on ? "text-white/90" : "text-[color:var(--t-muted)]"}`}>{px.w}×{px.h}</span>
               </button>);
             })}
           </div>
         </div>)}
 
       {/* Admission Size Menu (university / job portals: exact pixels + KB limit) */}
-      {photoMode === "admission" && sizeMenu === "admission" && (<div className="rounded-2xl border-2 border-[#DC2626] bg-[#F0DDB5] p-3 shadow-xl">
-          <p className="text-[14px] font-extrabold text-[#3B2F1E] mb-2"><T>{"Admission Photo Size"}</T></p>
+      {photoMode === "admission" && sizeMenu === "admission" && (<div className="rounded-2xl border-2 border-[color:var(--t-accent)] bg-[color:var(--t-pop)] p-3 shadow-xl">
+          <p className="text-[14px] font-extrabold text-[color:var(--t-ink)] mb-2"><T>{"Admission Photo Size"}</T></p>
 
           <label className="relative mb-2 block">
-            <Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[#7A6A50]"/>
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tx("খুঁজুন: BCS, NU, 300x300 ...", "Search: BCS, NU, 300x300 ...")} className="w-full rounded-lg border border-[#E3D6B8] bg-[#FBF6E8] py-1.5 pl-8 pr-2 text-[14px] font-bold text-[#3B2F1E] outline-none focus:border-[#DC2626]"/>
+            <Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[color:var(--t-muted)]"/>
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tx("খুঁজুন: BCS, NU, 300x300 ...", "Search: BCS, NU, 300x300 ...")} className="w-full rounded-lg border border-[color:var(--t-line)] bg-[color:var(--t-card)] py-1.5 pl-8 pr-2 text-[14px] font-bold text-[color:var(--t-ink)] outline-none focus:border-[color:var(--t-accent)]"/>
           </label>
 
           <div className="scroll max-h-56 overflow-y-auto pr-1 space-y-3">
@@ -380,26 +380,26 @@ export default function PhotoSizePanel() {
                 if (!items.length)
                     return null;
                 return (<div key={group.key}>
-                  <p className="mb-1.5 text-[13px] font-bold text-[#6B5A40]">{group.title}</p>
+                  <p className="mb-1.5 text-[13px] font-bold text-[color:var(--t-ink-3)]">{group.title}</p>
                   <div className="grid grid-cols-1 gap-1.5">
                     {items.map((item) => {
                         const preset = ADMISSION_SIZE_PRESETS.find((p) => p.id === `${ADMISSION_ID_PREFIX}${item.id}`);
                         if (!preset)
                             return null;
                         const on = selectedPreset?.id === preset.id;
-                        return (<button key={preset.id} type="button" onClick={() => selectPreset(preset, "admission")} className={`relative cursor-pointer rounded-lg border px-3 py-2 text-left transition-all ${on ? "border-[#DC2626] bg-[#F6D9A8]" : "border-[#E3D6B8] bg-[#FBF6E8] hover:border-[#DC2626]/40"}`}>
-                          {on && (<span className="absolute right-2 top-2 rounded-full bg-[#DC2626] p-0.5 text-white"><Check size={9}/></span>)}
-                          <span className={`block text-[14px] font-extrabold leading-tight ${on ? "text-[#DC2626]" : "text-[#3B2F1E]"}`}>{item.title}</span>
-                          <span className="mt-0.5 block text-[13px] font-semibold text-[#5A4A32]">
+                        return (<button key={preset.id} type="button" onClick={() => selectPreset(preset, "admission")} className={`relative cursor-pointer rounded-lg border px-3 py-2 text-left transition-all ${on ? "border-[color:var(--t-accent)] bg-[color:var(--t-highlight)]" : "border-[color:var(--t-line)] bg-[color:var(--t-card)] hover:border-[color:var(--t-accent)]/40"}`}>
+                          {on && (<span className="absolute right-2 top-2 rounded-full bg-[color:var(--t-accent)] p-0.5 text-white"><Check size={9}/></span>)}
+                          <span className={`block text-[14px] font-extrabold leading-tight ${on ? "text-[color:var(--t-accent)]" : "text-[color:var(--t-ink)]"}`}>{item.title}</span>
+                          <span className="mt-0.5 block text-[13px] font-semibold text-[color:var(--t-ink-2)]">
                             {item.widthPx}×{item.heightPx} px · {item.minKB ? `${item.minKB}–` : "সর্বোচ্চ "}{item.maxKB} KB · {formatName(item.format)}
                           </span>
-                          {item.note && (<span className="mt-0.5 block text-[13px] leading-snug text-[#7A6A50]">{item.note}</span>)}
+                          {item.note && (<span className="mt-0.5 block text-[13px] leading-snug text-[color:var(--t-muted)]">{item.note}</span>)}
                         </button>);
                     })}
                   </div>
                 </div>);
             })}
-            {!filteredAdmission.length && (<p className="py-2 text-center text-[13px] font-bold text-[#6B5A40]">{tx("কিছু পাওয়া যায়নি। নিচে নিজের মাপ দিন।", "Nothing found. Type your own size below.")}</p>)}
+            {!filteredAdmission.length && (<p className="py-2 text-center text-[13px] font-bold text-[color:var(--t-ink-3)]">{tx("কিছু পাওয়া যায়নি। নিচে নিজের মাপ দিন।", "Nothing found. Type your own size below.")}</p>)}
           </div>
 
           {/* Always visible (outside the scrolling list) */}
@@ -407,7 +407,7 @@ export default function PhotoSizePanel() {
             <AdmissionCustomForm bn={bn} active={Boolean(activeAdmission?.id === `${ADMISSION_ID_PREFIX}custom`)} initial={selectedPreset && selectedPreset.id === `${ADMISSION_ID_PREFIX}custom` ? selectedPreset : null} onApply={(preset) => selectPreset(preset, "admission")}/>
           </div>
 
-          <p className="mt-2 text-[14px] font-bold leading-snug text-[#6B5A40]"><T>{"Download gives exactly this pixel size, inside the KB limit, in the right format."}</T></p>
+          <p className="mt-2 text-[14px] font-bold leading-snug text-[color:var(--t-ink-3)]"><T>{"Download gives exactly this pixel size, inside the KB limit, in the right format."}</T></p>
         </div>)}
 
       {/* Free Size Menu */}

@@ -19,6 +19,7 @@ import {
   renderPhotoToExportCanvas,
   type ExportableImage,
 } from "@/app/ai-editor/_components/photoExport";
+import { applyBrandWatermarkToCanvas, type PreparedOutputBrand } from "@/app/_lib/outputBranding";
 import { ADMISSION_PRESETS, presetLabel, resolveExportFormat } from "@/app/ai-editor/_components/admissionSizes";
 
 export type BulkSizeOption = {
@@ -104,10 +105,11 @@ export async function makeExportable(url: string, sizeValue: string): Promise<Ex
 }
 
 /** Downloads one photo at the chosen size (exact pixels, DPI and KB limit are handled for you). */
-export async function downloadSizedPhoto(url: string, sizeValue: string, format: BulkOutputFormat, baseName: string) {
+export async function downloadSizedPhoto(url: string, sizeValue: string, format: BulkOutputFormat, baseName: string, brand: PreparedOutputBrand | null = null) {
   const image = await makeExportable(url, sizeValue);
   const exported = await renderPhotoToExportCanvas(image);
   try {
+    await applyBrandWatermarkToCanvas(exported.canvas, brand);
     const fmt = resolveExportFormat(format, image.size);
     const raw = await canvasToBlob(exported.canvas, fmt, image.size);
     const blob = await addDpiMetadata(raw, fmt, exported.dpi);
@@ -121,16 +123,16 @@ export async function downloadSizedPhoto(url: string, sizeValue: string, format:
 
 export type SizedResult = { url: string; sizeValue: string };
 
-export async function downloadZip(items: SizedResult[], format: BulkOutputFormat) {
+export async function downloadZip(items: SizedResult[], format: BulkOutputFormat, brand: PreparedOutputBrand | null = null) {
   const images: ExportableImage[] = [];
   for (const item of items) images.push(await makeExportable(item.url, item.sizeValue));
-  await downloadPhotosArchive(images, format);
+  await downloadPhotosArchive(images, format, brand);
 }
 
-export async function downloadPdf(items: SizedResult[]) {
+export async function downloadPdf(items: SizedResult[], brand: PreparedOutputBrand | null = null) {
   const images: ExportableImage[] = [];
   for (const item of items) images.push(await makeExportable(item.url, item.sizeValue));
-  await downloadPhotosPdf(images);
+  await downloadPhotosPdf(images, brand);
 }
 
 export type BulkPrintSource = {

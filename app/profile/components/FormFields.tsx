@@ -19,7 +19,7 @@ export function InputField({
   const { t } = useProfileText();
   return (
     <div>
-      <label className="block text-sm font-bold text-[#5A4A32] mb-1.5">
+      <label className="block text-sm font-bold text-[color:var(--t-ink-2)] mb-1.5">
         {t(label)}
       </label>
 
@@ -31,7 +31,7 @@ export function InputField({
           onChange(event.target.value)
         }
         placeholder={placeholder ? t(placeholder) : undefined}
-        className="w-full rounded-xl border border-[#E3D6B8] bg-[#F6EEDB] px-3 py-2.5 text-sm outline-none focus:border-[#DC2626] focus:ring-2 focus:ring-[#DC2626]/20"
+        className="w-full rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card-2)] px-3 py-2.5 text-sm outline-none focus:border-[color:var(--t-accent)] focus:ring-2 focus:ring-[color:var(--t-accent)]/20"
       />
     </div>
   );
@@ -51,14 +51,14 @@ export function SelectField({
   const { t } = useProfileText();
   return (
     <div>
-      <label className="block text-sm font-bold text-[#5A4A32] mb-1.5">
+      <label className="block text-sm font-bold text-[color:var(--t-ink-2)] mb-1.5">
         {t(label)}
       </label>
 
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="w-full rounded-xl border border-[#E3D6B8] bg-[#F6EEDB] px-3 py-2.5 text-sm outline-none focus:border-[#DC2626] focus:ring-2 focus:ring-[#DC2626]/20"
+        className="w-full rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card-2)] px-3 py-2.5 text-sm outline-none focus:border-[color:var(--t-accent)] focus:ring-2 focus:ring-[color:var(--t-accent)]/20"
       >
         {options.map((option) => (
           <option key={option} value={option}>

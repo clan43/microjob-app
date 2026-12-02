@@ -68,6 +68,7 @@ const DASHBOARD_BN: Record<string, string> = {
   "other": "অন্যান্য",
   "dashboard": "ড্যাশবোর্ড",
   "my profile": "আমার প্রোফাইল",
+  "my brand": "আমার ব্র্যান্ড",
   "ai editor": "AI এডিটর",
   "manual editor": "ম্যানুয়াল এডিটর",
   "bulk photo edit": "বাল্ক ফটো এডিট",

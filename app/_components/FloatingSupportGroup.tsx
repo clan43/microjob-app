@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { T } from "@/components/i18n/I18nProvider";
 import { useSiteSettings } from "@/app/_components/SiteSettingsProvider";
+import { useUserBrand } from "@/app/_components/UserBrandProvider";
 
 // Shown until the admin saves their own link in Admin → Site Settings → Footer.
 export const DEFAULT_SUPPORT_GROUP_URL = "https://chat.whatsapp.com/KaeIxbEHVuwFIve8fTTl9W";
@@ -37,10 +38,13 @@ const WA_PATH =
 export default function FloatingSupportGroup() {
   const pathname = usePathname() || "/";
   const { settings } = useSiteSettings();
+  // Branding Unlock: this user may switch the ball off on their own screen only.
+  const { switches } = useUserBrand();
 
   const isMobileQrUpload = pathname.startsWith("/ai-editor/mobile-upload/");
   const isAdminWorkspace = pathname === "/admin" || pathname.startsWith("/admin/");
   if (isMobileQrUpload || isAdminWorkspace) return null;
+  if (!switches.showWhatsappBall) return null;
 
   // The AI editor has content (settings, preview, recent photos) running along the bottom-left
   // edge of the screen, so the full-size button would sit on top of it. There it is docked

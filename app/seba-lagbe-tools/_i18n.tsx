@@ -2,6 +2,8 @@
 
 import React, { useCallback, useMemo } from "react";
 import { useI18n } from "@/components/i18n/I18nProvider";
+import { useActiveBrand } from "@/app/_components/useActiveBrand";
+import { replaceUserBrandInText } from "@/app/_lib/userBrandText";
 
 const EXACT: Record<string, string> = {
   "seba lagbe tools": "সেবা লাগবে টুলস",
@@ -661,14 +663,23 @@ export function L(value: string): string {
 }
 export function useSebaLagbeToolsI18n() {
   const { locale, t } = useI18n();
-  const L = useCallback((value: string) => translateSohozText(value, locale, t), [locale, t]);
+  const userBrand = useActiveBrand();
+  const brandName = userBrand.on ? userBrand.name : "";
+  const brandSite = userBrand.brand?.website || "";
+  const L = useCallback((value: string) => {
+    const text = translateSohozText(value, locale, t);
+    // Branding Unlock: the user's own brand name instead of the platform name.
+    return brandName ? replaceUserBrandInText(text, brandName, brandSite) : text;
+  }, [locale, t, brandName, brandSite]);
   return useMemo(() => ({ locale, t, L }), [locale, t, L]);
 }
 
 export function T({ children }: { children: React.ReactNode }) {
   const { locale, t } = useI18n();
+  const userBrand = useActiveBrand();
   if (typeof children === "string" || typeof children === "number") {
-    return <>{translateSohozText(children, locale, t)}</>;
+    const text = translateSohozText(children, locale, t);
+    return <>{userBrand.on && userBrand.name ? replaceUserBrandInText(text, userBrand.name, userBrand.brand?.website || "") : text}</>;
   }
   return <>{children}</>;
 }

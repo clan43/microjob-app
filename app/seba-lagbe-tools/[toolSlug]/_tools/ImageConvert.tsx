@@ -209,7 +209,7 @@ export default function ImageConvert() {
   };
 
   return (
-    <div id="image-convert-tool" className="relative isolate min-h-screen w-full space-y-5 bg-transparent pb-10 font-sans text-[#3B2F1E]">
+    <div id="image-convert-tool" className="relative isolate min-h-screen w-full space-y-5 bg-transparent pb-10 font-sans text-[color:var(--t-ink)]">
       <style>{`
         #image-convert-tool::before {
           content: "";
@@ -217,7 +217,7 @@ export default function ImageConvert() {
           inset: 0;
           z-index: -1;
           pointer-events: none;
-          background: linear-gradient(180deg, #E9DDC3 0%, #EFE5CE 100%);
+          background: linear-gradient(180deg, var(--t-bg) 0%, var(--t-bg-2) 100%);
         }
         #image-convert-tool,
         #image-convert-tool *:not(.font-mono):not(svg):not(svg *) {
@@ -232,12 +232,12 @@ export default function ImageConvert() {
         }
         #image-convert-tool :where(button, a):focus-visible,
         #image-convert-tool :where(input, select, textarea):focus-visible {
-          outline: 2px solid rgba(220, 38, 38, .55);
+          outline: 2px solid color-mix(in srgb, var(--t-accent) 55%, transparent);
           outline-offset: 2px;
         }
         #image-convert-tool .image-convert-scroll {
           scrollbar-width: thin;
-          scrollbar-color: #F87171 transparent;
+          scrollbar-color: var(--t-accent-light) transparent;
         }
         #image-convert-tool .image-convert-scroll::-webkit-scrollbar { width: 12px; }
         #image-convert-tool .image-convert-scroll::-webkit-scrollbar-track {
@@ -246,13 +246,13 @@ export default function ImageConvert() {
           margin: 10px 0;
         }
         #image-convert-tool .image-convert-scroll::-webkit-scrollbar-thumb {
-          background: linear-gradient(180deg, #F87171, #DC2626);
+          background: linear-gradient(180deg, var(--t-accent-light), var(--t-accent));
           border-radius: 999px;
-          border: 3px solid #F2E8D2;
+          border: 3px solid var(--t-bg-3);
           min-height: 48px;
         }
         #image-convert-tool .image-convert-scroll::-webkit-scrollbar-thumb:hover {
-          background: linear-gradient(180deg, #EF4444, #B91C1C);
+          background: linear-gradient(180deg, #EF4444, var(--t-accent-dark));
         }
       `}</style>
 
@@ -260,37 +260,37 @@ export default function ImageConvert() {
       <input type="file" ref={fileInputRef} onChange={handleFileUpload} accept="image/*" multiple className="hidden" />
 
       {/* Breadcrumb Navigation */}
-      <div className="flex items-center gap-2 text-sm text-[#5A4A32]">
-        <Link href="/seba-lagbe-tools" className="flex items-center gap-1 transition-colors hover:text-[#DC2626]">
+      <div className="flex items-center gap-2 text-sm text-[color:var(--t-ink-2)]">
+        <Link href="/seba-lagbe-tools" className="flex items-center gap-1 transition-colors hover:text-[color:var(--t-accent)]">
           <ArrowLeft size={14} />
           <span><ImageConvertText locale={locale}>{"Seba Lagbe Tools"}</ImageConvertText></span>
         </Link>
         <span><ImageConvertText locale={locale}>{"/"}</ImageConvertText></span>
         <span><ImageConvertText locale={locale}>{"Image Tools"}</ImageConvertText></span>
         <span><ImageConvertText locale={locale}>{"/"}</ImageConvertText></span>
-        <span className="font-semibold text-[#3B2F1E]"><ImageConvertText locale={locale}>{"Image Convert"}</ImageConvertText></span>
+        <span className="font-semibold text-[color:var(--t-ink)]"><ImageConvertText locale={locale}>{"Image Convert"}</ImageConvertText></span>
       </div>
 
       {/* Header Card */}
-      <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#E3D6B8] bg-[#FBF6E8] p-5 shadow-sm">
+      <div className="flex items-center justify-between gap-3 rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] p-5 shadow-sm">
         <div className="flex items-center gap-3.5">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#E3D6B8] bg-[#F6EEDB] text-[#DC2626]">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card-2)] text-[color:var(--t-accent)]">
             <FileType size={24} />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold text-[#3B2F1E]"><ImageConvertText locale={locale}>{"Image Convert"}</ImageConvertText></h1>
+              <h1 className="text-xl font-bold text-[color:var(--t-ink)]"><ImageConvertText locale={locale}>{"Image Convert"}</ImageConvertText></h1>
               <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-700"><ImageConvertText locale={locale}>{"Free\n              "}</ImageConvertText></span>
             </div>
-            <p className="mt-0.5 text-sm font-medium text-[#5A4A32]"><ImageConvertText locale={locale}>{"Convert JPG, PNG, WebP, HEIC, and more — batch export in your\n              browser.\n            "}</ImageConvertText></p>
+            <p className="mt-0.5 text-sm font-medium text-[color:var(--t-ink-2)]"><ImageConvertText locale={locale}>{"Convert JPG, PNG, WebP, HEIC, and more — batch export in your\n              browser.\n            "}</ImageConvertText></p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          <button aria-label={L("Save to favorites")} title={L("Save to favorites")} className="rounded-xl border border-[#E3D6B8] bg-[#F6EEDB] p-2 text-[#7A6A50] transition-all hover:border-[#DC2626]/40 hover:bg-[#FEE9E9] hover:text-[#DC2626]">
+          <button aria-label={L("Save to favorites")} title={L("Save to favorites")} className="rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card-2)] p-2 text-[color:var(--t-muted)] transition-all hover:border-[color:var(--t-accent)]/40 hover:bg-[color:var(--t-accent-soft)] hover:text-[color:var(--t-accent)]">
             <Star size={16} />
           </button>
-          <button aria-label={L("Share this tool")} title={L("Share this tool")} className="rounded-xl border border-[#E3D6B8] bg-[#F6EEDB] p-2 text-[#7A6A50] transition-all hover:border-[#DC2626]/40 hover:bg-[#FEE9E9] hover:text-[#DC2626]">
+          <button aria-label={L("Share this tool")} title={L("Share this tool")} className="rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card-2)] p-2 text-[color:var(--t-muted)] transition-all hover:border-[color:var(--t-accent)]/40 hover:bg-[color:var(--t-accent-soft)] hover:text-[color:var(--t-accent)]">
             <Share2 size={16} />
           </button>
         </div>
@@ -302,8 +302,8 @@ export default function ImageConvert() {
         <div className="flex flex-col justify-between space-y-4 lg:col-span-4">
           <div className="space-y-4">
             {/* Output Format Card */}
-            <div className="space-y-3 rounded-2xl border border-[#E3D6B8] bg-[#FBF6E8] p-5 shadow-sm">
-              <h2 className="text-base font-bold text-[#3B2F1E]"><ImageConvertText locale={locale}>{"Output format"}</ImageConvertText></h2>
+            <div className="space-y-3 rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] p-5 shadow-sm">
+              <h2 className="text-base font-bold text-[color:var(--t-ink)]"><ImageConvertText locale={locale}>{"Output format"}</ImageConvertText></h2>
               <div className="grid grid-cols-4 gap-2">
                 {[
                   { id: "jpg", label: "JPG" },
@@ -315,8 +315,8 @@ export default function ImageConvert() {
                     setFormat(item.id as OutputFormat);
                     setIsDone(false);
                   }} className={`flex flex-col items-center justify-center gap-1 rounded-xl border px-1 py-3 text-sm font-bold transition-all active:scale-[0.98] ${format === item.id
-                    ? "border-[#DC2626] bg-[#F6D9A8] text-[#B91C1C] ring-2 ring-[#DC2626]/40 shadow-sm"
-                    : "border-[#E3D6B8] bg-[#F6EEDB] text-[#5A4A32] hover:border-[#D8C9A6] hover:bg-[#EFE3C8]"}`}>
+                    ? "border-[color:var(--t-accent)] bg-[color:var(--t-highlight)] text-[color:var(--t-accent-dark)] ring-2 ring-[color:var(--t-accent)]/40 shadow-sm"
+                    : "border-[color:var(--t-line)] bg-[color:var(--t-card-2)] text-[color:var(--t-ink-2)] hover:border-[color:var(--t-line-2)] hover:bg-[color:var(--t-hover)]"}`}>
                     <FileType size={16} />
                     {<ImageConvertText locale={locale}>{item.label}</ImageConvertText>}
                   </button>
@@ -325,8 +325,8 @@ export default function ImageConvert() {
             </div>
 
             {/* Quality Preset Card */}
-            <div className="space-y-3 rounded-2xl border border-[#E3D6B8] bg-[#FBF6E8] p-5 shadow-sm">
-              <h2 className="text-base font-bold text-[#3B2F1E]"><ImageConvertText locale={locale}>{"Quality"}</ImageConvertText></h2>
+            <div className="space-y-3 rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] p-5 shadow-sm">
+              <h2 className="text-base font-bold text-[color:var(--t-ink)]"><ImageConvertText locale={locale}>{"Quality"}</ImageConvertText></h2>
               <div className="grid grid-cols-3 gap-2">
                 {[
                   { id: "high", label: "High", icon: Feather },
@@ -339,8 +339,8 @@ export default function ImageConvert() {
                       setQuality(item.id as QualityPreset);
                       setIsDone(false);
                     }} className={`flex flex-col items-center justify-center gap-1.5 rounded-xl border px-1 py-3 text-sm font-bold transition-all active:scale-[0.98] ${quality === item.id
-                      ? "border-[#DC2626] bg-[#F6D9A8] text-[#B91C1C] ring-2 ring-[#DC2626]/40 shadow-sm"
-                      : "border-[#E3D6B8] bg-[#F6EEDB] text-[#5A4A32] hover:border-[#D8C9A6] hover:bg-[#EFE3C8]"}`}>
+                      ? "border-[color:var(--t-accent)] bg-[color:var(--t-highlight)] text-[color:var(--t-accent-dark)] ring-2 ring-[color:var(--t-accent)]/40 shadow-sm"
+                      : "border-[color:var(--t-line)] bg-[color:var(--t-card-2)] text-[color:var(--t-ink-2)] hover:border-[color:var(--t-line-2)] hover:bg-[color:var(--t-hover)]"}`}>
                       <Icon size={15} />
                       <span className="text-center leading-tight"><ImageConvertText locale={locale}>{item.label}</ImageConvertText></span>
                     </button>
@@ -352,15 +352,15 @@ export default function ImageConvert() {
 
           {/* Action Buttons */}
           <div className="flex items-center gap-2 pt-2">
-            <button onClick={handleReset} className="rounded-xl border border-[#FBB6B6] bg-[#FBF6E8] px-4 py-2.5 text-sm font-bold text-[#B91C1C] transition-all hover:bg-[#FEE9E9] active:scale-[0.98]"><ImageConvertText locale={locale}>{"Reset\n            "}</ImageConvertText></button>
+            <button onClick={handleReset} className="rounded-xl border border-[color:var(--t-accent-border)] bg-[color:var(--t-card)] px-4 py-2.5 text-sm font-bold text-[color:var(--t-accent-dark)] transition-all hover:bg-[color:var(--t-accent-soft)] active:scale-[0.98]"><ImageConvertText locale={locale}>{"Reset\n            "}</ImageConvertText></button>
             {!isDone ? (
               <button onClick={handleConvert} disabled={files.length === 0 || isConverting} className={`flex flex-1 items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-bold transition-all active:scale-[0.98] ${files.length > 0 && !isConverting
-                ? "cursor-pointer bg-[#D42020] text-white shadow-sm hover:bg-[#AE1717]"
-                : "cursor-not-allowed bg-[#F3E9D2] text-[#7A6A50] opacity-70"}`}>
+                ? "cursor-pointer bg-[color:var(--t-accent)] text-white shadow-sm hover:bg-[color:var(--t-accent-dark)]"
+                : "cursor-not-allowed bg-[color:var(--t-card-3)] text-[color:var(--t-muted)] opacity-70"}`}>
                 {isConverting ? (<><Loader2 size={14} className="animate-spin" /><ImageConvertText locale={locale}>{"Converting...\n                  "}</ImageConvertText></>) : <ImageConvertText locale={locale}>{"Convert images"}</ImageConvertText>}
               </button>
             ) : (
-              <button onClick={handleDownloadAll} className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#D42020] py-2.5 text-sm font-bold text-white shadow-sm transition-all hover:bg-[#AE1717] active:scale-[0.98]">
+              <button onClick={handleDownloadAll} className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[color:var(--t-accent)] py-2.5 text-sm font-bold text-white shadow-sm transition-all hover:bg-[color:var(--t-accent-dark)] active:scale-[0.98]">
                 <Download size={14} /><ImageConvertText locale={locale}>{"Download All\n              "}</ImageConvertText>
               </button>
             )}
@@ -369,45 +369,45 @@ export default function ImageConvert() {
 
         {/* Right Side Preview Panel */}
         <div className="lg:col-span-8">
-          <div className="flex min-h-[440px] flex-col justify-between space-y-4 rounded-2xl border border-[#E3D6B8] bg-[#FBF6E8] p-5 shadow-sm">
+          <div className="flex min-h-[440px] flex-col justify-between space-y-4 rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] p-5 shadow-sm">
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-bold text-[#3B2F1E]"><ImageConvertText locale={locale}>{"Conversion preview\n              "}</ImageConvertText></h2>
-              <span className="rounded-full bg-[#F3E9D2] px-2 py-0.5 text-xs font-medium text-[#5A4A32]">
+              <h2 className="text-base font-bold text-[color:var(--t-ink)]"><ImageConvertText locale={locale}>{"Conversion preview\n              "}</ImageConvertText></h2>
+              <span className="rounded-full bg-[color:var(--t-card-3)] px-2 py-0.5 text-xs font-medium text-[color:var(--t-ink-2)]">
                 {files.length === 0 ? <ImageConvertText locale={locale}>{"Empty"}</ImageConvertText> : isDone ? <ImageConvertText locale={locale}>{"Converted"}</ImageConvertText> : <ImageConvertText locale={locale}>{"Ready"}</ImageConvertText>}
               </span>
             </div>
 
             {/* Empty State Dropzone Area */}
             {files.length === 0 ? (
-              <div onClick={() => fileInputRef.current?.click()} className="my-1 flex min-h-[360px] flex-1 cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-[#B0A080] bg-[#F6EEDB] p-10 text-center transition-all hover:border-[#DC2626]/50 hover:bg-[#EFE3C8]">
-                <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F3E9D2] text-[#DC2626]">
+              <div onClick={() => fileInputRef.current?.click()} className="my-1 flex min-h-[360px] flex-1 cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-[color:var(--t-muted-2)] bg-[color:var(--t-card-2)] p-10 text-center transition-all hover:border-[color:var(--t-accent)]/50 hover:bg-[color:var(--t-hover)]">
+                <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-[color:var(--t-card-3)] text-[color:var(--t-accent)]">
                   <ImageIcon size={28} />
                 </div>
-                <span className="block text-sm font-bold text-[#3B2F1E]"><ImageConvertText locale={locale}>{"Add an image to get started\n                "}</ImageConvertText></span>
-                <span className="mt-1 font-medium text-[#7A6A50] text-sm"><ImageConvertText locale={locale}>{"Before and after previews will appear here after conversion.\n                "}</ImageConvertText></span>
-                <span className="mt-5 font-medium text-[#7A6A50] text-sm"><ImageConvertText locale={locale}>{"Or press Ctrl+V to paste a copied image\n                "}</ImageConvertText></span>
+                <span className="block text-sm font-bold text-[color:var(--t-ink)]"><ImageConvertText locale={locale}>{"Add an image to get started\n                "}</ImageConvertText></span>
+                <span className="mt-1 font-medium text-[color:var(--t-muted)] text-sm"><ImageConvertText locale={locale}>{"Before and after previews will appear here after conversion.\n                "}</ImageConvertText></span>
+                <span className="mt-5 font-medium text-[color:var(--t-muted)] text-sm"><ImageConvertText locale={locale}>{"Or press Ctrl+V to paste a copied image\n                "}</ImageConvertText></span>
               </div>
             ) : (
               /* Active File List & Grid Preview */
               <div className="image-convert-scroll my-1 max-h-[380px] flex-1 space-y-3 overflow-y-auto pr-1">
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {files.map((fileItem) => (
-                    <div key={fileItem.id} className="group flex items-center justify-between gap-3 rounded-xl border border-[#E3D6B8] bg-[#F6EEDB] p-3">
+                    <div key={fileItem.id} className="group flex items-center justify-between gap-3 rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card-2)] p-3">
                       <div className="flex items-center gap-3 overflow-hidden">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={fileItem.preview} alt={fileItem.file.name} className="h-12 w-12 rounded-lg border border-[#E3D6B8] bg-[#FBF6E8] object-cover" />
+                        <img src={fileItem.preview} alt={fileItem.file.name} className="h-12 w-12 rounded-lg border border-[color:var(--t-line)] bg-[color:var(--t-card)] object-cover" />
                         <div className="overflow-hidden">
-                          <p className="truncate text-sm font-bold text-[#3B2F1E]">{fileItem.file.name}</p>
-                          <p className="text-xs text-[#7A6A50]">{formatSize(fileItem.file.size)}</p>
+                          <p className="truncate text-sm font-bold text-[color:var(--t-ink)]">{fileItem.file.name}</p>
+                          <p className="text-xs text-[color:var(--t-muted)]">{formatSize(fileItem.file.size)}</p>
                         </div>
                       </div>
                       <div className="flex shrink-0 items-center gap-1.5">
                         {fileItem.status === "done" && (
-                          <button onClick={() => handleDownloadSingle(fileItem)} className="rounded-lg bg-[#D42020] p-1.5 text-white transition-all hover:bg-[#AE1717] active:scale-[0.98]" title={L("Download Converted Image")}>
+                          <button onClick={() => handleDownloadSingle(fileItem)} className="rounded-lg bg-[color:var(--t-accent)] p-1.5 text-white transition-all hover:bg-[color:var(--t-accent-dark)] active:scale-[0.98]" title={L("Download Converted Image")}>
                             <Download size={13} />
                           </button>
                         )}
-                        <button onClick={() => removeFile(fileItem.id)} className="rounded-lg p-1.5 text-[#7A6A50] transition-all hover:bg-[#FEE9E9] hover:text-[#B91C1C]" title={L("Remove Image")}>
+                        <button onClick={() => removeFile(fileItem.id)} className="rounded-lg p-1.5 text-[color:var(--t-muted)] transition-all hover:bg-[color:var(--t-accent-soft)] hover:text-[color:var(--t-accent-dark)]" title={L("Remove Image")}>
                           <Trash2 size={13} />
                         </button>
                       </div>
@@ -417,7 +417,7 @@ export default function ImageConvert() {
 
                 {/* Add More Button inside Preview Panel */}
                 <div className="pt-2 text-center">
-                  <button onClick={() => fileInputRef.current?.click()} className="text-sm font-bold text-[#DC2626] underline transition-colors hover:text-[#B91C1C]"><ImageConvertText locale={locale}>{"+ Add more images\n                  "}</ImageConvertText></button>
+                  <button onClick={() => fileInputRef.current?.click()} className="text-sm font-bold text-[color:var(--t-accent)] underline transition-colors hover:text-[color:var(--t-accent-dark)]"><ImageConvertText locale={locale}>{"+ Add more images\n                  "}</ImageConvertText></button>
                 </div>
               </div>
             )}
@@ -427,29 +427,29 @@ export default function ImageConvert() {
 
       {/* Tools in the same category */}
       <div className="space-y-3 pt-2">
-        <h3 className="text-base font-bold text-[#3B2F1E]"><ImageConvertText locale={locale}>{"Tools in the same category\n        "}</ImageConvertText></h3>
+        <h3 className="text-base font-bold text-[color:var(--t-ink)]"><ImageConvertText locale={locale}>{"Tools in the same category\n        "}</ImageConvertText></h3>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          <Link href="/seba-lagbe-tools/image-size-reducer" className="group flex items-start gap-3 rounded-2xl border border-[#E3D6B8] bg-[#FBF6E8] p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#DC2626]/40 hover:bg-[#EFE3C8]">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F3E9D2] text-[#DC2626]"><ImageIcon size={16} /></div>
+          <Link href="/seba-lagbe-tools/image-size-reducer" className="group flex items-start gap-3 rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-[color:var(--t-accent)]/40 hover:bg-[color:var(--t-hover)]">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[color:var(--t-card-3)] text-[color:var(--t-accent)]"><ImageIcon size={16} /></div>
             <div>
-              <h4 className="text-sm font-bold text-[#3B2F1E] transition-colors group-hover:text-[#B91C1C]"><ImageConvertText locale={locale}>{"Image Size Reducer\n              "}</ImageConvertText></h4>
-              <p className="mt-0.5 line-clamp-2 text-sm text-[#7A6A50]"><ImageConvertText locale={locale}>{"Shrink JPG, PNG, and WebP photos in your browser — quality stays\n                sharp.\n              "}</ImageConvertText></p>
+              <h4 className="text-sm font-bold text-[color:var(--t-ink)] transition-colors group-hover:text-[color:var(--t-accent-dark)]"><ImageConvertText locale={locale}>{"Image Size Reducer\n              "}</ImageConvertText></h4>
+              <p className="mt-0.5 line-clamp-2 text-sm text-[color:var(--t-muted)]"><ImageConvertText locale={locale}>{"Shrink JPG, PNG, and WebP photos in your browser — quality stays\n                sharp.\n              "}</ImageConvertText></p>
             </div>
           </Link>
 
-          <Link href="/seba-lagbe-tools/nid-joiner" className="group flex items-start gap-3 rounded-2xl border border-[#E3D6B8] bg-[#FBF6E8] p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#DC2626]/40 hover:bg-[#EFE3C8]">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F3E9D2] text-[#DC2626]"><CreditCard size={16} /></div>
+          <Link href="/seba-lagbe-tools/nid-joiner" className="group flex items-start gap-3 rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-[color:var(--t-accent)]/40 hover:bg-[color:var(--t-hover)]">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[color:var(--t-card-3)] text-[color:var(--t-accent)]"><CreditCard size={16} /></div>
             <div>
-              <h4 className="text-sm font-bold text-[#3B2F1E] transition-colors group-hover:text-[#B91C1C]"><ImageConvertText locale={locale}>{"NID Joiner\n              "}</ImageConvertText></h4>
-              <p className="mt-0.5 line-clamp-2 text-sm text-[#7A6A50]"><ImageConvertText locale={locale}>{"Turn NID card front and back photos into a clean A4 PDF — all in\n                your browser.\n              "}</ImageConvertText></p>
+              <h4 className="text-sm font-bold text-[color:var(--t-ink)] transition-colors group-hover:text-[color:var(--t-accent-dark)]"><ImageConvertText locale={locale}>{"NID Joiner\n              "}</ImageConvertText></h4>
+              <p className="mt-0.5 line-clamp-2 text-sm text-[color:var(--t-muted)]"><ImageConvertText locale={locale}>{"Turn NID card front and back photos into a clean A4 PDF — all in\n                your browser.\n              "}</ImageConvertText></p>
             </div>
           </Link>
 
-          <Link href="/seba-lagbe-tools/remove-background" className="group flex items-start gap-3 rounded-2xl border border-[#E3D6B8] bg-[#FBF6E8] p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#DC2626]/40 hover:bg-[#EFE3C8]">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F3E9D2] text-[#DC2626]"></div>
+          <Link href="/seba-lagbe-tools/remove-background" className="group flex items-start gap-3 rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-[color:var(--t-accent)]/40 hover:bg-[color:var(--t-hover)]">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[color:var(--t-card-3)] text-[color:var(--t-accent)]"></div>
             <div>
-              <h4 className="text-sm font-bold text-[#3B2F1E] transition-colors group-hover:text-[#B91C1C]"><ImageConvertText locale={locale}>{"Remove Background\n              "}</ImageConvertText></h4>
-              <p className="mt-0.5 line-clamp-2 text-sm text-[#7A6A50]"><ImageConvertText locale={locale}>{"Erase portrait, product, or logo backgrounds in your browser —\n                download a transparent PNG.\n              "}</ImageConvertText></p>
+              <h4 className="text-sm font-bold text-[color:var(--t-ink)] transition-colors group-hover:text-[color:var(--t-accent-dark)]"><ImageConvertText locale={locale}>{"Remove Background\n              "}</ImageConvertText></h4>
+              <p className="mt-0.5 line-clamp-2 text-sm text-[color:var(--t-muted)]"><ImageConvertText locale={locale}>{"Erase portrait, product, or logo backgrounds in your browser —\n                download a transparent PNG.\n              "}</ImageConvertText></p>
             </div>
           </Link>
         </div>

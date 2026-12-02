@@ -165,14 +165,14 @@ export default function MobileUploadClient({ token }: { token: string }) {
   const locked = status === "validating" || status === "preparing" || status === "sending" || status === "sent" || status === "expired" || status === "used";
 
   return (
-    <main data-mobile-upload-page="true" className="min-h-[100dvh] w-full bg-[#FBF6E8] px-4 py-5 text-stone-900 sm:px-6 sm:py-8">
+    <main data-mobile-upload-page="true" className="min-h-[100dvh] w-full bg-[color:var(--t-card)] px-4 py-5 text-stone-900 sm:px-6 sm:py-8">
       <div className="mx-auto w-full max-w-xl">
         <div className="mb-5 flex items-center justify-center gap-3 text-stone-800">
           <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-red-600 text-white shadow-sm"><Smartphone size={23} /></div>
           <div><p className="text-sm font-medium text-stone-500">সেবা লাগবে</p><h1 className="text-xl font-bold"><span>{t("Upload a photo from your phone")}</span></h1></div>
         </div>
 
-        <section className="w-full overflow-hidden rounded-2xl border border-stone-100 bg-[#FBF6E8] shadow-none sm:rounded-3xl">
+        <section className="w-full overflow-hidden rounded-2xl border border-stone-100 bg-[color:var(--t-card)] shadow-none sm:rounded-3xl">
           <div className="border-b border-stone-100 px-5 py-5 sm:px-6">
             <p className="text-base leading-6 text-stone-600">{t("Choose a photo from your gallery, then send it to the computer showing this QR code.")}</p>
             <p className="mt-2 text-sm leading-5 text-stone-400">{t("Your phone must stay on this page until the photo is sent.")}</p>
@@ -180,11 +180,11 @@ export default function MobileUploadClient({ token }: { token: string }) {
 
           <form onSubmit={sendPhoto} className="space-y-4 px-5 py-5 sm:px-6">
             {previewUrl ? (
-              <div className="overflow-hidden rounded-2xl border border-stone-200 bg-[#F6EEDB]">
+              <div className="overflow-hidden rounded-2xl border border-stone-200 bg-[color:var(--t-card-2)]">
                 <img src={previewUrl} alt={t("Select an image from your phone's gallery.")} className="max-h-72 w-full object-contain" />
               </div>
             ) : (
-              <div className="flex min-h-44 flex-col items-center justify-center rounded-2xl border-2 border-dashed border-stone-200 bg-[#F6EEDB] px-5 py-6 text-center">
+              <div className="flex min-h-44 flex-col items-center justify-center rounded-2xl border-2 border-dashed border-stone-200 bg-[color:var(--t-card-2)] px-5 py-6 text-center">
                 <ImageUp size={34} className="mb-3 text-red-600" />
                 <p className="text-base font-semibold text-stone-800">{t("Choose photo")}</p>
                 <p className="mt-1 text-sm leading-5 text-stone-500">{t("Select an image from your phone's gallery.")}</p>
@@ -193,7 +193,7 @@ export default function MobileUploadClient({ token }: { token: string }) {
 
             <input ref={inputRef} type="file" accept="image/*" onChange={choosePhoto} className="sr-only" aria-label={t("Choose photo")} disabled={locked && status !== "preparing"} />
             {status !== "sent" && status !== "expired" && status !== "used" && (
-              <button type="button" onClick={() => inputRef.current?.click()} disabled={status === "validating" || status === "preparing" || status === "sending"} className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-stone-200 px-4 py-3 text-base font-semibold text-stone-700 transition hover:bg-[#F6EEDB] disabled:cursor-not-allowed disabled:opacity-60">
+              <button type="button" onClick={() => inputRef.current?.click()} disabled={status === "validating" || status === "preparing" || status === "sending"} className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-stone-200 px-4 py-3 text-base font-semibold text-stone-700 transition hover:bg-[color:var(--t-card-2)] disabled:cursor-not-allowed disabled:opacity-60">
                 <ImageUp size={18} /> {t(previewUrl ? "Change photo" : "Choose photo")}
               </button>
             )}
@@ -222,5 +222,5 @@ export default function MobileUploadClient({ token }: { token: string }) {
 }
 
 function StatusLine({ icon, text, success = false, error = false }: { icon: React.ReactNode; text: string; success?: boolean; error?: boolean }) {
-  return <div role="status" aria-live="polite" className={`flex items-start gap-2 rounded-xl px-3 py-3 text-sm leading-5 ${success ? "bg-emerald-50 text-emerald-700" : error ? "bg-rose-50 text-rose-700" : "bg-[#F6EEDB] text-stone-600"}`}><span className="mt-0.5 shrink-0">{icon}</span><span>{text}</span></div>;
+  return <div role="status" aria-live="polite" className={`flex items-start gap-2 rounded-xl px-3 py-3 text-sm leading-5 ${success ? "bg-emerald-50 text-emerald-700" : error ? "bg-rose-50 text-rose-700" : "bg-[color:var(--t-card-2)] text-stone-600"}`}><span className="mt-0.5 shrink-0">{icon}</span><span>{text}</span></div>;
 }

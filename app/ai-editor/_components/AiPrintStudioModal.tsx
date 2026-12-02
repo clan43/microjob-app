@@ -6,6 +6,8 @@ import { AlignCenterHorizontal, AlignLeft, AlignRight, ArrowLeftRight, ChevronDo
 import jsPDF from "jspdf";
 import type { PrintSessionSnapshot } from "./printSessionStore";
 import { getAiEditorThumbnailUrl } from "./aiEditorData";
+import { useActiveBrand } from "@/app/_components/useActiveBrand";
+import { applyBrandWatermarkToCanvas, prepareOutputBranding } from "@/app/_lib/outputBranding";
 
 const EXPORT_DPI = 300;
 const MAX_ITEMS = 80;
@@ -433,13 +435,13 @@ function Section({ title, icon, open, onToggle, children, }: {
     onToggle: () => void;
     children: ReactNode;
 }) {
-    return (<div className="border-b border-[#E3D6B8]">
-      <button type="button" onClick={onToggle} aria-expanded={open} className="w-full flex items-center justify-between px-4 py-3 hover:bg-[#F2E8D2]/60 cursor-pointer transition-colors">
-        <span className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wide text-[#3B2F1E]/70">
+    return (<div className="border-b border-[color:var(--t-line)]">
+      <button type="button" onClick={onToggle} aria-expanded={open} className="w-full flex items-center justify-between px-4 py-3 hover:bg-[color:var(--t-bg-3)]/60 cursor-pointer transition-colors">
+        <span className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wide text-[color:var(--t-ink)]/70">
           {icon}
           {title}
         </span>
-        <ChevronDown size={14} className={`text-[#3B2F1E]/50 transition-transform ${open ? "rotate-180" : ""}`}/>
+        <ChevronDown size={14} className={`text-[color:var(--t-ink)]/50 transition-transform ${open ? "rotate-180" : ""}`}/>
       </button>
       {open && <div className="px-4 pb-4">{children}</div>}
     </div>);
@@ -451,12 +453,12 @@ function Toggle({ checked, onChange, label, hint, }: {
     label: string;
     hint?: string;
 }) {
-    return (<button type="button" role="switch" aria-checked={checked} onClick={() => onChange(!checked)} className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg border text-left cursor-pointer transition-colors ${checked ? "border-[#DC2626]/40 bg-[#DC2626]/5" : "border-[#E3D6B8] bg-[#F2E8D2] hover:bg-[#E3D6B8]"}`}>
+    return (<button type="button" role="switch" aria-checked={checked} onClick={() => onChange(!checked)} className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg border text-left cursor-pointer transition-colors ${checked ? "border-[color:var(--t-accent)]/40 bg-[color:var(--t-accent)]/5" : "border-[color:var(--t-line)] bg-[color:var(--t-bg-3)] hover:bg-[color:var(--t-line)]"}`}>
       <span className="min-w-0">
-        <span className="block text-[12px] font-bold text-[#3B2F1E]">{label}</span>
-        {hint && (<span className="block text-[10px] text-[#3B2F1E]/55 leading-snug mt-0.5">{hint}</span>)}
+        <span className="block text-[12px] font-bold text-[color:var(--t-ink)]">{label}</span>
+        {hint && (<span className="block text-[10px] text-[color:var(--t-ink)]/55 leading-snug mt-0.5">{hint}</span>)}
       </span>
-      <span className={`relative shrink-0 w-9 h-5 rounded-full transition-colors ${checked ? "bg-[#DC2626]" : "bg-[#3B2F1E]/25"}`}>
+      <span className={`relative shrink-0 w-9 h-5 rounded-full transition-colors ${checked ? "bg-[color:var(--t-accent)]" : "bg-[color:var(--t-ink)]/25"}`}>
         <span className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${checked ? "translate-x-4" : ""}`}/>
       </span>
     </button>);
@@ -467,8 +469,8 @@ function Segmented<V extends string>({ value, options, onChange, }: {
     options: { value: V; label: string }[];
     onChange: (value: V) => void;
 }) {
-    return (<div className="grid gap-1 p-1 rounded-lg bg-[#E3D6B8]/60" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
-      {options.map((option) => (<button key={option.value} type="button" onClick={() => onChange(option.value)} className={`h-7 rounded-md text-[11px] font-extrabold cursor-pointer transition-colors ${value === option.value ? "bg-white text-[#DC2626] shadow-sm" : "text-[#3B2F1E]/70 hover:text-[#3B2F1E]"}`}>
+    return (<div className="grid gap-1 p-1 rounded-lg bg-[color:var(--t-line)]/60" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
+      {options.map((option) => (<button key={option.value} type="button" onClick={() => onChange(option.value)} className={`h-7 rounded-md text-[11px] font-extrabold cursor-pointer transition-colors ${value === option.value ? "bg-white text-[color:var(--t-accent)] shadow-sm" : "text-[color:var(--t-ink)]/70 hover:text-[color:var(--t-ink)]"}`}>
           {option.label}
         </button>))}
     </div>);
@@ -484,11 +486,11 @@ function RangeField({ label, valueLabel, value, min, max, step, onChange, }: {
     onChange: (value: number) => void;
 }) {
     return (<div>
-      <div className="flex items-center justify-between mb-1 text-[11px] font-bold text-[#3B2F1E]/70">
+      <div className="flex items-center justify-between mb-1 text-[11px] font-bold text-[color:var(--t-ink)]/70">
         <span>{label}</span>
-        <span className="text-[#3B2F1E] font-extrabold">{valueLabel}</span>
+        <span className="text-[color:var(--t-ink)] font-extrabold">{valueLabel}</span>
       </div>
-      <input type="range" min={min} max={max} step={step} value={value} onChange={(event) => onChange(Number(event.target.value))} className="w-full accent-[#DC2626] cursor-pointer"/>
+      <input type="range" min={min} max={max} step={step} value={value} onChange={(event) => onChange(Number(event.target.value))} className="w-full accent-[color:var(--t-accent)] cursor-pointer"/>
     </div>);
 }
 
@@ -497,8 +499,8 @@ function ColorField({ value, onChange, }: {
     onChange: (value: string) => void;
 }) {
     return (<div className="flex items-center gap-1.5 flex-wrap">
-      {BORDER_COLORS.map((color) => (<button key={color} type="button" onClick={() => onChange(color)} aria-label={color} className={`w-6 h-6 rounded-full border cursor-pointer transition-transform hover:scale-110 ${value.toLowerCase() === color.toLowerCase() ? "ring-2 ring-[#DC2626] ring-offset-1 border-white" : "border-[#3B2F1E]/25"}`} style={{ backgroundColor: color }}/>))}
-      <label className="relative w-6 h-6 rounded-full border border-[#3B2F1E]/25 overflow-hidden cursor-pointer" style={{ background: "conic-gradient(red, yellow, lime, aqua, blue, magenta, red)" }}>
+      {BORDER_COLORS.map((color) => (<button key={color} type="button" onClick={() => onChange(color)} aria-label={color} className={`w-6 h-6 rounded-full border cursor-pointer transition-transform hover:scale-110 ${value.toLowerCase() === color.toLowerCase() ? "ring-2 ring-[color:var(--t-accent)] ring-offset-1 border-white" : "border-[color:var(--t-ink)]/25"}`} style={{ backgroundColor: color }}/>))}
+      <label className="relative w-6 h-6 rounded-full border border-[color:var(--t-ink)]/25 overflow-hidden cursor-pointer" style={{ background: "conic-gradient(red, yellow, lime, aqua, blue, magenta, red)" }}>
         <input type="color" value={value} onChange={(event) => onChange(event.target.value)} className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"/>
       </label>
     </div>);
@@ -540,8 +542,8 @@ function NumberField({ value, onCommit, min, max, suffix, ariaLabel, }: {
             event.stopPropagation();
             if (event.key === "Enter")
                 event.currentTarget.blur();
-        }} className="h-8 w-full rounded-md border border-[#E3D6B8] bg-white px-2 pr-8 text-[12px] font-bold text-[#3B2F1E] outline-none focus:border-[#DC2626] focus:ring-1 focus:ring-[#DC2626]/30"/>
-      {suffix && (<span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-[#3B2F1E]/45">
+        }} className="h-8 w-full rounded-md border border-[color:var(--t-line)] bg-white px-2 pr-8 text-[12px] font-bold text-[color:var(--t-ink)] outline-none focus:border-[color:var(--t-accent)] focus:ring-1 focus:ring-[color:var(--t-accent)]/30"/>
+      {suffix && (<span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-[color:var(--t-ink)]/45">
           {suffix}
         </span>)}
     </div>);
@@ -593,7 +595,7 @@ function PresetDimensionField({ value, ariaLabel, onCommit }: {
           if (event.key === "Enter")
               event.currentTarget.blur();
       }}
-      className="h-7 min-w-0 w-full rounded-md border border-[#DCCDAE] bg-white px-1.5 text-[11px] font-bold text-[#3B2F1E] outline-none focus:border-[#DC2626] focus:ring-1 focus:ring-[#DC2626]/25"
+      className="h-7 min-w-0 w-full rounded-md border border-[#DCCDAE] bg-white px-1.5 text-[11px] font-bold text-[color:var(--t-ink)] outline-none focus:border-[color:var(--t-accent)] focus:ring-1 focus:ring-[color:var(--t-accent)]/25"
     />);
 }
 
@@ -640,6 +642,7 @@ export type AiPrintStudioProps = {
 };
 
 export default function AiPrintStudioModal({ open, image, preset, onClose, onPrintSingle, images, recentImages, onResolveRecent, onSaveSession, initialSnapshot, inline = false }: AiPrintStudioProps) {
+    const activeBrand = useActiveBrand();
     const { t } = useAiEditorText();
     const printStudioOpen = open;
     const currentPreset = preset;
@@ -1882,10 +1885,12 @@ export default function AiPrintStudioModal({ open, image, preset, onClose, onPri
         let canvas: HTMLCanvasElement | null = null;
         try {
             const pageNumbers = getPageNumbers(items);
+            const outputBrand = await prepareOutputBranding(activeBrand);
             const pdfOrientation = pageWidthMm > sheetHeightMm ? "landscape" : "portrait";
             let pdf: jsPDF | null = null;
             for (const pageValue of pageNumbers) {
                 canvas = await renderStudioCanvas(pageValue);
+                await applyBrandWatermarkToCanvas(canvas, outputBrand);
                 const imageData = canvas.toDataURL("image/jpeg", 0.97);
                 // Drop the high-resolution backing store before the next sheet (A4 at 300 DPI is ~35 MB).
                 canvas.width = 0;
@@ -1925,6 +1930,7 @@ export default function AiPrintStudioModal({ open, image, preset, onClose, onPri
         pageWidthMm,
         renderStudioCanvas,
         showToast,
+        activeBrand,
     ]);
     const printLayout = useCallback(async () => {
         if (!items.length || isExporting)
@@ -1958,8 +1964,10 @@ export default function AiPrintStudioModal({ open, image, preset, onClose, onPri
                 printCleanupRef.current = null;
         };
         try {
+            const outputBrand = await prepareOutputBranding(activeBrand);
             for (const pageValue of getPageNumbers(items)) {
                 canvas = await renderStudioCanvas(pageValue);
+                await applyBrandWatermarkToCanvas(canvas, outputBrand);
                 const blob = await new Promise<Blob | null>((resolve) => canvas!.toBlob(resolve, "image/png"));
                 // The print iframe only needs the encoded blob; release the large canvas now.
                 canvas.width = 0;
@@ -2037,6 +2045,7 @@ export default function AiPrintStudioModal({ open, image, preset, onClose, onPri
         renderStudioCanvas,
         showToast,
         t,
+        activeBrand,
     ]);
 
     if (!mounted || !printStudioOpen || !printStudioImage)
@@ -2058,40 +2067,40 @@ export default function AiPrintStudioModal({ open, image, preset, onClose, onPri
         .map((entry) => ({ ...entry, ...(presetDimensions[entry.id] ?? {}) }));
     const marginGuidePx = marginMm * visualScale;
     const alignBtn = "h-8 rounded-md border text-[10px] font-bold cursor-pointer flex items-center justify-center gap-1 transition-colors";
-    const alignClass = (mode: HAlign) => `${alignBtn} ${hAlign === mode ? "border-[#DC2626] bg-[#DC2626]/10 text-[#DC2626]" : "border-[#E3D6B8] bg-[#FBF6E8] hover:bg-[#F2E8D2] text-[#3B2F1E]"}`;
+    const alignClass = (mode: HAlign) => `${alignBtn} ${hAlign === mode ? "border-[color:var(--t-accent)] bg-[color:var(--t-accent)]/10 text-[color:var(--t-accent)]" : "border-[color:var(--t-line)] bg-[color:var(--t-card)] hover:bg-[color:var(--t-bg-3)] text-[color:var(--t-ink)]"}`;
 
     const modal = (<div className={inline
-            ? "relative w-full h-full min-h-[640px] rounded-2xl border border-[#E3D6B8] shadow-sm bg-[#F2E8D2] text-[#3B2F1E] flex flex-col ai-editor-font overflow-hidden"
-            : "fixed inset-0 z-[10000] bg-[#F2E8D2] text-[#3B2F1E] flex flex-col ai-editor-font overflow-hidden"}>
-      <header className="h-14 shrink-0 bg-[#FBF6E8] border-b border-[#E3D6B8] flex items-center justify-between px-4 sm:px-5 shadow-sm">
+            ? "relative w-full h-full min-h-[640px] rounded-2xl border border-[color:var(--t-line)] shadow-sm bg-[color:var(--t-bg-3)] text-[color:var(--t-ink)] flex flex-col ai-editor-font overflow-hidden"
+            : "fixed inset-0 z-[10000] bg-[color:var(--t-bg-3)] text-[color:var(--t-ink)] flex flex-col ai-editor-font overflow-hidden"}>
+      <header className="h-14 shrink-0 bg-[color:var(--t-card)] border-b border-[color:var(--t-line)] flex items-center justify-between px-4 sm:px-5 shadow-sm">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-8 h-8 rounded-lg bg-[#DC2626] text-white flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-lg bg-[color:var(--t-accent)] text-white flex items-center justify-center shrink-0">
             <ImageIcon size={16}/>
           </div>
           <div className="min-w-0">
-            <h1 className="text-base font-extrabold truncate text-[#3B2F1E]">{t("Print This Image")}</h1>
-            <p className="text-[11px] text-[#3B2F1E]/60 truncate">{t("Photo Layout & Print Studio")}</p>
+            <h1 className="text-base font-extrabold truncate text-[color:var(--t-ink)]">{t("Print This Image")}</h1>
+            <p className="text-[11px] text-[color:var(--t-ink)]/60 truncate">{t("Photo Layout & Print Studio")}</p>
           </div>
         </div>
-        <button type="button" onClick={requestClose} className="w-8 h-8 rounded-lg border border-[#E3D6B8] bg-[#F2E8D2] hover:bg-[#E3D6B8] flex items-center justify-center cursor-pointer text-[#3B2F1E] transition-colors" aria-label={t("Close print studio")}>
+        <button type="button" onClick={requestClose} className="w-8 h-8 rounded-lg border border-[color:var(--t-line)] bg-[color:var(--t-bg-3)] hover:bg-[color:var(--t-line)] flex items-center justify-center cursor-pointer text-[color:var(--t-ink)] transition-colors" aria-label={t("Close print studio")}>
           <X size={16}/>
         </button>
       </header>
 
       <div className="flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden">
-        <aside className="w-full md:w-[300px] lg:w-[340px] max-h-[42dvh] md:max-h-none shrink-0 bg-[#FBF6E8] border-b md:border-b-0 md:border-r border-[#E3D6B8] flex flex-col min-h-0">
+        <aside className="w-full md:w-[300px] lg:w-[340px] max-h-[42dvh] md:max-h-none shrink-0 bg-[color:var(--t-card)] border-b md:border-b-0 md:border-r border-[color:var(--t-line)] flex flex-col min-h-0">
           <div className="flex-1 min-h-0 overflow-y-auto">
             {/* ───────── Recent photos ───────── */}
             {!!recentImages?.length && !!onResolveRecent && (<Section title={t("Recent Photos")} icon={<ImageIcon size={13}/>} open={openSections.recent} onToggle={() => toggleSection("recent")}>
-                <p className="text-[10px] text-[#3B2F1E]/60 leading-snug mb-2">{t("Click a photo to add it to the print sheets.")}</p>
+                <p className="text-[10px] text-[color:var(--t-ink)]/60 leading-snug mb-2">{t("Click a photo to add it to the print sheets.")}</p>
                 <div className="grid grid-cols-4 gap-1.5 max-h-[188px] overflow-y-auto pr-0.5">
                   {recentImages.map((entry) => {
                 const count = items.filter((item) => item.sourceKey === entry.key).length;
                 const busy = addingKey === entry.key;
-                return (<button key={entry.key} type="button" onClick={() => { void addRecentPhoto(entry.key); }} disabled={!!addingKey} title={t("Add to print")} className={`relative aspect-[4/5] overflow-hidden rounded-md border bg-[#F2E8D2] cursor-pointer transition ${count ? "border-[#DC2626]" : "border-[#E3D6B8] hover:border-[#DC2626]/60"} disabled:cursor-wait disabled:opacity-60`}>
+                return (<button key={entry.key} type="button" onClick={() => { void addRecentPhoto(entry.key); }} disabled={!!addingKey} title={t("Add to print")} className={`relative aspect-[4/5] overflow-hidden rounded-md border bg-[color:var(--t-bg-3)] cursor-pointer transition ${count ? "border-[color:var(--t-accent)]" : "border-[color:var(--t-line)] hover:border-[color:var(--t-accent)]/60"} disabled:cursor-wait disabled:opacity-60`}>
                       <img src={getAiEditorThumbnailUrl(entry.url)} alt="" loading="lazy" decoding="async" draggable={false} className="h-full w-full object-cover"/>
-                      {busy && (<span className="absolute inset-0 flex items-center justify-center bg-white/60"><span className="h-4 w-4 animate-spin rounded-full border-2 border-[#DC2626]/30 border-t-[#DC2626]"/></span>)}
-                      {!busy && count > 0 && (<span className="absolute right-0.5 top-0.5 min-w-[18px] rounded-full bg-[#DC2626] px-1 text-[10px] font-extrabold leading-[18px] text-white">×{count}</span>)}
+                      {busy && (<span className="absolute inset-0 flex items-center justify-center bg-white/60"><span className="h-4 w-4 animate-spin rounded-full border-2 border-[color:var(--t-accent)]/30 border-t-[color:var(--t-accent)]"/></span>)}
+                      {!busy && count > 0 && (<span className="absolute right-0.5 top-0.5 min-w-[18px] rounded-full bg-[color:var(--t-accent)] px-1 text-[10px] font-extrabold leading-[18px] text-white">×{count}</span>)}
                       {!busy && (<span className="absolute bottom-0.5 right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-black/55 text-white"><Plus size={10}/></span>)}
                     </button>);
             })}
@@ -2103,18 +2112,18 @@ export default function AiPrintStudioModal({ open, image, preset, onClose, onPri
               <div className="flex items-center gap-2 mb-3">
                 {isMultiPhotoSession ? (
                   selectedItem?.image ? (
-                    <img src={selectedItem.image} alt={t("Selected photo")} className="w-12 h-14 object-cover rounded-md border border-[#E3D6B8] bg-[#F2E8D2]"/>
+                    <img src={selectedItem.image} alt={t("Selected photo")} className="w-12 h-14 object-cover rounded-md border border-[color:var(--t-line)] bg-[color:var(--t-bg-3)]"/>
                   ) : (
-                    <div className="w-12 h-14 rounded-md border border-dashed border-[#CDBD9D] bg-[#F2E8D2] text-[#9A8664] flex items-center justify-center" aria-label={t("No photo selected")}>
+                    <div className="w-12 h-14 rounded-md border border-dashed border-[#CDBD9D] bg-[color:var(--t-bg-3)] text-[#9A8664] flex items-center justify-center" aria-label={t("No photo selected")}>
                       <ImageIcon size={18}/>
                     </div>
                   )
                 ) : (
-                  <img src={printStudioImage} alt={t("Current photo")} className="w-12 h-14 object-cover rounded-md border border-[#E3D6B8] bg-[#F2E8D2]"/>
+                  <img src={printStudioImage} alt={t("Current photo")} className="w-12 h-14 object-cover rounded-md border border-[color:var(--t-line)] bg-[color:var(--t-bg-3)]"/>
                 )}
                 <div className="min-w-0">
-                  <p className="text-[12px] font-extrabold text-[#3B2F1E]">{isMultiPhotoSession ? `${activePhotoCount} selected photos` : t("Current photo")}</p>
-                  <p className="text-[11px] text-[#3B2F1E]/60 mt-0.5 leading-relaxed">
+                  <p className="text-[12px] font-extrabold text-[color:var(--t-ink)]">{isMultiPhotoSession ? `${activePhotoCount} selected photos` : t("Current photo")}</p>
+                  <p className="text-[11px] text-[color:var(--t-ink)]/60 mt-0.5 leading-relaxed">
                     {isMultiPhotoSession
                       ? selectedItem?.image
                         ? `নির্বাচিত ছবি: ${selectedItem.label} · ${roundNice(selectedItem.widthMm)}×${roundNice(selectedItem.heightMm)} mm`
@@ -2125,9 +2134,9 @@ export default function AiPrintStudioModal({ open, image, preset, onClose, onPri
               </div>
 
               {isMultiPhotoSession && (
-                <div className="mb-3 rounded-lg border border-[#DC2626]/20 bg-white/65 p-2.5">
-                  <p className="text-[11px] font-extrabold text-[#3B2F1E]">সব নির্বাচিত ছবির সাইজ একসাথে পরিবর্তন করুন</p>
-                  <select value={applyAllSizeId} onChange={(event) => setApplyAllSizeId(event.target.value)} className="mt-2 h-8 w-full min-w-0 rounded-md border border-[#E3D6B8] bg-[#FBF6E8] px-2 text-[11px] font-semibold text-[#3B2F1E] outline-none focus:border-[#DC2626]">
+                <div className="mb-3 rounded-lg border border-[color:var(--t-accent)]/20 bg-white/65 p-2.5">
+                  <p className="text-[11px] font-extrabold text-[color:var(--t-ink)]">সব নির্বাচিত ছবির সাইজ একসাথে পরিবর্তন করুন</p>
+                  <select value={applyAllSizeId} onChange={(event) => setApplyAllSizeId(event.target.value)} className="mt-2 h-8 w-full min-w-0 rounded-md border border-[color:var(--t-line)] bg-[color:var(--t-card)] px-2 text-[11px] font-semibold text-[color:var(--t-ink)] outline-none focus:border-[color:var(--t-accent)]">
                     <option value="">ছবির সাইজ নির্বাচন করুন</option>
                     {PRESETS.map((entry) => {
                       const dimensions = presetDimensions[entry.id] ?? entry;
@@ -2137,9 +2146,9 @@ export default function AiPrintStudioModal({ open, image, preset, onClose, onPri
                   </select>
 
                   {applyAllSizeId === "custom" && (
-                    <div className="mt-2.5 rounded-md border border-[#E3D6B8] bg-[#FBF6E8] p-2">
+                    <div className="mt-2.5 rounded-md border border-[color:var(--t-line)] bg-[color:var(--t-card)] p-2">
                       <div className="mb-2 flex items-center justify-between gap-2">
-                        <p className="text-[10px] font-extrabold text-[#3B2F1E]">নিজের পছন্দমতো ছবির মাপ দিন</p>
+                        <p className="text-[10px] font-extrabold text-[color:var(--t-ink)]">নিজের পছন্দমতো ছবির মাপ দিন</p>
                         <div className="w-[126px] shrink-0">
                           <Segmented<Unit> value={unit} onChange={setUnit} options={[
                             { value: "mm", label: "mm" },
@@ -2150,38 +2159,38 @@ export default function AiPrintStudioModal({ open, image, preset, onClose, onPri
                       </div>
                       <div className="grid grid-cols-[1fr_30px_1fr] items-end gap-1.5">
                         <div className="min-w-0">
-                          <p className="mb-1 text-[10px] font-bold text-[#3B2F1E]/65">প্রস্থ</p>
+                          <p className="mb-1 text-[10px] font-bold text-[color:var(--t-ink)]/65">প্রস্থ</p>
                           <NumberField ariaLabel={t("Width")} value={formatInUnit(customWidthMm, unit)} min={MIN_ITEM_MM / UNIT_FACTOR[unit]} max={600 / UNIT_FACTOR[unit]} suffix={unitLabel} onCommit={(value) => setCustomWidthMm(clamp(value * UNIT_FACTOR[unit], MIN_ITEM_MM, 600))}/>
                         </div>
                         <button type="button" onClick={() => {
                           setCustomWidthMm(customHeightMm);
                           setCustomHeightMm(customWidthMm);
-                        }} className="h-8 rounded-md border border-[#E3D6B8] bg-white hover:bg-[#F2E8D2] flex items-center justify-center cursor-pointer text-[#3B2F1E]" title={t("Swap width and height")} aria-label={t("Swap width and height")}>
+                        }} className="h-8 rounded-md border border-[color:var(--t-line)] bg-white hover:bg-[color:var(--t-bg-3)] flex items-center justify-center cursor-pointer text-[color:var(--t-ink)]" title={t("Swap width and height")} aria-label={t("Swap width and height")}>
                           <ArrowLeftRight size={13}/>
                         </button>
                         <div className="min-w-0">
-                          <p className="mb-1 text-[10px] font-bold text-[#3B2F1E]/65">উচ্চতা</p>
+                          <p className="mb-1 text-[10px] font-bold text-[color:var(--t-ink)]/65">উচ্চতা</p>
                           <NumberField ariaLabel={t("Height")} value={formatInUnit(customHeightMm, unit)} min={MIN_ITEM_MM / UNIT_FACTOR[unit]} max={600 / UNIT_FACTOR[unit]} suffix={unitLabel} onCommit={(value) => setCustomHeightMm(clamp(value * UNIT_FACTOR[unit], MIN_ITEM_MM, 600))}/>
                         </div>
                       </div>
-                      <p className="mt-1.5 text-[10px] font-semibold text-[#3B2F1E]/60">মাপ: {roundNice(customWidthMm)} × {roundNice(customHeightMm)} মিমি · সর্বনিম্ন ৫ মিমি, সর্বোচ্চ ৬০০ মিমি</p>
+                      <p className="mt-1.5 text-[10px] font-semibold text-[color:var(--t-ink)]/60">মাপ: {roundNice(customWidthMm)} × {roundNice(customHeightMm)} মিমি · সর্বনিম্ন ৫ মিমি, সর্বোচ্চ ৬০০ মিমি</p>
                     </div>
                   )}
 
-                  <button type="button" disabled={!selectedApplyAllPreset || !items.length} onClick={() => selectedApplyAllPreset && applySizeToAllPhotos(selectedApplyAllPreset)} className="mt-2 h-9 w-full rounded-md bg-[#DC2626] px-2.5 text-[11px] font-extrabold text-white transition hover:bg-[#B91C1C] disabled:cursor-not-allowed disabled:opacity-40">
+                  <button type="button" disabled={!selectedApplyAllPreset || !items.length} onClick={() => selectedApplyAllPreset && applySizeToAllPhotos(selectedApplyAllPreset)} className="mt-2 h-9 w-full rounded-md bg-[color:var(--t-accent)] px-2.5 text-[11px] font-extrabold text-white transition hover:bg-[color:var(--t-accent-dark)] disabled:cursor-not-allowed disabled:opacity-40">
                     সব ছবিতে প্রয়োগ
                   </button>
-                  <p className="mt-1.5 text-[10px] leading-snug text-[#3B2F1E]/60">Passport, E-Passport, Visa/Birth, 2×2 inch অথবা নিজের নির্ধারিত Custom সাইজ সব নির্বাচিত ছবিতে একসাথে প্রয়োগ করুন।</p>
+                  <p className="mt-1.5 text-[10px] leading-snug text-[color:var(--t-ink)]/60">Passport, E-Passport, Visa/Birth, 2×2 inch অথবা নিজের নির্ধারিত Custom সাইজ সব নির্বাচিত ছবিতে একসাথে প্রয়োগ করুন।</p>
                 </div>
               )}
 
               {isMultiPhotoSession && !selectedItem?.image && (
-                <p className="mb-2 rounded-md bg-[#F2E8D2] px-2 py-1.5 text-[10px] leading-snug text-[#7A6544]">একটি ছবির অতিরিক্ত কপি যোগ করতে আগে ক্যানভাসে সেই ছবিটি নির্বাচন করুন।</p>
+                <p className="mb-2 rounded-md bg-[color:var(--t-bg-3)] px-2 py-1.5 text-[10px] leading-snug text-[#7A6544]">একটি ছবির অতিরিক্ত কপি যোগ করতে আগে ক্যানভাসে সেই ছবিটি নির্বাচন করুন।</p>
               )}
 
-              <div className="mb-3 rounded-lg border border-[#E3D6B8] bg-white/55 p-2.5">
-                <p className="text-[11px] font-extrabold text-[#3B2F1E]">ছবির মাপ নির্বাচন করুন</p>
-                <select value={unitSizeId} onChange={(event) => setUnitSizeId(event.target.value)} className="mt-2 h-8 w-full min-w-0 rounded-md border border-[#E3D6B8] bg-[#FBF6E8] px-2 text-[11px] font-semibold text-[#3B2F1E] outline-none focus:border-[#DC2626]">
+              <div className="mb-3 rounded-lg border border-[color:var(--t-line)] bg-white/55 p-2.5">
+                <p className="text-[11px] font-extrabold text-[color:var(--t-ink)]">ছবির মাপ নির্বাচন করুন</p>
+                <select value={unitSizeId} onChange={(event) => setUnitSizeId(event.target.value)} className="mt-2 h-8 w-full min-w-0 rounded-md border border-[color:var(--t-line)] bg-[color:var(--t-card)] px-2 text-[11px] font-semibold text-[color:var(--t-ink)] outline-none focus:border-[color:var(--t-accent)]">
                   <option value="">{isDualSource ? "ডুয়াল ডিফল্ট" : "ডিফল্ট (জেনারেট করা মাপ)"} — {roundNice(activePhotoPreset.widthMm)}×{roundNice(activePhotoPreset.heightMm)} মিমি</option>
                   {isDualSource && (<optgroup label="ডুয়াল ছবির মাপ">
                       {DUAL_PRESETS.map((entry) => (<option key={entry.id} value={entry.id}>{entry.label} — {roundNice(entry.widthMm)}×{roundNice(entry.heightMm)} মিমি</option>))}
@@ -2195,9 +2204,9 @@ export default function AiPrintStudioModal({ open, image, preset, onClose, onPri
                   <option value="custom">নিজের মতো মাপ (কাস্টম)</option>
                 </select>
                 {unitSizeId === "custom" && (
-                  <div className="mt-2.5 rounded-md border border-[#E3D6B8] bg-[#FBF6E8] p-2">
+                  <div className="mt-2.5 rounded-md border border-[color:var(--t-line)] bg-[color:var(--t-card)] p-2">
                     <div className="mb-2 flex items-center justify-between gap-2">
-                      <p className="text-[10px] font-extrabold text-[#3B2F1E]">নিজের পছন্দমতো মাপ দিন</p>
+                      <p className="text-[10px] font-extrabold text-[color:var(--t-ink)]">নিজের পছন্দমতো মাপ দিন</p>
                       <div className="w-[126px] shrink-0">
                         <Segmented<Unit> value={unit} onChange={setUnit} options={[
                           { value: "mm", label: "mm" },
@@ -2208,54 +2217,54 @@ export default function AiPrintStudioModal({ open, image, preset, onClose, onPri
                     </div>
                     <div className="grid grid-cols-[1fr_30px_1fr] items-end gap-1.5">
                       <div className="min-w-0">
-                        <p className="mb-1 text-[10px] font-bold text-[#3B2F1E]/65">প্রস্থ</p>
+                        <p className="mb-1 text-[10px] font-bold text-[color:var(--t-ink)]/65">প্রস্থ</p>
                         <NumberField ariaLabel={t("Width")} value={formatInUnit(customWidthMm, unit)} min={MIN_ITEM_MM / UNIT_FACTOR[unit]} max={600 / UNIT_FACTOR[unit]} suffix={unitLabel} onCommit={(value) => setCustomWidthMm(clamp(value * UNIT_FACTOR[unit], MIN_ITEM_MM, 600))}/>
                       </div>
                       <button type="button" onClick={() => {
                         setCustomWidthMm(customHeightMm);
                         setCustomHeightMm(customWidthMm);
-                      }} className="h-8 rounded-md border border-[#E3D6B8] bg-white hover:bg-[#F2E8D2] flex items-center justify-center cursor-pointer text-[#3B2F1E]" title={t("Swap width and height")} aria-label={t("Swap width and height")}>
+                      }} className="h-8 rounded-md border border-[color:var(--t-line)] bg-white hover:bg-[color:var(--t-bg-3)] flex items-center justify-center cursor-pointer text-[color:var(--t-ink)]" title={t("Swap width and height")} aria-label={t("Swap width and height")}>
                         <ArrowLeftRight size={13}/>
                       </button>
                       <div className="min-w-0">
-                        <p className="mb-1 text-[10px] font-bold text-[#3B2F1E]/65">উচ্চতা</p>
+                        <p className="mb-1 text-[10px] font-bold text-[color:var(--t-ink)]/65">উচ্চতা</p>
                         <NumberField ariaLabel={t("Height")} value={formatInUnit(customHeightMm, unit)} min={MIN_ITEM_MM / UNIT_FACTOR[unit]} max={600 / UNIT_FACTOR[unit]} suffix={unitLabel} onCommit={(value) => setCustomHeightMm(clamp(value * UNIT_FACTOR[unit], MIN_ITEM_MM, 600))}/>
                       </div>
                     </div>
                   </div>
                 )}
-                <p className="mt-1.5 text-[10px] font-semibold text-[#3B2F1E]/60">নিচের 1U–8U বাটনে এই মাপে ছবি যোগ হবে: {roundNice(unitPreset.widthMm)} × {roundNice(unitPreset.heightMm)} মিমি</p>
+                <p className="mt-1.5 text-[10px] font-semibold text-[color:var(--t-ink)]/60">নিচের 1U–8U বাটনে এই মাপে ছবি যোগ হবে: {roundNice(unitPreset.widthMm)} × {roundNice(unitPreset.heightMm)} মিমি</p>
               </div>
 
-              <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#3B2F1E]/60 mb-1.5">{t("Units")}</p>
+              <p className="text-[11px] font-extrabold uppercase tracking-wide text-[color:var(--t-ink)]/60 mb-1.5">{t("Units")}</p>
               <div className="grid grid-cols-4 gap-1.5">
-                {Array.from({ length: 8 }, (_, index) => index + 1).map((quantity) => (<button key={quantity} type="button" onClick={() => addPreset(unitPreset, quantity)} disabled={!hasActivePhotoForQuickAdd} className="h-8 rounded-md bg-[#DC2626] hover:bg-[#B91C1C] text-white text-[11px] font-extrabold cursor-pointer transition-colors disabled:opacity-40 disabled:cursor-not-allowed" title={`${t("Add")} ${quantity} × ${t(activePhotoPreset.label)}`}>
+                {Array.from({ length: 8 }, (_, index) => index + 1).map((quantity) => (<button key={quantity} type="button" onClick={() => addPreset(unitPreset, quantity)} disabled={!hasActivePhotoForQuickAdd} className="h-8 rounded-md bg-[color:var(--t-accent)] hover:bg-[color:var(--t-accent-dark)] text-white text-[11px] font-extrabold cursor-pointer transition-colors disabled:opacity-40 disabled:cursor-not-allowed" title={`${t("Add")} ${quantity} × ${t(activePhotoPreset.label)}`}>
                     {quantity}U
                   </button>))}
               </div>
-              <button type="button" onClick={() => addPreset(unitPreset, MAX_ITEMS, true, activePageValue)} disabled={!hasActivePhotoForQuickAdd} className="w-full mt-1.5 h-8 rounded-md border border-[#DC2626]/40 bg-[#DC2626]/5 hover:bg-[#DC2626]/10 text-[#DC2626] text-[11px] font-extrabold cursor-pointer transition-colors flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed">
+              <button type="button" onClick={() => addPreset(unitPreset, MAX_ITEMS, true, activePageValue)} disabled={!hasActivePhotoForQuickAdd} className="w-full mt-1.5 h-8 rounded-md border border-[color:var(--t-accent)]/40 bg-[color:var(--t-accent)]/5 hover:bg-[color:var(--t-accent)]/10 text-[color:var(--t-accent)] text-[11px] font-extrabold cursor-pointer transition-colors flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed">
                 <Grid3X3 size={12}/>
                 {t("Fill page")}
               </button>
 
-              <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#3B2F1E]/60 mt-4 mb-1.5">{t("Bangladesh Sizes")}</p>
+              <p className="text-[11px] font-extrabold uppercase tracking-wide text-[color:var(--t-ink)]/60 mt-4 mb-1.5">{t("Bangladesh Sizes")}</p>
               <div className="space-y-2">
-                {bdPresets.map((entry) => (<div key={entry.id} className="rounded-lg border border-[#E3D6B8] bg-white/45 p-1.5">
+                {bdPresets.map((entry) => (<div key={entry.id} className="rounded-lg border border-[color:var(--t-line)] bg-white/45 p-1.5">
                     <div className="flex items-center justify-between gap-1.5">
-                      <p className="min-w-0 truncate text-[11px] font-bold text-[#3B2F1E]">{t(entry.label)}</p>
+                      <p className="min-w-0 truncate text-[11px] font-bold text-[color:var(--t-ink)]">{t(entry.label)}</p>
                       <div className="grid shrink-0 grid-cols-3 gap-1">
-                        {[1, 4, 8].map((quantity) => (<button key={`${entry.id}-${quantity}`} type="button" onClick={() => addPreset(entry, quantity)} disabled={!hasActivePhotoForQuickAdd} className="h-6 w-8 rounded-md bg-[#3B2F1E] text-[10px] font-extrabold text-white transition-colors hover:bg-[#1E293B] disabled:cursor-not-allowed disabled:opacity-40">
+                        {[1, 4, 8].map((quantity) => (<button key={`${entry.id}-${quantity}`} type="button" onClick={() => addPreset(entry, quantity)} disabled={!hasActivePhotoForQuickAdd} className="h-6 w-8 rounded-md bg-[color:var(--t-ink)] text-[10px] font-extrabold text-white transition-colors hover:bg-[#1E293B] disabled:cursor-not-allowed disabled:opacity-40">
                             {quantity}+
                           </button>))}
                       </div>
                     </div>
                     <div className="mt-1.5 grid grid-cols-2 gap-1.5">
-                      <label className="flex min-w-0 items-center gap-1 text-[9px] font-bold text-[#3B2F1E]/65">
+                      <label className="flex min-w-0 items-center gap-1 text-[9px] font-bold text-[color:var(--t-ink)]/65">
                         <span>W</span>
                         <PresetDimensionField value={entry.widthMm} ariaLabel={`${entry.label} width`} onCommit={(value) => updatePresetDimension(entry.id, "widthMm", value)}/>
                         <span>মিমি</span>
                       </label>
-                      <label className="flex min-w-0 items-center gap-1 text-[9px] font-bold text-[#3B2F1E]/65">
+                      <label className="flex min-w-0 items-center gap-1 text-[9px] font-bold text-[color:var(--t-ink)]/65">
                         <span>H</span>
                         <PresetDimensionField value={entry.heightMm} ariaLabel={`${entry.label} height`} onCommit={(value) => updatePresetDimension(entry.id, "heightMm", value)}/>
                         <span>মিমি</span>
@@ -2264,30 +2273,30 @@ export default function AiPrintStudioModal({ open, image, preset, onClose, onPri
                   </div>))}
               </div>
 
-              <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#3B2F1E]/60 mt-4 mb-1">{t("Ready Sheets")}</p>
-              <p className="text-[10px] text-[#3B2F1E]/55 mb-1.5 leading-snug">{t("Replaces the current layout. You can undo it.")}</p>
+              <p className="text-[11px] font-extrabold uppercase tracking-wide text-[color:var(--t-ink)]/60 mt-4 mb-1">{t("Ready Sheets")}</p>
+              <p className="text-[10px] text-[color:var(--t-ink)]/55 mb-1.5 leading-snug">{t("Replaces the current layout. You can undo it.")}</p>
               <div className="space-y-1.5">
-                {COMBOS.map((combo) => (<button key={combo.id} type="button" onClick={() => addCombo(combo)} disabled={!hasActivePhotoForQuickAdd} className="w-full h-8 rounded-md border border-[#E3D6B8] bg-[#F2E8D2] hover:bg-[#E3D6B8] text-[#3B2F1E] text-[11px] font-bold cursor-pointer transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+                {COMBOS.map((combo) => (<button key={combo.id} type="button" onClick={() => addCombo(combo)} disabled={!hasActivePhotoForQuickAdd} className="w-full h-8 rounded-md border border-[color:var(--t-line)] bg-[color:var(--t-bg-3)] hover:bg-[color:var(--t-line)] text-[color:var(--t-ink)] text-[11px] font-bold cursor-pointer transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
                     {t(combo.label)}
                   </button>))}
               </div>
 
-              <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#3B2F1E]/60 mt-4 mb-1.5">{t("Photo Sizes")}</p>
+              <p className="text-[11px] font-extrabold uppercase tracking-wide text-[color:var(--t-ink)]/60 mt-4 mb-1.5">{t("Photo Sizes")}</p>
               <div className="mt-1 space-y-2">
                 {PRESETS.filter((item) => ["2R", "3R", "4R", "5R", "6R", "8R", "4B", "5B", "6B", "A4"].includes(item.id)).map((baseEntry) => {
                   const entry = { ...baseEntry, ...(presetDimensions[baseEntry.id] ?? {}) };
-                  return <div key={entry.id} className="rounded-lg border border-[#E3D6B8] bg-white/45 p-1.5">
+                  return <div key={entry.id} className="rounded-lg border border-[color:var(--t-line)] bg-white/45 p-1.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-bold text-[#3B2F1E]">{entry.label}</span>
-                      <button type="button" onClick={() => addPreset(entry)} disabled={!hasActivePhotoForQuickAdd} className="h-6 min-w-10 rounded-md bg-[#DC2626] px-2 text-[10px] font-extrabold text-white transition-colors hover:bg-[#B91C1C] disabled:cursor-not-allowed disabled:opacity-40">+ যোগ</button>
+                      <span className="text-[11px] font-bold text-[color:var(--t-ink)]">{entry.label}</span>
+                      <button type="button" onClick={() => addPreset(entry)} disabled={!hasActivePhotoForQuickAdd} className="h-6 min-w-10 rounded-md bg-[color:var(--t-accent)] px-2 text-[10px] font-extrabold text-white transition-colors hover:bg-[color:var(--t-accent-dark)] disabled:cursor-not-allowed disabled:opacity-40">+ যোগ</button>
                     </div>
                     <div className="mt-1.5 grid grid-cols-2 gap-1.5">
-                      <label className="flex min-w-0 items-center gap-1 text-[9px] font-bold text-[#3B2F1E]/65">
+                      <label className="flex min-w-0 items-center gap-1 text-[9px] font-bold text-[color:var(--t-ink)]/65">
                         <span>W</span>
                         <PresetDimensionField value={entry.widthMm} ariaLabel={`${entry.label} width`} onCommit={(value) => updatePresetDimension(entry.id, "widthMm", value)}/>
                         <span>মিমি</span>
                       </label>
-                      <label className="flex min-w-0 items-center gap-1 text-[9px] font-bold text-[#3B2F1E]/65">
+                      <label className="flex min-w-0 items-center gap-1 text-[9px] font-bold text-[color:var(--t-ink)]/65">
                         <span>H</span>
                         <PresetDimensionField value={entry.heightMm} ariaLabel={`${entry.label} height`} onCommit={(value) => updatePresetDimension(entry.id, "heightMm", value)}/>
                         <span>মিমি</span>
@@ -2307,31 +2316,31 @@ export default function AiPrintStudioModal({ open, image, preset, onClose, onPri
         ]}/>
               <div className="grid grid-cols-[1fr_32px_1fr] gap-1.5 items-end mt-2.5">
                 <div>
-                  <p className="text-[10px] font-bold text-[#3B2F1E]/60 mb-1">{t("Width")}</p>
+                  <p className="text-[10px] font-bold text-[color:var(--t-ink)]/60 mb-1">{t("Width")}</p>
                   <NumberField ariaLabel={t("Width")} value={formatInUnit(customWidthMm, unit)} min={MIN_ITEM_MM / UNIT_FACTOR[unit]} max={600 / UNIT_FACTOR[unit]} suffix={unitLabel} onCommit={(value) => setCustomWidthMm(clamp(value * UNIT_FACTOR[unit], MIN_ITEM_MM, 600))}/>
                 </div>
                 <button type="button" onClick={() => {
             setCustomWidthMm(customHeightMm);
             setCustomHeightMm(customWidthMm);
-        }} className="h-8 rounded-md border border-[#E3D6B8] bg-[#F2E8D2] hover:bg-[#E3D6B8] flex items-center justify-center cursor-pointer text-[#3B2F1E]" title={t("Swap width and height")}>
+        }} className="h-8 rounded-md border border-[color:var(--t-line)] bg-[color:var(--t-bg-3)] hover:bg-[color:var(--t-line)] flex items-center justify-center cursor-pointer text-[color:var(--t-ink)]" title={t("Swap width and height")}>
                   <ArrowLeftRight size={13}/>
                 </button>
                 <div>
-                  <p className="text-[10px] font-bold text-[#3B2F1E]/60 mb-1">{t("Height")}</p>
+                  <p className="text-[10px] font-bold text-[color:var(--t-ink)]/60 mb-1">{t("Height")}</p>
                   <NumberField ariaLabel={t("Height")} value={formatInUnit(customHeightMm, unit)} min={MIN_ITEM_MM / UNIT_FACTOR[unit]} max={600 / UNIT_FACTOR[unit]} suffix={unitLabel} onCommit={(value) => setCustomHeightMm(clamp(value * UNIT_FACTOR[unit], MIN_ITEM_MM, 600))}/>
                 </div>
               </div>
-              <p className="text-[10px] text-[#3B2F1E]/55 mt-1.5">
+              <p className="text-[10px] text-[color:var(--t-ink)]/55 mt-1.5">
                 = {roundNice(customWidthMm)} × {roundNice(customHeightMm)} মিমি
               </p>
               {customWillCrop && (<p className="text-[10px] text-amber-700 bg-amber-50 border border-amber-200 rounded-md px-2 py-1.5 mt-2 leading-snug">
                   {t("This ratio is different from your photo, so the photo will be center-cropped to fit.")}
                 </p>)}
               <div className="grid grid-cols-4 gap-1.5 mt-2.5">
-                {[1, 4, 8].map((quantity) => (<button key={quantity} type="button" onClick={() => addCustom(quantity)} disabled={!hasActivePhotoForQuickAdd} className="h-8 rounded-md bg-[#DC2626] hover:bg-[#B91C1C] text-white text-[11px] font-extrabold cursor-pointer transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+                {[1, 4, 8].map((quantity) => (<button key={quantity} type="button" onClick={() => addCustom(quantity)} disabled={!hasActivePhotoForQuickAdd} className="h-8 rounded-md bg-[color:var(--t-accent)] hover:bg-[color:var(--t-accent-dark)] text-white text-[11px] font-extrabold cursor-pointer transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
                     +{quantity}
                   </button>))}
-                <button type="button" onClick={() => addCustom(MAX_ITEMS, true, activePageValue)} disabled={!hasActivePhotoForQuickAdd} className="h-8 rounded-md border border-[#DC2626]/40 bg-[#DC2626]/5 hover:bg-[#DC2626]/10 text-[#DC2626] text-[11px] font-extrabold cursor-pointer transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+                <button type="button" onClick={() => addCustom(MAX_ITEMS, true, activePageValue)} disabled={!hasActivePhotoForQuickAdd} className="h-8 rounded-md border border-[color:var(--t-accent)]/40 bg-[color:var(--t-accent)]/5 hover:bg-[color:var(--t-accent)]/10 text-[color:var(--t-accent)] text-[11px] font-extrabold cursor-pointer transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
                   {t("Fill")}
                 </button>
               </div>
@@ -2340,29 +2349,29 @@ export default function AiPrintStudioModal({ open, image, preset, onClose, onPri
                 <Toggle checked={freeSize} onChange={setFreeSize} label={t("Free Size")} hint={t("Resize with the corner handle without keeping the ratio.")}/>
               </div>
 
-              <div className="mt-3 rounded-lg border border-[#E3D6B8] bg-[#F2E8D2]/60 p-2.5">
-                <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#3B2F1E]/60 mb-2">{t("Selected photo")}</p>
+              <div className="mt-3 rounded-lg border border-[color:var(--t-line)] bg-[color:var(--t-bg-3)]/60 p-2.5">
+                <p className="text-[11px] font-extrabold uppercase tracking-wide text-[color:var(--t-ink)]/60 mb-2">{t("Selected photo")}</p>
                 {selectedItem ? (<>
                     <div className="grid grid-cols-2 gap-1.5">
                       <div>
-                        <p className="text-[10px] font-bold text-[#3B2F1E]/60 mb-1">{t("Width")}</p>
+                        <p className="text-[10px] font-bold text-[color:var(--t-ink)]/60 mb-1">{t("Width")}</p>
                         <NumberField ariaLabel={t("Width")} value={formatInUnit(selectedItem.widthMm, unit)} min={MIN_ITEM_MM / UNIT_FACTOR[unit]} max={pageWidthMm / UNIT_FACTOR[unit]} suffix={unitLabel} onCommit={(value) => updateSelectedSize("widthMm", value * UNIT_FACTOR[unit])}/>
                       </div>
                       <div>
-                        <p className="text-[10px] font-bold text-[#3B2F1E]/60 mb-1">{t("Height")}</p>
+                        <p className="text-[10px] font-bold text-[color:var(--t-ink)]/60 mb-1">{t("Height")}</p>
                         <NumberField ariaLabel={t("Height")} value={formatInUnit(selectedItem.heightMm, unit)} min={MIN_ITEM_MM / UNIT_FACTOR[unit]} max={pageHeightMm / UNIT_FACTOR[unit]} suffix={unitLabel} onCommit={(value) => updateSelectedSize("heightMm", value * UNIT_FACTOR[unit])}/>
                       </div>
                     </div>
                     <div className="grid grid-cols-2 gap-1.5 mt-2">
-                      <button type="button" onClick={duplicateSelected} className="h-8 rounded-md border border-[#E3D6B8] bg-[#FBF6E8] hover:bg-white text-[#3B2F1E] text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1">
+                      <button type="button" onClick={duplicateSelected} className="h-8 rounded-md border border-[color:var(--t-line)] bg-[color:var(--t-card)] hover:bg-white text-[color:var(--t-ink)] text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1">
                         <Copy size={11}/>
                         {t("Duplicate")}
                       </button>
-                      <button type="button" onClick={applySizeToAll} className="h-8 rounded-md border border-[#E3D6B8] bg-[#FBF6E8] hover:bg-white text-[#3B2F1E] text-[11px] font-bold cursor-pointer">
+                      <button type="button" onClick={applySizeToAll} className="h-8 rounded-md border border-[color:var(--t-line)] bg-[color:var(--t-card)] hover:bg-white text-[color:var(--t-ink)] text-[11px] font-bold cursor-pointer">
                         {t("Apply size to all")}
                       </button>
                     </div>
-                  </>) : (<p className="text-[10px] text-[#3B2F1E]/55 leading-snug">
+                  </>) : (<p className="text-[10px] text-[color:var(--t-ink)]/55 leading-snug">
                     {t("Click a photo on the page to set its exact size.")}
                   </p>)}
               </div>
@@ -2374,7 +2383,7 @@ export default function AiPrintStudioModal({ open, image, preset, onClose, onPri
               {imageBorder && (<div className="mt-2.5 space-y-2.5 pl-1">
                   <RangeField label={t("Border thickness")} valueLabel={`${imageBorderMm.toFixed(2)} mm`} value={imageBorderMm} min={0.1} max={3} step={0.05} onChange={setImageBorderMm}/>
                   <div>
-                    <p className="text-[11px] font-bold text-[#3B2F1E]/70 mb-1.5">{t("Border color")}</p>
+                    <p className="text-[11px] font-bold text-[color:var(--t-ink)]/70 mb-1.5">{t("Border color")}</p>
                     <ColorField value={imageBorderColor} onChange={setImageBorderColor}/>
                   </div>
                 </div>)}
@@ -2389,7 +2398,7 @@ export default function AiPrintStudioModal({ open, image, preset, onClose, onPri
                 { value: "marks", label: t("Corner marks") },
             ]}/>
                   <RangeField label={t("Line thickness")} valueLabel={`${cutMm.toFixed(2)} mm`} value={cutMm} min={0.1} max={1} step={0.05} onChange={setCutMm}/>
-                  {cutStyle === "marks" && (<p className="text-[10px] text-[#3B2F1E]/55 leading-snug">
+                  {cutStyle === "marks" && (<p className="text-[10px] text-[color:var(--t-ink)]/55 leading-snug">
                       {t("Corner marks are drawn in the gap between photos. Keep the gap at 2 mm or more.")}
                     </p>)}
                 </div>)}
@@ -2397,7 +2406,7 @@ export default function AiPrintStudioModal({ open, image, preset, onClose, onPri
 
             {/* ───────── Page & Layout ───────── */}
             <Section title={t("Page & Layout")} icon={<Printer size={13}/>} open={openSections.page} onToggle={() => toggleSection("page")}>
-              <select value={pageSizeKey} onChange={(event) => setPage(event.target.value as PageSizeKey)} className="w-full h-8 rounded-lg border border-[#E3D6B8] bg-[#FBF6E8] text-[#3B2F1E] px-2 text-[11px] font-semibold cursor-pointer">
+              <select value={pageSizeKey} onChange={(event) => setPage(event.target.value as PageSizeKey)} className="w-full h-8 rounded-lg border border-[color:var(--t-line)] bg-[color:var(--t-card)] text-[color:var(--t-ink)] px-2 text-[11px] font-semibold cursor-pointer">
                 {Object.entries(PAGE_SIZES).map(([key, page]) => (<option key={key} value={key}>
                     {page.label}
                   </option>))}
@@ -2410,31 +2419,31 @@ export default function AiPrintStudioModal({ open, image, preset, onClose, onPri
               </button>
 
               {!isCustomPage && (<div className="grid grid-cols-2 gap-1.5 mt-2">
-                <button type="button" onClick={() => setPageOrientation("portrait")} className={`h-8 rounded-md text-[11px] font-extrabold cursor-pointer transition-colors ${orientation === "portrait" ? "bg-[#DC2626] text-white" : "bg-[#E3D6B8] text-[#3B2F1E] hover:bg-[#d8c9a4]"}`}>{t("Portrait")}</button>
-                <button type="button" onClick={() => setPageOrientation("landscape")} className={`h-8 rounded-md text-[11px] font-extrabold cursor-pointer transition-colors ${orientation === "landscape" ? "bg-[#DC2626] text-white" : "bg-[#E3D6B8] text-[#3B2F1E] hover:bg-[#d8c9a4]"}`}>{t("Landscape")}</button>
+                <button type="button" onClick={() => setPageOrientation("portrait")} className={`h-8 rounded-md text-[11px] font-extrabold cursor-pointer transition-colors ${orientation === "portrait" ? "bg-[color:var(--t-accent)] text-white" : "bg-[color:var(--t-line)] text-[color:var(--t-ink)] hover:bg-[#d8c9a4]"}`}>{t("Portrait")}</button>
+                <button type="button" onClick={() => setPageOrientation("landscape")} className={`h-8 rounded-md text-[11px] font-extrabold cursor-pointer transition-colors ${orientation === "landscape" ? "bg-[color:var(--t-accent)] text-white" : "bg-[color:var(--t-line)] text-[color:var(--t-ink)] hover:bg-[#d8c9a4]"}`}>{t("Landscape")}</button>
               </div>)}
 
-              {isCustomPage && (<div className="mt-2 rounded-lg border border-[#E3D6B8] bg-[#F2E8D2]/60 p-2.5 space-y-2.5">
+              {isCustomPage && (<div className="mt-2 rounded-lg border border-[color:var(--t-line)] bg-[color:var(--t-bg-3)]/60 p-2.5 space-y-2.5">
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <p className="text-[10px] font-bold text-[#3B2F1E]/60 mb-1">পেজের প্রস্থ</p>
+                      <p className="text-[10px] font-bold text-[color:var(--t-ink)]/60 mb-1">পেজের প্রস্থ</p>
                       <NumberField ariaLabel="পেজের প্রস্থ" value={formatInUnit(pageWidthMm, unit)} min={MIN_PAGE_MM / UNIT_FACTOR[unit]} max={MAX_PAGE_MM / UNIT_FACTOR[unit]} suffix={unitLabel} onCommit={(value) => applyCustomDims(value * UNIT_FACTOR[unit], sheetHeightMm)}/>
                     </div>
                     <div className={autoFitH ? "opacity-50 pointer-events-none" : ""}>
-                      <p className="text-[10px] font-bold text-[#3B2F1E]/60 mb-1">পেজের উচ্চতা</p>
+                      <p className="text-[10px] font-bold text-[color:var(--t-ink)]/60 mb-1">পেজের উচ্চতা</p>
                       <NumberField ariaLabel="পেজের উচ্চতা" value={formatInUnit(sheetHeightMm, unit)} min={MIN_PAGE_MM / UNIT_FACTOR[unit]} max={MAX_PAGE_MM / UNIT_FACTOR[unit]} suffix={unitLabel} onCommit={(value) => applyCustomDims(pageWidthMm, value * UNIT_FACTOR[unit])}/>
                     </div>
                   </div>
                   <Toggle checked={autoFitH} onChange={toggleAutoFitH} label="উচ্চতা নিজে নিজে ফিট হবে" hint="ছবি যোগ/সরালে পেজের নিচের অংশ আপনা-আপনি ছোট বা বড় হবে।"/>
                   <div className="grid grid-cols-2 gap-1.5">
-                    <button type="button" onClick={() => fitPageToPhotos(false)} disabled={!items.length} className="h-8 rounded-md border border-[#E3D6B8] bg-[#FBF6E8] hover:bg-[#F2E8D2] text-[#3B2F1E] text-[10px] font-bold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                    <button type="button" onClick={() => fitPageToPhotos(false)} disabled={!items.length} className="h-8 rounded-md border border-[color:var(--t-line)] bg-[color:var(--t-card)] hover:bg-[color:var(--t-bg-3)] text-[color:var(--t-ink)] text-[10px] font-bold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
                       শুধু উচ্চতা ফিট
                     </button>
-                    <button type="button" onClick={() => fitPageToPhotos(true)} disabled={!items.length} className="h-8 rounded-md border border-[#E3D6B8] bg-[#FBF6E8] hover:bg-[#F2E8D2] text-[#3B2F1E] text-[10px] font-bold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                    <button type="button" onClick={() => fitPageToPhotos(true)} disabled={!items.length} className="h-8 rounded-md border border-[color:var(--t-line)] bg-[color:var(--t-card)] hover:bg-[color:var(--t-bg-3)] text-[color:var(--t-ink)] text-[10px] font-bold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
                       প্রস্থ + উচ্চতা ফিট
                     </button>
                   </div>
-                  <p className="text-[10px] text-[#3B2F1E]/60 leading-snug">
+                  <p className="text-[10px] text-[color:var(--t-ink)]/60 leading-snug">
                     পেজের ডান বা নিচের কিনারা টেনেও ছোট-বড় করতে পারবেন। ছবি কেটে যাবে না। প্রিন্টে একই মাপ ({pageWidthMm.toFixed(1)} × {sheetHeightMm.toFixed(1)} মিমি) কাগজ বা কাস্টম পেপার সাইজ দিন; PDF ডাউনলোড করলে ঠিক এই মাপেই হবে।
                   </p>
                 </div>)}
@@ -2442,7 +2451,7 @@ export default function AiPrintStudioModal({ open, image, preset, onClose, onPri
               <div className="mt-3 space-y-2.5">
                 <RangeField label={t("Image Gap (mm):")} valueLabel={`${gapMm}`} value={gapMm} min={0} max={10} step={0.5} onChange={setGapMm}/>
                 <RangeField label={t("Page margin (mm):")} valueLabel={`${marginMm}`} value={marginMm} min={0} max={15} step={0.5} onChange={setMarginMm}/>
-                <p className="text-[10px] text-[#3B2F1E]/55 leading-snug -mt-1">
+                <p className="text-[10px] text-[color:var(--t-ink)]/55 leading-snug -mt-1">
                   {t("Most home and shop printers cannot print right to the paper edge. A 3–5 mm margin is safe.")}
                 </p>
                 {!autoLayout && items.length > 0 && (<p className="text-[10px] text-amber-700 bg-amber-50 border border-amber-200 rounded-md px-2 py-1.5 leading-snug">
@@ -2463,18 +2472,18 @@ export default function AiPrintStudioModal({ open, image, preset, onClose, onPri
                   <AlignRight size={11}/>
                   {t("Right")}
                 </button>
-                <button type="button" onClick={autoArrange} className="h-8 rounded-md bg-[#DC2626] hover:bg-[#B91C1C] text-white text-[10px] font-bold cursor-pointer flex items-center justify-center gap-1 transition-colors" title={t("Arrange photos neatly")}>
+                <button type="button" onClick={autoArrange} className="h-8 rounded-md bg-[color:var(--t-accent)] hover:bg-[color:var(--t-accent-dark)] text-white text-[10px] font-bold cursor-pointer flex items-center justify-center gap-1 transition-colors" title={t("Arrange photos neatly")}>
                   <Grid3X3 size={11}/>
                   {t("Auto")}
                 </button>
               </div>
 
               <div className="grid grid-cols-2 gap-1.5 mt-2">
-                <button type="button" onClick={undo} disabled={!history.length} className="h-8 rounded-md border border-[#E3D6B8] text-[#3B2F1E] text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                <button type="button" onClick={undo} disabled={!history.length} className="h-8 rounded-md border border-[color:var(--t-line)] text-[color:var(--t-ink)] text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
                   <Undo2 size={11}/>
                   {t("Undo")}
                 </button>
-                <button type="button" onClick={redo} disabled={!future.length} className="h-8 rounded-md border border-[#E3D6B8] text-[#3B2F1E] text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                <button type="button" onClick={redo} disabled={!future.length} className="h-8 rounded-md border border-[color:var(--t-line)] text-[color:var(--t-ink)] text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
                   <Redo2 size={11}/>
                   {t("Redo")}
                 </button>
@@ -2483,18 +2492,18 @@ export default function AiPrintStudioModal({ open, image, preset, onClose, onPri
           </div>
 
           {/* ───────── Always-visible action bar ───────── */}
-          <div className="shrink-0 p-3 border-t border-[#E3D6B8] bg-[#FBF6E8] shadow-[0_-6px_16px_rgba(59,47,30,0.06)]">
-            <div className="rounded-lg border border-[#E3D6B8] bg-[#F2E8D2] px-3 py-2 mb-2.5">
+          <div className="shrink-0 p-3 border-t border-[color:var(--t-line)] bg-[color:var(--t-card)] shadow-[0_-6px_16px_color-mix(in_srgb,var(--t-ink)_6%,transparent)]">
+            <div className="rounded-lg border border-[color:var(--t-line)] bg-[color:var(--t-bg-3)] px-3 py-2 mb-2.5">
               <div className="flex items-center justify-between">
-                <p className="text-[11px] uppercase font-bold text-[#3B2F1E]/50">{t("Total")}</p>
-                <p className="text-[11px] font-bold text-[#3B2F1E]/60">
+                <p className="text-[11px] uppercase font-bold text-[color:var(--t-ink)]/50">{t("Total")}</p>
+                <p className="text-[11px] font-bold text-[color:var(--t-ink)]/60">
                   {sheetCount > 1 ? `${sheetCount} পেজ · ` : ""}{pageUsage}% {t("page used")}
                 </p>
               </div>
-              <p className="text-[13px] font-extrabold text-[#3B2F1E] mt-0.5">
+              <p className="text-[13px] font-extrabold text-[color:var(--t-ink)] mt-0.5">
                 {items.length} {items.length === 1 ? t("photo") : t("photos")}
               </p>
-              <div className="h-1 rounded-full bg-[#3B2F1E]/10 mt-1.5 overflow-hidden">
+              <div className="h-1 rounded-full bg-[color:var(--t-ink)]/10 mt-1.5 overflow-hidden">
                 <div className="h-full bg-[#10B981] transition-all" style={{ width: `${pageUsage}%` }}/>
               </div>
             </div>
@@ -2502,7 +2511,7 @@ export default function AiPrintStudioModal({ open, image, preset, onClose, onPri
               <button type="button" onClick={() => commit([], items)} disabled={!items.length} className="h-10 rounded-lg bg-red-50 border border-red-100 text-red-500 hover:bg-red-100 flex items-center justify-center cursor-pointer transition-colors disabled:opacity-40" title={t("Remove all")}>
                 <Trash2 size={15}/>
               </button>
-              <button type="button" onClick={downloadPdf} disabled={!items.length || isExporting} className="h-10 rounded-lg bg-[#E3D6B8] hover:bg-[#d8c9a4] text-[#3B2F1E] text-[11px] font-extrabold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-40 transition-colors">
+              <button type="button" onClick={downloadPdf} disabled={!items.length || isExporting} className="h-10 rounded-lg bg-[color:var(--t-line)] hover:bg-[#d8c9a4] text-[color:var(--t-ink)] text-[11px] font-extrabold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-40 transition-colors">
                 <Download size={13}/>
                 {isExporting ? t("Preparing…") : t("Download PDF")}
               </button>
@@ -2511,33 +2520,33 @@ export default function AiPrintStudioModal({ open, image, preset, onClose, onPri
               <Printer size={15}/>
               {t("Print")}
             </button>
-            <p className="mt-2 text-[10px] leading-snug text-[#3B2F1E]/60">
+            <p className="mt-2 text-[10px] leading-snug text-[color:var(--t-ink)]/60">
               {t("Print tip: select the same paper size, set Margins to None, Scale to 100%, and turn off Headers and footers.")}{" "}
-              <span className="font-bold text-[#3B2F1E]/80">
+              <span className="font-bold text-[color:var(--t-ink)]/80">
                 {t("Paper size")}: {pageWidthMm} × {sheetHeightMm} মিমি
               </span>
             </p>
-            {onPrintSingle && (<button type="button" onClick={() => { void onPrintSingle(); }} disabled={isExporting} className="w-full mt-2 h-9 rounded-lg bg-[#E3D6B8] hover:bg-[#d8c9a4] text-[#3B2F1E] text-[13px] font-extrabold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40 transition-colors">
+            {onPrintSingle && (<button type="button" onClick={() => { void onPrintSingle(); }} disabled={isExporting} className="w-full mt-2 h-9 rounded-lg bg-[color:var(--t-line)] hover:bg-[#d8c9a4] text-[color:var(--t-ink)] text-[13px] font-extrabold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40 transition-colors">
                 <ImageIcon size={13}/>
                 {t("Print single photo")}
               </button>)}
           </div>
         </aside>
 
-        <main className="flex-1 min-w-0 min-h-[260px] md:min-h-0 flex flex-col bg-[#F2E8D2]">
-          <div className="min-h-11 shrink-0 bg-white/80 border-b border-[#E3D6B8] px-3 sm:px-4 py-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-            <div className="text-[11px] font-bold text-[#3B2F1E]/70">
+        <main className="flex-1 min-w-0 min-h-[260px] md:min-h-0 flex flex-col bg-[color:var(--t-bg-3)]">
+          <div className="min-h-11 shrink-0 bg-white/80 border-b border-[color:var(--t-line)] px-3 sm:px-4 py-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+            <div className="text-[11px] font-bold text-[color:var(--t-ink)]/70">
               {items.length} {t("items")} • {pageWidthMm.toFixed(1)}×{sheetHeightMm.toFixed(1)} মিমি{sheetCount > 1 ? ` • ${sheetCount} পেজ` : ""}
             </div>
             <div className="flex items-center gap-1.5">
-              <button type="button" onClick={() => setZoomCentered(zoom - ZOOM_STEP)} className="w-7 h-7 rounded-md bg-[#FBF6E8] border border-[#E3D6B8] text-[#3B2F1E] flex items-center justify-center cursor-pointer hover:bg-[#F2E8D2]">
+              <button type="button" onClick={() => setZoomCentered(zoom - ZOOM_STEP)} className="w-7 h-7 rounded-md bg-[color:var(--t-card)] border border-[color:var(--t-line)] text-[color:var(--t-ink)] flex items-center justify-center cursor-pointer hover:bg-[color:var(--t-bg-3)]">
                 <Minus size={12}/>
               </button>
-              <span className="w-12 text-center text-[11px] font-extrabold text-[#3B2F1E]">{zoom}%</span>
-              <button type="button" onClick={() => setZoomCentered(zoom + ZOOM_STEP)} className="w-7 h-7 rounded-md bg-[#FBF6E8] border border-[#E3D6B8] text-[#3B2F1E] flex items-center justify-center cursor-pointer hover:bg-[#F2E8D2]">
+              <span className="w-12 text-center text-[11px] font-extrabold text-[color:var(--t-ink)]">{zoom}%</span>
+              <button type="button" onClick={() => setZoomCentered(zoom + ZOOM_STEP)} className="w-7 h-7 rounded-md bg-[color:var(--t-card)] border border-[color:var(--t-line)] text-[color:var(--t-ink)] flex items-center justify-center cursor-pointer hover:bg-[color:var(--t-bg-3)]">
                 <Plus size={12}/>
               </button>
-              {ZOOM_PRESETS.map((value) => (<button key={value} type="button" onClick={() => setZoomCentered(value)} className="w-8 h-7 rounded-md bg-[#FBF6E8] border border-[#E3D6B8] text-[#3B2F1E] text-[11px] font-extrabold cursor-pointer hover:bg-[#F2E8D2]">
+              {ZOOM_PRESETS.map((value) => (<button key={value} type="button" onClick={() => setZoomCentered(value)} className="w-8 h-7 rounded-md bg-[color:var(--t-card)] border border-[color:var(--t-line)] text-[color:var(--t-ink)] text-[11px] font-extrabold cursor-pointer hover:bg-[color:var(--t-bg-3)]">
                   {value}
                 </button>))}
             </div>
@@ -2546,12 +2555,12 @@ export default function AiPrintStudioModal({ open, image, preset, onClose, onPri
           <div ref={workspaceRef} className={`relative flex-1 min-h-0 overflow-auto select-none ${isPanning ? "cursor-grabbing" : "cursor-grab"}`} onPointerDown={onWorkspacePointerDown} onPointerMove={onWorkspacePointerMove} onPointerUp={endWorkspacePan} onPointerCancel={endWorkspacePan}>
             <div className="flex flex-col items-center justify-center gap-8 min-h-full min-w-full w-max p-5 sm:p-6">
             {pageNumbers.map((pageValue, pageIndex) => (<div key={pageValue} className="shrink-0">
-            {sheetCount > 1 && (<p className="mb-1.5 text-[11px] font-extrabold text-[#3B2F1E]/70">পেজ {pageIndex + 1} / {sheetCount}</p>)}
-            <div ref={(node) => { if (node) pageRefs.current.set(pageValue, node); else pageRefs.current.delete(pageValue); }} className="relative shrink-0 bg-[#FBF6E8] border border-[#E3D6B8] shadow-[0_18px_48px_rgba(15,23,42,0.12)]" style={{
+            {sheetCount > 1 && (<p className="mb-1.5 text-[11px] font-extrabold text-[color:var(--t-ink)]/70">পেজ {pageIndex + 1} / {sheetCount}</p>)}
+            <div ref={(node) => { if (node) pageRefs.current.set(pageValue, node); else pageRefs.current.delete(pageValue); }} className="relative shrink-0 bg-[color:var(--t-card)] border border-[color:var(--t-line)] shadow-[0_18px_48px_rgba(15,23,42,0.12)]" style={{
             width: `${pageWidthMm * visualScale}px`,
             height: `${sheetHeightMm * visualScale}px`,
         }}>
-              {marginMm > 0 && (<div className="absolute pointer-events-none border border-dashed border-[#DC2626]/25" style={{
+              {marginMm > 0 && (<div className="absolute pointer-events-none border border-dashed border-[color:var(--t-accent)]/25" style={{
                 left: `${marginGuidePx}px`,
                 top: `${marginGuidePx}px`,
                 right: `${marginGuidePx}px`,
@@ -2559,17 +2568,17 @@ export default function AiPrintStudioModal({ open, image, preset, onClose, onPri
             }}/>)}
               {isCustomPage && (<>
                   <div className="absolute top-0 -right-3 h-full w-6 flex items-center justify-center cursor-ew-resize z-[60]" style={{ touchAction: "none" }} onPointerDown={(event) => beginPageResize(event, "x")} title="টেনে প্রস্থ বদলান">
-                    <span className="block w-1.5 h-12 max-h-[60%] rounded-full bg-[#DC2626] border border-white shadow"/>
+                    <span className="block w-1.5 h-12 max-h-[60%] rounded-full bg-[color:var(--t-accent)] border border-white shadow"/>
                   </div>
                   {!autoFitH && (<>
                       <div className="absolute left-0 -bottom-3 w-full h-6 flex items-center justify-center cursor-ns-resize z-[60]" style={{ touchAction: "none" }} onPointerDown={(event) => beginPageResize(event, "y")} title="টেনে উচ্চতা বদলান">
-                        <span className="block h-1.5 w-12 max-w-[60%] rounded-full bg-[#DC2626] border border-white shadow"/>
+                        <span className="block h-1.5 w-12 max-w-[60%] rounded-full bg-[color:var(--t-accent)] border border-white shadow"/>
                       </div>
-                      <div className="absolute -right-3 -bottom-3 w-6 h-6 rounded-full bg-[#DC2626] text-white border-2 border-white shadow-md flex items-center justify-center cursor-nwse-resize z-[61]" style={{ touchAction: "none" }} onPointerDown={(event) => beginPageResize(event, "xy")} title="টেনে মাপ বদলান">
+                      <div className="absolute -right-3 -bottom-3 w-6 h-6 rounded-full bg-[color:var(--t-accent)] text-white border-2 border-white shadow-md flex items-center justify-center cursor-nwse-resize z-[61]" style={{ touchAction: "none" }} onPointerDown={(event) => beginPageResize(event, "xy")} title="টেনে মাপ বদলান">
                         <Move size={10} className="rotate-45"/>
                       </div>
                     </>)}
-                  <div className="absolute left-1/2 -translate-x-1/2 -bottom-9 rounded-md bg-[#3B2F1E]/90 text-white px-1.5 py-0.5 text-[10px] font-bold whitespace-nowrap pointer-events-none">
+                  <div className="absolute left-1/2 -translate-x-1/2 -bottom-9 rounded-md bg-[color:var(--t-ink)]/90 text-white px-1.5 py-0.5 text-[10px] font-bold whitespace-nowrap pointer-events-none">
                     {pageWidthMm.toFixed(1)} × {sheetHeightMm.toFixed(1)} মিমি
                   </div>
                 </>)}
@@ -2589,7 +2598,7 @@ export default function AiPrintStudioModal({ open, image, preset, onClose, onPri
                     zIndex: selected ? 50 : 10,
                     touchAction: "none",
                 }} onPointerDown={(event) => beginInteraction(event, item.id, "drag")} onPointerMove={moveInteraction} onPointerUp={endInteraction} onPointerCancel={endInteraction}>
-                    <div className={`relative w-full h-full bg-[#FBF6E8] overflow-visible ${selected ? "ring-[3px] ring-[#DC2626] ring-offset-2 shadow-lg" : ""}`}>
+                    <div className={`relative w-full h-full bg-[color:var(--t-card)] overflow-visible ${selected ? "ring-[3px] ring-[color:var(--t-accent)] ring-offset-2 shadow-lg" : ""}`}>
                       <img src={item.image ?? printStudioImage} alt={t(item.label)} draggable={false} className="block w-full h-full object-cover pointer-events-none select-none"/>
                       <ItemOverlay widthMm={item.widthMm} heightMm={item.heightMm} gapMm={gapMm} imageBorder={imageBorder} imageBorderMm={imageBorderMm} imageBorderColor={imageBorderColor} cuttingBorder={cuttingBorder} cutStyle={cutStyle} cutMm={cutMm}/>
 
@@ -2601,15 +2610,15 @@ export default function AiPrintStudioModal({ open, image, preset, onClose, onPri
                             <X size={10}/>
                           </button>
 
-                          <button type="button" onPointerDown={(event) => beginInteraction(event, item.id, "rotate")} className="absolute left-1/2 -top-7 -translate-x-1/2 w-6 h-6 rounded-full bg-[#DC2626] text-white border-2 border-white shadow-md flex items-center justify-center cursor-grab active:cursor-grabbing" title={t("Rotate")}>
+                          <button type="button" onPointerDown={(event) => beginInteraction(event, item.id, "rotate")} className="absolute left-1/2 -top-7 -translate-x-1/2 w-6 h-6 rounded-full bg-[color:var(--t-accent)] text-white border-2 border-white shadow-md flex items-center justify-center cursor-grab active:cursor-grabbing" title={t("Rotate")}>
                             <RotateCw size={10}/>
                           </button>
 
-                          <button type="button" onPointerDown={(event) => beginInteraction(event, item.id, "resize")} className="absolute -right-3 -bottom-3 w-6 h-6 rounded-full bg-[#DC2626] text-white border-2 border-white shadow-md flex items-center justify-center cursor-nwse-resize" title={t("Resize")}>
+                          <button type="button" onPointerDown={(event) => beginInteraction(event, item.id, "resize")} className="absolute -right-3 -bottom-3 w-6 h-6 rounded-full bg-[color:var(--t-accent)] text-white border-2 border-white shadow-md flex items-center justify-center cursor-nwse-resize" title={t("Resize")}>
                             <Move size={10} className="rotate-45"/>
                           </button>
 
-                          <div className="absolute left-1/2 bottom-full -translate-x-1/2 mb-1 rounded-md bg-[#3B2F1E]/90 text-white px-1.5 py-1 text-[11px] font-bold whitespace-nowrap pointer-events-none">
+                          <div className="absolute left-1/2 bottom-full -translate-x-1/2 mb-1 rounded-md bg-[color:var(--t-ink)]/90 text-white px-1.5 py-1 text-[11px] font-bold whitespace-nowrap pointer-events-none">
                             {t(item.label)} · {item.widthMm.toFixed(1)}×{item.heightMm.toFixed(1)} মিমি
                           </div>
                         </>)}
@@ -2619,11 +2628,11 @@ export default function AiPrintStudioModal({ open, image, preset, onClose, onPri
 
               {!items.length && pageIndex === 0 && (<div className="absolute inset-0 flex items-center justify-center text-center pointer-events-none">
                   <div>
-                    <div className="w-11 h-11 rounded-xl bg-[#E3D6B8] flex items-center justify-center mx-auto mb-2 text-[#3B2F1E]/40">
+                    <div className="w-11 h-11 rounded-xl bg-[color:var(--t-line)] flex items-center justify-center mx-auto mb-2 text-[color:var(--t-ink)]/40">
                       <Grid3X3 size={19}/>
                     </div>
-                    <p className="text-sm font-extrabold text-[#3B2F1E]/60">{t("Your print page is empty")}</p>
-                    <p className="text-[11px] text-[#3B2F1E]/40 mt-1">{t("Use Quick Add to place photos.")}</p>
+                    <p className="text-sm font-extrabold text-[color:var(--t-ink)]/60">{t("Your print page is empty")}</p>
+                    <p className="text-[11px] text-[color:var(--t-ink)]/40 mt-1">{t("Use Quick Add to place photos.")}</p>
                   </div>
                 </div>)}
             </div>
@@ -2631,7 +2640,7 @@ export default function AiPrintStudioModal({ open, image, preset, onClose, onPri
             </div>
           </div>
 
-          <div className="min-h-[36px] shrink-0 bg-white/80 border-t border-[#E3D6B8] px-4 py-1.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-[11px] text-[#3B2F1E]/60">
+          <div className="min-h-[36px] shrink-0 bg-white/80 border-t border-[color:var(--t-line)] px-4 py-1.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-[11px] text-[color:var(--t-ink)]/60">
             <Move size={11}/>
             {t("Drag")}
             <span>•</span>
@@ -2643,7 +2652,7 @@ export default function AiPrintStudioModal({ open, image, preset, onClose, onPri
             <span>•</span>
             <span>{t("Drag empty space to move around · Ctrl+scroll to zoom · Arrow keys: nudge · Delete: remove")}</span>
             <span>•</span>
-            <span className="font-bold text-[#DC2626]">{t("To delete a photo: click it, then press the red ✕ (or the Delete key).")}</span>
+            <span className="font-bold text-[color:var(--t-accent)]">{t("To delete a photo: click it, then press the red ✕ (or the Delete key).")}</span>
             {selectedItem && (<>
                 <span>•</span>
                 <span>{t(selectedItem.label)}</span>
@@ -2651,33 +2660,33 @@ export default function AiPrintStudioModal({ open, image, preset, onClose, onPri
           </div>
         </main>
 
-        {toast && (<div className="fixed right-3 sm:right-5 top-[74px] z-[10030] w-[300px] max-w-[calc(100vw-1.5rem)] rounded-xl border border-[#10B981]/30 bg-[#FBF6E8] shadow-xl p-3">
-            <p className="text-[12px] font-extrabold text-[#3B2F1E]">{t(toast.title)}</p>
-            <p className="text-[11px] text-[#3B2F1E]/70 mt-0.5 leading-relaxed">{t(toast.message)}</p>
+        {toast && (<div className="fixed right-3 sm:right-5 top-[74px] z-[10030] w-[300px] max-w-[calc(100vw-1.5rem)] rounded-xl border border-[#10B981]/30 bg-[color:var(--t-card)] shadow-xl p-3">
+            <p className="text-[12px] font-extrabold text-[color:var(--t-ink)]">{t(toast.title)}</p>
+            <p className="text-[11px] text-[color:var(--t-ink)]/70 mt-0.5 leading-relaxed">{t(toast.message)}</p>
           </div>)}
       </div>
 
       {confirmClose && (<div className="absolute inset-0 z-[10040] flex items-center justify-center bg-black/45 p-4" role="dialog" aria-modal="true" aria-label={t("Keep this layout?")} onMouseDown={(event) => { if (event.currentTarget === event.target && !isSavingSession) setConfirmClose(false); }}>
-          <div className="w-full max-w-[420px] rounded-2xl border border-[#E3D6B8] bg-[#FBF6E8] p-5 shadow-2xl">
-            <h2 className="text-base font-extrabold text-[#3B2F1E]">{t("Keep this layout?")}</h2>
-            <p className="mt-1.5 text-[12px] leading-relaxed text-[#3B2F1E]/70">{t("If you save it, this layout stays under 'Saved Prints' on the page so you can open and print it again later.")}</p>
+          <div className="w-full max-w-[420px] rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] p-5 shadow-2xl">
+            <h2 className="text-base font-extrabold text-[color:var(--t-ink)]">{t("Keep this layout?")}</h2>
+            <p className="mt-1.5 text-[12px] leading-relaxed text-[color:var(--t-ink)]/70">{t("If you save it, this layout stays under 'Saved Prints' on the page so you can open and print it again later.")}</p>
             <div className="mt-4 grid gap-2">
               <button type="button" onClick={() => { void saveAndClose(); }} disabled={isSavingSession} className="h-10 rounded-lg bg-[#10B981] hover:bg-[#059669] text-white text-[13px] font-extrabold cursor-pointer transition-colors disabled:opacity-60 disabled:cursor-wait">
                 {isSavingSession ? t("Saving…") : t("Save and close")}
               </button>
-              <button type="button" onClick={() => { setConfirmClose(false); closePrintStudio(); }} disabled={isSavingSession} className="h-10 rounded-lg border border-[#DC2626]/40 bg-white text-[#DC2626] hover:bg-[#DC2626]/5 text-[13px] font-extrabold cursor-pointer transition-colors disabled:opacity-60">
+              <button type="button" onClick={() => { setConfirmClose(false); closePrintStudio(); }} disabled={isSavingSession} className="h-10 rounded-lg border border-[color:var(--t-accent)]/40 bg-white text-[color:var(--t-accent)] hover:bg-[color:var(--t-accent)]/5 text-[13px] font-extrabold cursor-pointer transition-colors disabled:opacity-60">
                 {t("Close without saving")}
               </button>
-              <button type="button" onClick={() => setConfirmClose(false)} disabled={isSavingSession} className="h-9 rounded-lg bg-[#E3D6B8] hover:bg-[#d8c9a4] text-[#3B2F1E] text-[12px] font-bold cursor-pointer transition-colors disabled:opacity-60">
+              <button type="button" onClick={() => setConfirmClose(false)} disabled={isSavingSession} className="h-9 rounded-lg bg-[color:var(--t-line)] hover:bg-[#d8c9a4] text-[color:var(--t-ink)] text-[12px] font-bold cursor-pointer transition-colors disabled:opacity-60">
                 {t("Go back")}
               </button>
             </div>
           </div>
         </div>)}
 
-      <footer className="h-8 shrink-0 bg-[#FBF6E8] border-t border-[#E3D6B8] px-4 flex items-center justify-between text-[11px] text-[#3B2F1E]/50">
+      <footer className="h-8 shrink-0 bg-[color:var(--t-card)] border-t border-[color:var(--t-line)] px-4 flex items-center justify-between text-[11px] text-[color:var(--t-ink)]/50">
         <span>{t("Photo Layout & Print Studio")}</span>
-        <button type="button" onClick={rotateSelected} disabled={!selectedId} className="flex items-center gap-1 hover:text-[#3B2F1E] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+        <button type="button" onClick={rotateSelected} disabled={!selectedId} className="flex items-center gap-1 hover:text-[color:var(--t-ink)] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
           <RotateCw size={10}/>
           {t("Rotate selected 90°")}
         </button>

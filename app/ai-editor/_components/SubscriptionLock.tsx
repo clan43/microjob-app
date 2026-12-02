@@ -81,11 +81,11 @@ export default function SubscriptionLock() {
     <>
       <button
         type="button"
-        className="fixed right-4 top-20 z-[1900] inline-flex items-center gap-2 rounded-full border border-amber-200/90 bg-[#F6EEDB]/95 p-1.5 pr-3 text-sm font-bold text-stone-700 shadow-[0_8px_24px_rgba(15,23,42,0.12)] backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:border-amber-300 hover:shadow-[0_12px_28px_rgba(15,23,42,0.18)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 focus-visible:ring-offset-2 cursor-pointer"
+        className="fixed right-4 top-20 z-[1900] inline-flex items-center gap-2 rounded-full border border-amber-200/90 bg-[color:var(--t-card-2)]/95 p-1.5 pr-3 text-sm font-bold text-stone-700 shadow-[0_8px_24px_rgba(15,23,42,0.12)] backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:border-amber-300 hover:shadow-[0_12px_28px_rgba(15,23,42,0.18)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 focus-visible:ring-offset-2 cursor-pointer"
         onClick={openDialog}
         aria-label={t("Subscription required")}
       >
-        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[radial-gradient(circle_at_32%_25%,#FFFFFF_0%,#FFF6D6_55%,#F6D77A_100%)] ring-[1.5px] ring-amber-500/80 shadow-[0_2px_5px_rgba(88,50,0,0.3)]">
+        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[radial-gradient(circle_at_32%_25%,#FFFFFF_0%,var(--k-FFF6D6)_55%,var(--k-F6D77A)_100%)] ring-[1.5px] ring-amber-500/80 shadow-[0_2px_5px_rgba(88,50,0,0.3)]">
           <PremiumLockIcon size={18} />
         </span>
         <span>{status === "checking" ? t("Checking access...") : t("Locked")}</span>
@@ -98,7 +98,7 @@ export default function SubscriptionLock() {
           onClick={() => setShowDialog(false)}
         >
           <div
-            className="relative w-full max-w-[620px] max-h-[calc(100dvh-2rem)] overflow-y-auto overflow-x-hidden rounded-[28px] border border-white/70 bg-[#F6EEDB] shadow-[0_28px_100px_rgba(2,6,23,0.38)] ring-1 ring-stone-900/5 cursor-default"
+            className="relative w-full max-w-[620px] max-h-[calc(100dvh-2rem)] overflow-y-auto overflow-x-hidden rounded-[28px] border border-white/70 bg-[color:var(--t-card-2)] shadow-[0_28px_100px_rgba(2,6,23,0.38)] ring-1 ring-stone-900/5 cursor-default"
             onClick={(event) => event.stopPropagation()}
             role="dialog"
             aria-modal="true"
@@ -111,7 +111,7 @@ export default function SubscriptionLock() {
             <button
               type="button"
               onClick={() => setShowDialog(false)}
-              className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-stone-200/80 bg-white/85 text-stone-500 shadow-sm transition hover:border-stone-300 hover:bg-[#FBF6E8] hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 cursor-pointer"
+              className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-stone-200/80 bg-white/85 text-stone-500 shadow-sm transition hover:border-stone-300 hover:bg-[color:var(--t-card)] hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 cursor-pointer"
               aria-label={t("Close")}
             >
               <X size={17} />
@@ -131,7 +131,7 @@ export default function SubscriptionLock() {
                 <button
                   type="button"
                   onClick={() => setShowDialog(false)}
-                  className="inline-flex min-h-12 items-center justify-center rounded-xl border border-stone-200 bg-white/90 px-5 py-3 text-base font-bold text-stone-700 transition hover:border-stone-300 hover:bg-[#FBF6E8] hover:text-stone-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:ring-offset-2 cursor-pointer"
+                  className="inline-flex min-h-12 items-center justify-center rounded-xl border border-stone-200 bg-white/90 px-5 py-3 text-base font-bold text-stone-700 transition hover:border-stone-300 hover:bg-[color:var(--t-card)] hover:text-stone-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:ring-offset-2 cursor-pointer"
                 >
                   {t("Close")}
                 </button>

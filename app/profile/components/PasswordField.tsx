@@ -17,7 +17,7 @@ export default function PasswordField({
   const { t } = useProfileText();
   return (
     <div>
-      <label className="block text-sm font-bold text-[#5A4A32] mb-1.5">
+      <label className="block text-sm font-bold text-[color:var(--t-ink-2)] mb-1.5">
         {t(label)}
       </label>
 
@@ -26,13 +26,13 @@ export default function PasswordField({
           type={visible ? "text" : "password"}
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          className="w-full rounded-xl border border-[#E3D6B8] bg-[#F6EEDB] px-3 py-2.5 pr-10 text-sm outline-none focus:border-[#DC2626] focus:ring-2 focus:ring-[#DC2626]/20"
+          className="w-full rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card-2)] px-3 py-2.5 pr-10 text-sm outline-none focus:border-[color:var(--t-accent)] focus:ring-2 focus:ring-[color:var(--t-accent)]/20"
         />
 
         <button
           type="button"
           onClick={onToggle}
-          className="absolute inset-y-0 right-0 px-3 text-[#7A6A50] hover:text-[#5A4A32]"
+          className="absolute inset-y-0 right-0 px-3 text-[color:var(--t-muted)] hover:text-[color:var(--t-ink-2)]"
           aria-label={t(visible ? "Hide password" : "Show password")}
         >
           {visible ? <EyeOff size={15} /> : <Eye size={15} />}

@@ -28,6 +28,8 @@ import {
 } from "./constants";
 
 import { getClientSession } from "@/lib/clientAuth";
+import { useActiveBrand } from "@/app/_components/useActiveBrand";
+import { applyBrandWatermarkToCanvas, prepareOutputBranding } from "@/app/_lib/outputBranding";
 import { canvasToBlob, fitSize, releaseCanvas } from "./canvasUtils";
 import {
   cancelCurrentAiOperation,
@@ -503,6 +505,7 @@ function applyCanvasSharpness(
 
 export function ManualEditorProvider({ children }: { children: ReactNode }) {
   const { t } = useManualEditorText();
+  const activeBrand = useActiveBrand();
   const [isAuthenticated, setIsAuthenticated] = useState(true);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
 
@@ -2120,6 +2123,9 @@ export function ManualEditorProvider({ children }: { children: ReactNode }) {
         return;
       }
 
+      const outputBrand = await prepareOutputBranding(activeBrand);
+      await applyBrandWatermarkToCanvas(canvas, outputBrand);
+
       // JPEG cannot preserve transparency, so flatten transparent pixels over
       // white rather than allowing browser-dependent black transparent areas.
       if (format === "jpeg" || format === "pdf") {
@@ -2179,7 +2185,7 @@ export function ManualEditorProvider({ children }: { children: ReactNode }) {
       setSaveNotice(error instanceof Error ? error.message : "Could not export this image.");
       window.setTimeout(() => setSaveNotice(""), 2600);
     }
-  }, [activePhoto, backgroundRemoved, currentPreset, photoMode, renderCurrentCanvas]);
+  }, [activeBrand, activePhoto, backgroundRemoved, currentPreset, photoMode, renderCurrentCanvas]);
 
   const closePrintStudio = useCallback(() => {
     setPrintStudioOpen(false);

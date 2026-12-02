@@ -97,11 +97,11 @@ export default function DocumentScannerVideoGuide() {
         onClick={() => setOpen(true)}
         title={t("Watch the Document Print video tutorial")}
         aria-label={t("Watch the Document Print video tutorial")}
-        className="group inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-[#DC2626]/30 bg-white py-1 pl-1 pr-3 text-[13px] font-bold text-[#B91C1C] shadow-sm transition hover:border-[#DC2626]/60 hover:bg-[#FEF2F2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]"
+        className="group inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-[color:var(--t-accent)]/30 bg-white py-1 pl-1 pr-3 text-[13px] font-bold text-[color:var(--t-accent-dark)] shadow-sm transition hover:border-[color:var(--t-accent)]/60 hover:bg-[#FEF2F2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]"
       >
         <span className="relative flex h-6 w-6 items-center justify-center">
-          <span aria-hidden className="absolute inset-0 rounded-full bg-[#DC2626]/40 motion-safe:animate-ping [animation-duration:2.4s]" />
-          <span className="relative flex h-6 w-6 items-center justify-center rounded-full bg-[#DC2626] text-white">
+          <span aria-hidden className="absolute inset-0 rounded-full bg-[color:var(--t-accent)]/40 motion-safe:animate-ping [animation-duration:2.4s]" />
+          <span className="relative flex h-6 w-6 items-center justify-center rounded-full bg-[color:var(--t-accent)] text-white">
             <Play size={11} className="ml-px fill-current" />
           </span>
         </span>
@@ -132,7 +132,7 @@ export function DocumentScannerVideoCard() {
           setOpen(true);
         }}
         aria-label={t("Watch the Document Print video tutorial")}
-        className="group relative mt-4 block w-[88%] max-w-[380px] shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-[#E3D6B8] bg-stone-900 text-left shadow-[0_18px_36px_-18px_rgba(59,47,30,0.65)] transition hover:-translate-y-0.5 hover:shadow-[0_22px_40px_-16px_rgba(185,28,28,0.5)] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#DC2626]/50 [@media(max-height:820px)]:hidden"
+        className="group relative mt-4 block w-[88%] max-w-[380px] shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-[color:var(--t-line)] bg-stone-900 text-left shadow-[0_18px_36px_-18px_color-mix(in_srgb,var(--t-ink)_65%,transparent)] transition hover:-translate-y-0.5 hover:shadow-[0_22px_40px_-16px_color-mix(in_srgb,var(--t-accent-dark)_50%,transparent)] focus:outline-none focus-visible:ring-4 focus-visible:ring-[color:var(--t-accent)]/50 [@media(max-height:820px)]:hidden"
       >
         <div className="relative aspect-video w-full">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -150,7 +150,7 @@ export function DocumentScannerVideoCard() {
           />
           <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-stone-950/10 to-stone-950/30" />
 
-          <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-[#DC2626] px-2.5 py-1 text-[11px] font-bold text-white shadow">
+          <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-[color:var(--t-accent)] px-2.5 py-1 text-[11px] font-bold text-white shadow">
             <Play size={10} className="fill-current" />
             {t("Video tutorial")}
           </span>
@@ -158,7 +158,7 @@ export function DocumentScannerVideoCard() {
           <span className="absolute inset-0 flex items-center justify-center">
             <span className="relative flex h-14 w-14 items-center justify-center">
               <span aria-hidden className="absolute inset-0 rounded-full bg-white/60 motion-safe:animate-ping [animation-duration:2.2s]" />
-              <span className="relative flex h-full w-full items-center justify-center rounded-full bg-white text-[#DC2626] shadow-2xl ring-4 ring-white/40 transition-transform duration-200 group-hover:scale-110 group-active:scale-95">
+              <span className="relative flex h-full w-full items-center justify-center rounded-full bg-white text-[color:var(--t-accent)] shadow-2xl ring-4 ring-white/40 transition-transform duration-200 group-hover:scale-110 group-active:scale-95">
                 <Play size={24} className="ml-1 fill-current" />
               </span>
             </span>

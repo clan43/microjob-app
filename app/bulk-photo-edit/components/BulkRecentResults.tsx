@@ -4,6 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import { Download, Printer, X } from "lucide-react";
 import RecentGenerations, { type GenerationItem } from "@/app/ai-editor/_components/RecentGenerations";
 import { blockImageMenu } from "@/app/_lib/imageProtect";
+import { useActiveBrand } from "@/app/_components/useActiveBrand";
+import { applyBrandWatermarkToBlob, prepareOutputBranding } from "@/app/_lib/outputBranding";
 
 /** Fired by the page right after a bulk result is saved to My Files, so this list refreshes itself. */
 export const BULK_RESULT_SAVED_EVENT = "bulk-photo-edit:result-saved";
@@ -118,11 +120,16 @@ export default function BulkRecentResults({ onPrint, onNotify }: Props) {
             onNotify(`${failed}টি ছবি মুছতে পারা যায়নি। আবার চেষ্টা করুন।`);
     }, [onNotify]);
 
+    const activeBrand = useActiveBrand();
     const downloadOne = useCallback(async (item: GenerationItem) => {
         setBusy(true);
         try {
             const response = await fetch(item.url);
-            const blob = await response.blob();
+            const original = await response.blob();
+            // Branding Unlock: the user's own brand stamp (the original is kept if it cannot be applied).
+            const blob = activeBrand.on
+                ? await applyBrandWatermarkToBlob(original, await prepareOutputBranding(activeBrand), original.type.includes("png") ? "image/png" : "image/jpeg")
+                : original;
             const href = URL.createObjectURL(blob);
             const anchor = document.createElement("a");
             anchor.href = href;
@@ -139,7 +146,7 @@ export default function BulkRecentResults({ onPrint, onNotify }: Props) {
         finally {
             setBusy(false);
         }
-    }, []);
+    }, [activeBrand]);
 
     const printOne = useCallback(async (item: GenerationItem) => {
         setBusy(true);
@@ -161,15 +168,15 @@ export default function BulkRecentResults({ onPrint, onNotify }: Props) {
       </div>
 
       {preview && (<div className="fixed inset-0 z-[1200] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm" onMouseDown={(event) => event.currentTarget === event.target && setPreview(null)}>
-          <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-[#F2E8D2] shadow-2xl">
-            <div className="flex items-center justify-between gap-2 border-b border-[#E3D6B8] p-3">
+          <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-[color:var(--t-bg-3)] shadow-2xl">
+            <div className="flex items-center justify-between gap-2 border-b border-[color:var(--t-line)] p-3">
               <div className="flex flex-wrap gap-2">
                 <button type="button" disabled={busy} onClick={() => { void printOne(preview); }} className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#10B981] px-3 py-2 text-sm font-bold text-white transition hover:bg-[#059669] disabled:opacity-50"><Printer size={15}/>প্রিন্ট</button>
-                <button type="button" disabled={busy} onClick={() => { void downloadOne(preview); }} className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#DC2626] px-3 py-2 text-sm font-bold text-white transition hover:bg-[#B91C1C] disabled:opacity-50"><Download size={15}/>ডাউনলোড</button>
+                <button type="button" disabled={busy} onClick={() => { void downloadOne(preview); }} className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[color:var(--t-accent)] px-3 py-2 text-sm font-bold text-white transition hover:bg-[color:var(--t-accent-dark)] disabled:opacity-50"><Download size={15}/>ডাউনলোড</button>
               </div>
-              <button type="button" onClick={() => setPreview(null)} aria-label="Close" className="cursor-pointer rounded-lg p-2 text-[#3B2F1E] transition hover:bg-[#E3D6B8]"><X size={18}/></button>
+              <button type="button" onClick={() => setPreview(null)} aria-label="Close" className="cursor-pointer rounded-lg p-2 text-[color:var(--t-ink)] transition hover:bg-[color:var(--t-line)]"><X size={18}/></button>
             </div>
-            <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto bg-[#FBF6E8] p-4">
+            <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto bg-[color:var(--t-card)] p-4">
               <img {...blockImageMenu} src={preview.url} alt="Edited photo" className="max-h-[75vh] w-auto max-w-full rounded-lg object-contain"/>
             </div>
           </div>

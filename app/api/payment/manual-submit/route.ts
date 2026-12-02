@@ -202,6 +202,7 @@ export async function POST(request: Request) {
       planName: plan.name,
       months: plan.months,
       planDays: plan.days,
+      brandingUnlocked: plan.brandingUnlocked === true,
       amount: plan.price,
       paymentProvider: "Manual",
       paymentMethod: method,

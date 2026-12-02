@@ -1115,7 +1115,7 @@ export default function GovtJobPhotoSignResizer() {
         html:has(#govt-job-tool),
         body:has(#govt-job-tool) {
           min-height: 100vh !important;
-          background: linear-gradient(180deg, #E9DDC3 0%, #EFE5CE 100%) !important;
+          background: linear-gradient(180deg, var(--t-bg) 0%, var(--t-bg-2) 100%) !important;
         }
         body:has(#govt-job-tool) *:has(#govt-job-tool) {
           background-color: transparent !important;
@@ -1129,9 +1129,9 @@ export default function GovtJobPhotoSignResizer() {
         #govt-job-tool button, #govt-job-tool a, #govt-job-tool input, #govt-job-tool select { transition-duration: 160ms; }
         #govt-job-tool button:not(:disabled):active { transform: scale(0.98); }
         #govt-job-tool button:disabled { cursor: not-allowed; opacity: 0.7; }
-        #govt-job-tool button:focus-visible, #govt-job-tool a:focus-visible, #govt-job-tool input:focus-visible, #govt-job-tool select:focus-visible { outline: 2px solid rgba(220, 38, 38, 0.45); outline-offset: 2px; }
-        #govt-job-tool input:not([type="range"]):not([type="checkbox"]):not([type="radio"]), #govt-job-tool select, #govt-job-tool textarea { background-color: #FBF6E8; border-color: #E3D6B8; color: #3B2F1E; font-size: 15px; }
-        #govt-job-tool input::placeholder, #govt-job-tool textarea::placeholder { color: #B0A080; }
+        #govt-job-tool button:focus-visible, #govt-job-tool a:focus-visible, #govt-job-tool input:focus-visible, #govt-job-tool select:focus-visible { outline: 2px solid color-mix(in srgb, var(--t-accent) 45%, transparent); outline-offset: 2px; }
+        #govt-job-tool input:not([type="range"]):not([type="checkbox"]):not([type="radio"]), #govt-job-tool select, #govt-job-tool textarea { background-color: var(--t-card); border-color: var(--t-line); color: var(--t-ink); font-size: 15px; }
+        #govt-job-tool input::placeholder, #govt-job-tool textarea::placeholder { color: var(--t-muted-2); }
 
         @page {
           size: A4;
@@ -1264,12 +1264,12 @@ export default function GovtJobPhotoSignResizer() {
 
       <div
         id="govt-job-tool"
-        className={`page-font ${jakartaFont.variable} ${hindFont.variable} w-full space-y-6 bg-gradient-to-b from-[#E9DDC3] to-[#EFE5CE] pb-16 text-[#3B2F1E]`}
+        className={`page-font ${jakartaFont.variable} ${hindFont.variable} w-full space-y-6 bg-gradient-to-b from-[color:var(--t-bg)] to-[color:var(--t-bg-2)] pb-16 text-[color:var(--t-ink)]`}
       >
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
           <div>
-            <nav className="mb-2 flex items-center gap-1.5 text-sm text-[#6B5A40]">
-              <Link href="/" className="transition-colors hover:text-[#B91C1C]">
+            <nav className="mb-2 flex items-center gap-1.5 text-sm text-[color:var(--t-ink-3)]">
+              <Link href="/" className="transition-colors hover:text-[color:var(--t-accent-dark)]">
                 <Crop size={14} className="mr-1 inline" />
               </Link>
               <span>
@@ -1277,7 +1277,7 @@ export default function GovtJobPhotoSignResizer() {
               </span>
               <Link
                 href="/seba-lagbe-tools"
-                className="transition-colors hover:text-[#B91C1C]"
+                className="transition-colors hover:text-[color:var(--t-accent-dark)]"
               >
                 <GovtT>{"Seba Lagbe Tools\n              "}</GovtT>
               </Link>
@@ -1290,17 +1290,17 @@ export default function GovtJobPhotoSignResizer() {
               <span>
                 <GovtT>{"/"}</GovtT>
               </span>
-              <span className="font-semibold text-[#3B2F1E]">
+              <span className="font-semibold text-[color:var(--t-ink)]">
                 <GovtT>{"Govt Job Photo & Sign Resizer\n              "}</GovtT>
               </span>
             </nav>
 
             <div className="flex items-center gap-3">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F6EEDB] text-[#DC2626]">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[color:var(--t-card-2)] text-[color:var(--t-accent)]">
                 <Crop size={20} />
               </div>
 
-              <h1 className="text-2xl font-extrabold tracking-tight text-[#3B2F1E] md:text-3xl">
+              <h1 className="text-2xl font-extrabold tracking-tight text-[color:var(--t-ink)] md:text-3xl">
                 <GovtT>{"Govt Job Photo & Sign Resizer\n              "}</GovtT>
               </h1>
 
@@ -1309,7 +1309,7 @@ export default function GovtJobPhotoSignResizer() {
               </span>
             </div>
 
-            <p className="mt-1 text-sm font-medium text-[#6B5A40]">
+            <p className="mt-1 text-sm font-medium text-[color:var(--t-ink-3)]">
               <GovtT>
                 {
                   "Resize your application photo and signature to the required\n              dimensions directly in your browser.\n            "
@@ -1322,7 +1322,7 @@ export default function GovtJobPhotoSignResizer() {
             <button
               type="button"
               onClick={handleShare}
-              className="rounded-xl border border-[#E3D6B8] bg-[#FBF6E8] p-2 text-[#5A4A32] shadow-sm transition-colors hover:bg-[#EFE3C8]"
+              className="rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] p-2 text-[color:var(--t-ink-2)] shadow-sm transition-colors hover:bg-[color:var(--t-hover)]"
               title={t("Share")}
             >
               <Share2 size={16} />
@@ -1332,12 +1332,12 @@ export default function GovtJobPhotoSignResizer() {
 
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-4">
-            <div className="space-y-5 rounded-2xl border border-[#E3D6B8]/80 bg-[#FBF6E8] p-5 shadow-sm">
+            <div className="space-y-5 rounded-2xl border border-[color:var(--t-line)]/80 bg-[color:var(--t-card)] p-5 shadow-sm">
               <div>
-                <h2 className="text-sm font-bold text-[#3B2F1E]">
+                <h2 className="text-sm font-bold text-[color:var(--t-ink)]">
                   <GovtT>{"Position & crop\n                "}</GovtT>
                 </h2>
-                <p className="mt-1 text-[12px] text-[#6B5A40]">
+                <p className="mt-1 text-[12px] text-[color:var(--t-ink-3)]">
                   <GovtT>
                     {"Upload or replace your files anytime.\n                "}
                   </GovtT>
@@ -1346,7 +1346,7 @@ export default function GovtJobPhotoSignResizer() {
 
               <div>
                 <div className="mb-1.5 flex items-center justify-between">
-                  <label className="text-sm font-semibold text-[#3B2F1E]">
+                  <label className="text-sm font-semibold text-[color:var(--t-ink)]">
                     <GovtT>{"Photo 300\u00D7300 px\n                  "}</GovtT>
                   </label>
 
@@ -1354,7 +1354,7 @@ export default function GovtJobPhotoSignResizer() {
                     <button
                       type="button"
                       onClick={() => photoInputRef.current?.click()}
-                      className="text-[12px] font-bold text-[#DC2626] hover:text-[#B91C1C]"
+                      className="text-[12px] font-bold text-[color:var(--t-accent)] hover:text-[color:var(--t-accent-dark)]"
                     >
                       <GovtT>{"Change\n                    "}</GovtT>
                     </button>
@@ -1372,11 +1372,11 @@ export default function GovtJobPhotoSignResizer() {
                 <button
                   type="button"
                   onClick={() => photoInputRef.current?.click()}
-                  className="w-full rounded-xl border-2 border-dashed border-[#DC2626] bg-[#F6EEDB]/40 p-4 text-center transition-colors hover:border-[#B91C1C]"
+                  className="w-full rounded-xl border-2 border-dashed border-[color:var(--t-accent)] bg-[color:var(--t-card-2)]/40 p-4 text-center transition-colors hover:border-[color:var(--t-accent-dark)]"
                 >
                   {photo && photoPreview ? (
                     <div className="flex items-center gap-3 text-left">
-                      <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-[#E3D6B8] bg-white">
+                      <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-[color:var(--t-line)] bg-white">
                         <img
                           src={photoPreview}
                           alt={t("Uploaded photo")}
@@ -1385,10 +1385,10 @@ export default function GovtJobPhotoSignResizer() {
                       </div>
 
                       <div className="min-w-0">
-                        <div className="truncate text-sm font-bold text-[#3B2F1E]">
+                        <div className="truncate text-sm font-bold text-[color:var(--t-ink)]">
                           {photo.name}
                         </div>
-                        <div className="mt-0.5 text-[12px] text-[#6B5A40]">
+                        <div className="mt-0.5 text-[12px] text-[color:var(--t-ink-3)]">
                           {formatBytes(photo.size)}
                           <GovtT>
                             {
@@ -1400,15 +1400,15 @@ export default function GovtJobPhotoSignResizer() {
                     </div>
                   ) : (
                     <>
-                      <div className="mx-auto mb-1.5 flex h-9 w-9 items-center justify-center rounded-xl bg-[#F6EEDB] text-[#DC2626]">
+                      <div className="mx-auto mb-1.5 flex h-9 w-9 items-center justify-center rounded-xl bg-[color:var(--t-card-2)] text-[color:var(--t-accent)]">
                         <Upload size={16} />
                       </div>
-                      <div className="text-sm font-bold text-[#3B2F1E]">
+                      <div className="text-sm font-bold text-[color:var(--t-ink)]">
                         <GovtT>
                           {"Upload passport photo\n                      "}
                         </GovtT>
                       </div>
-                      <div className="mt-0.5 text-[12px] text-[#6B5A40]">
+                      <div className="mt-0.5 text-[12px] text-[color:var(--t-ink-3)]">
                         <GovtT>
                           {
                             "JPG, PNG, or WebP \u00B7 up to 25 MB\n                      "
@@ -1420,8 +1420,8 @@ export default function GovtJobPhotoSignResizer() {
                 </button>
 
                 {photo ? (
-                  <div className="mt-3 space-y-2.5 rounded-xl border border-[#E3D6B8] bg-[#F6EEDB] p-3">
-                    <div className="flex items-center justify-between text-[12px] font-semibold text-[#5A4A32]">
+                  <div className="mt-3 space-y-2.5 rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card-2)] p-3">
+                    <div className="flex items-center justify-between text-[12px] font-semibold text-[color:var(--t-ink-2)]">
                       <span>
                         <GovtT>{"Zoom"}</GovtT>
                       </span>
@@ -1432,7 +1432,7 @@ export default function GovtJobPhotoSignResizer() {
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <ZoomOut size={14} className="text-[#6B5A40]" />
+                      <ZoomOut size={14} className="text-[color:var(--t-ink-3)]" />
                       <input
                         type="range"
                         min="1"
@@ -1443,13 +1443,13 @@ export default function GovtJobPhotoSignResizer() {
                         onChange={(event) =>
                           setPhotoZoom(Number(event.target.value))
                         }
-                        className="w-full accent-[#DC2626]"
+                        className="w-full accent-[color:var(--t-accent)]"
                       />
-                      <ZoomIn size={14} className="text-[#6B5A40]" />
+                      <ZoomIn size={14} className="text-[color:var(--t-ink-3)]" />
                     </div>
 
                     <div className="grid grid-cols-2 gap-2">
-                      <label className="text-[12px] font-semibold text-[#6B5A40]">
+                      <label className="text-[12px] font-semibold text-[color:var(--t-ink-3)]">
                         <GovtT>{"Horizontal\n                        "}</GovtT>
                         <input
                           type="range"
@@ -1460,11 +1460,11 @@ export default function GovtJobPhotoSignResizer() {
                           onChange={(event) =>
                             setPhotoOffsetX(Number(event.target.value))
                           }
-                          className="mt-1 w-full accent-[#DC2626]"
+                          className="mt-1 w-full accent-[color:var(--t-accent)]"
                         />
                       </label>
 
-                      <label className="text-[12px] font-semibold text-[#6B5A40]">
+                      <label className="text-[12px] font-semibold text-[color:var(--t-ink-3)]">
                         <GovtT>{"Vertical\n                        "}</GovtT>
                         <input
                           type="range"
@@ -1475,7 +1475,7 @@ export default function GovtJobPhotoSignResizer() {
                           onChange={(event) =>
                             setPhotoOffsetY(Number(event.target.value))
                           }
-                          className="mt-1 w-full accent-[#DC2626]"
+                          className="mt-1 w-full accent-[color:var(--t-accent)]"
                         />
                       </label>
                     </div>
@@ -1487,7 +1487,7 @@ export default function GovtJobPhotoSignResizer() {
                         setPhotoOffsetX(0);
                         setPhotoOffsetY(0);
                       }}
-                      className="flex items-center gap-1.5 text-[12px] font-semibold text-[#6B5A40] hover:text-[#B91C1C]"
+                      className="flex items-center gap-1.5 text-[12px] font-semibold text-[color:var(--t-ink-3)] hover:text-[color:var(--t-accent-dark)]"
                     >
                       <RotateCcw size={12} />
                       <GovtT>{"Reset crop\n                    "}</GovtT>
@@ -1498,7 +1498,7 @@ export default function GovtJobPhotoSignResizer() {
 
               <div>
                 <div className="mb-1.5 flex items-center justify-between">
-                  <label className="text-sm font-semibold text-[#3B2F1E]">
+                  <label className="text-sm font-semibold text-[color:var(--t-ink)]">
                     <GovtT>
                       {"Signature 300\u00D780 px\n                  "}
                     </GovtT>
@@ -1508,7 +1508,7 @@ export default function GovtJobPhotoSignResizer() {
                     <button
                       type="button"
                       onClick={() => signatureInputRef.current?.click()}
-                      className="text-[12px] font-bold text-[#DC2626] hover:text-[#B91C1C]"
+                      className="text-[12px] font-bold text-[color:var(--t-accent)] hover:text-[color:var(--t-accent-dark)]"
                     >
                       <GovtT>{"Change\n                    "}</GovtT>
                     </button>
@@ -1526,11 +1526,11 @@ export default function GovtJobPhotoSignResizer() {
                 <button
                   type="button"
                   onClick={() => signatureInputRef.current?.click()}
-                  className="w-full rounded-xl border-2 border-dashed border-[#DC2626] bg-[#F6EEDB]/40 p-4 text-center transition-colors hover:border-[#B91C1C]"
+                  className="w-full rounded-xl border-2 border-dashed border-[color:var(--t-accent)] bg-[color:var(--t-card-2)]/40 p-4 text-center transition-colors hover:border-[color:var(--t-accent-dark)]"
                 >
                   {signature && signaturePreview ? (
                     <div className="flex items-center gap-3 text-left">
-                      <div className="flex h-14 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#E3D6B8] bg-white p-1">
+                      <div className="flex h-14 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[color:var(--t-line)] bg-white p-1">
                         <img
                           src={signaturePreview}
                           alt={t("Uploaded signature")}
@@ -1539,10 +1539,10 @@ export default function GovtJobPhotoSignResizer() {
                       </div>
 
                       <div className="min-w-0">
-                        <div className="truncate text-sm font-bold text-[#3B2F1E]">
+                        <div className="truncate text-sm font-bold text-[color:var(--t-ink)]">
                           {signature.name}
                         </div>
-                        <div className="mt-0.5 text-[12px] text-[#6B5A40]">
+                        <div className="mt-0.5 text-[12px] text-[color:var(--t-ink-3)]">
                           {formatBytes(signature.size)}
                           <GovtT>
                             {
@@ -1554,15 +1554,15 @@ export default function GovtJobPhotoSignResizer() {
                     </div>
                   ) : (
                     <>
-                      <div className="mx-auto mb-1.5 flex h-9 w-9 items-center justify-center rounded-xl bg-[#F6EEDB] text-[#DC2626]">
+                      <div className="mx-auto mb-1.5 flex h-9 w-9 items-center justify-center rounded-xl bg-[color:var(--t-card-2)] text-[color:var(--t-accent)]">
                         <Upload size={16} />
                       </div>
-                      <div className="text-sm font-bold text-[#3B2F1E]">
+                      <div className="text-sm font-bold text-[color:var(--t-ink)]">
                         <GovtT>
                           {"Upload signature\n                      "}
                         </GovtT>
                       </div>
-                      <div className="mt-0.5 text-[12px] text-[#6B5A40]">
+                      <div className="mt-0.5 text-[12px] text-[color:var(--t-ink-3)]">
                         <GovtT>
                           {
                             "JPG, PNG, or WebP \u00B7 or create one in the signature studio\n                      "
@@ -1579,7 +1579,7 @@ export default function GovtJobPhotoSignResizer() {
                     setIsSignatureStudioOpen((value) => !value);
                     setStatusMessage(null);
                   }}
-                  className="mt-2 flex items-center gap-1.5 text-[12px] font-semibold text-[#6B5A40] hover:text-[#B91C1C]"
+                  className="mt-2 flex items-center gap-1.5 text-[12px] font-semibold text-[color:var(--t-ink-3)] hover:text-[color:var(--t-accent-dark)]"
                 >
                   <PenLine size={12} />
                   {signature ? (
@@ -1591,25 +1591,25 @@ export default function GovtJobPhotoSignResizer() {
               </div>
             </div>
 
-            <div className="space-y-2 rounded-2xl border border-[#E3D6B8]/80 bg-[#FBF6E8] p-5 shadow-sm">
-              <h2 className="mb-2 text-sm font-bold text-[#3B2F1E]">
+            <div className="space-y-2 rounded-2xl border border-[color:var(--t-line)]/80 bg-[color:var(--t-card)] p-5 shadow-sm">
+              <h2 className="mb-2 text-sm font-bold text-[color:var(--t-ink)]">
                 <GovtT>{"Output specs\n              "}</GovtT>
               </h2>
-              <p className="text-[13px] leading-relaxed text-[#6B5A40]">
+              <p className="text-[13px] leading-relaxed text-[color:var(--t-ink-3)]">
                 <GovtT>
                   {
                     "Photo: 300\u00D7300 pixels, max 100 KB JPEG\n              "
                   }
                 </GovtT>
               </p>
-              <p className="text-[13px] leading-relaxed text-[#6B5A40]">
+              <p className="text-[13px] leading-relaxed text-[color:var(--t-ink-3)]">
                 <GovtT>
                   {
                     "Signature: 300\u00D780 pixels, max 60 KB JPEG\n              "
                   }
                 </GovtT>
               </p>
-              <p className="pt-1 text-[13px] leading-relaxed text-[#6B5A40]">
+              <p className="pt-1 text-[13px] leading-relaxed text-[color:var(--t-ink-3)]">
                 <GovtT>
                   {
                     "All formats keep the exact pixel size. JPEG and WebP are automatically compressed to fit the size limit. PNG keeps full quality and may be larger."
@@ -1620,9 +1620,9 @@ export default function GovtJobPhotoSignResizer() {
           </div>
 
           <div className="space-y-4 lg:col-span-8">
-            <div className="rounded-2xl border border-[#E3D6B8]/80 bg-[#FBF6E8] p-5 shadow-sm">
-              <div className="flex items-center justify-between border-b border-[#E3D6B8] pb-3">
-                <h2 className="text-sm font-bold text-[#3B2F1E]">
+            <div className="rounded-2xl border border-[color:var(--t-line)]/80 bg-[color:var(--t-card)] p-5 shadow-sm">
+              <div className="flex items-center justify-between border-b border-[color:var(--t-line)] pb-3">
+                <h2 className="text-sm font-bold text-[color:var(--t-ink)]">
                   <GovtT>{"Output preview\n                "}</GovtT>
                 </h2>
 
@@ -1630,7 +1630,7 @@ export default function GovtJobPhotoSignResizer() {
                   className={`rounded-md px-2 py-0.5 text-[12px] font-medium ${
                     hasInput
                       ? "bg-emerald-50 text-emerald-600"
-                      : "bg-[#F3E9D2] text-[#6B5A40]"
+                      : "bg-[color:var(--t-card-3)] text-[color:var(--t-ink-3)]"
                   }`}
                 >
                   {hasInput ? (
@@ -1641,17 +1641,17 @@ export default function GovtJobPhotoSignResizer() {
                 </span>
               </div>
 
-              <div className="my-4 min-h-[350px] rounded-xl border border-[#E3D6B8]/60 bg-[#F6EEDB]/60 p-6">
+              <div className="my-4 min-h-[350px] rounded-xl border border-[color:var(--t-line)]/60 bg-[color:var(--t-card-2)]/60 p-6">
                 {hasInput ? (
                   <div className="flex min-h-[300px] flex-col items-center justify-center gap-8 sm:flex-row">
                     <div className="flex flex-col items-center gap-2">
-                      <div className="text-sm font-semibold text-[#5A4A32]">
+                      <div className="text-sm font-semibold text-[color:var(--t-ink-2)]">
                         <GovtT>
                           {"Photo (300\u00D7300)\n                      "}
                         </GovtT>
                       </div>
 
-                      <div className="flex h-44 w-44 items-center justify-center overflow-hidden rounded-xl border border-[#D8C9A6] bg-white shadow-sm">
+                      <div className="flex h-44 w-44 items-center justify-center overflow-hidden rounded-xl border border-[color:var(--t-line-2)] bg-white shadow-sm">
                         {photoPreview ? (
                           <canvas
                             ref={photoPreviewCanvasRef}
@@ -1661,7 +1661,7 @@ export default function GovtJobPhotoSignResizer() {
                             style={{ cursor: "default" }}
                           />
                         ) : (
-                          <div className="text-sm text-[#6B5A40]">
+                          <div className="text-sm text-[color:var(--t-ink-3)]">
                             <GovtT>{"No photo"}</GovtT>
                           </div>
                         )}
@@ -1669,13 +1669,13 @@ export default function GovtJobPhotoSignResizer() {
                     </div>
 
                     <div className="flex flex-col items-center gap-2">
-                      <div className="text-sm font-semibold text-[#5A4A32]">
+                      <div className="text-sm font-semibold text-[color:var(--t-ink-2)]">
                         <GovtT>
                           {"Signature (300\u00D780)\n                      "}
                         </GovtT>
                       </div>
 
-                      <div className="flex h-16 w-56 items-center justify-center overflow-hidden rounded-lg border border-[#D8C9A6] bg-white shadow-sm">
+                      <div className="flex h-16 w-56 items-center justify-center overflow-hidden rounded-lg border border-[color:var(--t-line-2)] bg-white shadow-sm">
                         {signaturePreview ? (
                           <img
                             src={signaturePreview}
@@ -1683,7 +1683,7 @@ export default function GovtJobPhotoSignResizer() {
                             className="max-h-full max-w-full object-contain"
                           />
                         ) : (
-                          <div className="text-[13px] text-[#6B5A40]">
+                          <div className="text-[13px] text-[color:var(--t-ink-3)]">
                             <GovtT>
                               {
                                 "Create or upload a signature\n                          "
@@ -1696,17 +1696,17 @@ export default function GovtJobPhotoSignResizer() {
                   </div>
                 ) : (
                   <div className="flex min-h-[300px] flex-col items-center justify-center text-center">
-                    <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F6EEDB] text-[#DC2626]">
+                    <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[color:var(--t-card-2)] text-[color:var(--t-accent)]">
                       <ImageIcon size={24} />
                     </div>
 
-                    <h3 className="mb-1 text-sm font-bold text-[#3B2F1E]">
+                    <h3 className="mb-1 text-sm font-bold text-[color:var(--t-ink)]">
                       <GovtT>
                         {"Upload photo and signature\n                    "}
                       </GovtT>
                     </h3>
 
-                    <p className="max-w-xs text-[13px] leading-relaxed text-[#6B5A40]">
+                    <p className="max-w-xs text-[13px] leading-relaxed text-[color:var(--t-ink-3)]">
                       <GovtT>
                         {
                           "You can change either file anytime, then export both\n                      together or separately.\n                    "
@@ -1718,15 +1718,15 @@ export default function GovtJobPhotoSignResizer() {
               </div>
 
               {sizeInfo ? (
-                <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-[13px] font-semibold text-[#5A4A32]">
-                  <span className="text-[#6B5A40]">
+                <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-[13px] font-semibold text-[color:var(--t-ink-2)]">
+                  <span className="text-[color:var(--t-ink-3)]">
                     <GovtT>{"Final file size"}</GovtT> ({exportFormat.toUpperCase()})
                   </span>
                   {sizeInfo.photo !== undefined ? (
                     <span
                       className={
                         sizeInfo.photo > PHOTO_MAX_BYTES
-                          ? "text-[#B91C1C]"
+                          ? "text-[color:var(--t-accent-dark)]"
                           : "text-emerald-700"
                       }
                     >
@@ -1738,7 +1738,7 @@ export default function GovtJobPhotoSignResizer() {
                     <span
                       className={
                         sizeInfo.signature > SIGNATURE_MAX_BYTES
-                          ? "text-[#B91C1C]"
+                          ? "text-[color:var(--t-accent-dark)]"
                           : "text-emerald-700"
                       }
                     >
@@ -1750,14 +1750,14 @@ export default function GovtJobPhotoSignResizer() {
               ) : null}
 
               {statusMessage ? (
-                <div className="rounded-xl border border-[#E3D6B8] bg-[#F6EEDB] px-3 py-2 text-[13px] font-semibold text-[#DC2626]">
+                <div className="rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card-2)] px-3 py-2 text-[13px] font-semibold text-[color:var(--t-accent)]">
                   <GovtT>{statusMessage}</GovtT>
                 </div>
               ) : null}
             </div>
 
             {(!signature || isSignatureStudioOpen) && (
-              <div className="rounded-2xl border border-[#E3D6B8]/80 bg-[#FBF6E8] p-5 shadow-sm">
+              <div className="rounded-2xl border border-[color:var(--t-line)]/80 bg-[color:var(--t-card)] p-5 shadow-sm">
                 <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                   <div>
                     <div className="flex items-center gap-2">
@@ -1765,14 +1765,14 @@ export default function GovtJobPhotoSignResizer() {
                         <PenLine size={18} />
                       </div>
 
-                      <h2 className="text-base font-bold text-[#3B2F1E]">
+                      <h2 className="text-base font-bold text-[color:var(--t-ink)]">
                         <GovtT>
                           {"Create your signature\n                      "}
                         </GovtT>
                       </h2>
                     </div>
 
-                    <p className="mt-1 text-[12px] text-[#6B5A40]">
+                    <p className="mt-1 text-[12px] text-[color:var(--t-ink-3)]">
                       <GovtT>
                         {
                           "Draw your signature or type your name and use it directly.\n                    "
@@ -1781,14 +1781,14 @@ export default function GovtJobPhotoSignResizer() {
                     </p>
                   </div>
 
-                  <div className="flex rounded-lg bg-[#F3E9D2] p-1">
+                  <div className="flex rounded-lg bg-[color:var(--t-card-3)] p-1">
                     <button
                       type="button"
                       onClick={() => setSignatureMode("draw")}
                       className={`rounded-md px-3 py-1.5 text-[12px] font-bold ${
                         signatureMode === "draw"
-                          ? "bg-[#F6D9A8] text-[#B91C1C] shadow-sm ring-2 ring-[#DC2626]/40"
-                          : "text-[#6B5A40]"
+                          ? "bg-[color:var(--t-highlight)] text-[color:var(--t-accent-dark)] shadow-sm ring-2 ring-[color:var(--t-accent)]/40"
+                          : "text-[color:var(--t-ink-3)]"
                       }`}
                     >
                       <GovtT>{"Draw\n                    "}</GovtT>
@@ -1799,8 +1799,8 @@ export default function GovtJobPhotoSignResizer() {
                       onClick={() => setSignatureMode("type")}
                       className={`rounded-md px-3 py-1.5 text-[12px] font-bold ${
                         signatureMode === "type"
-                          ? "bg-[#F6D9A8] text-[#B91C1C] shadow-sm ring-2 ring-[#DC2626]/40"
-                          : "text-[#6B5A40]"
+                          ? "bg-[color:var(--t-highlight)] text-[color:var(--t-accent-dark)] shadow-sm ring-2 ring-[color:var(--t-accent)]/40"
+                          : "text-[color:var(--t-ink-3)]"
                       }`}
                     >
                       <GovtT>{"Type\n                    "}</GovtT>
@@ -1817,21 +1817,21 @@ export default function GovtJobPhotoSignResizer() {
                         setTypedSignature(event.target.value)
                       }
                       placeholder={t("Type your name")}
-                      className="h-10 flex-1 rounded-xl border border-[#E3D6B8] px-3 text-base outline-none transition focus:border-[#DC2626] focus:ring-2 focus:ring-[#DC2626]/20"
+                      className="h-10 flex-1 rounded-xl border border-[color:var(--t-line)] px-3 text-base outline-none transition focus:border-[color:var(--t-accent)] focus:ring-2 focus:ring-[color:var(--t-accent)]/20"
                     />
 
                     <button
                       type="button"
                       onClick={renderTypedSignature}
                       disabled={!typedSignature.trim()}
-                      className="rounded-xl bg-[#D42020] px-4 py-2 text-sm font-bold text-white transition hover:bg-[#991B1B] disabled:cursor-not-allowed disabled:bg-[#D8C9A6] disabled:text-[#6B5A40]"
+                      className="rounded-xl bg-[color:var(--t-accent)] px-4 py-2 text-sm font-bold text-white transition hover:bg-[color:var(--t-accent-darker)] disabled:cursor-not-allowed disabled:bg-[color:var(--t-line-2)] disabled:text-[color:var(--t-ink-3)]"
                     >
                       <GovtT>{"Preview\n                    "}</GovtT>
                     </button>
                   </div>
                 ) : (
                   <div className="mt-4 flex items-center justify-between">
-                    <label className="text-[12px] font-semibold text-[#6B5A40]">
+                    <label className="text-[12px] font-semibold text-[color:var(--t-ink-3)]">
                       <GovtT>{"Pen width\n                      "}</GovtT>
                       <input
                         type="range"
@@ -1842,14 +1842,14 @@ export default function GovtJobPhotoSignResizer() {
                         onChange={(event) =>
                           setStrokeWidth(Number(event.target.value))
                         }
-                        className="ml-2 w-28 accent-[#DC2626]"
+                        className="ml-2 w-28 accent-[color:var(--t-accent)]"
                       />
                     </label>
 
                     <button
                       type="button"
                       onClick={clearSignatureCanvas}
-                      className="flex items-center gap-1 text-[12px] font-semibold text-[#6B5A40] hover:text-[#B91C1C]"
+                      className="flex items-center gap-1 text-[12px] font-semibold text-[color:var(--t-ink-3)] hover:text-[color:var(--t-accent-dark)]"
                     >
                       <Eraser size={12} />
                       <GovtT>{"Clear\n                    "}</GovtT>
@@ -1857,7 +1857,7 @@ export default function GovtJobPhotoSignResizer() {
                   </div>
                 )}
 
-                <div className="mt-3 overflow-hidden rounded-xl border border-[#E3D6B8] bg-white">
+                <div className="mt-3 overflow-hidden rounded-xl border border-[color:var(--t-line)] bg-white">
                   <canvas
                     ref={signatureCanvasRef}
                     onPointerDown={beginDrawing}
@@ -1877,14 +1877,14 @@ export default function GovtJobPhotoSignResizer() {
                     <button
                       type="button"
                       onClick={() => setIsSignatureStudioOpen(false)}
-                      className="text-[12px] font-semibold text-[#6B5A40] hover:text-[#B91C1C]"
+                      className="text-[12px] font-semibold text-[color:var(--t-ink-3)] hover:text-[color:var(--t-accent-dark)]"
                     >
                       <GovtT>
                         {"Close signature studio\n                    "}
                       </GovtT>
                     </button>
                   ) : (
-                    <span className="text-[12px] text-[#6B5A40]">
+                    <span className="text-[12px] text-[color:var(--t-ink-3)]">
                       <GovtT>
                         {
                           "Your signature is created locally in the browser.\n                    "
@@ -1896,7 +1896,7 @@ export default function GovtJobPhotoSignResizer() {
                   <button
                     type="button"
                     onClick={handleUseSignature}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#D42020] px-4 py-2 text-sm font-bold text-white transition hover:bg-[#AE1717]"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[color:var(--t-accent)] px-4 py-2 text-sm font-bold text-white transition hover:bg-[color:var(--t-accent-dark)]"
                   >
                     <Check size={14} />
                     <GovtT>{"Use this signature\n                  "}</GovtT>
@@ -1906,13 +1906,13 @@ export default function GovtJobPhotoSignResizer() {
             )}
 
             {showExportOptions ? (
-              <div className="rounded-2xl border border-[#E3D6B8]/80 bg-[#FBF6E8] p-5 shadow-sm">
+              <div className="rounded-2xl border border-[color:var(--t-line)]/80 bg-[color:var(--t-card)] p-5 shadow-sm">
                 <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                   <div>
-                    <h2 className="text-base font-bold text-[#3B2F1E]">
+                    <h2 className="text-base font-bold text-[color:var(--t-ink)]">
                       <GovtT>{"Export options\n                    "}</GovtT>
                     </h2>
-                    <p className="mt-1 text-[12px] text-[#6B5A40]">
+                    <p className="mt-1 text-[12px] text-[color:var(--t-ink-3)]">
                       <GovtT>
                         {
                           "Choose the format and whether to download separately or as\n                      one ZIP.\n                    "
@@ -1924,7 +1924,7 @@ export default function GovtJobPhotoSignResizer() {
                   <button
                     type="button"
                     onClick={() => setShowExportOptions(false)}
-                    className="self-start rounded-lg px-2 py-1 text-[12px] font-semibold text-[#6B5A40] hover:bg-[#EFE3C8] hover:text-[#B91C1C] sm:self-auto"
+                    className="self-start rounded-lg px-2 py-1 text-[12px] font-semibold text-[color:var(--t-ink-3)] hover:bg-[color:var(--t-hover)] hover:text-[color:var(--t-accent-dark)] sm:self-auto"
                   >
                     <GovtT>{"Close\n                  "}</GovtT>
                   </button>
@@ -1932,7 +1932,7 @@ export default function GovtJobPhotoSignResizer() {
 
                 <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
                   <div>
-                    <div className="mb-2 text-[12px] font-bold uppercase tracking-wide text-[#6B5A40]">
+                    <div className="mb-2 text-[12px] font-bold uppercase tracking-wide text-[color:var(--t-ink-3)]">
                       <GovtT>{"File format\n                    "}</GovtT>
                     </div>
 
@@ -1945,8 +1945,8 @@ export default function GovtJobPhotoSignResizer() {
                             onClick={() => setExportFormat(format)}
                             className={`rounded-xl border px-3 py-2 text-sm font-bold uppercase transition ${
                               exportFormat === format
-                                ? "border-[#DC2626] bg-[#F6D9A8] text-[#B91C1C] ring-2 ring-[#DC2626]/40"
-                                : "border-[#E3D6B8] bg-[#FBF6E8] text-[#5A4A32] hover:bg-[#EFE3C8]"
+                                ? "border-[color:var(--t-accent)] bg-[color:var(--t-highlight)] text-[color:var(--t-accent-dark)] ring-2 ring-[color:var(--t-accent)]/40"
+                                : "border-[color:var(--t-line)] bg-[color:var(--t-card)] text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-hover)]"
                             }`}
                           >
                             {format}
@@ -1957,7 +1957,7 @@ export default function GovtJobPhotoSignResizer() {
                   </div>
 
                   <div>
-                    <div className="mb-2 text-[12px] font-bold uppercase tracking-wide text-[#6B5A40]">
+                    <div className="mb-2 text-[12px] font-bold uppercase tracking-wide text-[color:var(--t-ink-3)]">
                       <GovtT>{"Download\n                    "}</GovtT>
                     </div>
 
@@ -1967,8 +1967,8 @@ export default function GovtJobPhotoSignResizer() {
                         onClick={() => setExportMode("separate")}
                         className={`rounded-xl border px-3 py-2 text-sm font-bold transition ${
                           exportMode === "separate"
-                            ? "border-[#DC2626] bg-[#F6D9A8] text-[#B91C1C] ring-2 ring-[#DC2626]/40"
-                            : "border-[#E3D6B8] bg-[#FBF6E8] text-[#5A4A32] hover:bg-[#EFE3C8]"
+                            ? "border-[color:var(--t-accent)] bg-[color:var(--t-highlight)] text-[color:var(--t-accent-dark)] ring-2 ring-[color:var(--t-accent)]/40"
+                            : "border-[color:var(--t-line)] bg-[color:var(--t-card)] text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-hover)]"
                         }`}
                       >
                         <GovtT>
@@ -1981,8 +1981,8 @@ export default function GovtJobPhotoSignResizer() {
                         onClick={() => setExportMode("zip")}
                         className={`rounded-xl border px-3 py-2 text-sm font-bold transition ${
                           exportMode === "zip"
-                            ? "border-[#DC2626] bg-[#F6D9A8] text-[#B91C1C] ring-2 ring-[#DC2626]/40"
-                            : "border-[#E3D6B8] bg-[#FBF6E8] text-[#5A4A32] hover:bg-[#EFE3C8]"
+                            ? "border-[color:var(--t-accent)] bg-[color:var(--t-highlight)] text-[color:var(--t-accent-dark)] ring-2 ring-[color:var(--t-accent)]/40"
+                            : "border-[color:var(--t-line)] bg-[color:var(--t-card)] text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-hover)]"
                         }`}
                       >
                         <GovtT>{"One ZIP\n                      "}</GovtT>
@@ -1992,7 +1992,7 @@ export default function GovtJobPhotoSignResizer() {
                 </div>
 
                 {exportFormat === "png" ? (
-                  <p className="mt-3 text-[12px] font-semibold text-[#B91C1C]">
+                  <p className="mt-3 text-[12px] font-semibold text-[color:var(--t-accent-dark)]">
                     <GovtT>
                       {
                         "PNG files are usually larger than the application size limit. Choose JPG for job applications."
@@ -2002,7 +2002,7 @@ export default function GovtJobPhotoSignResizer() {
                 ) : null}
 
                 {exportMode === "separate" && photo && signature ? (
-                  <p className="mt-3 text-[12px] text-[#6B5A40]">
+                  <p className="mt-3 text-[12px] text-[color:var(--t-ink-3)]">
                     <GovtT>
                       {
                         "Some browsers ask permission to download multiple files. If it is blocked, choose One ZIP."
@@ -2011,8 +2011,8 @@ export default function GovtJobPhotoSignResizer() {
                   </p>
                 ) : null}
 
-                <div className="mt-4 flex flex-col items-start justify-between gap-3 rounded-xl border border-[#E3D6B8] bg-[#F6EEDB] p-3 sm:flex-row sm:items-center">
-                  <div className="text-[12px] font-semibold text-[#6B5A40]">
+                <div className="mt-4 flex flex-col items-start justify-between gap-3 rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card-2)] p-3 sm:flex-row sm:items-center">
+                  <div className="text-[12px] font-semibold text-[color:var(--t-ink-3)]">
                     {exportFormat.toUpperCase()}
                     <GovtT>{"\u00B7"}</GovtT>
                     {<GovtT> </GovtT>}
@@ -2029,8 +2029,8 @@ export default function GovtJobPhotoSignResizer() {
                     disabled={!canExport}
                     className={`inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-5 py-2 text-sm font-bold transition sm:w-auto ${
                       canExport
-                        ? "bg-[#D42020] text-white hover:bg-[#AE1717]"
-                        : "cursor-not-allowed bg-[#D8C9A6] text-[#6B5A40]"
+                        ? "bg-[color:var(--t-accent)] text-white hover:bg-[color:var(--t-accent-dark)]"
+                        : "cursor-not-allowed bg-[color:var(--t-line-2)] text-[color:var(--t-ink-3)]"
                     }`}
                   >
                     <Download size={14} />
@@ -2046,10 +2046,10 @@ export default function GovtJobPhotoSignResizer() {
           </div>
         </div>
 
-        <div className="flex flex-col items-center justify-between gap-3 rounded-2xl border border-[#E3D6B8]/80 bg-[#FBF6E8] px-5 py-3.5 shadow-sm sm:flex-row">
-          <div className="flex items-center gap-2 text-sm font-medium text-[#6B5A40]">
+        <div className="flex flex-col items-center justify-between gap-3 rounded-2xl border border-[color:var(--t-line)]/80 bg-[color:var(--t-card)] px-5 py-3.5 shadow-sm sm:flex-row">
+          <div className="flex items-center gap-2 text-sm font-medium text-[color:var(--t-ink-3)]">
             <span
-              className={`h-2 w-2 rounded-full ${hasInput ? "bg-emerald-500" : "bg-[#D8C9A6]"}`}
+              className={`h-2 w-2 rounded-full ${hasInput ? "bg-emerald-500" : "bg-[color:var(--t-line-2)]"}`}
             />
             <span>
               {isProcessing ? (
@@ -2066,7 +2066,7 @@ export default function GovtJobPhotoSignResizer() {
             <button
               type="button"
               onClick={handleReset}
-              className="flex-1 rounded-xl border border-[#E3D6B8] px-4 py-2 text-sm font-semibold text-[#5A4A32] transition-colors hover:bg-[#EFE3C8] sm:flex-initial"
+              className="flex-1 rounded-xl border border-[color:var(--t-line)] px-4 py-2 text-sm font-semibold text-[color:var(--t-ink-2)] transition-colors hover:bg-[color:var(--t-hover)] sm:flex-initial"
             >
               <GovtT>{"Reset\n            "}</GovtT>
             </button>
@@ -2077,8 +2077,8 @@ export default function GovtJobPhotoSignResizer() {
               disabled={!hasInput || isProcessing}
               className={`flex-1 rounded-xl border px-5 py-2 text-sm font-bold transition sm:flex-initial ${
                 hasInput && !isProcessing
-                  ? "border-[#E3D6B8] bg-[#FBF6E8] text-[#3B2F1E] hover:bg-[#EFE3C8]"
-                  : "cursor-not-allowed border-[#E3D6B8] bg-[#F3E9D2] text-[#6B5A40]"
+                  ? "border-[color:var(--t-line)] bg-[color:var(--t-card)] text-[color:var(--t-ink)] hover:bg-[color:var(--t-hover)]"
+                  : "cursor-not-allowed border-[color:var(--t-line)] bg-[color:var(--t-card-3)] text-[color:var(--t-ink-3)]"
               }`}
             >
               <GovtT>{"Print\n            "}</GovtT>
@@ -2093,8 +2093,8 @@ export default function GovtJobPhotoSignResizer() {
               disabled={!hasInput}
               className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl px-5 py-2 text-sm font-bold transition-all sm:flex-initial ${
                 hasInput
-                  ? "cursor-pointer bg-[#D42020] text-white shadow-sm hover:bg-[#AE1717]"
-                  : "cursor-not-allowed bg-[#F3E9D2] text-[#6B5A40]"
+                  ? "cursor-pointer bg-[color:var(--t-accent)] text-white shadow-sm hover:bg-[color:var(--t-accent-dark)]"
+                  : "cursor-not-allowed bg-[color:var(--t-card-3)] text-[color:var(--t-ink-3)]"
               }`}
             >
               <Download size={14} />
@@ -2114,29 +2114,29 @@ export default function GovtJobPhotoSignResizer() {
           </span>
         </div>
 
-        <div className="overflow-hidden rounded-2xl border border-[#E3D6B8]/80 bg-[#FBF6E8] shadow-sm">
+        <div className="overflow-hidden rounded-2xl border border-[color:var(--t-line)]/80 bg-[color:var(--t-card)] shadow-sm">
           <button
             type="button"
             onClick={() => setIsHowToUseOpen((value) => !value)}
-            className="flex w-full items-center justify-between px-5 py-3.5 text-left transition-colors hover:bg-[#EFE3C8]/60"
+            className="flex w-full items-center justify-between px-5 py-3.5 text-left transition-colors hover:bg-[color:var(--t-hover)]/60"
           >
             <div className="flex items-center gap-2">
-              <span className="font-bold text-[#DC2626]">
+              <span className="font-bold text-[color:var(--t-accent)]">
                 <GovtT>{"?"}</GovtT>
               </span>
-              <span className="text-sm font-bold text-[#3B2F1E]">
+              <span className="text-sm font-bold text-[color:var(--t-ink)]">
                 <GovtT>{"How to use\n              "}</GovtT>
               </span>
             </div>
 
             <ChevronDown
               size={16}
-              className={`text-[#6B5A40] transition-transform duration-200 ${isHowToUseOpen ? "rotate-180" : ""}`}
+              className={`text-[color:var(--t-ink-3)] transition-transform duration-200 ${isHowToUseOpen ? "rotate-180" : ""}`}
             />
           </button>
 
           {isHowToUseOpen ? (
-            <div className="space-y-2 border-t border-[#E3D6B8] px-5 pb-4 pt-3 text-sm text-[#5A4A32]">
+            <div className="space-y-2 border-t border-[color:var(--t-line)] px-5 pb-4 pt-3 text-sm text-[color:var(--t-ink-2)]">
               <p>
                 <GovtT>{"1. Upload your photo and/or signature."}</GovtT>
               </p>

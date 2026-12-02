@@ -22,7 +22,7 @@ export default function AdminAvatarImage({
 
   if (failed) {
     return (
-      <span className="flex h-full w-full items-center justify-center bg-[#FEE9E9] text-sm font-bold uppercase text-[#DC2626]">
+      <span className="flex h-full w-full items-center justify-center bg-[color:var(--t-accent-soft)] text-sm font-bold uppercase text-[color:var(--t-accent)]">
         {fallbackLetter}
       </span>
     );

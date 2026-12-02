@@ -65,28 +65,28 @@ export default function AiToolsPanel() {
         }
       `}</style>
     <section className="flex flex-col gap-3">
-      <p className="-mb-1 text-[13px] font-extrabold text-[#5A4A32]"><T>{"AI fixes"}</T></p>
+      <p className="-mb-1 text-[13px] font-extrabold text-[color:var(--t-ink-2)]"><T>{"AI fixes"}</T></p>
       <div className="grid grid-cols-2 gap-2">
         {[
             {
                 id: "face" as const,
                 label: "AI Face Enhance",
-                icon: <Sparkles className="h-5 w-5 shrink-0 text-[#7A6A50]"/>,
+                icon: <Sparkles className="h-5 w-5 shrink-0 text-[color:var(--t-muted)]"/>,
             },
             {
                 id: "object" as const,
                 label: "Object Adjust",
-                icon: <UserCheck className="h-5 w-5 shrink-0 text-[#7A6A50]"/>,
+                icon: <UserCheck className="h-5 w-5 shrink-0 text-[color:var(--t-muted)]"/>,
             },
             {
                 id: "transparent" as const,
                 label: "Transparent",
-                icon: <Grid className="h-5 w-5 shrink-0 text-[#7A6A50]"/>,
+                icon: <Grid className="h-5 w-5 shrink-0 text-[color:var(--t-muted)]"/>,
             },
             {
                 id: "upscale" as const,
                 label: "Upscale",
-                icon: <Maximize2 className="h-5 w-5 shrink-0 text-[#7A6A50]"/>,
+                icon: <Maximize2 className="h-5 w-5 shrink-0 text-[color:var(--t-muted)]"/>,
             },
         ].map((tool) => (<button key={tool.id} type="button" {...hoverProps(tool.id, () => {
                 if (tool.id === "face")
@@ -106,15 +106,15 @@ export default function AiToolsPanel() {
                 }
                 showUnsupportedAiMessage(tool.id);
             }} disabled={Boolean(aiProcessing)} aria-busy={aiProcessing === tool.id} className={`flex min-h-[56px] flex-row items-center justify-start gap-2.5 rounded-xl border px-3 py-2 text-center transition cursor-pointer ${activeAiTool === tool.id
-                ? "border-[#DC2626] bg-[#F6D9A8] ring-1 ring-[#DC2626]"
-                : "border-[#E3D6B8] bg-[#FBF6E8] hover:border-[#D8C9A6]"} disabled:cursor-not-allowed disabled:opacity-60`}>
+                ? "border-[color:var(--t-accent)] bg-[color:var(--t-highlight)] ring-1 ring-[color:var(--t-accent)]"
+                : "border-[color:var(--t-line)] bg-[color:var(--t-card)] hover:border-[color:var(--t-line-2)]"} disabled:cursor-not-allowed disabled:opacity-60`}>
             <span>
-              {aiProcessing === tool.id ? (<span className="relative flex h-5 w-5 items-center justify-center overflow-hidden rounded-md text-[#DC2626]">
+              {aiProcessing === tool.id ? (<span className="relative flex h-5 w-5 items-center justify-center overflow-hidden rounded-md text-[color:var(--t-accent)]">
                   <ScanLine className="h-5 w-5"/>
-                  <span className="absolute left-0 right-0 top-1/2 h-px bg-[#DC2626] shadow-[0_0_6px_rgba(220,38,38,0.9)]" style={{ animation: "manual-editor-button-scan 1.2s ease-in-out infinite" }}/>
+                  <span className="absolute left-0 right-0 top-1/2 h-px bg-[color:var(--t-accent)] shadow-[0_0_6px_color-mix(in_srgb,var(--t-accent)_90%,transparent)]" style={{ animation: "manual-editor-button-scan 1.2s ease-in-out infinite" }}/>
                 </span>) : (tool.icon)}
             </span>
-            <span className="text-left text-[13px] font-bold leading-tight text-[#3B2F1E]">
+            <span className="text-left text-[13px] font-bold leading-tight text-[color:var(--t-ink)]">
               {aiProcessing === tool.id
             ? tool.id === "upscale"
                 ? <T>{"Upscaling…"}</T>
@@ -124,7 +124,7 @@ export default function AiToolsPanel() {
           </button>))}
       </div>
 
-      <p className="-mb-1 text-[13px] font-extrabold text-[#5A4A32]"><T>{"Cutout & retouch"}</T></p>
+      <p className="-mb-1 text-[13px] font-extrabold text-[color:var(--t-ink-2)]"><T>{"Cutout & retouch"}</T></p>
       <div className="grid grid-cols-2 gap-2">
         <button type="button" onClick={() => {
             if (!activePhoto) {
@@ -134,11 +134,11 @@ export default function AiToolsPanel() {
             setAiNotice("");
             setActiveAiTool("cutout");
             setCutoutSource(activePhoto);
-          }} {...hoverProps("cutout", () => void preloadBackgroundRemoval())} disabled={Boolean(aiProcessing) || isRemovingBackground} className={`flex min-h-[56px] flex-row items-center justify-start gap-2.5 rounded-xl border bg-[#FBF6E8] px-3 py-2 text-center transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 ${activeAiTool === "cutout"
-            ? "border-[#DC2626] bg-[#F6D9A8] ring-1 ring-[#DC2626]"
-            : "border-[#E3D6B8] hover:border-[#D8C9A6]"}`}>
-          <FileEdit className="h-5 w-5 shrink-0 text-[#7A6A50]"/>
-          <span className="text-left text-[13px] font-bold leading-tight text-[#3B2F1E]"><T>{"Cutout Editor\n          "}</T></span>
+          }} {...hoverProps("cutout", () => void preloadBackgroundRemoval())} disabled={Boolean(aiProcessing) || isRemovingBackground} className={`flex min-h-[56px] flex-row items-center justify-start gap-2.5 rounded-xl border bg-[color:var(--t-card)] px-3 py-2 text-center transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 ${activeAiTool === "cutout"
+            ? "border-[color:var(--t-accent)] bg-[color:var(--t-highlight)] ring-1 ring-[color:var(--t-accent)]"
+            : "border-[color:var(--t-line)] hover:border-[color:var(--t-line-2)]"}`}>
+          <FileEdit className="h-5 w-5 shrink-0 text-[color:var(--t-muted)]"/>
+          <span className="text-left text-[13px] font-bold leading-tight text-[color:var(--t-ink)]"><T>{"Cutout Editor\n          "}</T></span>
         </button>
         <button type="button" onClick={() => {
             if (!activePhoto) {
@@ -148,22 +148,22 @@ export default function AiToolsPanel() {
             setAiNotice("");
             setActiveAiTool("retouch");
             setRetouchSource(activePhoto);
-          }} disabled={Boolean(aiProcessing) || isRemovingBackground} {...hoverProps("retouch")} className={`flex min-h-[56px] flex-row items-center justify-start gap-2.5 rounded-xl border bg-[#FBF6E8] px-3 py-2 text-center transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 ${activeAiTool === "retouch"
-            ? "border-[#DC2626] bg-[#F6D9A8] ring-1 ring-[#DC2626]"
-            : "border-[#E3D6B8] hover:border-[#D8C9A6]"}`}>
-          <Eraser className="h-5 w-5 shrink-0 text-[#7A6A50]"/>
-          <span className="text-left text-[13px] font-bold leading-tight text-[#3B2F1E]"><T>{"Retouch"}</T></span>
+          }} disabled={Boolean(aiProcessing) || isRemovingBackground} {...hoverProps("retouch")} className={`flex min-h-[56px] flex-row items-center justify-start gap-2.5 rounded-xl border bg-[color:var(--t-card)] px-3 py-2 text-center transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 ${activeAiTool === "retouch"
+            ? "border-[color:var(--t-accent)] bg-[color:var(--t-highlight)] ring-1 ring-[color:var(--t-accent)]"
+            : "border-[color:var(--t-line)] hover:border-[color:var(--t-line-2)]"}`}>
+          <Eraser className="h-5 w-5 shrink-0 text-[color:var(--t-muted)]"/>
+          <span className="text-left text-[13px] font-bold leading-tight text-[color:var(--t-ink)]"><T>{"Retouch"}</T></span>
         </button>
         <PoseFixLauncher />
       </div>
 
-      <p className="-mb-1 text-[13px] font-extrabold text-[#5A4A32]"><T>{"Improve photo quality"}</T></p>
+      <p className="-mb-1 text-[13px] font-extrabold text-[color:var(--t-ink-2)]"><T>{"Improve photo quality"}</T></p>
       <div className="grid grid-cols-2 gap-2">
         {([
-            { tab: "auto" as const, label: "Auto Enhance", hint: "One click: fixes exposure, colour cast, contrast, noise and softness", icon: <Zap className="h-5 w-5 shrink-0 text-[#7A6A50]"/> },
-            { tab: "clean" as const, label: "Denoise & Deblur", hint: "Reduce grain and recover mild softness", icon: <Droplets className="h-5 w-5 shrink-0 text-[#7A6A50]"/> },
-            { tab: "relight" as const, label: "Relight", hint: "Lift dark areas and faces, protect highlights", icon: <Sun className="h-5 w-5 shrink-0 text-[#7A6A50]"/> },
-            { tab: "restore" as const, label: "Old Photo", hint: "Repair dust, scratches and faded tones", icon: <History className="h-5 w-5 shrink-0 text-[#7A6A50]"/> },
+            { tab: "auto" as const, label: "Auto Enhance", hint: "One click: fixes exposure, colour cast, contrast, noise and softness", icon: <Zap className="h-5 w-5 shrink-0 text-[color:var(--t-muted)]"/> },
+            { tab: "clean" as const, label: "Denoise & Deblur", hint: "Reduce grain and recover mild softness", icon: <Droplets className="h-5 w-5 shrink-0 text-[color:var(--t-muted)]"/> },
+            { tab: "relight" as const, label: "Relight", hint: "Lift dark areas and faces, protect highlights", icon: <Sun className="h-5 w-5 shrink-0 text-[color:var(--t-muted)]"/> },
+            { tab: "restore" as const, label: "Old Photo", hint: "Repair dust, scratches and faded tones", icon: <History className="h-5 w-5 shrink-0 text-[color:var(--t-muted)]"/> },
         ]).map((item) => (<button key={item.tab} type="button" onClick={() => {
             if (!activePhoto) {
               setAiNotice("Upload a photo first.");
@@ -172,19 +172,19 @@ export default function AiToolsPanel() {
             setAiNotice("");
             setActiveAiTool("enhance");
             setEnhanceSource({ photo: activePhoto, tab: item.tab });
-          }} disabled={Boolean(aiProcessing) || isRemovingBackground} {...hoverProps(item.tab)} className={`flex min-h-[56px] flex-row items-center justify-start gap-2.5 rounded-xl border bg-[#FBF6E8] px-3 py-2 text-center transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 ${activeAiTool === "enhance" && enhanceSource?.tab === item.tab
-            ? "border-[#DC2626] bg-[#F6D9A8] ring-1 ring-[#DC2626]"
-            : "border-[#E3D6B8] hover:border-[#D8C9A6]"}`}>
+          }} disabled={Boolean(aiProcessing) || isRemovingBackground} {...hoverProps(item.tab)} className={`flex min-h-[56px] flex-row items-center justify-start gap-2.5 rounded-xl border bg-[color:var(--t-card)] px-3 py-2 text-center transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 ${activeAiTool === "enhance" && enhanceSource?.tab === item.tab
+            ? "border-[color:var(--t-accent)] bg-[color:var(--t-highlight)] ring-1 ring-[color:var(--t-accent)]"
+            : "border-[color:var(--t-line)] hover:border-[color:var(--t-line-2)]"}`}>
             {item.icon}
-            <span className="text-left text-[13px] font-bold leading-tight text-[#3B2F1E]"><T>{item.label}</T></span>
+            <span className="text-left text-[13px] font-bold leading-tight text-[color:var(--t-ink)]"><T>{item.label}</T></span>
           </button>))}
       </div>
 
-      {aiNotice && (<div className="rounded-xl border border-[#FBB6B6] bg-[#FEE9E9] px-3 py-2 text-[13px] leading-5 text-[#B91C1C]">
+      {aiNotice && (<div className="rounded-xl border border-[color:var(--t-accent-border)] bg-[color:var(--t-accent-soft)] px-3 py-2 text-[13px] leading-5 text-[color:var(--t-accent-dark)]">
           <T>{aiNotice}</T>
         </div>)}
 
-      {activeAiTool === "object" && (<div className="space-y-3 rounded-2xl border border-[#E3D6B8] bg-[#FBF6E8] p-2.5">
+      {activeAiTool === "object" && (<div className="space-y-3 rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] p-2.5">
           <div className="grid grid-cols-2 gap-1.5">
             {[
                 ["face", "Face"],
@@ -192,118 +192,118 @@ export default function AiToolsPanel() {
                 ["hair", "Hair"],
                 ["shadow", "Shadow"],
             ].map(([id, label]) => (<button key={id} type="button" onClick={() => setObjectTab(id as ObjectTab)} className={`rounded-lg border py-2 text-[14px] font-extrabold transition cursor-pointer ${objectTab === id
-                    ? "border-[#DC2626] bg-[#F6D9A8] text-[#B91C1C]"
-                    : "border-[#E3D6B8] text-[#6B5A40] hover:border-[#D8C9A6]"}`}>
+                    ? "border-[color:var(--t-accent)] bg-[color:var(--t-highlight)] text-[color:var(--t-accent-dark)]"
+                    : "border-[color:var(--t-line)] text-[color:var(--t-ink-3)] hover:border-[color:var(--t-line-2)]"}`}>
                 <T>{label}</T>
               </button>))}
           </div>
 
           {objectTab !== "shadow" ? (<>
               <div>
-                <label className="block text-[13px] font-bold text-[#6B5A40]"><T>{"Brightness\n                  "}</T><span className="float-right text-[#DC2626]">
+                <label className="block text-[13px] font-bold text-[color:var(--t-ink-3)]"><T>{"Brightness\n                  "}</T><span className="float-right text-[color:var(--t-accent)]">
                     {objectBrightness}<T>{"%\n                  "}</T></span>
                 </label>
-                <input type="range" min={0} max={200} step={1} value={objectBrightness} onChange={(event) => setObjectBrightness(Number(event.target.value))} className="w-full accent-[#DC2626] cursor-pointer"/>
+                <input type="range" min={0} max={200} step={1} value={objectBrightness} onChange={(event) => setObjectBrightness(Number(event.target.value))} className="w-full accent-[color:var(--t-accent)] cursor-pointer"/>
               </div>
 
               <div>
-                <label className="block text-[13px] font-bold text-[#6B5A40]"><T>{"Contrast\n                  "}</T><span className="float-right text-[#DC2626]">
+                <label className="block text-[13px] font-bold text-[color:var(--t-ink-3)]"><T>{"Contrast\n                  "}</T><span className="float-right text-[color:var(--t-accent)]">
                     {objectContrast}<T>{"%\n                  "}</T></span>
                 </label>
-                <input type="range" min={0} max={200} step={1} value={objectContrast} onChange={(event) => setObjectContrast(Number(event.target.value))} className="w-full accent-[#DC2626] cursor-pointer"/>
+                <input type="range" min={0} max={200} step={1} value={objectContrast} onChange={(event) => setObjectContrast(Number(event.target.value))} className="w-full accent-[color:var(--t-accent)] cursor-pointer"/>
               </div>
 
               <div>
-                <label className="block text-[13px] font-bold text-[#6B5A40]"><T>{"Saturation\n                  "}</T><span className="float-right text-[#DC2626]">
+                <label className="block text-[13px] font-bold text-[color:var(--t-ink-3)]"><T>{"Saturation\n                  "}</T><span className="float-right text-[color:var(--t-accent)]">
                     {objectSaturation}<T>{"%\n                  "}</T></span>
                 </label>
-                <input type="range" min={0} max={200} step={1} value={objectSaturation} onChange={(event) => setObjectSaturation(Number(event.target.value))} className="w-full accent-[#DC2626] cursor-pointer"/>
+                <input type="range" min={0} max={200} step={1} value={objectSaturation} onChange={(event) => setObjectSaturation(Number(event.target.value))} className="w-full accent-[color:var(--t-accent)] cursor-pointer"/>
               </div>
 
               <div>
-                <label className="block text-[13px] font-bold text-[#6B5A40]"><T>{"Hue\n                  "}</T><span className="float-right text-[#DC2626]">
+                <label className="block text-[13px] font-bold text-[color:var(--t-ink-3)]"><T>{"Hue\n                  "}</T><span className="float-right text-[color:var(--t-accent)]">
                     {objectHue}<T>{"\u00B0\n                  "}</T></span>
                 </label>
-                <input type="range" min={-180} max={180} step={1} value={objectHue} onChange={(event) => setObjectHue(Number(event.target.value))} className="w-full accent-[#DC2626] cursor-pointer"/>
+                <input type="range" min={-180} max={180} step={1} value={objectHue} onChange={(event) => setObjectHue(Number(event.target.value))} className="w-full accent-[color:var(--t-accent)] cursor-pointer"/>
               </div>
             </>) : (<div>
-              <label className="block text-[13px] font-bold text-[#6B5A40]"><T>{"Clear Shadow\n                "}</T><span className="float-right text-[#DC2626]">
+              <label className="block text-[13px] font-bold text-[color:var(--t-ink-3)]"><T>{"Clear Shadow\n                "}</T><span className="float-right text-[color:var(--t-accent)]">
                   {shadowStrength}<T>{"%\n                "}</T></span>
               </label>
-              <input type="range" min={0} max={100} step={1} value={shadowStrength} onChange={(event) => setShadowStrength(Number(event.target.value))} className="w-full accent-[#DC2626] cursor-pointer"/>
+              <input type="range" min={0} max={100} step={1} value={shadowStrength} onChange={(event) => setShadowStrength(Number(event.target.value))} className="w-full accent-[color:var(--t-accent)] cursor-pointer"/>
             </div>)}
 
           <div>
-            <label className="block text-[13px] font-bold text-[#6B5A40]"><T>{"Brush Size\n              "}</T><span className="float-right text-[#DC2626]">{brushSize}</span>
+            <label className="block text-[13px] font-bold text-[color:var(--t-ink-3)]"><T>{"Brush Size\n              "}</T><span className="float-right text-[color:var(--t-accent)]">{brushSize}</span>
             </label>
-            <input type="range" min={4} max={80} step={1} value={brushSize} onChange={(event) => setBrushSize(Number(event.target.value))} className="w-full accent-[#DC2626] cursor-pointer"/>
+            <input type="range" min={4} max={80} step={1} value={brushSize} onChange={(event) => setBrushSize(Number(event.target.value))} className="w-full accent-[color:var(--t-accent)] cursor-pointer"/>
           </div>
 
           <div className="grid grid-cols-6 gap-1.5">
             <button type="button" title={t("Brush")} onClick={() => setObjectBrushMode("brush")} className={`rounded-lg border p-2 cursor-pointer ${objectBrushMode === "brush"
-                ? "border-[#DC2626] bg-[#F6D9A8] text-[#B91C1C]"
-                : "border-[#E3D6B8] text-[#5A4A32]"}`}>
+                ? "border-[color:var(--t-accent)] bg-[color:var(--t-highlight)] text-[color:var(--t-accent-dark)]"
+                : "border-[color:var(--t-line)] text-[color:var(--t-ink-2)]"}`}>
               <Plus size={14} className="mx-auto"/>
             </button>
 
             <button type="button" title={t("Erase")} onClick={() => setObjectBrushMode("erase")} className={`rounded-lg border p-2 cursor-pointer ${objectBrushMode === "erase"
-                ? "border-[#DC2626] bg-[#F6D9A8] text-[#B91C1C]"
-                : "border-[#E3D6B8] text-[#5A4A32]"}`}>
+                ? "border-[color:var(--t-accent)] bg-[color:var(--t-highlight)] text-[color:var(--t-accent-dark)]"
+                : "border-[color:var(--t-line)] text-[color:var(--t-ink-2)]"}`}>
               <Eraser size={14} className="mx-auto"/>
             </button>
 
-            <button type="button" title={t("Undo")} onClick={undoObjectMask} className="rounded-lg border border-[#E3D6B8] p-2 text-[#6B5A40] cursor-pointer">
+            <button type="button" title={t("Undo")} onClick={undoObjectMask} className="rounded-lg border border-[color:var(--t-line)] p-2 text-[color:var(--t-ink-3)] cursor-pointer">
               <Undo2 size={14} className="mx-auto"/>
             </button>
 
-            <button type="button" title={t("Redo")} onClick={redoObjectMask} className="rounded-lg border border-[#E3D6B8] p-2 text-[#6B5A40] cursor-pointer">
+            <button type="button" title={t("Redo")} onClick={redoObjectMask} className="rounded-lg border border-[color:var(--t-line)] p-2 text-[color:var(--t-ink-3)] cursor-pointer">
               <Redo2 size={14} className="mx-auto"/>
             </button>
 
             <button type="button" title={t("Show / Hide Selection")} onClick={() => setObjectPreview(!objectPreview)} className={`rounded-lg border p-2 cursor-pointer ${objectPreview
-                ? "border-[#DC2626] bg-[#F6D9A8] text-[#B91C1C]"
-                : "border-[#E3D6B8] text-[#6B5A40]"}`}>
+                ? "border-[color:var(--t-accent)] bg-[color:var(--t-highlight)] text-[color:var(--t-accent-dark)]"
+                : "border-[color:var(--t-line)] text-[color:var(--t-ink-3)]"}`}>
               <Eye size={14} className="mx-auto"/>
             </button>
 
-            <button type="button" title={t("Reset")} onClick={() => void resetObjectAdjust()} disabled={objectMaskBusy || objectApplyBusy} className="rounded-lg border border-[#E3D6B8] p-2 text-[#6B5A40] cursor-pointer disabled:cursor-not-allowed disabled:opacity-50">
+            <button type="button" title={t("Reset")} onClick={() => void resetObjectAdjust()} disabled={objectMaskBusy || objectApplyBusy} className="rounded-lg border border-[color:var(--t-line)] p-2 text-[color:var(--t-ink-3)] cursor-pointer disabled:cursor-not-allowed disabled:opacity-50">
               {objectMaskBusy ? (<Loader2 size={14} className="mx-auto animate-spin"/>) : (<RefreshCcw size={14} className="mx-auto"/>)}
             </button>
           </div>
 
-          {objectMaskBusy && (<div className="flex items-center justify-center gap-2 rounded-xl border border-[#FBB6B6] bg-[#FEE9E9] py-2 text-[13px] font-bold text-[#B91C1C]">
+          {objectMaskBusy && (<div className="flex items-center justify-center gap-2 rounded-xl border border-[color:var(--t-accent-border)] bg-[color:var(--t-accent-soft)] py-2 text-[13px] font-bold text-[color:var(--t-accent-dark)]">
               <Loader2 size={12} className="animate-spin"/><T>{"Preparing automatic selection\u2026\n            "}</T></div>)}
 
           {!objectMaskBusy && (<div className="rounded-xl border border-emerald-100 bg-emerald-50 px-3 py-2 text-center text-[13px] font-bold text-[#10B981]"><T>{"Live adjustment preview is active. The Eye button only shows the\n              soft selection overlay.\n            "}</T></div>)}
 
           <div className="grid grid-cols-2 gap-2">
-            <button type="button" onClick={cancelObjectAdjust} disabled={objectApplyBusy} className="rounded-xl border border-[#E3D6B8] py-2 text-[14px] font-extrabold text-[#3B2F1E] cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"><T>{"Cancel\n            "}</T></button>
-            <button type="button" onClick={() => void applyObjectAdjust()} disabled={objectApplyBusy || objectMaskBusy} className="flex items-center justify-center gap-2 rounded-xl bg-[#DC2626] py-2 text-[14px] font-extrabold text-white cursor-pointer hover:bg-[#B91C1C] disabled:cursor-not-allowed disabled:opacity-50">
+            <button type="button" onClick={cancelObjectAdjust} disabled={objectApplyBusy} className="rounded-xl border border-[color:var(--t-line)] py-2 text-[14px] font-extrabold text-[color:var(--t-ink)] cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"><T>{"Cancel\n            "}</T></button>
+            <button type="button" onClick={() => void applyObjectAdjust()} disabled={objectApplyBusy || objectMaskBusy} className="flex items-center justify-center gap-2 rounded-xl bg-[color:var(--t-accent)] py-2 text-[14px] font-extrabold text-white cursor-pointer hover:bg-[color:var(--t-accent-dark)] disabled:cursor-not-allowed disabled:opacity-50">
               {objectApplyBusy && (<Loader2 size={13} className="animate-spin"/>)}
               {objectApplyBusy ? <T>{"Applying…"}</T> : <T>{"Apply"}</T>}
             </button>
           </div>
         </div>)}
-      <details className="rounded-2xl border border-[#E3D6B8] bg-[#FBF6E8] p-3 text-[13px] leading-[1.55] text-[#5A4A32]">
-        <summary className="cursor-pointer text-[14px] font-extrabold text-[#3B2F1E]">{t("How to use each tool")}</summary>
+      <details className="rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] p-3 text-[13px] leading-[1.55] text-[color:var(--t-ink-2)]">
+        <summary className="cursor-pointer text-[14px] font-extrabold text-[color:var(--t-ink)]">{t("How to use each tool")}</summary>
         <div className="mt-3 space-y-3">
           {TOOL_GUIDE_ORDER.map((id) => {
             const guide = guideOf(id);
-            return (<div key={id} className="border-t border-[#E3D6B8] pt-2 first:border-t-0 first:pt-0">
-                <p className="text-[14px] font-extrabold text-[#3B2F1E]">{guide.name}</p>
+            return (<div key={id} className="border-t border-[color:var(--t-line)] pt-2 first:border-t-0 first:pt-0">
+                <p className="text-[14px] font-extrabold text-[color:var(--t-ink)]">{guide.name}</p>
                 <p className="mt-1">{guide.summary}</p>
-                <p className="mt-1"><span className="font-extrabold text-[#DC2626]">{t("Use it when")}: </span>{guide.useWhen}</p>
-                <p className="mt-1"><span className="font-extrabold text-[#DC2626]">{t("Good to know")}: </span>{guide.limits}</p>
+                <p className="mt-1"><span className="font-extrabold text-[color:var(--t-accent)]">{t("Use it when")}: </span>{guide.useWhen}</p>
+                <p className="mt-1"><span className="font-extrabold text-[color:var(--t-accent)]">{t("Good to know")}: </span>{guide.limits}</p>
               </div>);
           })}
         </div>
       </details>
     </section>
-    {shownGuide && hoverGuide && (<div role="tooltip" className="pointer-events-none fixed z-[60] w-[320px] rounded-2xl border border-[#E3D6B8] bg-[#FBF6E8] p-3 text-[13px] leading-[1.55] text-[#5A4A32] shadow-xl" style={{ top: hoverGuide.top, left: hoverGuide.left }}>
-        <p className="text-[14px] font-extrabold text-[#3B2F1E]">{shownGuide.name}</p>
-        <p className="mt-1"><span className="font-extrabold text-[#DC2626]">{t("What it does")}: </span>{shownGuide.summary}</p>
-        <p className="mt-1"><span className="font-extrabold text-[#DC2626]">{t("Use it when")}: </span>{shownGuide.useWhen}</p>
-        <p className="mt-1"><span className="font-extrabold text-[#DC2626]">{t("Good to know")}: </span>{shownGuide.limits}</p>
+    {shownGuide && hoverGuide && (<div role="tooltip" className="pointer-events-none fixed z-[60] w-[320px] rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] p-3 text-[13px] leading-[1.55] text-[color:var(--t-ink-2)] shadow-xl" style={{ top: hoverGuide.top, left: hoverGuide.left }}>
+        <p className="text-[14px] font-extrabold text-[color:var(--t-ink)]">{shownGuide.name}</p>
+        <p className="mt-1"><span className="font-extrabold text-[color:var(--t-accent)]">{t("What it does")}: </span>{shownGuide.summary}</p>
+        <p className="mt-1"><span className="font-extrabold text-[color:var(--t-accent)]">{t("Use it when")}: </span>{shownGuide.useWhen}</p>
+        <p className="mt-1"><span className="font-extrabold text-[color:var(--t-accent)]">{t("Good to know")}: </span>{shownGuide.limits}</p>
       </div>)}
     {cutoutSource && (<CutoutEditorModal sourcePhoto={cutoutSource} onClose={() => {
         setCutoutSource(null);

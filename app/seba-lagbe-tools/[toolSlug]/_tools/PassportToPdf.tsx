@@ -35,6 +35,8 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import jsPDF from "jspdf";
+import { useActiveBrand } from "@/app/_components/useActiveBrand";
+import { addBrandWatermarkToPdfPage, buildPrintBrandMarkup, prepareOutputBranding, type PreparedOutputBrand } from "@/app/_lib/outputBranding";
 import { createPortal } from "react-dom";
 import NidSettingsPanel from "@/components/nidToPdfComponent/NidSettingsPanel";
 // Same client-side card/document corner detection (OpenCV.js) that the
@@ -266,7 +268,8 @@ const AUTO_CROP_ERROR =
 // Auto crop runs fully in the browser with OpenCV.js (no backend request).
 // Same script id / URL as the Document Scanner page, so it is shared.
 const OPENCV_SCRIPT_ID = "opencv-js";
-const OPENCV_SCRIPT_URL = "https://docs.opencv.org/4.8.0/opencv.js";
+// Served from /public/opencv.js (OpenCV 4.8.0), so there is no slow download from another site.
+const OPENCV_SCRIPT_URL = "/opencv.js";
 const OPENCV_WAIT_TIMEOUT_MS = 80000;
 // Auto crop gives up after this long (covers a slow first OpenCV download).
 const AUTO_CROP_TIMEOUT_MS = 90000;
@@ -709,6 +712,7 @@ function canvasToBlob(
 async function exportSheetToPdf(
   o: SheetExportOptions,
   filename = "nid-card.pdf",
+  brand: PreparedOutputBrand | null = null,
 ) {
   const layout = computeSheetLayout({
     ...o,
@@ -751,11 +755,13 @@ async function exportSheetToPdf(
         "NONE",
       );
     });
+    // The official card/passport image remains untouched; the brand sits in the page footer.
+    addBrandWatermarkToPdfPage(pdf, brand);
   });
   pdf.save(filename);
 }
 /** Print: isolated hidden iframe, @page A4, mm-positioned images. Never touches the React tree. */
-async function printSheet(o: SheetExportOptions) {
+async function printSheet(o: SheetExportOptions, brand: PreparedOutputBrand | null = null) {
   const layout = computeSheetLayout({
     ...o,
     frontRotation: o.front?.rotation ?? 0,
@@ -783,7 +789,7 @@ async function printSheet(o: SheetExportOptions) {
             (placement) =>
               `<img class="card" alt="Passport page" src="${blobUrls[placement.side]}" style="left:${mm(placement.x)};top:${mm(placement.y)};width:${mm(placement.width)};height:${mm(placement.height)}">`,
           )
-          .join("")}</section>`,
+          .join("")}${buildPrintBrandMarkup(brand)}</section>`,
     )
     .join("");
   const html = `<!doctype html><html><head><meta charset="utf-8"><title>Passport Joiner</title>
@@ -797,6 +803,8 @@ async function printSheet(o: SheetExportOptions) {
           overflow: hidden; break-after: page; page-break-after: always; }
   .page:last-child { break-after: auto; page-break-after: auto; }
   .card { position: absolute; display: block; }
+  .user-brand-print { position: absolute; right: 2mm; bottom: 1mm; max-width: 34mm; opacity: .56; pointer-events: none; }
+  .user-brand-print img { display: block; width: 100%; height: auto; }
 </style></head><body>${pagesHtml}</body></html>`;
   const iframe = document.createElement("iframe");
   iframe.setAttribute("aria-hidden", "true");
@@ -1440,17 +1448,17 @@ function CropModal({ file, sideTitle, onClose, onApply }: CropModalProps) {
     y: point.y * dispSize.height,
   }));
   const modal = (
-    <div className="passport-pdf-modal-font fixed inset-0 z-[9998] w-screen h-[100dvh] min-h-[100svh] bg-gradient-to-b from-[#E9DDC3] to-[#EFE5CE] flex flex-col font-sans select-none overflow-hidden">
-      <div className="bg-[#FBF6E8] border-b border-[#E3D6B8] px-4 sm:px-6 py-3 flex items-center justify-between shadow-xs shrink-0">
+    <div className="passport-pdf-modal-font fixed inset-0 z-[9998] w-screen h-[100dvh] min-h-[100svh] bg-gradient-to-b from-[color:var(--t-bg)] to-[color:var(--t-bg-2)] flex flex-col font-sans select-none overflow-hidden">
+      <div className="bg-[color:var(--t-card)] border-b border-[color:var(--t-line)] px-4 sm:px-6 py-3 flex items-center justify-between shadow-xs shrink-0">
         <div className="min-w-0 pr-3">
           <div className="flex items-center gap-2">
-            <Crop size={16} className="text-[#DC2626] shrink-0" />
-            <h2 className="text-base font-bold text-[#3B2F1E] truncate">
+            <Crop size={16} className="text-[color:var(--t-accent)] shrink-0" />
+            <h2 className="text-base font-bold text-[color:var(--t-ink)] truncate">
               <NidT>{"Crop \u2014 "}</NidT>
               {sideTitle}
             </h2>
           </div>
-          <p className="text-[13px] text-[#7A6A50] font-medium ml-6 truncate">
+          <p className="text-[13px] text-[color:var(--t-muted)] font-medium ml-6 truncate">
             {file.name}
           </p>
         </div>
@@ -1459,14 +1467,14 @@ function CropModal({ file, sideTitle, onClose, onApply }: CropModalProps) {
           type="button"
           onClick={onClose}
           disabled={isProcessing}
-          className="p-1.5 text-[#7A6A50] hover:text-[#3B2F1E] bg-[#F6EEDB] hover:bg-[#F3E9D2] rounded-lg border border-[#E3D6B8] transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
+          className="p-1.5 text-[color:var(--t-muted)] hover:text-[color:var(--t-ink)] bg-[color:var(--t-card-2)] hover:bg-[color:var(--t-card-3)] rounded-lg border border-[color:var(--t-line)] transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
           aria-label={t("Close manual crop")}
         >
           <X size={16} />
         </button>
       </div>
 
-      <div className="px-4 sm:px-6 py-2 bg-[#F6EEDB] text-[13px] text-[#6B5A40] font-medium border-b border-[#E3D6B8] shrink-0">
+      <div className="px-4 sm:px-6 py-2 bg-[color:var(--t-card-2)] text-[13px] text-[color:var(--t-ink-3)] font-medium border-b border-[color:var(--t-line)] shrink-0">
         <NidT>
           {
             "Drag all four orange corner handles onto the card edges. The selected\n        area will be straightened to a CR80-sized rectangle.\n      "
@@ -1543,19 +1551,19 @@ function CropModal({ file, sideTitle, onClose, onApply }: CropModalProps) {
           )}
 
           {isImageLoading && (
-            <div className="absolute inset-0 flex items-center justify-center bg-[#FBF6E8] text-[13px] font-semibold text-[#6B5A40] min-w-[280px] min-h-[180px]">
+            <div className="absolute inset-0 flex items-center justify-center bg-[color:var(--t-card)] text-[13px] font-semibold text-[color:var(--t-ink-3)] min-w-[280px] min-h-[180px]">
               <NidT>{"Loading image\u2026\n            "}</NidT>
             </div>
           )}
 
           {imageError && (
-            <div className="absolute inset-0 flex items-center justify-center bg-[#FBF6E8] p-6 text-center text-[13px] font-semibold text-red-600 min-w-[280px] min-h-[180px]">
+            <div className="absolute inset-0 flex items-center justify-center bg-[color:var(--t-card)] p-6 text-center text-[13px] font-semibold text-red-600 min-w-[280px] min-h-[180px]">
               <NidT>{imageError}</NidT>
             </div>
           )}
 
           {isProcessing && !imageError && (
-            <div className="absolute inset-0 bg-[#FBF6E8]/45 backdrop-blur-[1px] flex items-center justify-center pointer-events-none">
+            <div className="absolute inset-0 bg-[color:var(--t-card)]/45 backdrop-blur-[1px] flex items-center justify-center pointer-events-none">
               <div className="rounded-full bg-slate-900 text-white px-3 py-1.5 text-[12px] font-bold shadow-lg">
                 <NidT>{"Cropping\u2026\n              "}</NidT>
               </div>
@@ -1564,7 +1572,7 @@ function CropModal({ file, sideTitle, onClose, onApply }: CropModalProps) {
         </div>
       </div>
 
-      <div className="bg-[#FBF6E8] border-t border-[#E3D6B8] px-4 sm:px-6 py-3 shrink-0">
+      <div className="bg-[color:var(--t-card)] border-t border-[color:var(--t-line)] px-4 sm:px-6 py-3 shrink-0">
         {cropError && (
           <div className="mb-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[13px] font-semibold text-red-700">
             <NidT>{cropError}</NidT>
@@ -1576,7 +1584,7 @@ function CropModal({ file, sideTitle, onClose, onApply }: CropModalProps) {
             type="button"
             onClick={handleResetPoints}
             disabled={isProcessing || isImageLoading || !!imageError}
-            className="px-4 py-2 border border-[#E3D6B8] text-[#3B2F1E] text-sm font-bold rounded-xl hover:bg-[#F6EEDB] transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            className="px-4 py-2 border border-[color:var(--t-line)] text-[color:var(--t-ink)] text-sm font-bold rounded-xl hover:bg-[color:var(--t-card-2)] transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <NidT>{"Reset corners\n          "}</NidT>
           </button>
@@ -1586,7 +1594,7 @@ function CropModal({ file, sideTitle, onClose, onApply }: CropModalProps) {
               type="button"
               onClick={onClose}
               disabled={isProcessing}
-              className="px-5 py-2 border border-[#E3D6B8] text-[#3B2F1E] text-sm font-bold rounded-xl hover:bg-[#F6EEDB] transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+              className="px-5 py-2 border border-[color:var(--t-line)] text-[color:var(--t-ink)] text-sm font-bold rounded-xl hover:bg-[color:var(--t-card-2)] transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <NidT>{"Cancel\n            "}</NidT>
             </button>
@@ -1599,7 +1607,7 @@ function CropModal({ file, sideTitle, onClose, onApply }: CropModalProps) {
                 !!imageError ||
                 dispSize.width === 0
               }
-              className="px-5 py-2 bg-[#D42020] hover:bg-[#AE1717] text-white text-sm font-bold rounded-xl transition-all shadow-xs flex items-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+              className="px-5 py-2 bg-[color:var(--t-accent)] hover:bg-[color:var(--t-accent-dark)] text-white text-sm font-bold rounded-xl transition-all shadow-xs flex items-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {isProcessing ? (
                 <NidT>{"Cropping…"}</NidT>
@@ -1668,21 +1676,21 @@ function CropReviewModal({
       aria-modal="true"
       aria-labelledby="nid-crop-review-title"
     >
-      <div className="bg-[#FBF6E8] border-b border-[#E3D6B8] px-4 sm:px-6 py-3 flex items-center justify-between shadow-lg shrink-0">
+      <div className="bg-[color:var(--t-card)] border-b border-[color:var(--t-line)] px-4 sm:px-6 py-3 flex items-center justify-between shadow-lg shrink-0">
         <div className="min-w-0 pr-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#FEE9E9] text-[#DC2626] border border-[#FBB6B6] flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-[color:var(--t-accent-soft)] text-[color:var(--t-accent)] border border-[color:var(--t-accent-border)] flex items-center justify-center shrink-0">
               <Eye size={16} />
             </div>
             <div className="min-w-0">
               <h2
                 id="nid-crop-review-title"
-                className="text-base sm:text-lg font-extrabold text-[#3B2F1E] truncate"
+                className="text-base sm:text-lg font-extrabold text-[color:var(--t-ink)] truncate"
               >
                 <NidT>{"Crop Preview \u2014 "}</NidT>
                 {sideTitle}
               </h2>
-              <p className="text-[12px] sm:text-[13px] text-[#7A6A50] font-medium truncate mt-0.5">
+              <p className="text-[12px] sm:text-[13px] text-[color:var(--t-muted)] font-medium truncate mt-0.5">
                 <NidT>
                   {
                     "This is the exact cropped image that will be used in your PDF.\n              "
@@ -1696,7 +1704,7 @@ function CropReviewModal({
         <button
           type="button"
           onClick={onClose}
-          className="p-2 text-[#7A6A50] hover:text-[#3B2F1E] bg-[#F6EEDB] hover:bg-[#F3E9D2] rounded-xl border border-[#E3D6B8] transition-colors cursor-pointer shrink-0"
+          className="p-2 text-[color:var(--t-muted)] hover:text-[color:var(--t-ink)] bg-[color:var(--t-card-2)] hover:bg-[color:var(--t-card-3)] rounded-xl border border-[color:var(--t-line)] transition-colors cursor-pointer shrink-0"
           aria-label={t("Close crop preview")}
         >
           <X size={17} />
@@ -1705,8 +1713,8 @@ function CropReviewModal({
 
       <div className="flex-1 min-h-0 overflow-auto px-4 py-5 sm:px-6 sm:py-7">
         <div className="w-full min-h-full flex flex-col items-center justify-center">
-          <div className="w-full max-w-7xl rounded-3xl border border-white/15 bg-[#FBF6E8]/10 p-2 sm:p-4 shadow-2xl">
-            <div className="w-full rounded-2xl bg-[#F3E9D2] border border-white/20 flex items-center justify-center overflow-hidden relative [background-image:radial-gradient(#B0A080_1px,transparent_1px)] [background-size:16px_16px]">
+          <div className="w-full max-w-7xl rounded-3xl border border-white/15 bg-[color:var(--t-card)]/10 p-2 sm:p-4 shadow-2xl">
+            <div className="w-full rounded-2xl bg-[color:var(--t-card-3)] border border-white/20 flex items-center justify-center overflow-hidden relative [background-image:radial-gradient(var(--t-muted-2)_1px,transparent_1px)] [background-size:16px_16px]">
               <div
                 className="relative w-[min(96vw,1240px)] max-h-[74vh] aspect-[856/540] rounded-xl bg-white overflow-hidden shadow-[0_18px_50px_rgba(0,0,0,0.28)]"
                 style={{
@@ -1725,7 +1733,7 @@ function CropReviewModal({
                 )}
 
                 {imageLoading && !imageError && (
-                  <div className="absolute inset-0 flex items-center justify-center bg-[#FBF6E8]/90">
+                  <div className="absolute inset-0 flex items-center justify-center bg-[color:var(--t-card)]/90">
                     <div className="rounded-full bg-slate-900/90 text-white px-4 py-2 text-[13px] font-bold shadow-xl">
                       <NidT>
                         {"Loading final crop\u2026\n                    "}
@@ -1735,7 +1743,7 @@ function CropReviewModal({
                 )}
 
                 {imageError && (
-                  <div className="absolute inset-0 flex items-center justify-center px-6 text-center text-sm sm:text-base font-semibold text-red-600 bg-[#FBF6E8]">
+                  <div className="absolute inset-0 flex items-center justify-center px-6 text-center text-sm sm:text-base font-semibold text-red-600 bg-[color:var(--t-card)]">
                     <NidT>{imageError}</NidT>
                   </div>
                 )}
@@ -1743,7 +1751,7 @@ function CropReviewModal({
             </div>
           </div>
 
-          <div className="w-full max-w-7xl mt-4 rounded-2xl border border-white/10 bg-[#FBF6E8]/95 shadow-xl px-4 py-3.5 sm:px-5 sm:py-4 shrink-0">
+          <div className="w-full max-w-7xl mt-4 rounded-2xl border border-white/10 bg-[color:var(--t-card)]/95 shadow-xl px-4 py-3.5 sm:px-5 sm:py-4 shrink-0">
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
@@ -1751,11 +1759,11 @@ function CropReviewModal({
                     size={16}
                     className="text-emerald-600 shrink-0"
                   />
-                  <p className="text-sm sm:text-base font-extrabold text-[#3B2F1E]">
+                  <p className="text-sm sm:text-base font-extrabold text-[color:var(--t-ink)]">
                     <NidT>{"Review the final crop\n                  "}</NidT>
                   </p>
                 </div>
-                <p className="text-[12px] sm:text-[13px] text-[#6B5A40] font-medium mt-1.5 leading-relaxed">
+                <p className="text-[12px] sm:text-[13px] text-[color:var(--t-ink-3)] font-medium mt-1.5 leading-relaxed">
                   <NidT>
                     {
                       "Check that the full passport page is visible, all four corners are\n                  included, and no important text or edge is cut off.\n                "
@@ -1763,7 +1771,7 @@ function CropReviewModal({
                   </NidT>
                 </p>
                 {dimensions.width > 0 && dimensions.height > 0 && (
-                  <p className="text-[12px] text-[#7A6A50] font-semibold mt-1">
+                  <p className="text-[12px] text-[color:var(--t-muted)] font-semibold mt-1">
                     <NidT>{"Output size: "}</NidT>
                     {dimensions.width}
                     <NidT>{"\u00D7 "}</NidT>
@@ -1778,19 +1786,19 @@ function CropReviewModal({
                   type="button"
                   onClick={onManualCrop}
                   disabled={imageLoading || !!imageError}
-                  className="group rounded-2xl border border-[#E3D6B8] bg-[#F6EEDB] px-4 py-3 text-left hover:bg-[#F3E9D2] hover:border-[#DC2626] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="group rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--t-card-2)] px-4 py-3 text-left hover:bg-[color:var(--t-card-3)] hover:border-[color:var(--t-accent)] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <span className="flex items-center gap-2.5">
-                    <span className="w-8 h-8 rounded-xl bg-[#FBF6E8] text-[#DC2626] border border-[#E3D6B8] flex items-center justify-center shrink-0 shadow-xs">
+                    <span className="w-8 h-8 rounded-xl bg-[color:var(--t-card)] text-[color:var(--t-accent)] border border-[color:var(--t-line)] flex items-center justify-center shrink-0 shadow-xs">
                       <Crop size={15} />
                     </span>
                     <span className="min-w-0">
-                      <span className="block text-[13px] font-extrabold text-[#3B2F1E]">
+                      <span className="block text-[13px] font-extrabold text-[color:var(--t-ink)]">
                         <NidT>
                           {"Not correct? Crop manually\n                      "}
                         </NidT>
                       </span>
-                      <span className="block text-[11px] font-semibold text-[#DC2626]/80 mt-0.5">
+                      <span className="block text-[11px] font-semibold text-[color:var(--t-accent)]/80 mt-0.5">
                         <NidT>
                           {
                             "Adjust all 4 card corners yourself\n                      "
@@ -1805,10 +1813,10 @@ function CropReviewModal({
                   type="button"
                   onClick={onClose}
                   disabled={imageLoading || !!imageError}
-                  className="group rounded-2xl bg-[#D42020] hover:bg-[#AE1717] px-4 py-3 text-left transition-all duration-200 active:scale-[0.98] cursor-pointer shadow-sm disabled:opacity-70 disabled:cursor-not-allowed"
+                  className="group rounded-2xl bg-[color:var(--t-accent)] hover:bg-[color:var(--t-accent-dark)] px-4 py-3 text-left transition-all duration-200 active:scale-[0.98] cursor-pointer shadow-sm disabled:opacity-70 disabled:cursor-not-allowed"
                 >
                   <span className="flex items-center gap-2.5">
-                    <span className="w-8 h-8 rounded-xl bg-[#FBF6E8]/15 text-white border border-white/20 flex items-center justify-center shrink-0">
+                    <span className="w-8 h-8 rounded-xl bg-[color:var(--t-card)]/15 text-white border border-white/20 flex items-center justify-center shrink-0">
                       <CheckCircle2 size={15} />
                     </span>
                     <span className="min-w-0">
@@ -1840,6 +1848,7 @@ function CropReviewModal({
 }
 // --- MAIN NID TO PDF PAGE ---
 export default function PassportToPdf() {
+  const activeBrand = useActiveBrand();
   const { t } = useNidText();
   const [autoCrop, setAutoCrop] = useState(false);
   const [orientation, setOrientation] = useState<"portrait" | "landscape">(
@@ -2291,7 +2300,8 @@ export default function PassportToPdf() {
     if (isPrintingRef.current || (!frontImage && !backImage)) return;
     isPrintingRef.current = true;
     try {
-      await printSheet(buildSheetExportOptions());
+      const outputBrand = await prepareOutputBranding(activeBrand);
+      await printSheet(buildSheetExportOptions(), outputBrand);
     } catch (error) {
       console.error("Error preparing print:", error);
       setProcessingError("Could not prepare the print job. Please try again.");
@@ -2303,7 +2313,8 @@ export default function PassportToPdf() {
     if (isGeneratingPdf || (!frontImage && !backImage)) return;
     setIsGeneratingPdf(true);
     try {
-      await exportSheetToPdf(buildSheetExportOptions());
+      const outputBrand = await prepareOutputBranding(activeBrand);
+      await exportSheetToPdf(buildSheetExportOptions(), undefined, outputBrand);
     } catch (error) {
       console.error("Error generating PDF:", error);
       setProcessingError("Could not generate the PDF. Please try again.");
@@ -2312,28 +2323,28 @@ export default function PassportToPdf() {
     }
   };
   return (
-    <div className="passport-pdf-page page-font relative isolate min-h-screen w-full space-y-5 text-[#3B2F1E] font-sans">
+    <div className="passport-pdf-page page-font relative isolate min-h-screen w-full space-y-5 text-[color:var(--t-ink)] font-sans">
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-        .passport-pdf-page { position: relative; isolation: isolate; min-height: 100vh; color: #3B2F1E; }
-        .passport-pdf-page::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(180deg, #E9DDC3 0%, #EFE5CE 100%); }
+        .passport-pdf-page { position: relative; isolation: isolate; min-height: 100vh; color: var(--t-ink); }
+        .passport-pdf-page::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(180deg, var(--t-bg) 0%, var(--t-bg-2) 100%); }
         .passport-pdf-page, .passport-pdf-page *:not(.font-mono):not(svg):not(svg *), .passport-pdf-modal-font, .passport-pdf-modal-font *:not(.font-mono):not(svg):not(svg *) { font-family: "Plus Jakarta Sans", "Hind Siliguri", "Noto Sans Bengali", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; font-optical-sizing: auto; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
         .passport-pdf-page h1, .passport-pdf-page h2, .passport-pdf-page h3, .passport-pdf-page h4, .passport-pdf-modal-font h1, .passport-pdf-modal-font h2, .passport-pdf-modal-font h3, .passport-pdf-modal-font h4 { letter-spacing: -0.01em; }
-        .passport-pdf-page input:not([type=file]):not([type=color]):not([type=range]), .passport-pdf-page select, .passport-pdf-page textarea, .passport-pdf-modal-font input:not([type=file]):not([type=color]):not([type=range]), .passport-pdf-modal-font select, .passport-pdf-modal-font textarea { font-size: max(15px, 1em); color: #3B2F1E; }
-        .passport-pdf-page :is(input, select, textarea):focus-visible, .passport-pdf-modal-font :is(input, select, textarea):focus-visible { outline: 2px solid rgba(220,38,38,.22); outline-offset: 1px; border-color: #DC2626; }
+        .passport-pdf-page input:not([type=file]):not([type=color]):not([type=range]), .passport-pdf-page select, .passport-pdf-page textarea, .passport-pdf-modal-font input:not([type=file]):not([type=color]):not([type=range]), .passport-pdf-modal-font select, .passport-pdf-modal-font textarea { font-size: max(15px, 1em); color: var(--t-ink); }
+        .passport-pdf-page :is(input, select, textarea):focus-visible, .passport-pdf-modal-font :is(input, select, textarea):focus-visible { outline: 2px solid color-mix(in srgb, var(--t-accent) 22%, transparent); outline-offset: 1px; border-color: var(--t-accent); }
         .passport-pdf-page button:not(:disabled), .passport-pdf-modal-font button:not(:disabled) { transition-property: color, background-color, border-color, box-shadow, transform; transition-duration: 180ms; }
         .passport-pdf-page button:not(:disabled):active, .passport-pdf-modal-font button:not(:disabled):active { transform: scale(.98); }
         .passport-pdf-page button:disabled, .passport-pdf-modal-font button:disabled { cursor: not-allowed; opacity: .7; }
-        .passport-pdf-page .scroll, .passport-pdf-modal-font .scroll { scrollbar-width: thin; scrollbar-color: #F87171 transparent; }
+        .passport-pdf-page .scroll, .passport-pdf-modal-font .scroll { scrollbar-width: thin; scrollbar-color: var(--t-accent-light) transparent; }
         .passport-pdf-page .scroll::-webkit-scrollbar, .passport-pdf-modal-font .scroll::-webkit-scrollbar { width: 12px; }
         .passport-pdf-page .scroll::-webkit-scrollbar-track, .passport-pdf-modal-font .scroll::-webkit-scrollbar-track { background: rgba(148,113,67,.12); border-radius: 999px; margin: 10px 0; }
-        .passport-pdf-page .scroll::-webkit-scrollbar-thumb, .passport-pdf-modal-font .scroll::-webkit-scrollbar-thumb { background: linear-gradient(180deg,#F87171,#DC2626); border-radius: 999px; border: 3px solid #F2E8D2; min-height: 48px; }
-        .passport-pdf-page .scroll::-webkit-scrollbar-thumb:hover, .passport-pdf-modal-font .scroll::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg,#EF4444,#B91C1C); }
-        .passport-pdf-page [class~="bg-blue-600"], .passport-pdf-page [class~="bg-blue-700"], .passport-pdf-page [class~="bg-indigo-600"], .passport-pdf-page [class~="bg-indigo-700"], .passport-pdf-page [class~="bg-sky-600"], .passport-pdf-page [class~="bg-sky-700"], .passport-pdf-page [class~="bg-violet-600"], .passport-pdf-page [class~="bg-violet-700"] { background-color: #D42020 !important; color: #FFFFFF !important; border-color: #DC2626 !important; }
-        .passport-pdf-page [class*="hover:bg-blue-"]:hover, .passport-pdf-page [class*="hover:bg-indigo-"]:hover, .passport-pdf-page [class*="hover:bg-sky-"]:hover, .passport-pdf-page [class*="hover:bg-violet-"]:hover { background-color: #B91C1C !important; color: #FFFFFF !important; }
-        .passport-pdf-page [class~="bg-blue-50"], .passport-pdf-page [class~="bg-indigo-50"], .passport-pdf-page [class~="bg-sky-50"], .passport-pdf-page [class~="bg-violet-50"] { background-color: #FEE9E9 !important; }
-        .passport-pdf-page [class*="text-blue-"], .passport-pdf-page [class*="text-indigo-"], .passport-pdf-page [class*="text-sky-"], .passport-pdf-page [class*="text-violet-"] { color: #DC2626 !important; }
-        .passport-pdf-page [class*="border-blue-"], .passport-pdf-page [class*="border-indigo-"], .passport-pdf-page [class*="border-sky-"], .passport-pdf-page [class*="border-violet-"] { border-color: #DC2626 !important; }
+        .passport-pdf-page .scroll::-webkit-scrollbar-thumb, .passport-pdf-modal-font .scroll::-webkit-scrollbar-thumb { background: linear-gradient(180deg,var(--t-accent-light),var(--t-accent)); border-radius: 999px; border: 3px solid var(--t-bg-3); min-height: 48px; }
+        .passport-pdf-page .scroll::-webkit-scrollbar-thumb:hover, .passport-pdf-modal-font .scroll::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg,#EF4444,var(--t-accent-dark)); }
+        .passport-pdf-page [class~="bg-blue-600"], .passport-pdf-page [class~="bg-blue-700"], .passport-pdf-page [class~="bg-indigo-600"], .passport-pdf-page [class~="bg-indigo-700"], .passport-pdf-page [class~="bg-sky-600"], .passport-pdf-page [class~="bg-sky-700"], .passport-pdf-page [class~="bg-violet-600"], .passport-pdf-page [class~="bg-violet-700"] { background-color: #D42020 !important; color: #FFFFFF !important; border-color: var(--t-accent) !important; }
+        .passport-pdf-page [class*="hover:bg-blue-"]:hover, .passport-pdf-page [class*="hover:bg-indigo-"]:hover, .passport-pdf-page [class*="hover:bg-sky-"]:hover, .passport-pdf-page [class*="hover:bg-violet-"]:hover { background-color: var(--t-accent-dark) !important; color: #FFFFFF !important; }
+        .passport-pdf-page [class~="bg-blue-50"], .passport-pdf-page [class~="bg-indigo-50"], .passport-pdf-page [class~="bg-sky-50"], .passport-pdf-page [class~="bg-violet-50"] { background-color: var(--t-accent-soft) !important; }
+        .passport-pdf-page [class*="text-blue-"], .passport-pdf-page [class*="text-indigo-"], .passport-pdf-page [class*="text-sky-"], .passport-pdf-page [class*="text-violet-"] { color: var(--t-accent) !important; }
+        .passport-pdf-page [class*="border-blue-"], .passport-pdf-page [class*="border-indigo-"], .passport-pdf-page [class*="border-sky-"], .passport-pdf-page [class*="border-violet-"] { border-color: var(--t-accent) !important; }
       `}</style>
       {croppingSide === "front" && frontImage && (
         <CropModal
@@ -2408,23 +2419,23 @@ export default function PassportToPdf() {
           }}
         >
           <div
-            className="w-full max-w-md bg-[#FBF6E8] rounded-2xl border border-[#E3D6B8] shadow-2xl overflow-hidden"
+            className="w-full max-w-md bg-[color:var(--t-card)] rounded-2xl border border-[color:var(--t-line)] shadow-2xl overflow-hidden"
             onMouseDown={(e) => e.stopPropagation()}
           >
-            <div className="px-5 py-4 border-b border-[#E3D6B8] flex items-start justify-between gap-4">
+            <div className="px-5 py-4 border-b border-[color:var(--t-line)] flex items-start justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2">
-                  <div className="w-9 h-9 rounded-xl bg-[#FEE9E9] text-[#DC2626] border border-[#FBB6B6] flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-xl bg-[color:var(--t-accent-soft)] text-[color:var(--t-accent)] border border-[color:var(--t-accent-border)] flex items-center justify-center shrink-0">
                     <Crop size={16} />
                   </div>
                   <div>
                     <h2
                       id="nid-auto-crop-choice-title"
-                      className="text-base font-extrabold text-[#3B2F1E]"
+                      className="text-base font-extrabold text-[color:var(--t-ink)]"
                     >
                       <NidT>{"Choose Auto Crop\n                    "}</NidT>
                     </h2>
-                    <p className="text-[13px] text-[#7A6A50] font-medium mt-0.5">
+                    <p className="text-[13px] text-[color:var(--t-muted)] font-medium mt-0.5">
                       <NidT>
                         {
                           "You uploaded both sides. Which image should be\n                      auto-cropped?\n                    "
@@ -2442,7 +2453,7 @@ export default function PassportToPdf() {
                   setAutoCrop(false);
                   cancelAutoCropProcessing();
                 }}
-                className="p-1.5 rounded-lg bg-[#F6EEDB] border border-[#E3D6B8] text-[#7A6A50] hover:text-[#3B2F1E] hover:bg-[#F3E9D2] transition-colors cursor-pointer shrink-0"
+                className="p-1.5 rounded-lg bg-[color:var(--t-card-2)] border border-[color:var(--t-line)] text-[color:var(--t-muted)] hover:text-[color:var(--t-ink)] hover:bg-[color:var(--t-card-3)] transition-colors cursor-pointer shrink-0"
                 aria-label={t("Close auto crop selection")}
               >
                 <X size={15} />
@@ -2454,65 +2465,65 @@ export default function PassportToPdf() {
                 type="button"
                 onClick={() => handleAutoCropChoice("front")}
                 disabled={processingSide !== null || !frontImage}
-                className="w-full flex items-center justify-between gap-3 p-3.5 rounded-xl border border-[#E3D6B8] bg-[#FBF6E8] hover:border-[#DC2626] hover:bg-[#F6EEDB] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-left"
+                className="w-full flex items-center justify-between gap-3 p-3.5 rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] hover:border-[color:var(--t-accent)] hover:bg-[color:var(--t-card-2)] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-left"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#F3E9D2] flex items-center justify-center text-[#3B2F1E] text-sm font-extrabold">
+                  <div className="w-10 h-10 rounded-xl bg-[color:var(--t-card-3)] flex items-center justify-center text-[color:var(--t-ink)] text-sm font-extrabold">
                     <NidT>{"F\n                  "}</NidT>
                   </div>
                   <div>
-                    <p className="text-sm font-bold text-[#3B2F1E]">
+                    <p className="text-sm font-bold text-[color:var(--t-ink)]">
                       <NidT>{"Front only\n                    "}</NidT>
                     </p>
-                    <p className="text-[12px] text-[#7A6A50] mt-0.5">
+                    <p className="text-[12px] text-[color:var(--t-muted)] mt-0.5">
                       <NidT>
                         {"Auto-crop only the front side.\n                    "}
                       </NidT>
                     </p>
                   </div>
                 </div>
-                <ChevronRight size={15} className="text-[#7A6A50]" />
+                <ChevronRight size={15} className="text-[color:var(--t-muted)]" />
               </button>
 
               <button
                 type="button"
                 onClick={() => handleAutoCropChoice("back")}
                 disabled={processingSide !== null || !backImage}
-                className="w-full flex items-center justify-between gap-3 p-3.5 rounded-xl border border-[#E3D6B8] bg-[#FBF6E8] hover:border-[#DC2626] hover:bg-[#F6EEDB] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-left"
+                className="w-full flex items-center justify-between gap-3 p-3.5 rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] hover:border-[color:var(--t-accent)] hover:bg-[color:var(--t-card-2)] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-left"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#F3E9D2] flex items-center justify-center text-[#3B2F1E] text-sm font-extrabold">
+                  <div className="w-10 h-10 rounded-xl bg-[color:var(--t-card-3)] flex items-center justify-center text-[color:var(--t-ink)] text-sm font-extrabold">
                     <NidT>{"B\n                  "}</NidT>
                   </div>
                   <div>
-                    <p className="text-sm font-bold text-[#3B2F1E]">
+                    <p className="text-sm font-bold text-[color:var(--t-ink)]">
                       <NidT>{"Back only\n                    "}</NidT>
                     </p>
-                    <p className="text-[12px] text-[#7A6A50] mt-0.5">
+                    <p className="text-[12px] text-[color:var(--t-muted)] mt-0.5">
                       <NidT>
                         {"Auto-crop only the back side.\n                    "}
                       </NidT>
                     </p>
                   </div>
                 </div>
-                <ChevronRight size={15} className="text-[#7A6A50]" />
+                <ChevronRight size={15} className="text-[color:var(--t-muted)]" />
               </button>
 
               <button
                 type="button"
                 onClick={() => handleAutoCropChoice("both")}
                 disabled={processingSide !== null}
-                className="w-full flex items-center justify-between gap-3 p-3.5 rounded-xl border border-[#E3D6B8] bg-[#F6EEDB] hover:bg-[#F3E9D2]/70 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-left"
+                className="w-full flex items-center justify-between gap-3 p-3.5 rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card-2)] hover:bg-[color:var(--t-card-3)]/70 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-left"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#F3E9D2] text-[#DC2626] flex items-center justify-center text-sm font-extrabold">
+                  <div className="w-10 h-10 rounded-xl bg-[color:var(--t-card-3)] text-[color:var(--t-accent)] flex items-center justify-center text-sm font-extrabold">
                     <NidT>{"FB\n                  "}</NidT>
                   </div>
                   <div>
-                    <p className="text-sm font-bold text-[#3B2F1E]">
+                    <p className="text-sm font-bold text-[color:var(--t-ink)]">
                       <NidT>{"Both sides\n                    "}</NidT>
                     </p>
-                    <p className="text-[12px] text-[#7A6A50] mt-0.5">
+                    <p className="text-[12px] text-[color:var(--t-muted)] mt-0.5">
                       <NidT>
                         {
                           "Auto-crop front and back sequentially.\n                    "
@@ -2521,7 +2532,7 @@ export default function PassportToPdf() {
                     </p>
                   </div>
                 </div>
-                <ChevronRight size={15} className="text-[#DC2626]" />
+                <ChevronRight size={15} className="text-[color:var(--t-accent)]" />
               </button>
 
               <button
@@ -2531,7 +2542,7 @@ export default function PassportToPdf() {
                   setAutoCrop(false);
                   cancelAutoCropProcessing();
                 }}
-                className="w-full py-2.5 mt-1 rounded-xl border border-[#E3D6B8] bg-[#F6EEDB] text-[#3B2F1E] hover:bg-[#F3E9D2] text-sm font-bold transition-colors cursor-pointer"
+                className="w-full py-2.5 mt-1 rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card-2)] text-[color:var(--t-ink)] hover:bg-[color:var(--t-card-3)] text-sm font-bold transition-colors cursor-pointer"
               >
                 <NidT>{"Cancel\n              "}</NidT>
               </button>
@@ -2540,10 +2551,10 @@ export default function PassportToPdf() {
         </div>
       )}
 
-      <div className="flex items-center gap-2 text-sm text-[#6B5A40]">
+      <div className="flex items-center gap-2 text-sm text-[color:var(--t-ink-3)]">
         <Link
           href="/seba-lagbe-tools"
-          className="flex items-center gap-1 hover:text-[#3B2F1E] transition-colors"
+          className="flex items-center gap-1 hover:text-[color:var(--t-ink)] transition-colors"
         >
           <ArrowLeft size={14} />
           <span>
@@ -2559,26 +2570,26 @@ export default function PassportToPdf() {
         <span>
           <NidT>{"/"}</NidT>
         </span>
-        <span className="font-semibold text-[#3B2F1E]">
+        <span className="font-semibold text-[color:var(--t-ink)]">
           <NidT>{"Passport Joiner"}</NidT>
         </span>
       </div>
 
-      <div className="bg-[#FBF6E8] p-5 rounded-2xl border border-[#E3D6B8] shadow-xs flex items-center justify-between">
+      <div className="bg-[color:var(--t-card)] p-5 rounded-2xl border border-[color:var(--t-line)] shadow-xs flex items-center justify-between">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 bg-[#FEE9E9] text-[#DC2626] rounded-xl flex items-center justify-center shrink-0 border border-[#FBB6B6]">
+          <div className="w-12 h-12 bg-[color:var(--t-accent-soft)] text-[color:var(--t-accent)] rounded-xl flex items-center justify-center shrink-0 border border-[color:var(--t-accent-border)]">
             <CreditCard size={24} />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold text-[#3B2F1E]">
+              <h1 className="text-xl font-bold text-[color:var(--t-ink)]">
                 <NidT>{"Passport Joiner"}</NidT>
               </h1>
               <span className="bg-emerald-100 text-emerald-700 text-[12px] font-bold px-2 py-0.5 rounded-full">
                 <NidT>{"Free\n              "}</NidT>
               </span>
             </div>
-            <p className="text-sm text-[#6B5A40] font-medium mt-0.5">
+            <p className="text-sm text-[color:var(--t-ink-3)] font-medium mt-0.5">
               <NidT>
                 {
                   "Turn passport front and back page photos into a clean A4 PDF \u2014\n              ICAO 88\u00D7125 mm layout, all in your browser.\n            "
@@ -2589,10 +2600,10 @@ export default function PassportToPdf() {
         </div>
 
         <div className="flex items-center gap-2">
-          <button className="p-2 text-[#7A6A50] hover:text-[#5A4A32] bg-[#F6EEDB] hover:bg-[#F3E9D2] rounded-xl transition-all border border-[#E3D6B8] cursor-pointer">
+          <button className="p-2 text-[color:var(--t-muted)] hover:text-[color:var(--t-ink-2)] bg-[color:var(--t-card-2)] hover:bg-[color:var(--t-card-3)] rounded-xl transition-all border border-[color:var(--t-line)] cursor-pointer">
             <Star size={16} />
           </button>
-          <button className="p-2 text-[#7A6A50] hover:text-[#5A4A32] bg-[#F6EEDB] hover:bg-[#F3E9D2] rounded-xl transition-all border border-[#E3D6B8] cursor-pointer">
+          <button className="p-2 text-[color:var(--t-muted)] hover:text-[color:var(--t-ink-2)] bg-[color:var(--t-card-2)] hover:bg-[color:var(--t-card-3)] rounded-xl transition-all border border-[color:var(--t-line)] cursor-pointer">
             <Share2 size={16} />
           </button>
         </div>
@@ -2641,13 +2652,13 @@ export default function PassportToPdf() {
           watermarkMaxLength={WATERMARK_MAX_LENGTH}
         />
 
-        <div className="lg:col-span-8 bg-[#FBF6E8] p-5 rounded-2xl border border-[#E3D6B8] shadow-xs flex flex-col justify-between">
-          <div className="flex items-center justify-between border-b border-[#E3D6B8] pb-3">
+        <div className="lg:col-span-8 bg-[color:var(--t-card)] p-5 rounded-2xl border border-[color:var(--t-line)] shadow-xs flex flex-col justify-between">
+          <div className="flex items-center justify-between border-b border-[color:var(--t-line)] pb-3">
             <div className="flex items-center gap-2">
-              <h2 className="text-sm font-bold text-[#3B2F1E]">
+              <h2 className="text-sm font-bold text-[color:var(--t-ink)]">
                 <NidT>{"Live preview"}</NidT>
               </h2>
-              <span className="text-[12px] text-[#7A6A50] font-medium">
+              <span className="text-[12px] text-[color:var(--t-muted)] font-medium">
                 <NidT>{"A4 \u2014 210 \u00D7 297 mm\n                "}</NidT>
                 {sheetLayout.pages.length > 1 ? (
                   <NidT>{` · ${sheetLayout.pages.length} pages`}</NidT>
@@ -2657,35 +2668,35 @@ export default function PassportToPdf() {
               </span>
             </div>
 
-            <div className="flex items-center gap-3 text-sm text-[#6B5A40] font-bold">
+            <div className="flex items-center gap-3 text-sm text-[color:var(--t-ink-3)] font-bold">
               <span>
                 {zoom}
                 <NidT>{"%"}</NidT>
               </span>
               <button
                 onClick={() => setZoom((prev) => Math.min(prev + 10, 150))}
-                className="hover:text-[#3B2F1E] p-1 cursor-pointer"
+                className="hover:text-[color:var(--t-ink)] p-1 cursor-pointer"
                 title={t("Zoom In")}
               >
                 <ZoomIn size={14} />
               </button>
               <button
                 onClick={handleGlobalRotate}
-                className="hover:text-[#3B2F1E] p-1 cursor-pointer"
+                className="hover:text-[color:var(--t-ink)] p-1 cursor-pointer"
                 title={t("Rotate Canvas")}
               >
                 <RefreshCw size={13} />
               </button>
               <button
                 onClick={() => setZoom((prev) => Math.max(prev - 10, 50))}
-                className="hover:text-[#3B2F1E] p-1 cursor-pointer"
+                className="hover:text-[color:var(--t-ink)] p-1 cursor-pointer"
                 title={t("Zoom Out")}
               >
                 <ZoomOut size={14} />
               </button>
               <button
                 onClick={() => setZoom(100)}
-                className="hover:text-[#3B2F1E] p-1 cursor-pointer"
+                className="hover:text-[color:var(--t-ink)] p-1 cursor-pointer"
                 title={t("Reset Zoom")}
               >
                 <Maximize2 size={14} />
@@ -2696,7 +2707,7 @@ export default function PassportToPdf() {
           {(processingSide || processingError) && (
             <div className="mt-3 space-y-2">
               {processingSide && (
-                <div className="flex items-center gap-2 rounded-xl border border-[#E3D6B8] bg-[#F6EEDB] px-3 py-2 text-[13px] font-semibold text-[#DC2626]">
+                <div className="flex items-center gap-2 rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card-2)] px-3 py-2 text-[13px] font-semibold text-[color:var(--t-accent)]">
                   <RefreshCw size={13} className="animate-spin shrink-0" />
                   <span>
                     <NidT>{"Auto cropping"}</NidT>
@@ -2725,10 +2736,10 @@ export default function PassportToPdf() {
             </div>
           )}
 
-          <div className="relative bg-[#F3E9D2] border border-[#E3D6B8]/80 rounded-2xl p-8 my-4 flex-1 flex justify-center items-start min-h-[620px] overflow-auto [background-image:radial-gradient(#B0A080_1.2px,transparent_1.2px)] [background-size:16px_16px]">
+          <div className="relative bg-[color:var(--t-card-3)] border border-[color:var(--t-line)]/80 rounded-2xl p-8 my-4 flex-1 flex justify-center items-start min-h-[620px] overflow-auto [background-image:radial-gradient(var(--t-muted-2)_1.2px,transparent_1.2px)] [background-size:16px_16px]">
             <div
               id="printable-sheet"
-              className="bg-white shadow-[0_10px_30px_rgba(0,0,0,0.08)] border border-[#E3D6B8]/60 transition-all duration-300 flex flex-col items-center shrink-0"
+              className="bg-white shadow-[0_10px_30px_rgba(0,0,0,0.08)] border border-[color:var(--t-line)]/60 transition-all duration-300 flex flex-col items-center shrink-0"
               style={{
                 width: sheetPx.width,
                 minHeight: sheetPx.height,
@@ -2760,7 +2771,7 @@ export default function PassportToPdf() {
                           <>
                             <button
                               onClick={handleSwap}
-                              className="w-6 h-6 rounded-full bg-[#D42020] hover:bg-[#B91C1C] text-white flex items-center justify-center transition-transform active:scale-95 cursor-pointer"
+                              className="w-6 h-6 rounded-full bg-[color:var(--t-accent)] hover:bg-[color:var(--t-accent-dark)] text-white flex items-center justify-center transition-transform active:scale-95 cursor-pointer"
                               title={t("Swap Front and Back")}
                             >
                               <ArrowLeftRight size={12} />
@@ -2769,7 +2780,7 @@ export default function PassportToPdf() {
                               onClick={() =>
                                 setCopies((c) => Math.min(c + 1, 4))
                               }
-                              className="w-6 h-6 rounded-full bg-[#D42020] hover:bg-[#AE1717] text-white flex items-center justify-center transition-transform active:scale-95 cursor-pointer"
+                              className="w-6 h-6 rounded-full bg-[color:var(--t-accent)] hover:bg-[color:var(--t-accent-dark)] text-white flex items-center justify-center transition-transform active:scale-95 cursor-pointer"
                               title={t("Add Copy")}
                             >
                               <Copy size={12} />
@@ -2779,7 +2790,7 @@ export default function PassportToPdf() {
 
                         <button
                           onClick={handleGlobalRotate}
-                          className="w-6 h-6 rounded-full bg-[#D42020] hover:bg-[#DC2626] text-white flex items-center justify-center transition-transform active:scale-95 cursor-pointer"
+                          className="w-6 h-6 rounded-full bg-[color:var(--t-accent)] hover:bg-[color:var(--t-accent)] text-white flex items-center justify-center transition-transform active:scale-95 cursor-pointer"
                           title={t("Rotate All 90°")}
                         >
                           <RotateCw size={12} />
@@ -2805,7 +2816,7 @@ export default function PassportToPdf() {
                       >
                         {frontImageUrl ? (
                           <div
-                            className={`relative group w-full h-full overflow-hidden flex justify-center items-center bg-transparent border border-[#E3D6B8] ${
+                            className={`relative group w-full h-full overflow-hidden flex justify-center items-center bg-transparent border border-[color:var(--t-line)] ${
                               frontCropReviewReady && processingSide !== "front"
                                 ? "cursor-zoom-in hover:ring-2 hover:ring-emerald-400/70"
                                 : ""
@@ -2837,7 +2848,7 @@ export default function PassportToPdf() {
                             }}
                           >
                             {(processingSide === "front" || processingBoth) && (
-                              <div className="absolute inset-0 z-20 bg-[#FBF6E8]/70 backdrop-blur-[1px] flex items-center justify-center">
+                              <div className="absolute inset-0 z-20 bg-[color:var(--t-card)]/70 backdrop-blur-[1px] flex items-center justify-center">
                                 <div className="flex items-center gap-2 rounded-full bg-slate-900 text-white px-3 py-1.5 text-[12px] font-bold shadow-lg">
                                   <RefreshCw
                                     size={12}
@@ -2886,7 +2897,7 @@ export default function PassportToPdf() {
                             >
                               <button
                                 onClick={() => setCroppingSide("front")}
-                                className="p-1 hover:text-[#DC2626] transition-colors cursor-pointer"
+                                className="p-1 hover:text-[color:var(--t-accent)] transition-colors cursor-pointer"
                                 title={t("Crop")}
                               >
                                 <Crop size={13} />
@@ -2894,7 +2905,7 @@ export default function PassportToPdf() {
                               <label
                                 htmlFor="front-change-input"
                                 onClick={(event) => event.stopPropagation()}
-                                className="p-1 hover:text-[#DC2626] transition-colors cursor-pointer"
+                                className="p-1 hover:text-[color:var(--t-accent)] transition-colors cursor-pointer"
                                 title={t("Change Image")}
                               >
                                 <Upload size={13} />
@@ -2903,7 +2914,7 @@ export default function PassportToPdf() {
                                 onClick={() =>
                                   setFrontRotation((prev) => (prev + 90) % 360)
                                 }
-                                className="p-1 hover:text-[#DC2626] transition-colors cursor-pointer"
+                                className="p-1 hover:text-[color:var(--t-accent)] transition-colors cursor-pointer"
                                 title={t("Rotate 90°")}
                               >
                                 <RotateCw size={13} />
@@ -2934,25 +2945,25 @@ export default function PassportToPdf() {
                             />
                           </div>
                         ) : (
-                          <label className="border-2 border-dashed border-[#DC2626] bg-[#F6EEDB]/60 hover:bg-[#F6EEDB] rounded-xl p-4 flex flex-col items-center justify-center text-center cursor-pointer w-full h-full transition-all">
-                            <div className="w-8 h-8 bg-[#F3E9D2] text-[#DC2626] rounded-full flex items-center justify-center mb-2">
+                          <label className="border-2 border-dashed border-[color:var(--t-accent)] bg-[color:var(--t-card-2)]/60 hover:bg-[color:var(--t-card-2)] rounded-xl p-4 flex flex-col items-center justify-center text-center cursor-pointer w-full h-full transition-all">
+                            <div className="w-8 h-8 bg-[color:var(--t-card-3)] text-[color:var(--t-accent)] rounded-full flex items-center justify-center mb-2">
                               <Upload size={16} />
                             </div>
-                            <span className="text-sm font-bold text-[#3B2F1E]">
+                            <span className="text-sm font-bold text-[color:var(--t-ink)]">
                               <NidT>
                                 {
                                   "Front passport page\n                            "
                                 }
                               </NidT>
                             </span>
-                            <span className="text-[12px] text-[#7A6A50] mt-0.5">
+                            <span className="text-[12px] text-[color:var(--t-muted)] mt-0.5">
                               <NidT>
                                 {
                                   "Upload front side photo\n                            "
                                 }
                               </NidT>
                             </span>
-                            <span className="bg-[#F6EEDB] text-[#DC2626] font-semibold text-[11px] px-2 py-0.5 rounded-full mt-2">
+                            <span className="bg-[color:var(--t-card-2)] text-[color:var(--t-accent)] font-semibold text-[11px] px-2 py-0.5 rounded-full mt-2">
                               <NidT>
                                 {
                                   "JPG \u00B7 PNG \u00B7 HEIC\n                            "
@@ -2988,7 +2999,7 @@ export default function PassportToPdf() {
                       >
                         {backImageUrl ? (
                           <div
-                            className={`relative group w-full h-full overflow-hidden flex justify-center items-center bg-transparent border border-[#E3D6B8] ${
+                            className={`relative group w-full h-full overflow-hidden flex justify-center items-center bg-transparent border border-[color:var(--t-line)] ${
                               backCropReviewReady && processingSide !== "back"
                                 ? "cursor-zoom-in hover:ring-2 hover:ring-emerald-400/70"
                                 : ""
@@ -3020,7 +3031,7 @@ export default function PassportToPdf() {
                             }}
                           >
                             {(processingSide === "back" || processingBoth) && (
-                              <div className="absolute inset-0 z-20 bg-[#FBF6E8]/70 backdrop-blur-[1px] flex items-center justify-center">
+                              <div className="absolute inset-0 z-20 bg-[color:var(--t-card)]/70 backdrop-blur-[1px] flex items-center justify-center">
                                 <div className="flex items-center gap-2 rounded-full bg-slate-900 text-white px-3 py-1.5 text-[12px] font-bold shadow-lg">
                                   <RefreshCw
                                     size={12}
@@ -3069,7 +3080,7 @@ export default function PassportToPdf() {
                             >
                               <button
                                 onClick={() => setCroppingSide("back")}
-                                className="p-1 hover:text-[#DC2626] transition-colors cursor-pointer"
+                                className="p-1 hover:text-[color:var(--t-accent)] transition-colors cursor-pointer"
                                 title={t("Crop")}
                               >
                                 <Crop size={13} />
@@ -3077,7 +3088,7 @@ export default function PassportToPdf() {
                               <label
                                 htmlFor="back-change-input"
                                 onClick={(event) => event.stopPropagation()}
-                                className="p-1 hover:text-[#DC2626] transition-colors cursor-pointer"
+                                className="p-1 hover:text-[color:var(--t-accent)] transition-colors cursor-pointer"
                                 title={t("Change Image")}
                               >
                                 <Upload size={13} />
@@ -3086,7 +3097,7 @@ export default function PassportToPdf() {
                                 onClick={() =>
                                   setBackRotation((prev) => (prev + 90) % 360)
                                 }
-                                className="p-1 hover:text-[#DC2626] transition-colors cursor-pointer"
+                                className="p-1 hover:text-[color:var(--t-accent)] transition-colors cursor-pointer"
                                 title={t("Rotate 90°")}
                               >
                                 <RotateCw size={13} />
@@ -3117,25 +3128,25 @@ export default function PassportToPdf() {
                             />
                           </div>
                         ) : (
-                          <label className="border-2 border-dashed border-[#DC2626] bg-[#F6EEDB]/60 hover:bg-[#F6EEDB] rounded-xl p-4 flex flex-col items-center justify-center text-center cursor-pointer w-full h-full transition-all">
-                            <div className="w-8 h-8 bg-[#F3E9D2] text-[#DC2626] rounded-full flex items-center justify-center mb-2">
+                          <label className="border-2 border-dashed border-[color:var(--t-accent)] bg-[color:var(--t-card-2)]/60 hover:bg-[color:var(--t-card-2)] rounded-xl p-4 flex flex-col items-center justify-center text-center cursor-pointer w-full h-full transition-all">
+                            <div className="w-8 h-8 bg-[color:var(--t-card-3)] text-[color:var(--t-accent)] rounded-full flex items-center justify-center mb-2">
                               <Upload size={16} />
                             </div>
-                            <span className="text-sm font-bold text-[#3B2F1E]">
+                            <span className="text-sm font-bold text-[color:var(--t-ink)]">
                               <NidT>
                                 {
                                   "Back passport page\n                            "
                                 }
                               </NidT>
                             </span>
-                            <span className="text-[12px] text-[#7A6A50] mt-0.5">
+                            <span className="text-[12px] text-[color:var(--t-muted)] mt-0.5">
                               <NidT>
                                 {
                                   "Upload back side photo\n                            "
                                 }
                               </NidT>
                             </span>
-                            <span className="bg-[#F6EEDB] text-[#DC2626] font-semibold text-[11px] px-2 py-0.5 rounded-full mt-2">
+                            <span className="bg-[color:var(--t-card-2)] text-[color:var(--t-accent)] font-semibold text-[11px] px-2 py-0.5 rounded-full mt-2">
                               <NidT>
                                 {
                                   "JPG \u00B7 PNG \u00B7 HEIC\n                            "
@@ -3160,10 +3171,10 @@ export default function PassportToPdf() {
         </div>
       </div>
 
-      <div className="bg-[#FBF6E8] p-3.5 rounded-2xl border border-[#E3D6B8] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-2 text-sm font-medium text-[#5A4A32]">
+      <div className="bg-[color:var(--t-card)] p-3.5 rounded-2xl border border-[color:var(--t-line)] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-2 text-sm font-medium text-[color:var(--t-ink-2)]">
           <span
-            className={`w-2 h-2 rounded-full shrink-0 ${frontImage && backImage ? "bg-[#D42020]" : "bg-red-500"}`}
+            className={`w-2 h-2 rounded-full shrink-0 ${frontImage && backImage ? "bg-[color:var(--t-accent)]" : "bg-red-500"}`}
           />
           <span>
             {frontImage && backImage ? (
@@ -3177,7 +3188,7 @@ export default function PassportToPdf() {
         <div className="flex items-center gap-2">
           <button
             onClick={handleReset}
-            className="px-4 py-2 border border-[#E3D6B8] text-[#3B2F1E] text-sm font-bold rounded-xl hover:bg-[#F6EEDB] transition-all cursor-pointer"
+            className="px-4 py-2 border border-[color:var(--t-line)] text-[color:var(--t-ink)] text-sm font-bold rounded-xl hover:bg-[color:var(--t-card-2)] transition-all cursor-pointer"
           >
             <NidT>{"Reset\n          "}</NidT>
           </button>
@@ -3191,8 +3202,8 @@ export default function PassportToPdf() {
             }
             className={`px-5 py-2 text-sm font-bold rounded-xl flex items-center gap-1.5 transition-all ${
               frontImage || backImage
-                ? "bg-[#D42020] text-white shadow-xs hover:bg-[#AE1717] cursor-pointer"
-                : "bg-[#F3E9D2] text-[#7A6A50] cursor-not-allowed"
+                ? "bg-[color:var(--t-accent)] text-white shadow-xs hover:bg-[color:var(--t-accent-dark)] cursor-pointer"
+                : "bg-[color:var(--t-card-3)] text-[color:var(--t-muted)] cursor-not-allowed"
             } ${isGeneratingPdf ? "opacity-75 !cursor-wait" : ""}`}
           >
             {isGeneratingPdf ? (
@@ -3212,23 +3223,23 @@ export default function PassportToPdf() {
       </div>
 
       <div className="pt-3 space-y-3">
-        <h3 className="text-sm font-bold text-[#3B2F1E]">
+        <h3 className="text-sm font-bold text-[color:var(--t-ink)]">
           <NidT>{"Tools in the same category\n        "}</NidT>
         </h3>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <Link
             href="/seba-lagbe-tools/image-size-reducer"
-            className="bg-[#FBF6E8] p-4 rounded-2xl border border-[#E3D6B8] shadow-xs hover:border-[#E3D6B8] transition-all flex flex-col gap-3 group"
+            className="bg-[color:var(--t-card)] p-4 rounded-2xl border border-[color:var(--t-line)] shadow-xs hover:border-[color:var(--t-line)] transition-all flex flex-col gap-3 group"
           >
-            <div className="w-8 h-8 bg-[#F6EEDB] text-[#DC2626] rounded-xl flex items-center justify-center border border-[#E3D6B8] group-hover:scale-105 transition-transform">
+            <div className="w-8 h-8 bg-[color:var(--t-card-2)] text-[color:var(--t-accent)] rounded-xl flex items-center justify-center border border-[color:var(--t-line)] group-hover:scale-105 transition-transform">
               <Minimize2 size={16} />
             </div>
             <div>
-              <h4 className="text-sm font-bold text-[#3B2F1E] group-hover:text-[#DC2626] transition-colors">
+              <h4 className="text-sm font-bold text-[color:var(--t-ink)] group-hover:text-[color:var(--t-accent)] transition-colors">
                 <NidT>{"Image Size Reducer\n              "}</NidT>
               </h4>
-              <p className="text-[13px] text-[#6B5A40] mt-1 leading-relaxed">
+              <p className="text-[13px] text-[color:var(--t-ink-3)] mt-1 leading-relaxed">
                 <NidT>
                   {
                     "Shrink JPG, PNG, and WebP photos in your browser.\n              "
@@ -3240,14 +3251,14 @@ export default function PassportToPdf() {
 
           <Link
             href="/seba-lagbe-tools/remove-background"
-            className="bg-[#FBF6E8] p-4 rounded-2xl border border-[#E3D6B8] shadow-xs hover:border-[#E3D6B8] transition-all flex flex-col gap-3 group"
+            className="bg-[color:var(--t-card)] p-4 rounded-2xl border border-[color:var(--t-line)] shadow-xs hover:border-[color:var(--t-line)] transition-all flex flex-col gap-3 group"
           >
-            <div className="w-8 h-8 bg-[#F6EEDB] text-[#DC2626] rounded-xl flex items-center justify-center border border-[#E3D6B8] group-hover:scale-105 transition-transform"></div>
+            <div className="w-8 h-8 bg-[color:var(--t-card-2)] text-[color:var(--t-accent)] rounded-xl flex items-center justify-center border border-[color:var(--t-line)] group-hover:scale-105 transition-transform"></div>
             <div>
-              <h4 className="text-sm font-bold text-[#3B2F1E] group-hover:text-[#DC2626] transition-colors">
+              <h4 className="text-sm font-bold text-[color:var(--t-ink)] group-hover:text-[color:var(--t-accent)] transition-colors">
                 <NidT>{"Remove Background\n              "}</NidT>
               </h4>
-              <p className="text-[13px] text-[#6B5A40] mt-1 leading-relaxed">
+              <p className="text-[13px] text-[color:var(--t-ink-3)] mt-1 leading-relaxed">
                 <NidT>
                   {
                     "Erase portrait, product, or logo backgrounds easily.\n              "
@@ -3259,16 +3270,16 @@ export default function PassportToPdf() {
 
           <Link
             href="/seba-lagbe-tools/nid-joiner"
-            className="bg-[#FBF6E8] p-4 rounded-2xl border border-[#E3D6B8] shadow-xs hover:border-[#E3D6B8] transition-all flex flex-col gap-3 group"
+            className="bg-[color:var(--t-card)] p-4 rounded-2xl border border-[color:var(--t-line)] shadow-xs hover:border-[color:var(--t-line)] transition-all flex flex-col gap-3 group"
           >
-            <div className="w-8 h-8 bg-[#F6EEDB] text-[#DC2626] rounded-xl flex items-center justify-center border border-[#E3D6B8] group-hover:scale-105 transition-transform">
+            <div className="w-8 h-8 bg-[color:var(--t-card-2)] text-[color:var(--t-accent)] rounded-xl flex items-center justify-center border border-[color:var(--t-line)] group-hover:scale-105 transition-transform">
               <FileText size={16} />
             </div>
             <div>
-              <h4 className="text-sm font-bold text-[#3B2F1E] group-hover:text-[#DC2626] transition-colors">
+              <h4 className="text-sm font-bold text-[color:var(--t-ink)] group-hover:text-[color:var(--t-accent)] transition-colors">
                 <NidT>{"NID Joiner\n              "}</NidT>
               </h4>
-              <p className="text-[13px] text-[#6B5A40] mt-1 leading-relaxed">
+              <p className="text-[13px] text-[color:var(--t-ink-3)] mt-1 leading-relaxed">
                 <NidT>
                   {
                     "Turn NID card front and back photos into a clean A4 PDF.\n              "

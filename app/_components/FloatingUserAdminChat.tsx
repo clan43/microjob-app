@@ -27,6 +27,7 @@ import { visibleInterval } from "@/app/_lib/visiblePolling";
 import { announceChatOpen } from "@/app/_lib/chatPresence";
 import AdminAvatarImage from "./AdminAvatarImage";
 import BrandName from "@/app/_components/BrandName";
+import { useUserBrand } from "@/app/_components/UserBrandProvider";
 import {
   ChatDropOverlay,
   ChatImageBubble,
@@ -132,8 +133,16 @@ function getViewportSize() {
 
 export default function FloatingUserAdminChat() {
   const pathname = usePathname();
-  const [eligible, setEligible] = useState(false);
+  const [roleEligible, setEligible] = useState(false);
+  // Branding Unlock: the user may switch the chat ball off on their own screen only.
+  // When it is off, `eligible` is false, so polling, sounds and notices stop as well.
+  const { switches: brandSwitches } = useUserBrand();
+  const eligible = roleEligible && brandSwitches.showAdminChatBall;
   const [isOpen, setIsOpen] = useState(false);
+  // Switching the ball off must also close an open chat window.
+  useEffect(() => {
+    if (!eligible) setIsOpen(false);
+  }, [eligible]);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
   const [unreadCount, setUnreadCount] = useState(0);
@@ -1332,7 +1341,7 @@ export default function FloatingUserAdminChat() {
               <span>Enter = পাঠান · ছবি ড্রপ/পেস্ট করুন (২ মিনিট থাকবে)</span>
               <span>{draft.length}/2000</span>
             </div>
-            <p className="mt-1 px-1 text-[11px] leading-4 text-[#7A6A50]">
+            <p className="mt-1 px-1 text-[11px] leading-4 text-[color:var(--t-muted)]">
               আপনার মেসেজ সরাসরি অ্যাডমিন দেখবেন। শেষ মেসেজের ৩ দিন পর চ্যাট স্বয়ংক্রিয়ভাবে মুছে যায়।
             </p>
           </form>

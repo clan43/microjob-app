@@ -178,6 +178,24 @@ const UserSchema = new Schema(
       maxlength: 240,
     },
 
+    // An administrator can switch a user's Branding Unlock off without touching
+    // payment or subscription records. While true, the saved brand is not applied.
+    brandingDisabledByAdmin: {
+      type: Boolean,
+      default: false,
+    },
+
+    brandingDisabledAt: {
+      type: Date,
+      default: null,
+    },
+
+    brandingDisabledBy: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+
     // Incrementing this value invalidates existing signed-in sessions.
     sessionVersion: {
       type: Number,

@@ -63,6 +63,8 @@ function normalizePlan(value: any, index: number): SubscriptionPlan | null {
     badge: safeText(value.badge, 40),
     active: value.active !== false,
     sortOrder: Number.isFinite(Number(value.sortOrder)) ? Number(value.sortOrder) : index,
+    // Plans saved before the branding feature have no flag, so they stay false.
+    brandingUnlocked: value.brandingUnlocked === true,
   };
 }
 

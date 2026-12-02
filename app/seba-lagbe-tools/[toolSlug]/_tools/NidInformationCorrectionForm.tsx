@@ -634,23 +634,23 @@ const PAGE_CSS = `
 }
 .page-font button { transition-duration: 150ms; }
 .page-font input, .page-font textarea, .page-font select {
-  background-color: #FBF6E8;
-  border-color: #E3D6B8;
-  color: #3B2F1E;
+  background-color: var(--t-card);
+  border-color: var(--t-line);
+  color: var(--t-ink);
   font-size: 15px !important;
 }
-.page-font input::placeholder, .page-font textarea::placeholder { color: #B0A080; opacity: 1; }
+.page-font input::placeholder, .page-font textarea::placeholder { color: var(--t-muted-2); opacity: 1; }
 .page-font input:focus, .page-font textarea:focus, .page-font select:focus {
-  border-color: #DC2626;
+  border-color: var(--t-accent);
   outline: none;
-  box-shadow: 0 0 0 2px rgba(220,38,38,0.2);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--t-accent) 20%, transparent);
 }
-.page-font button:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(220,38,38,0.35); }
-.page-font .scroll { scrollbar-width: thin; scrollbar-color: #F87171 transparent; }
+.page-font button:focus-visible { outline: none; box-shadow: 0 0 0 2px color-mix(in srgb, var(--t-accent) 35%, transparent); }
+.page-font .scroll { scrollbar-width: thin; scrollbar-color: var(--t-accent-light) transparent; }
 .page-font .scroll::-webkit-scrollbar { width: 12px; height: 12px; }
-.page-font .scroll::-webkit-scrollbar-track { background: rgba(216,201,166,0.35); border-radius: 999px; margin: 10px 0; }
-.page-font .scroll::-webkit-scrollbar-thumb { background: linear-gradient(180deg,#F87171,#DC2626); border-radius: 999px; border: 3px solid #F2E8D2; min-height: 48px; }
-.page-font .scroll::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg,#EF4444,#B91C1C); }
+.page-font .scroll::-webkit-scrollbar-track { background: color-mix(in srgb, var(--t-line-2) 35%, transparent); border-radius: 999px; margin: 10px 0; }
+.page-font .scroll::-webkit-scrollbar-thumb { background: linear-gradient(180deg,var(--t-accent-light),var(--t-accent)); border-radius: 999px; border: 3px solid var(--t-bg-3); min-height: 48px; }
+.page-font .scroll::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg,#EF4444,var(--t-accent-dark)); }
 
 
 .nid-page{width:${PAGE_W}px;box-sizing:border-box;background:#fff;color:#0F172A;
@@ -1097,7 +1097,7 @@ function ReceiptLine({ label }: { label: string }) {
 /* Left-column UI pieces                                                      */
 /* -------------------------------------------------------------------------- */
 const INPUT_CLS =
-  "w-full rounded-xl border border-[#E3D6B8] bg-[#FBF6E8] px-3 text-[15px] font-medium text-[#3B2F1E] outline-none transition placeholder:text-[#B0A080] focus:border-[#DC2626] focus:ring-2 focus:ring-[#DC2626]/20";
+  "w-full rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] px-3 text-[15px] font-medium text-[color:var(--t-ink)] outline-none transition placeholder:text-[color:var(--t-muted-2)] focus:border-[color:var(--t-accent)] focus:ring-2 focus:ring-[color:var(--t-accent)]/20";
 function InputField({
   label,
   placeholder,
@@ -1119,7 +1119,7 @@ function InputField({
     <div className="min-w-0">
       <label
         htmlFor={id}
-        className="mb-2 block text-[15px] font-semibold leading-[1.45] text-[#3B2F1E]"
+        className="mb-2 block text-[15px] font-semibold leading-[1.45] text-[color:var(--t-ink)]"
       >
         <NidT>{label}</NidT>
       </label>
@@ -1146,8 +1146,8 @@ function SectionCard({
   children?: ReactNode;
 }) {
   return (
-    <section className="rounded-2xl border border-[#E3D6B8] bg-[#FBF6E8] px-4 py-[17px] shadow-sm">
-      <h2 className="text-[16px] font-extrabold leading-tight text-[#DC2626]">
+    <section className="rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] px-4 py-[17px] shadow-sm">
+      <h2 className="text-[16px] font-extrabold leading-tight text-[color:var(--t-accent)]">
         {number}
         <NidT>{". "}</NidT>
         <NidT>{title}</NidT>
@@ -1158,7 +1158,7 @@ function SectionCard({
 }
 function Hint({ children }: { children: ReactNode }) {
   return (
-    <p className="mb-[15px] text-[13px] font-medium leading-[1.5] text-[#6B5A40]">
+    <p className="mb-[15px] text-[13px] font-medium leading-[1.5] text-[color:var(--t-ink-3)]">
       {children}
     </p>
   );
@@ -1226,7 +1226,7 @@ function SubjectField({
     <div>
       <label
         htmlFor={id}
-        className="mb-2 block text-[15px] font-semibold text-[#3B2F1E]"
+        className="mb-2 block text-[15px] font-semibold text-[color:var(--t-ink)]"
       >
         <NidT>{label}</NidT>
       </label>
@@ -1273,8 +1273,8 @@ function SubjectEditor({
     <div
       className={`rounded-xl border transition-colors duration-150 ${
         isOpen
-          ? "border-[#DC2626] bg-[#F6D9A8] ring-2 ring-[#DC2626]/40"
-          : "border-[#E3D6B8] bg-[#FBF6E8]"
+          ? "border-[color:var(--t-accent)] bg-[color:var(--t-highlight)] ring-2 ring-[color:var(--t-accent)]/40"
+          : "border-[color:var(--t-line)] bg-[color:var(--t-card)]"
       }`}
     >
       <button
@@ -1282,9 +1282,9 @@ function SubjectEditor({
         onClick={onToggle}
         aria-expanded={isOpen}
         aria-controls={panelId}
-        className="flex min-h-[52px] w-full items-center justify-between gap-3 rounded-xl px-3 text-left transition duration-150 hover:bg-[#EFE3C8] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40"
+        className="flex min-h-[52px] w-full items-center justify-between gap-3 rounded-xl px-3 text-left transition duration-150 hover:bg-[color:var(--t-hover)] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40"
       >
-        <span className="text-[15px] font-bold text-[#3B2F1E]">
+        <span className="text-[15px] font-bold text-[color:var(--t-ink)]">
           <NidT>{"("}</NidT>
           <NidT>{subject.letter}</NidT>
           <NidT>{") "}</NidT>
@@ -1296,7 +1296,7 @@ function SubjectEditor({
               <NidT>{"Filled\n            "}</NidT>
             </span>
           ) : null}
-          <span className="text-[15px] font-extrabold text-[#DC2626]">
+          <span className="text-[15px] font-extrabold text-[color:var(--t-accent)]">
             {isOpen ? <NidT>{"Close"}</NidT> : <NidT>{"Fill in"}</NidT>}
           </span>
         </span>
@@ -1305,7 +1305,7 @@ function SubjectEditor({
       {isOpen ? (
         <div
           id={panelId}
-          className="space-y-3 border-t border-[#E3D6B8] px-3 pb-3 pt-3"
+          className="space-y-3 border-t border-[color:var(--t-line)] px-3 pb-3 pt-3"
         >
           <SubjectField
             label="What the NID says now"
@@ -1340,7 +1340,7 @@ function SubjectEditor({
               <button
                 type="button"
                 onClick={onClear}
-                className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-[15px] font-bold text-[#B91C1C] transition duration-150 hover:bg-[#FEE9E9] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40"
+                className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-[15px] font-bold text-[color:var(--t-accent-dark)] transition duration-150 hover:bg-[color:var(--t-accent-soft)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40"
               >
                 <Trash2 size={11} />
                 <NidT>{"Clear this subject\n              "}</NidT>
@@ -1356,9 +1356,9 @@ function SubjectEditor({
 /* Main component                                                             */
 /* -------------------------------------------------------------------------- */
 const ACTION_BTN =
-  "inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#E3D6B8] bg-[#FBF6E8] px-3 py-[11px] text-[15px] font-extrabold text-[#3B2F1E] shadow-sm transition duration-150 hover:bg-[#FEE9E9] hover:text-[#B91C1C] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 disabled:cursor-not-allowed disabled:opacity-70 sm:px-4";
+  "inline-flex items-center justify-center gap-1.5 rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] px-3 py-[11px] text-[15px] font-extrabold text-[color:var(--t-ink)] shadow-sm transition duration-150 hover:bg-[color:var(--t-accent-soft)] hover:text-[color:var(--t-accent-dark)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40 disabled:cursor-not-allowed disabled:opacity-70 sm:px-4";
 const ICON_BTN =
-  "flex h-10 w-10 items-center justify-center rounded-xl border border-[#E3D6B8] bg-[#FBF6E8] text-[#3B2F1E] shadow-sm transition duration-150 hover:bg-[#FEE9E9] hover:text-[#B91C1C] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40";
+  "flex h-10 w-10 items-center justify-center rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] text-[color:var(--t-ink)] shadow-sm transition duration-150 hover:bg-[color:var(--t-accent-soft)] hover:text-[color:var(--t-accent-dark)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40";
 export default function NidInformationCorrectionForm() {
   const { locale } = useSebaLagbeToolsI18n();
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
@@ -1519,7 +1519,7 @@ export default function NidInformationCorrectionForm() {
   } = empty
     ? {
         text: nidTranslateText("Add an input to get started", locale),
-        dot: "bg-[#B0A080]",
+        dot: "bg-[color:var(--t-muted-2)]",
       }
     : missing.length > 0
       ? {
@@ -1604,7 +1604,7 @@ export default function NidInformationCorrectionForm() {
       for (const target of targets) {
         const canvas = await html2canvas(target, {
           scale: 3,
-          backgroundColor: "#FBF6E8",
+          backgroundColor: "var(--t-card)",
           useCORS: true,
           logging: false,
           scrollX: 0,
@@ -1693,14 +1693,14 @@ export default function NidInformationCorrectionForm() {
   };
   /* ---- render ------------------------------------------------------------ */
   return (
-    <div className="page-font min-h-screen w-full bg-gradient-to-b from-[#E9DDC3] to-[#EFE5CE] pb-[104px] font-sans text-[#3B2F1E]">
+    <div className="page-font min-h-screen w-full bg-gradient-to-b from-[color:var(--t-bg)] to-[color:var(--t-bg-2)] pb-[104px] font-sans text-[color:var(--t-ink)]">
       <style>{PAGE_CSS}</style>
 
       <div className="mx-auto w-full max-w-[1320px] px-4 pb-10 pt-5 sm:px-5 xl:px-0">
         {/* Breadcrumb */}
         <nav
           aria-label={nidTranslateText("Breadcrumb", locale)}
-          className="mb-4 flex flex-wrap items-center gap-1.5 text-[13px] font-semibold text-[#6B5A40]"
+          className="mb-4 flex flex-wrap items-center gap-1.5 text-[13px] font-semibold text-[color:var(--t-ink-3)]"
         >
           <Home size={12} />
           <span>
@@ -1718,7 +1718,7 @@ export default function NidInformationCorrectionForm() {
           <span>
             <NidT>{"/"}</NidT>
           </span>
-          <span className="font-extrabold text-[#3B2F1E]">
+          <span className="font-extrabold text-[color:var(--t-ink)]">
             <NidT>{TITLE}</NidT>
           </span>
         </nav>
@@ -1726,18 +1726,18 @@ export default function NidInformationCorrectionForm() {
         {/* Header */}
         <header className="mb-[18px] flex items-start justify-between gap-5">
           <div className="flex items-start gap-3.5">
-            <div className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] border border-[#DC2626]/20 bg-[#F6D9A8] text-[#DC2626] shadow-sm">
+            <div className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] border border-[color:var(--t-accent)]/20 bg-[color:var(--t-highlight)] text-[color:var(--t-accent)] shadow-sm">
               <FileText size={21} />
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="text-[24px] font-extrabold tracking-[-0.02em] text-[#3B2F1E] sm:text-[26px]">
+                <h1 className="text-[24px] font-extrabold tracking-[-0.02em] text-[color:var(--t-ink)] sm:text-[26px]">
                   <NidT>{TITLE}</NidT>
                 </h1>
                 <span className="rounded-full bg-[#10B981]/15 px-2.5 py-[5px] text-[12px] font-extrabold text-[#10B981]">
                   <NidT>{"Free\n                "}</NidT>
                 </span>
-                <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#6B5A40]">
+                <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-[color:var(--t-ink-3)]">
                   <Check size={11} />
                   <NidT>{"Used "}</NidT>
                   {uses}
@@ -1745,7 +1745,7 @@ export default function NidInformationCorrectionForm() {
                   {uses === 1 ? <NidT>{"time"}</NidT> : <NidT>{"times"}</NidT>}
                 </span>
               </div>
-              <p className="mt-1 text-[15px] font-medium text-[#6B5A40]">
+              <p className="mt-1 text-[15px] font-medium text-[color:var(--t-ink-3)]">
                 <NidT>
                   {
                     "Fill in your details on the left \u2014 see a live Form-2 on the\n                right and download it as PDF.\n              "
@@ -1760,7 +1760,7 @@ export default function NidInformationCorrectionForm() {
               type="button"
               onClick={toggleFav}
               aria-pressed={fav}
-              className={`${ICON_BTN} ${fav ? "text-[#DC2626]" : ""}`}
+              className={`${ICON_BTN} ${fav ? "text-[color:var(--t-accent)]" : ""}`}
               aria-label={
                 fav
                   ? nidTranslateText("Remove from favorites", locale)
@@ -1859,7 +1859,7 @@ export default function NidInformationCorrectionForm() {
                 ))}
               </div>
               <p
-                className={`mt-[13px] text-[13px] font-semibold ${filledSubjectCount > 0 ? "text-[#10B981]" : "text-[#6B5A40]"}`}
+                className={`mt-[13px] text-[13px] font-semibold ${filledSubjectCount > 0 ? "text-[#10B981]" : "text-[color:var(--t-ink-3)]"}`}
               >
                 {filledSubjectCount > 0 ? (
                   String(locale ?? "")
@@ -1932,11 +1932,11 @@ export default function NidInformationCorrectionForm() {
           {/* ----------------------------- Right: preview ---------------------------- */}
           <section
             aria-label={nidTranslateText("Live preview", locale)}
-            className="flex flex-col rounded-2xl border border-[#E3D6B8] bg-[#FBF6E8] p-4 shadow-sm lg:sticky lg:top-4"
+            className="flex flex-col rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] p-4 shadow-sm lg:sticky lg:top-4"
             style={{ height: "clamp(560px, calc(100vh - 140px), 900px)" }}
           >
             <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2 text-[14px] font-extrabold text-[#3B2F1E]">
+              <div className="flex items-center gap-2 text-[14px] font-extrabold text-[color:var(--t-ink)]">
                 <Eye size={14} />
                 <span>
                   <NidT>{"Live preview"}</NidT>
@@ -1944,23 +1944,23 @@ export default function NidInformationCorrectionForm() {
               </div>
 
               <div className="flex items-center gap-3">
-                <div className="flex items-center overflow-hidden rounded-xl border border-[#E3D6B8] bg-[#F6EEDB]">
+                <div className="flex items-center overflow-hidden rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card-2)]">
                   <button
                     type="button"
                     onClick={() => setZoom((z) => clamp(z - 10, 40, 250))}
-                    className="flex h-8 w-8 items-center justify-center text-[#5A4A32] transition duration-150 hover:bg-[#EFE3C8] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40"
+                    className="flex h-8 w-8 items-center justify-center text-[color:var(--t-ink-2)] transition duration-150 hover:bg-[color:var(--t-hover)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40"
                     aria-label={nidTranslateText("Zoom out", locale)}
                   >
                     <Minus size={14} />
                   </button>
-                  <span className="min-w-[46px] text-center text-[14px] font-extrabold tabular-nums text-[#3B2F1E]">
+                  <span className="min-w-[46px] text-center text-[14px] font-extrabold tabular-nums text-[color:var(--t-ink)]">
                     {zoom}
                     <NidT>{"%\n                  "}</NidT>
                   </span>
                   <button
                     type="button"
                     onClick={() => setZoom((z) => clamp(z + 10, 40, 250))}
-                    className="flex h-8 w-8 items-center justify-center text-[#5A4A32] transition duration-150 hover:bg-[#EFE3C8] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40"
+                    className="flex h-8 w-8 items-center justify-center text-[color:var(--t-ink-2)] transition duration-150 hover:bg-[color:var(--t-hover)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40"
                     aria-label={nidTranslateText("Zoom in", locale)}
                   >
                     <Plus size={14} />
@@ -1968,7 +1968,7 @@ export default function NidInformationCorrectionForm() {
                   <button
                     type="button"
                     onClick={() => setZoom(computeFit())}
-                    className="flex h-8 w-9 items-center justify-center border-l border-[#E3D6B8] text-[#5A4A32] transition duration-150 hover:bg-[#EFE3C8] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40"
+                    className="flex h-8 w-9 items-center justify-center border-l border-[color:var(--t-line)] text-[color:var(--t-ink-2)] transition duration-150 hover:bg-[color:var(--t-hover)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40"
                     aria-label={nidTranslateText("Fit to width", locale)}
                     title={nidTranslateText("Fit to width", locale)}
                   >
@@ -1978,7 +1978,7 @@ export default function NidInformationCorrectionForm() {
                 <span
                   className={`rounded-full px-2.5 py-1.5 text-[12px] font-bold ${
                     empty
-                      ? "bg-[#E3D6B8] text-[#6B5A40]"
+                      ? "bg-[color:var(--t-line)] text-[color:var(--t-ink-3)]"
                       : "bg-[#10B981]/15 text-[#10B981]"
                   }`}
                 >
@@ -1987,7 +1987,7 @@ export default function NidInformationCorrectionForm() {
               </div>
             </div>
 
-            <div className="relative min-h-0 flex-1 overflow-hidden rounded-[12px] bg-[#3B2F1E]">
+            <div className="relative min-h-0 flex-1 overflow-hidden rounded-[12px] bg-[color:var(--t-ink)]">
               <div
                 ref={scrollerRef}
                 onScroll={onPreviewScroll}
@@ -1997,7 +1997,7 @@ export default function NidInformationCorrectionForm() {
                 onPointerCancel={onPanEnd}
                 className={`scroll h-full select-none overflow-auto p-4 ${dragging ? "cursor-grabbing" : "cursor-grab"}`}
                 style={{
-                  scrollbarColor: "#6B5A40 transparent",
+                  scrollbarColor: "var(--t-ink-3) transparent",
                   touchAction: "auto",
                 }}
               >
@@ -2019,7 +2019,7 @@ export default function NidInformationCorrectionForm() {
                 </div>
               </div>
 
-              <div className="pointer-events-none absolute right-6 top-3 inline-flex items-center gap-1 rounded-full bg-[#3B2F1E]/90 px-4 py-[7px] text-[13px] font-bold text-white shadow-lg backdrop-blur-sm">
+              <div className="pointer-events-none absolute right-6 top-3 inline-flex items-center gap-1 rounded-full bg-[color:var(--t-ink)]/90 px-4 py-[7px] text-[13px] font-bold text-white shadow-lg backdrop-blur-sm">
                 <NidT>{"Page "}</NidT>
                 {currentPage}
                 <NidT>{"of "}</NidT>
@@ -2036,9 +2036,9 @@ export default function NidInformationCorrectionForm() {
             "Important information and instructions",
             locale,
           )}
-          className="mt-6 rounded-2xl border border-[#E3D6B8] bg-[#FBF6E8] px-6 py-5 shadow-sm text-[15px] leading-[1.7] text-[#3B2F1E]"
+          className="mt-6 rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] px-6 py-5 shadow-sm text-[15px] leading-[1.7] text-[color:var(--t-ink)]"
         >
-          <h2 className="border-b border-[#E3D6B8] pb-5 text-[16px] font-extrabold text-[#DC2626]">
+          <h2 className="border-b border-[color:var(--t-line)] pb-5 text-[16px] font-extrabold text-[color:var(--t-accent)]">
             <NidT>{"Important information and instructions:\n          "}</NidT>
           </h2>
           <p className="mt-5">
@@ -2048,7 +2048,7 @@ export default function NidInformationCorrectionForm() {
               }
             </NidT>
           </p>
-          <ul className="mt-3 list-disc space-y-2.5 pl-6 marker:text-[#DC2626]">
+          <ul className="mt-3 list-disc space-y-2.5 pl-6 marker:text-[color:var(--t-accent)]">
             <li>
               <NidT>
                 {
@@ -2099,7 +2099,7 @@ export default function NidInformationCorrectionForm() {
               </NidT>
             </li>
           </ul>
-          <p className="mt-5 rounded-[10px] border border-[#FBB6B6] bg-[#FEE9E9] px-4 py-3 font-semibold text-[#B91C1C]">
+          <p className="mt-5 rounded-[10px] border border-[color:var(--t-accent-border)] bg-[color:var(--t-accent-soft)] px-4 py-3 font-semibold text-[color:var(--t-accent-dark)]">
             <NidT>
               {
                 "Fill in every field accurately. An incomplete or incorrect\n            application is treated as cancelled.\n          "
@@ -2117,10 +2117,10 @@ export default function NidInformationCorrectionForm() {
       </div>
 
       {/* Fixed action bar */}
-      <div className="fixed inset-x-0 bottom-0 z-50 border-t border-[#E3D6B8] bg-[#FBF6E8]/95 backdrop-blur-xl">
+      <div className="fixed inset-x-0 bottom-0 z-50 border-t border-[color:var(--t-line)] bg-[color:var(--t-card)]/95 backdrop-blur-xl">
         <div className="mx-auto flex min-h-[68px] max-w-[1320px] flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2 sm:px-5 xl:px-0">
           <div
-            className="hidden items-center gap-2 text-[13px] font-semibold text-[#6B5A40] md:flex"
+            className="hidden items-center gap-2 text-[13px] font-semibold text-[color:var(--t-ink-3)] md:flex"
             role="status"
           >
             <span className={`h-[7px] w-[7px] rounded-full ${status.dot}`} />
@@ -2171,7 +2171,7 @@ export default function NidInformationCorrectionForm() {
               type="button"
               onClick={handleDownload}
               disabled={busy}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#D42020] px-4 py-[12px] text-[15px] font-extrabold text-white shadow-sm transition duration-150 hover:bg-[#AE1717] active:bg-[#991B1B] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 disabled:cursor-not-allowed disabled:opacity-70 sm:px-5"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[color:var(--t-accent)] px-4 py-[12px] text-[15px] font-extrabold text-white shadow-sm transition duration-150 hover:bg-[color:var(--t-accent-dark)] active:bg-[color:var(--t-accent-darker)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40 disabled:cursor-not-allowed disabled:opacity-70 sm:px-5"
             >
               {busy ? (
                 <Loader2 size={13} className="animate-spin" />
@@ -2192,7 +2192,7 @@ export default function NidInformationCorrectionForm() {
       {toast ? (
         <div
           role="status"
-          className="fixed bottom-[84px] left-1/2 z-[60] max-w-[92vw] -translate-x-1/2 rounded-full bg-[#3B2F1E] px-4 py-2 text-[14px] font-semibold text-white shadow-xl"
+          className="fixed bottom-[84px] left-1/2 z-[60] max-w-[92vw] -translate-x-1/2 rounded-full bg-[color:var(--t-ink)] px-4 py-2 text-[14px] font-semibold text-white shadow-xl"
         >
           {toast}
         </div>

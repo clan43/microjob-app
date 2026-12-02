@@ -378,7 +378,7 @@ export default function BanglishTyping() {
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
     };
-    return (<div className="relative isolate min-h-screen w-full text-[#3B2F1E] font-sans pb-16 page-font">
+    return (<div className="relative isolate min-h-screen w-full text-[color:var(--t-ink)] font-sans pb-16 page-font">
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
         .page-font.page-font,
@@ -390,44 +390,44 @@ export default function BanglishTyping() {
           text-rendering: optimizeLegibility;
         }
         .page-font h1, .page-font h2, .page-font h3, .page-font h4 { letter-spacing: -0.01em; }
-        .page-font .scroll { scrollbar-width: thin; scrollbar-color: #F87171 transparent; }
+        .page-font .scroll { scrollbar-width: thin; scrollbar-color: var(--t-accent-light) transparent; }
         .page-font .scroll::-webkit-scrollbar { width: 12px; }
         .page-font .scroll::-webkit-scrollbar-track { background: rgba(148, 113, 67, 0.12); border-radius: 999px; margin: 10px 0; }
-        .page-font .scroll::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #F87171, #DC2626); border-radius: 999px; border: 3px solid #F2E8D2; min-height: 48px; }
-        .page-font .scroll::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #EF4444, #B91C1C); }
+        .page-font .scroll::-webkit-scrollbar-thumb { background: linear-gradient(180deg, var(--t-accent-light), var(--t-accent)); border-radius: 999px; border: 3px solid var(--t-bg-3); min-height: 48px; }
+        .page-font .scroll::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #EF4444, var(--t-accent-dark)); }
 
       `}</style>
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 bg-gradient-to-b from-[#E9DDC3] to-[#EFE5CE]" />
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 bg-gradient-to-b from-[color:var(--t-bg)] to-[color:var(--t-bg-2)]" />
       <div className="relative w-full space-y-6">
         {/* Top Header & Breadcrumb */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 text-sm text-[#7A6A50] font-medium mb-2">
-              <button onClick={() => router.back()} className="p-1 hover:bg-[#EFE3C8] rounded-md transition-colors text-[#3B2F1E] flex items-center justify-center -ml-1 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40" title={BL("Go back")}>
+            <div className="flex items-center gap-2 text-sm text-[color:var(--t-muted)] font-medium mb-2">
+              <button onClick={() => router.back()} className="p-1 hover:bg-[color:var(--t-hover)] rounded-md transition-colors text-[color:var(--t-ink)] flex items-center justify-center -ml-1 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40" title={BL("Go back")}>
                 <ArrowLeft size={16}/>
               </button>
-              <Link href="/seba-lagbe-tools" className="hover:text-[#3B2F1E]"><BanglishTypingText locale={locale}>{"Seba Lagbe Tools\n              "}</BanglishTypingText></Link>
+              <Link href="/seba-lagbe-tools" className="hover:text-[color:var(--t-ink)]"><BanglishTypingText locale={locale}>{"Seba Lagbe Tools\n              "}</BanglishTypingText></Link>
               <span><BanglishTypingText locale={locale}>{"/"}</BanglishTypingText></span>
-              <span className="hover:text-[#3B2F1E] cursor-pointer"><BanglishTypingText locale={locale}>{"Text Tools\n              "}</BanglishTypingText></span>
+              <span className="hover:text-[color:var(--t-ink)] cursor-pointer"><BanglishTypingText locale={locale}>{"Text Tools\n              "}</BanglishTypingText></span>
               <span><BanglishTypingText locale={locale}>{"/"}</BanglishTypingText></span>
-              <span className="text-[#3B2F1E] font-semibold"><BanglishTypingText locale={locale}>{"Banglish Typing\n              "}</BanglishTypingText></span>
+              <span className="text-[color:var(--t-ink)] font-semibold"><BanglishTypingText locale={locale}>{"Banglish Typing\n              "}</BanglishTypingText></span>
             </div>
 
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 bg-[#F6D9A8] text-[#DC2626] rounded-lg flex items-center justify-center font-bold shadow-sm">
+              <div className="w-8 h-8 bg-[color:var(--t-highlight)] text-[color:var(--t-accent)] rounded-lg flex items-center justify-center font-bold shadow-sm">
                 <Keyboard size={18}/>
               </div>
-              <h1 className="text-2xl font-bold text-[#3B2F1E] tracking-tight"><BanglishTypingText locale={locale}>{"Banglish Typing\n              "}</BanglishTypingText></h1>
+              <h1 className="text-2xl font-bold text-[color:var(--t-ink)] tracking-tight"><BanglishTypingText locale={locale}>{"Banglish Typing\n              "}</BanglishTypingText></h1>
               <span className="bg-emerald-100 text-emerald-700 text-[13px] font-bold px-2 py-0.5 rounded-full"><BanglishTypingText locale={locale}>{"Free\n              "}</BanglishTypingText></span>
             </div>
-            <p className="text-sm text-[#7A6A50] font-medium mt-1"><BanglishTypingText locale={locale}>{"Type Bangla with an English keyboard \u2014 live Banglish to Bangla and\n              Bangla to Banglish conversion in your browser.\n            "}</BanglishTypingText></p>
+            <p className="text-sm text-[color:var(--t-muted)] font-medium mt-1"><BanglishTypingText locale={locale}>{"Type Bangla with an English keyboard \u2014 live Banglish to Bangla and\n              Bangla to Banglish conversion in your browser.\n            "}</BanglishTypingText></p>
           </div>
 
           <div className="flex items-center gap-2 self-start sm:self-auto">
-            <button onClick={() => setIsFavorite(!isFavorite)} title={BL(isFavorite ? "Remove from favorites" : "Add to favorites")} aria-label={BL(isFavorite ? "Remove from favorites" : "Add to favorites")} className="p-2 bg-[#FBF6E8] rounded-lg border border-[#E3D6B8] text-[#7A6A50] hover:text-[#DC2626] hover:border-[#DC2626] transition-all duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 shadow-sm">
-              <Star size={16} className={isFavorite ? "fill-[#DC2626] text-[#DC2626]" : ""}/>
+            <button onClick={() => setIsFavorite(!isFavorite)} title={BL(isFavorite ? "Remove from favorites" : "Add to favorites")} aria-label={BL(isFavorite ? "Remove from favorites" : "Add to favorites")} className="p-2 bg-[color:var(--t-card)] rounded-lg border border-[color:var(--t-line)] text-[color:var(--t-muted)] hover:text-[color:var(--t-accent)] hover:border-[color:var(--t-accent)] transition-all duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40 shadow-sm">
+              <Star size={16} className={isFavorite ? "fill-[color:var(--t-accent)] text-[color:var(--t-accent)]" : ""}/>
             </button>
-            <button title={BL("Share this tool")} aria-label={BL("Share this tool")} className="p-2 bg-[#FBF6E8] rounded-lg border border-[#E3D6B8] text-[#7A6A50] hover:text-[#3B2F1E] transition-all duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 shadow-sm">
+            <button title={BL("Share this tool")} aria-label={BL("Share this tool")} className="p-2 bg-[color:var(--t-card)] rounded-lg border border-[color:var(--t-line)] text-[color:var(--t-muted)] hover:text-[color:var(--t-ink)] transition-all duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40 shadow-sm">
               <Share size={16}/>
             </button>
           </div>
@@ -438,23 +438,23 @@ export default function BanglishTyping() {
           {/* LEFT COLUMN: CONTROLS & INPUT */}
           <div className="lg:col-span-4 space-y-4">
             {/* Conversion Mode Card */}
-            <div className="bg-[#FBF6E8] border border-[#E3D6B8] rounded-2xl p-4 shadow-sm space-y-3">
-              <span className="text-sm font-bold text-[#3B2F1E] tracking-wide uppercase block"><BanglishTypingText locale={locale}>{"Type here\n              "}</BanglishTypingText></span>
+            <div className="bg-[color:var(--t-card)] border border-[color:var(--t-line)] rounded-2xl p-4 shadow-sm space-y-3">
+              <span className="text-sm font-bold text-[color:var(--t-ink)] tracking-wide uppercase block"><BanglishTypingText locale={locale}>{"Type here\n              "}</BanglishTypingText></span>
 
               <div className="space-y-2">
-                <span className="text-[13px] font-semibold text-[#7A6A50] block"><BanglishTypingText locale={locale}>{"Conversion mode\n                "}</BanglishTypingText></span>
+                <span className="text-[13px] font-semibold text-[color:var(--t-muted)] block"><BanglishTypingText locale={locale}>{"Conversion mode\n                "}</BanglishTypingText></span>
 
                 <div className="space-y-2">
-                  <button onClick={() => handleModeChange("banglishToBangla")} className={`w-full py-2.5 px-3 rounded-xl border text-sm font-bold transition-all duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 flex items-center justify-center gap-2 ${mode === "banglishToBangla"
-            ? "border-[#DC2626] bg-[#F6D9A8] text-[#DC2626] ring-2 ring-[#DC2626]/40"
-            : "border-[#E3D6B8] bg-[#FBF6E8] text-[#3B2F1E] hover:bg-[#F6EEDB]"}`}>
+                  <button onClick={() => handleModeChange("banglishToBangla")} className={`w-full py-2.5 px-3 rounded-xl border text-sm font-bold transition-all duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40 flex items-center justify-center gap-2 ${mode === "banglishToBangla"
+            ? "border-[color:var(--t-accent)] bg-[color:var(--t-highlight)] text-[color:var(--t-accent)] ring-2 ring-[color:var(--t-accent)]/40"
+            : "border-[color:var(--t-line)] bg-[color:var(--t-card)] text-[color:var(--t-ink)] hover:bg-[color:var(--t-card-2)]"}`}>
                     <ArrowLeftRight size={14}/>
                     <span><BanglishTypingText locale={locale}>{"Banglish to Bangla"}</BanglishTypingText></span>
                   </button>
 
-                  <button onClick={() => handleModeChange("banglaToBanglish")} className={`w-full py-2.5 px-3 rounded-xl border text-sm font-bold transition-all duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 flex items-center justify-center gap-2 ${mode === "banglaToBanglish"
-            ? "border-[#DC2626] bg-[#F6D9A8] text-[#DC2626] ring-2 ring-[#DC2626]/40"
-            : "border-[#E3D6B8] bg-[#FBF6E8] text-[#3B2F1E] hover:bg-[#F6EEDB]"}`}>
+                  <button onClick={() => handleModeChange("banglaToBanglish")} className={`w-full py-2.5 px-3 rounded-xl border text-sm font-bold transition-all duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40 flex items-center justify-center gap-2 ${mode === "banglaToBanglish"
+            ? "border-[color:var(--t-accent)] bg-[color:var(--t-highlight)] text-[color:var(--t-accent)] ring-2 ring-[color:var(--t-accent)]/40"
+            : "border-[color:var(--t-line)] bg-[color:var(--t-card)] text-[color:var(--t-ink)] hover:bg-[color:var(--t-card-2)]"}`}>
                     <ArrowLeftRight size={14}/>
                     <span><BanglishTypingText locale={locale}>{"Bangla to Banglish"}</BanglishTypingText></span>
                   </button>
@@ -463,9 +463,9 @@ export default function BanglishTyping() {
             </div>
 
             {/* Input Text Box */}
-            <div className="bg-[#FBF6E8] border border-[#E3D6B8] rounded-2xl p-4 shadow-sm space-y-3">
+            <div className="bg-[color:var(--t-card)] border border-[color:var(--t-line)] rounded-2xl p-4 shadow-sm space-y-3">
               <div className="flex justify-between items-center">
-                <span className="text-sm font-bold text-[#3B2F1E] tracking-wide uppercase">
+                <span className="text-sm font-bold text-[color:var(--t-ink)] tracking-wide uppercase">
                   {mode === "banglishToBangla"
         ? <BanglishTypingText locale={locale}>{"Banglish — type here"}</BanglishTypingText> : <BanglishTypingText locale={locale}>{"Bangla — paste here"}</BanglishTypingText>}
                 </span>
@@ -473,13 +473,13 @@ export default function BanglishTyping() {
 
               <textarea rows={9} aria-label={BL(mode === "banglishToBangla" ? "Banglish input text" : "Bangla input text")} placeholder={mode === "banglishToBangla"
             ? BL("Type in Banglish using English letters...")
-            : BL("Write or paste Bangla text here...")} value={inputText} onChange={(e) => handleConversion(e.target.value)} className="w-full bg-[#FBF6E8] border border-[#E3D6B8] rounded-xl p-3 text-sm font-medium text-[#3B2F1E] focus:outline-none focus:ring-2 focus:ring-[#DC2626]/20 focus:border-[#DC2626] placeholder:text-[#B0A080] leading-relaxed resize-none transition-colors duration-200 focus-visible:outline-none"/>
+            : BL("Write or paste Bangla text here...")} value={inputText} onChange={(e) => handleConversion(e.target.value)} className="w-full bg-[color:var(--t-card)] border border-[color:var(--t-line)] rounded-xl p-3 text-sm font-medium text-[color:var(--t-ink)] focus:outline-none focus:ring-2 focus:ring-[color:var(--t-accent)]/20 focus:border-[color:var(--t-accent)] placeholder:text-[color:var(--t-muted-2)] leading-relaxed resize-none transition-colors duration-200 focus-visible:outline-none"/>
 
               <div className="flex items-center justify-between">
                 {conversionError ? (<span className="text-[12px] font-semibold text-red-500">
                     {BL(conversionError)}
                   </span>) : (<span />)}
-                <span className="text-[12px] font-medium text-[#7A6A50]">
+                <span className="text-[12px] font-medium text-[color:var(--t-muted)]">
                   {inputText.length}<BanglishTypingText locale={locale}>{"chars \u2022"}</BanglishTypingText>{<BanglishTypingText locale={locale}>{" "}</BanglishTypingText>}
                   {inputText.trim() ? inputText.trim().split(/\s+/).length : 0}{<BanglishTypingText locale={locale}>{" "}</BanglishTypingText>}<BanglishTypingText locale={locale}>{"words\n                "}</BanglishTypingText></span>
               </div>
@@ -488,28 +488,28 @@ export default function BanglishTyping() {
 
           {/* RIGHT COLUMN: OUTPUT DISPLAY */}
           <div className="lg:col-span-8 space-y-4">
-            <div className="bg-[#FBF6E8] border border-[#E3D6B8] rounded-2xl p-4 shadow-sm flex flex-col justify-between min-h-[380px]">
+            <div className="bg-[color:var(--t-card)] border border-[color:var(--t-line)] rounded-2xl p-4 shadow-sm flex flex-col justify-between min-h-[380px]">
               <div>
-                <div className="flex items-center justify-between pb-3 border-b border-[#E3D6B8]/70">
-                  <span className="text-sm font-bold text-[#3B2F1E] uppercase tracking-wider"><BanglishTypingText locale={locale}>{"Converted text\n                  "}</BanglishTypingText></span>
-                  {convertedText ? (<span className="text-[13px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md"><BanglishTypingText locale={locale}>{"Ready \u00B7 "}</BanglishTypingText>{convertedText.length}<BanglishTypingText locale={locale}>{"characters\n                    "}</BanglishTypingText></span>) : (<span className="text-[13px] font-semibold text-[#7A6A50] bg-[#F3E9D2] px-2 py-0.5 rounded-md"><BanglishTypingText locale={locale}>{"Empty\n                    "}</BanglishTypingText></span>)}
+                <div className="flex items-center justify-between pb-3 border-b border-[color:var(--t-line)]/70">
+                  <span className="text-sm font-bold text-[color:var(--t-ink)] uppercase tracking-wider"><BanglishTypingText locale={locale}>{"Converted text\n                  "}</BanglishTypingText></span>
+                  {convertedText ? (<span className="text-[13px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md"><BanglishTypingText locale={locale}>{"Ready \u00B7 "}</BanglishTypingText>{convertedText.length}<BanglishTypingText locale={locale}>{"characters\n                    "}</BanglishTypingText></span>) : (<span className="text-[13px] font-semibold text-[color:var(--t-muted)] bg-[color:var(--t-card-3)] px-2 py-0.5 rounded-md"><BanglishTypingText locale={locale}>{"Empty\n                    "}</BanglishTypingText></span>)}
                 </div>
 
                 <div className="pt-4">
                   {!convertedText ? (<div className="flex flex-col items-center justify-center py-20 text-center">
-                      <div className="w-12 h-12 bg-[#FEE9E9] text-[#DC2626] rounded-xl flex items-center justify-center mb-3">
+                      <div className="w-12 h-12 bg-[color:var(--t-accent-soft)] text-[color:var(--t-accent)] rounded-xl flex items-center justify-center mb-3">
                         <Keyboard size={24}/>
                       </div>
-                      <h3 className="text-sm font-bold text-[#3B2F1E] mb-1"><BanglishTypingText locale={locale}>{"Start typing to convert\n                      "}</BanglishTypingText></h3>
-                      <p className="text-[13px] text-[#7A6A50] max-w-xs leading-relaxed"><BanglishTypingText locale={locale}>{"Choose a mode, type in the left panel, and the converted\n                        text appears instantly.\n                      "}</BanglishTypingText></p>
-                    </div>) : (<div className="p-3 bg-[#FBF6E8] border border-[#E3D6B8]/70 rounded-xl text-sm text-[#3B2F1E] leading-relaxed min-h-[220px] whitespace-pre-wrap break-words font-medium">
+                      <h3 className="text-sm font-bold text-[color:var(--t-ink)] mb-1"><BanglishTypingText locale={locale}>{"Start typing to convert\n                      "}</BanglishTypingText></h3>
+                      <p className="text-[13px] text-[color:var(--t-muted)] max-w-xs leading-relaxed"><BanglishTypingText locale={locale}>{"Choose a mode, type in the left panel, and the converted\n                        text appears instantly.\n                      "}</BanglishTypingText></p>
+                    </div>) : (<div className="p-3 bg-[color:var(--t-card)] border border-[color:var(--t-line)]/70 rounded-xl text-sm text-[color:var(--t-ink)] leading-relaxed min-h-[220px] whitespace-pre-wrap break-words font-medium">
                       {convertedText}
                     </div>)}
                 </div>
               </div>
 
-              {convertedText && (<div className="pt-4 border-t border-[#E3D6B8]/70 flex justify-end">
-                  <button onClick={handleCopy} className="px-4 py-2 bg-[#D42020] hover:bg-[#AE1717] text-white font-bold text-sm rounded-xl transition-all duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 flex items-center gap-2 shadow-sm">
+              {convertedText && (<div className="pt-4 border-t border-[color:var(--t-line)]/70 flex justify-end">
+                  <button onClick={handleCopy} className="px-4 py-2 bg-[color:var(--t-accent)] hover:bg-[color:var(--t-accent-dark)] text-white font-bold text-sm rounded-xl transition-all duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40 flex items-center gap-2 shadow-sm">
                     {copied ? <Check size={14}/> : <Copy size={14}/>}
                     <span>{copied ? <BanglishTypingText locale={locale}>{"Copied!"}</BanglishTypingText> : <BanglishTypingText locale={locale}>{"Copy Converted Text"}</BanglishTypingText>}</span>
                   </button>
@@ -519,27 +519,27 @@ export default function BanglishTyping() {
         </div>
 
         {/* QUICK REFERENCE SECTION */}
-        <div className="bg-[#FBF6E8] border border-[#E3D6B8] rounded-2xl p-5 shadow-sm space-y-3">
-          <h2 className="text-sm font-bold text-[#3B2F1E] tracking-wide uppercase"><BanglishTypingText locale={locale}>{"Quick reference\n          "}</BanglishTypingText></h2>
+        <div className="bg-[color:var(--t-card)] border border-[color:var(--t-line)] rounded-2xl p-5 shadow-sm space-y-3">
+          <h2 className="text-sm font-bold text-[color:var(--t-ink)] tracking-wide uppercase"><BanglishTypingText locale={locale}>{"Quick reference\n          "}</BanglishTypingText></h2>
           <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2">
-            {quickReferences.map((ref, idx) => (<div key={idx} className="bg-[#F6EEDB] border border-[#E3D6B8]/70 rounded-xl p-2 flex items-center justify-between text-[13px]">
-                <span className="text-[#3B2F1E] font-semibold truncate pr-1">
+            {quickReferences.map((ref, idx) => (<div key={idx} className="bg-[color:var(--t-card-2)] border border-[color:var(--t-line)]/70 rounded-xl p-2 flex items-center justify-between text-[13px]">
+                <span className="text-[color:var(--t-ink)] font-semibold truncate pr-1">
                   {ref.en}
                 </span>
-                <span className="text-[#3B2F1E] font-bold">{ref.bn}</span>
+                <span className="text-[color:var(--t-ink)] font-bold">{ref.bn}</span>
               </div>))}
           </div>
-          <p className="text-[13px] text-[#7A6A50] pt-1"><BanglishTypingText locale={locale}>{"This tool supports pure Banglish. Examples: sonar &rarr; \u09B8\u09CB\u09A8\u09BE\u09B0, amil\n            valo achi &rarr; \u0986\u09AE\u09BF \u09AD\u09BE\u09B2\u09CB \u0986\u099B\u09BF. Common words like onek and ekhon work\n            directly.\n          "}</BanglishTypingText></p>
+          <p className="text-[13px] text-[color:var(--t-muted)] pt-1"><BanglishTypingText locale={locale}>{"This tool supports pure Banglish. Examples: sonar &rarr; \u09B8\u09CB\u09A8\u09BE\u09B0, amil\n            valo achi &rarr; \u0986\u09AE\u09BF \u09AD\u09BE\u09B2\u09CB \u0986\u099B\u09BF. Common words like onek and ekhon work\n            directly.\n          "}</BanglishTypingText></p>
         </div>
 
         {/* BOTTOM ACTION BAR */}
-        <div className="bg-[#FBF6E8] border border-[#E3D6B8] rounded-2xl p-3.5 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-sm font-medium text-[#7A6A50]">
+        <div className="bg-[color:var(--t-card)] border border-[color:var(--t-line)] rounded-2xl p-3.5 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-sm font-medium text-[color:var(--t-muted)]">
             <span className={`w-2 h-2 rounded-full ${conversionError
             ? "bg-red-400"
             : convertedText
                 ? "bg-emerald-400"
-                : "bg-[#DC2626]"}`}></span>
+                : "bg-[color:var(--t-accent)]"}`}></span>
             <span>
               {conversionError
             ? BL(conversionError)
@@ -552,12 +552,12 @@ export default function BanglishTyping() {
           </div>
 
           <div className="flex items-center gap-2.5 w-full sm:w-auto">
-            <button onClick={handleReset} className="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-[#F3E9D2] hover:bg-[#EFE3C8] text-[#3B2F1E] font-bold text-sm transition-colors duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 flex items-center justify-center gap-1.5">
+            <button onClick={handleReset} className="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-[color:var(--t-card-3)] hover:bg-[color:var(--t-hover)] text-[color:var(--t-ink)] font-bold text-sm transition-colors duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40 flex items-center justify-center gap-1.5">
               <RotateCcw size={13}/>
               <span><BanglishTypingText locale={locale}>{"Reset"}</BanglishTypingText></span>
             </button>
 
-            <button onClick={handleConvertClick} disabled={!inputText.trim()} className="flex-1 sm:flex-none px-5 py-2 rounded-xl bg-[#D42020] hover:bg-[#AE1717] disabled:bg-[#E3D6B8] disabled:text-[#7A6A50] disabled:opacity-70 disabled:cursor-not-allowed text-white font-bold text-sm transition-colors flex items-center justify-center gap-1.5 shadow-sm">
+            <button onClick={handleConvertClick} disabled={!inputText.trim()} className="flex-1 sm:flex-none px-5 py-2 rounded-xl bg-[color:var(--t-accent)] hover:bg-[color:var(--t-accent-dark)] disabled:bg-[color:var(--t-line)] disabled:text-[color:var(--t-muted)] disabled:opacity-70 disabled:cursor-not-allowed text-white font-bold text-sm transition-colors flex items-center justify-center gap-1.5 shadow-sm">
               <span><BanglishTypingText locale={locale}>{"Convert text"}</BanglishTypingText></span>
             </button>
           </div>
@@ -570,16 +570,16 @@ export default function BanglishTyping() {
         </div>
 
         {/* HOW TO USE DROPDOWN */}
-        <div className="bg-[#FBF6E8] border border-[#E3D6B8] rounded-2xl overflow-hidden shadow-sm">
-          <button onClick={() => setShowHowToUse(!showHowToUse)} className="w-full p-4 text-left flex items-center justify-between font-bold text-sm text-[#3B2F1E] hover:bg-[#EFE3C8] transition-colors duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40">
+        <div className="bg-[color:var(--t-card)] border border-[color:var(--t-line)] rounded-2xl overflow-hidden shadow-sm">
+          <button onClick={() => setShowHowToUse(!showHowToUse)} className="w-full p-4 text-left flex items-center justify-between font-bold text-sm text-[color:var(--t-ink)] hover:bg-[color:var(--t-hover)] transition-colors duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40">
             <div className="flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#D42020]"></span>
+              <span className="w-1.5 h-1.5 rounded-full bg-[color:var(--t-accent)]"></span>
               <span><BanglishTypingText locale={locale}>{"How to use"}</BanglishTypingText></span>
             </div>
             {showHowToUse ? <ChevronUp size={16}/> : <ChevronDown size={16}/>}
           </button>
 
-          {showHowToUse && (<div className="p-4 pt-0 text-sm text-[#5A4A32] space-y-2 border-t border-[#E3D6B8]/70 font-medium leading-relaxed">
+          {showHowToUse && (<div className="p-4 pt-0 text-sm text-[color:var(--t-ink-2)] space-y-2 border-t border-[color:var(--t-line)]/70 font-medium leading-relaxed">
               <p><BanglishTypingText locale={locale}>{"1. Select the conversion mode (Banglish to Bangla or Bangla to\n                Banglish).\n              "}</BanglishTypingText></p>
               <p><BanglishTypingText locale={locale}>{"2. Type phonetically in the input text area using your English\n                keyboard.\n              "}</BanglishTypingText></p>
               <p><BanglishTypingText locale={locale}>{"3. Review the live converted Bangla or Banglish output on the\n                right.\n              "}</BanglishTypingText></p>
@@ -589,19 +589,19 @@ export default function BanglishTyping() {
 
         {/* TOOLS IN THE SAME CATEGORY */}
         <div className="pt-4 space-y-3">
-          <h2 className="text-base font-bold text-[#3B2F1E] tracking-tight"><BanglishTypingText locale={locale}>{"Tools in the same category\n          "}</BanglishTypingText></h2>
+          <h2 className="text-base font-bold text-[color:var(--t-ink)] tracking-tight"><BanglishTypingText locale={locale}>{"Tools in the same category\n          "}</BanglishTypingText></h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {relatedTools.map((tool, idx) => {
             const ToolIcon = tool.icon;
-            return (<Link key={idx} href={tool.href} className="bg-[#FBF6E8] border border-[#E3D6B8] rounded-2xl p-5 shadow-sm hover:shadow-md hover:border-[#DC2626]/50 transition-all duration-200 hover:-translate-y-0.5 flex flex-col justify-between group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40">
+            return (<Link key={idx} href={tool.href} className="bg-[color:var(--t-card)] border border-[color:var(--t-line)] rounded-2xl p-5 shadow-sm hover:shadow-md hover:border-[color:var(--t-accent)]/50 transition-all duration-200 hover:-translate-y-0.5 flex flex-col justify-between group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40">
                   <div>
-                    <div className="w-9 h-9 bg-[#FEE9E9] text-[#DC2626] rounded-lg flex items-center justify-center mb-3 group-hover:bg-[#FEE9E9] transition-colors duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40">
+                    <div className="w-9 h-9 bg-[color:var(--t-accent-soft)] text-[color:var(--t-accent)] rounded-lg flex items-center justify-center mb-3 group-hover:bg-[color:var(--t-accent-soft)] transition-colors duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40">
                       <ToolIcon size={18}/>
                     </div>
-                    <h3 className="text-sm font-bold text-[#3B2F1E] mb-1 group-hover:text-[#DC2626] transition-colors duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40">
+                    <h3 className="text-sm font-bold text-[color:var(--t-ink)] mb-1 group-hover:text-[color:var(--t-accent)] transition-colors duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40">
                       {<BanglishTypingText locale={locale}>{tool.title}</BanglishTypingText>}
                     </h3>
-                    <p className="text-[13px] text-[#7A6A50] font-medium leading-relaxed">
+                    <p className="text-[13px] text-[color:var(--t-muted)] font-medium leading-relaxed">
                       {<BanglishTypingText locale={locale}>{tool.description}</BanglishTypingText>}
                     </p>
                   </div>

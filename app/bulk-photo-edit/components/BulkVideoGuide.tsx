@@ -87,11 +87,11 @@ export default function BulkVideoGuide() {
         onClick={() => setOpen(true)}
         title={t("Watch the Bulk Photo Edit video tutorial")}
         aria-label={t("Watch the Bulk Photo Edit video tutorial")}
-        className="group inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-[#DC2626]/30 bg-white py-1 pl-1 pr-3 text-[13px] font-bold text-[#B91C1C] shadow-sm transition hover:border-[#DC2626]/60 hover:bg-[#FEF2F2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]"
+        className="group inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-[color:var(--t-accent)]/30 bg-white py-1 pl-1 pr-3 text-[13px] font-bold text-[color:var(--t-accent-dark)] shadow-sm transition hover:border-[color:var(--t-accent)]/60 hover:bg-[#FEF2F2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]"
       >
         <span className="relative flex h-6 w-6 items-center justify-center">
-          <span aria-hidden className="absolute inset-0 rounded-full bg-[#DC2626]/40 motion-safe:animate-ping [animation-duration:2.4s]" />
-          <span className="relative flex h-6 w-6 items-center justify-center rounded-full bg-[#DC2626] text-white">
+          <span aria-hidden className="absolute inset-0 rounded-full bg-[color:var(--t-accent)]/40 motion-safe:animate-ping [animation-duration:2.4s]" />
+          <span className="relative flex h-6 w-6 items-center justify-center rounded-full bg-[color:var(--t-accent)] text-white">
             <Play size={11} className="ml-px fill-current" />
           </span>
         </span>
@@ -120,7 +120,7 @@ export function BulkVideoCard() {
         type="button"
         onClick={() => setOpen(true)}
         aria-label={t("Watch the Bulk Photo Edit video tutorial")}
-        className="group flex w-full max-w-2xl shrink-0 cursor-pointer items-center gap-3 rounded-2xl border border-[#E3D6B8] bg-[#FBF6E8] p-2 text-left shadow-sm transition hover:border-[#DC2626]/50 hover:bg-[#FFF8EA] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/50 [@media(max-height:760px)]:hidden"
+        className="group flex w-full max-w-2xl shrink-0 cursor-pointer items-center gap-3 rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] p-2 text-left shadow-sm transition hover:border-[color:var(--t-accent)]/50 hover:bg-[color:var(--k-FFF8EA)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/50 [@media(max-height:760px)]:hidden"
       >
         <span className="relative aspect-video h-[60px] shrink-0 overflow-hidden rounded-xl bg-stone-900">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -137,20 +137,20 @@ export function BulkVideoCard() {
             className="absolute inset-0 h-full w-full object-cover"
           />
           <span className="absolute inset-0 flex items-center justify-center bg-stone-950/25">
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-[#DC2626] shadow transition-transform group-hover:scale-110">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-[color:var(--t-accent)] shadow transition-transform group-hover:scale-110">
               <Play size={13} className="ml-px fill-current" />
             </span>
           </span>
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[14px] font-bold text-[#3B2F1E]">
+          <span className="block truncate text-[14px] font-bold text-[color:var(--t-ink)]">
             <BulkT>{"Learn how to use Bulk Photo Edit"}</BulkT>
           </span>
-          <span className="block text-[12px] text-[#6B5A40]">
+          <span className="block text-[12px] text-[color:var(--t-ink-3)]">
             <BulkT>{"Tap to watch the tutorial"}</BulkT>
           </span>
         </span>
-        <span className="mr-1 inline-flex shrink-0 items-center gap-1 rounded-full bg-[#DC2626] px-2.5 py-1 text-[11px] font-bold text-white">
+        <span className="mr-1 inline-flex shrink-0 items-center gap-1 rounded-full bg-[color:var(--t-accent)] px-2.5 py-1 text-[11px] font-bold text-white">
           <Play size={10} className="fill-current" />
           <BulkT>{"Video tutorial"}</BulkT>
         </span>

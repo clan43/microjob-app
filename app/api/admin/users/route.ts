@@ -60,7 +60,7 @@ export async function GET(request: Request) {
     let total = 0;
     let usersRaw: any[] = [];
     const userSelect =
-      "fullName email phoneNumber country district role isBanned bannedAt bannedBy banReason createdAt lastLoginAt lastSeenAt loginCount manualAccessEnabled manualAccessExpiresAt manualAccessGrantedAt manualAccessGrantedBy isPrimaryAdmin";
+      "fullName email phoneNumber country district role isBanned bannedAt bannedBy banReason createdAt lastLoginAt lastSeenAt loginCount manualAccessEnabled manualAccessExpiresAt manualAccessGrantedAt manualAccessGrantedBy isPrimaryAdmin brandingDisabledByAdmin brandingDisabledAt brandingDisabledBy";
 
     if (status === "all") {
       // "All users" ordering:
@@ -147,6 +147,22 @@ export async function GET(request: Request) {
       if (!subscriptionByUser.has(id)) subscriptionByUser.set(id, subscription);
     }
 
+    const brandingSubscriptions = await Subscription.find({
+      userId: { $in: activeUserIds },
+      brandingUnlocked: true,
+      paymentStatus: "COMPLETED",
+      accessStatus: "ACTIVE",
+      expiresAt: { $gt: now },
+    })
+      .sort({ expiresAt: -1 })
+      .select("userId planName expiresAt")
+      .lean();
+    const brandingByUser = new Map<string, any>();
+    for (const item of brandingSubscriptions as any[]) {
+      const id = String(item.userId);
+      if (!brandingByUser.has(id)) brandingByUser.set(id, item);
+    }
+
     const users = usersRaw.map((user: any) => ({
       id: String(user._id),
       fullName: user.fullName || "—",
@@ -176,6 +192,14 @@ export async function GET(request: Request) {
         expiresAt: user.manualAccessExpiresAt || null,
         grantedAt: user.manualAccessGrantedAt || null,
         grantedBy: user.manualAccessGrantedBy || "",
+      },
+      branding: {
+        hasPackage: brandingByUser.has(String(user._id)),
+        planName: brandingByUser.get(String(user._id))?.planName || "",
+        expiresAt: brandingByUser.get(String(user._id))?.expiresAt || null,
+        disabledByAdmin: user.brandingDisabledByAdmin === true,
+        disabledAt: user.brandingDisabledAt || null,
+        disabledBy: user.brandingDisabledBy || "",
       },
       subscription: subscriptionByUser.get(String(user._id))
         ? {

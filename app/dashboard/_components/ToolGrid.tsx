@@ -48,14 +48,14 @@ export default function ToolGrid() {
             icon: <FileType size={26} className="text-white"/>,
             bg: "bg-[#C026D3]",
             badge: "Hot",
-            badgeColor: "bg-[#DC2626]",
+            badgeColor: "bg-[color:var(--t-accent)]",
         },
         {
             title: "NID to PDF",
             icon: <FileCheck2 size={26} className="text-white"/>,
             bg: "bg-[#10D03A]",
             badge: "Hot",
-            badgeColor: "bg-[#DC2626]",
+            badgeColor: "bg-[color:var(--t-accent)]",
         },
         {
             title: "Passport to PDF",
@@ -121,12 +121,12 @@ export default function ToolGrid() {
         {
             title: "Settings",
             icon: <Settings size={26} className="text-white"/>,
-            bg: "bg-[#DC2626]",
+            bg: "bg-[color:var(--t-accent)]",
         },
         {
             title: "Manage Shop",
             icon: <Store size={26} className="text-white"/>,
-            bg: "bg-[#DC2626]",
+            bg: "bg-[color:var(--t-accent)]",
         },
     ];
     return (<div className="py-8 max-w-7xl mx-auto px-4">
@@ -136,14 +136,14 @@ export default function ToolGrid() {
             <div className={`w-24 h-24 sm:w-28 sm:h-28 ${tool.bg} rounded-[32px] flex items-center justify-center shadow-md group-hover:scale-105 transition-transform duration-200`}>
               {tool.icon}
             </div>
-            <span className="text-sm sm:text-base font-bold text-[#3B2F1E] mt-3 text-center max-w-[110px] leading-tight">
+            <span className="text-sm sm:text-base font-bold text-[color:var(--t-ink)] mt-3 text-center max-w-[110px] leading-tight">
               {<DT>{tool.title}</DT>}
             </span>
           </div>))}
       </div>
 
       {/* 1st Horizontal Divider Line */}
-      <hr className="border-t border-[#E3D6B8]/80 my-10"/>
+      <hr className="border-t border-[color:var(--t-line)]/80 my-10"/>
 
       {/* Row 2: Secondary Tools with Badges */}
       <div className="grid grid-cols-4 sm:grid-cols-8 gap-5 justify-items-center">
@@ -156,18 +156,18 @@ export default function ToolGrid() {
                 {tool.icon}
               </div>
             </div>
-            <span className="text-sm font-bold text-[#5A4A32] mt-2.5 text-center max-w-[95px] leading-tight">
+            <span className="text-sm font-bold text-[color:var(--t-ink-2)] mt-2.5 text-center max-w-[95px] leading-tight">
               {<DT>{tool.title}</DT>}
             </span>
           </div>))}
       </div>
 
       {/* 2nd Horizontal Divider Line */}
-      <hr className="border-t border-[#E3D6B8]/80 my-10"/>
+      <hr className="border-t border-[color:var(--t-line)]/80 my-10"/>
 
       {/* Row 3: Accounts & Settings */}
       <div>
-        <h3 className="text-base font-bold text-[#3B2F1E] mb-6 pl-1"><DT>{"Accounts & Settings\r\n        "}</DT></h3>
+        <h3 className="text-base font-bold text-[color:var(--t-ink)] mb-6 pl-1"><DT>{"Accounts & Settings\r\n        "}</DT></h3>
         <div className="grid grid-cols-4 sm:grid-cols-8 gap-5 justify-items-center">
           {accountsTools.map((tool, idx) => (<div key={idx} className="flex flex-col items-center cursor-pointer group">
               <div className="relative">
@@ -178,7 +178,7 @@ export default function ToolGrid() {
                   {tool.icon}
                 </div>
               </div>
-              <span className="text-sm font-bold text-[#5A4A32] mt-2.5 text-center max-w-[95px] leading-tight">
+              <span className="text-sm font-bold text-[color:var(--t-ink-2)] mt-2.5 text-center max-w-[95px] leading-tight">
                 {<DT>{tool.title}</DT>}
               </span>
             </div>))}

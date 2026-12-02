@@ -9,6 +9,8 @@ import type { LucideIcon } from "lucide-react";
 import { useSiteSettings } from "@/app/_components/SiteSettingsProvider";
 import { getContactList } from "@/app/_components/contactSettings";
 import { CREATOR } from "@/app/_lib/creator";
+import { useUserBrand } from "@/app/_components/UserBrandProvider";
+import { useActiveBrand } from "@/app/_components/useActiveBrand";
 
 // Shown until the admin saves their own values in Admin → Site Settings → Footer.
 const DEFAULT_OFFICE = { address: "সাভার, ঢাকা", phone: "+8809697629108" };
@@ -90,6 +92,11 @@ function SecureBadge() {
 export default function Footer() {
   const [showContestComingSoon, setShowContestComingSoon] = useState(false);
   const { settings } = useSiteSettings();
+  // Branding Unlock: this user may hide the "Design & Developed by" credit on their own screen only.
+  const { switches: brandSwitches } = useUserBrand();
+  // Branding Unlock step 5: the user's own name, tagline, contact, footer text and colour (own screen only).
+  const userBrand = useActiveBrand();
+  const brandedName = userBrand.on && userBrand.name ? userBrand.name : settings.branding.siteName;
   const serviceLinks = [
     { title: "AI Photo Edit", href: "/login?redirect=/ai-editor" },
     { title: "Manual Photo Edit", href: "/login?redirect=/manual-editor" },
@@ -170,16 +177,40 @@ export default function Footer() {
   const addresses = clean(getContactList(settings.contact, "locations"));
   const phones = clean(getContactList(settings.contact, "phones"));
   const emails = clean(getContactList(settings.contact, "emails"));
-  const office = {
+  const siteOffice = {
     addresses: addresses.length || phones.length || emails.length ? addresses : [DEFAULT_OFFICE.address],
     phones: addresses.length || phones.length || emails.length ? phones : [DEFAULT_OFFICE.phone],
     emails,
   };
+  // When the user saved their own contact details, they replace the site's office details
+  // (blank fields stay empty instead of showing the site's own address/phone under their brand).
+  const hasOwnContact = userBrand.on && Boolean(userBrand.address || userBrand.phone || userBrand.email);
+  const office = hasOwnContact
+    ? {
+        addresses: userBrand.address ? [userBrand.address] : [],
+        phones: userBrand.phone ? [userBrand.phone] : [],
+        emails: userBrand.email ? [userBrand.email] : [],
+      }
+    : siteOffice;
+  const brandedDescription =
+    userBrand.on && userBrand.tagline
+      ? userBrand.tagline
+      : settings.footer.description.replaceAll("Seba Lagbe", brandedName);
+  const brandedCopyright =
+    userBrand.on && userBrand.footerText
+      ? userBrand.footerText
+      : userBrand.on && userBrand.name
+        ? `${userBrand.name}. ${settings.footer.copyrightText}`
+        : settings.footer.copyrightText;
 
   return (
     <footer className="navbar-font relative isolate overflow-hidden bg-slate-950 text-slate-300">
       {/* top gradient hairline + aurora glows */}
-      <span aria-hidden className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-indigo-400/60 to-transparent" />
+      <span
+        aria-hidden
+        className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-indigo-400/60 to-transparent"
+        style={userBrand.color ? { backgroundImage: `linear-gradient(to right, transparent, ${userBrand.color}, transparent)` } : undefined}
+      />
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute -top-40 left-[8%] h-80 w-[34rem] rounded-full bg-gradient-to-r from-blue-600/25 to-indigo-600/20 blur-3xl" />
         <div className="absolute -top-32 right-[4%] h-72 w-[30rem] rounded-full bg-gradient-to-l from-fuchsia-600/20 to-violet-600/20 blur-3xl" />
@@ -188,7 +219,7 @@ export default function Footer() {
       {/* giant brand watermark */}
       <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 select-none overflow-hidden text-center">
         <span className="block translate-y-[28%] whitespace-nowrap bg-gradient-to-b from-white/[0.08] to-transparent bg-clip-text text-[19vw] font-black leading-none tracking-[-0.06em] text-transparent">
-          {settings.branding.siteName}
+          {brandedName}
         </span>
       </div>
 
@@ -202,7 +233,7 @@ export default function Footer() {
             </Link>
 
             <p className="max-w-sm text-[13px] leading-relaxed text-slate-300/80">
-              <T>{settings.footer.description.replaceAll("Seba Lagbe", settings.branding.siteName)}</T>
+              <T>{brandedDescription}</T>
             </p>
 
             {/* Office address / phone / email (editable from Admin → Site Settings → Footer) */}
@@ -341,18 +372,24 @@ export default function Footer() {
         {/* Bottom Bar: Copyright & Socials */}
         <div className="flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-slate-400 sm:flex-row">
           <p>
-            <>
-              © {new Date().getFullYear()} Design &amp; Developed by{" "}
-              <Link
-                href="/about"
-                rel="author"
-                title="Jahidul Hassan Srizon"
-                className="font-semibold text-slate-200 underline-offset-4 transition-colors hover:text-white hover:underline"
-              >
-                {CREATOR.nameBn}
-              </Link>
-              . {settings.footer.copyrightText}
-            </>
+            {brandSwitches.showFooterCredit ? (
+              <>
+                © {new Date().getFullYear()} Design &amp; Developed by{" "}
+                <Link
+                  href="/about"
+                  rel="author"
+                  title="Jahidul Hassan Srizon"
+                  className="font-semibold text-slate-200 underline-offset-4 transition-colors hover:text-white hover:underline"
+                >
+                  {CREATOR.nameBn}
+                </Link>
+                . {brandedCopyright}
+              </>
+            ) : (
+              <>
+                © {new Date().getFullYear()} {brandedCopyright}
+              </>
+            )}
           </p>
 
           <div className="flex items-center gap-2.5">
@@ -363,7 +400,7 @@ export default function Footer() {
                 : item.label === "YouTube" ? settings.socials.youtube
                 : item.label === "Instagram" ? settings.socials.instagram
                 : item.href,
-            })).filter((item) => Boolean(item.href)).map((s) => (
+            })).filter((item) => Boolean(item.href) && !(userBrand.on && userBrand.name)).map((s) => (
               <a
                 key={s.label}
                 href={s.href}

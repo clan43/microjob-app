@@ -88,7 +88,8 @@ const DEFAULT_CORNERS: Point[] = [
   { x: 10, y: 90 },
 ];
 const OPENCV_SCRIPT_ID = "opencv-js";
-const OPENCV_SCRIPT_URL = "https://docs.opencv.org/4.8.0/opencv.js";
+// Served from /public/opencv.js (OpenCV 4.8.0), so there is no slow download from another site.
+const OPENCV_SCRIPT_URL = "/opencv.js";
 // How long Auto crop waits for OpenCV.js (a few MB) before giving up.
 const OPENCV_WAIT_TIMEOUT_MS = 60000;
 function injectOpenCvScript(onLoad: () => void, onError: () => void) {
@@ -1522,7 +1523,7 @@ function BorderPreview({ style }: { style: BorderStyleKey }) {
     const ctx = cv?.getContext("2d");
     if (!cv || !ctx) return;
     ctx.clearRect(0, 0, cv.width, cv.height);
-    drawBorderPx(ctx, 3, 3, cv.width - 3, cv.height - 3, 2.6, style, "#3B2F1E");
+    drawBorderPx(ctx, 3, 3, cv.width - 3, cv.height - 3, 2.6, style, "var(--t-ink)");
   }, [style]);
   return <canvas ref={ref} width={110} height={70} className="w-full h-[30px]" />;
 }
@@ -2499,7 +2500,7 @@ const HANDWRITING_STYLES: HandStyle[] = [
   { key: "printFaded", label: "Faded print", latin: "Noto Serif", bangla: "Noto Serif Bengali", weight: 400, jitter: 0.15, slant: 0, alpha: 0.82, color: "#2B2B2B" },
   // ---- more handwriting looks ----
   { key: "blackPen", label: "Black pen", latin: "Caveat", bangla: "Atma", weight: 600, jitter: 0.9, slant: -0.1, alpha: 0.97, color: "#111111" },
-  { key: "redPen", label: "Teacher red", latin: "Patrick Hand", bangla: "Atma", weight: 500, jitter: 0.8, slant: -0.04, alpha: 0.96, color: "#DC2626" },
+  { key: "redPen", label: "Teacher red", latin: "Patrick Hand", bangla: "Atma", weight: 500, jitter: 0.8, slant: -0.04, alpha: 0.96, color: "var(--t-accent)" },
   { key: "fountain", label: "Fountain pen", latin: "Dancing Script", bangla: "Galada", weight: 600, jitter: 0.7, slant: -0.12, alpha: 0.92, color: "#1F2A5A" },
   { key: "kalam", label: "Kalam", latin: "Kalam", bangla: "Atma", weight: 400, jitter: 0.8, slant: -0.05, alpha: 0.96, color: "#1E3A8A" },
   { key: "indie", label: "Indie", latin: "Indie Flower", bangla: "Atma", weight: 400, jitter: 0.9, slant: 0, alpha: 0.95, color: "#111111" },
@@ -3825,10 +3826,10 @@ function CompareSlider({
         style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}
       />
 
-      <span className="absolute top-2 left-2 z-10 px-2.5 py-1 rounded-lg bg-[#FBF6E8]/95 border border-[#E3D6B8] text-[12px] font-bold text-[#DC2626] shadow-xs pointer-events-none">
+      <span className="absolute top-2 left-2 z-10 px-2.5 py-1 rounded-lg bg-[color:var(--t-card)]/95 border border-[color:var(--t-line)] text-[12px] font-bold text-[color:var(--t-accent)] shadow-xs pointer-events-none">
         {leftLabel}
       </span>
-      <span className="absolute top-2 right-2 z-10 px-2.5 py-1 rounded-lg bg-[#FBF6E8]/95 border border-[#E3D6B8] text-[12px] font-bold text-[#5A4A32] shadow-xs pointer-events-none">
+      <span className="absolute top-2 right-2 z-10 px-2.5 py-1 rounded-lg bg-[color:var(--t-card)]/95 border border-[color:var(--t-line)] text-[12px] font-bold text-[color:var(--t-ink-2)] shadow-xs pointer-events-none">
         {rightLabel}
       </span>
 
@@ -3837,8 +3838,8 @@ function CompareSlider({
         className="absolute top-0 bottom-0 z-20 pointer-events-none"
         style={{ left: `${position}%`, transform: "translateX(-50%)" }}
       >
-        <div className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[3px] bg-[#DC2626] shadow-[0_0_0_1px_rgba(251,246,232,0.9)]" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-[#DC2626] border-[3px] border-[#FBF6E8] shadow-md flex items-center justify-center text-white">
+        <div className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[3px] bg-[color:var(--t-accent)] shadow-[0_0_0_1px_color-mix(in_srgb,var(--t-card)_90%,transparent)]" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-[color:var(--t-accent)] border-[3px] border-[color:var(--t-card)] shadow-md flex items-center justify-center text-white">
           <svg
             width="18"
             height="18"
@@ -7494,7 +7495,7 @@ export default function DocumentScanner() {
     label: string,
   ) => (
     <div className="flex flex-wrap items-center gap-2" aria-label={DL(label)}>
-      <span className="text-[13px] font-semibold text-[#5A4A32]">{DL(label)}</span>
+      <span className="text-[13px] font-semibold text-[color:var(--t-ink-2)]">{DL(label)}</span>
       {colors.map((c) => (
         <button
           key={c}
@@ -7502,7 +7503,7 @@ export default function DocumentScanner() {
           onClick={() => onPick(c)}
           aria-label={c}
           style={{ backgroundColor: c }}
-          className={`w-6 h-6 rounded-full cursor-pointer border-2 ${value.toLowerCase() === c.toLowerCase() ? "border-[#DC2626] ring-2 ring-[#DC2626]/30" : "border-[#FBF6E8]"}`}
+          className={`w-6 h-6 rounded-full cursor-pointer border-2 ${value.toLowerCase() === c.toLowerCase() ? "border-[color:var(--t-accent)] ring-2 ring-[color:var(--t-accent)]/30" : "border-[color:var(--t-card)]"}`}
         />
       ))}
       {/* Custom colour: pick any colour you like. */}
@@ -7518,7 +7519,7 @@ export default function DocumentScanner() {
                 ? value
                 : "conic-gradient(#f43f5e, #f59e0b, #facc15, #22c55e, #06b6d4, #6366f1, #d946ef, #f43f5e)",
             }}
-            className={`relative w-6 h-6 rounded-full cursor-pointer border-2 overflow-hidden ${isCustom ? "border-[#DC2626] ring-2 ring-[#DC2626]/30" : "border-[#FBF6E8]"}`}
+            className={`relative w-6 h-6 rounded-full cursor-pointer border-2 overflow-hidden ${isCustom ? "border-[color:var(--t-accent)] ring-2 ring-[color:var(--t-accent)]/30" : "border-[color:var(--t-card)]"}`}
           >
             <input
               type="color"
@@ -7541,7 +7542,7 @@ export default function DocumentScanner() {
       isManualCropping ||
       isErasing;
     const smallBtn =
-      "flex items-center justify-center gap-1.5 px-2 py-2 rounded-xl text-[13px] leading-tight font-semibold transition-all cursor-pointer bg-[#F6EEDB] border border-[#E3D6B8] text-[#5A4A32] hover:bg-[#EFE3C8] disabled:opacity-50 disabled:cursor-not-allowed";
+      "flex items-center justify-center gap-1.5 px-2 py-2 rounded-xl text-[13px] leading-tight font-semibold transition-all cursor-pointer bg-[color:var(--t-card-2)] border border-[color:var(--t-line)] text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-hover)] disabled:opacity-50 disabled:cursor-not-allowed";
     const docTool = (kind: DocToolKind, icon: React.ReactNode) => (
       <button
         key={kind}
@@ -7575,7 +7576,7 @@ export default function DocumentScanner() {
           onClick={() => void handleToggleEraser(tool)}
           disabled={markupBusy}
           aria-pressed={on}
-          className={`${extra} flex items-center justify-center gap-1.5 px-2 py-2 rounded-xl text-[13px] leading-tight font-semibold transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${on ? "bg-[#DC2626] text-white" : "bg-[#F6EEDB] border border-[#E3D6B8] text-[#5A4A32] hover:bg-[#EFE3C8]"}`}
+          className={`${extra} flex items-center justify-center gap-1.5 px-2 py-2 rounded-xl text-[13px] leading-tight font-semibold transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${on ? "bg-[color:var(--t-accent)] text-white" : "bg-[color:var(--t-card-2)] border border-[color:var(--t-line)] text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-hover)]"}`}
         >
           {icon}
           <span>{DL(label)}</span>
@@ -7583,8 +7584,8 @@ export default function DocumentScanner() {
       );
     };
     return (
-      <div className="pt-3 border-t border-[#E3D6B8] space-y-3">
-        <div className="text-[13px] font-bold text-[#3B2F1E]">
+      <div className="pt-3 border-t border-[color:var(--t-line)] space-y-3">
+        <div className="text-[13px] font-bold text-[color:var(--t-ink)]">
           {DL("Document tools")}
         </div>
         <div className="grid grid-cols-2 gap-2">
@@ -7592,7 +7593,7 @@ export default function DocumentScanner() {
           {docTool("straighten", <RotateCw size={14} />)}
         </div>
 
-        <div className="text-[13px] font-bold text-[#3B2F1E] pt-1">
+        <div className="text-[13px] font-bold text-[color:var(--t-ink)] pt-1">
           {DL("Markup & eraser")}
         </div>
         <div className="grid grid-cols-2 gap-2">
@@ -7605,7 +7606,7 @@ export default function DocumentScanner() {
           {markupBtn("seal", "Add seal", <Stamp size={14} />, "col-span-2")}
         </div>
 
-        <div className="text-[13px] font-bold text-[#3B2F1E] pt-1">
+        <div className="text-[13px] font-bold text-[color:var(--t-ink)] pt-1">
           {DL("Lines & borders")}
         </div>
         <div className="grid grid-cols-2 gap-2">
@@ -7645,7 +7646,7 @@ export default function DocumentScanner() {
           onClick={handleColorDocument}
           disabled={busy}
           aria-pressed={active}
-          className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold transition-all shadow-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${active ? "bg-[#DC2626] text-white" : "bg-[#F6EEDB] border border-[#E3D6B8] text-[#5A4A32] hover:bg-[#EFE3C8]"}`}
+          className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold transition-all shadow-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${active ? "bg-[color:var(--t-accent)] text-white" : "bg-[color:var(--t-card-2)] border border-[color:var(--t-line)] text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-hover)]"}`}
         >
           {active ? <Check size={14} /> : <Palette size={14} />}
           {DL("Color Document")}
@@ -7667,7 +7668,7 @@ export default function DocumentScanner() {
           aria-label={
             active ? DL("Remove Color Document") : DL("Add Color Document")
           }
-          className={`w-9 shrink-0 flex items-center justify-center rounded-xl border transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${active ? "bg-[#FBF6E8] border-[#FBB6B6] text-[#B91C1C] hover:bg-[#FEE9E9]" : "bg-[#FBF6E8] border-[#E3D6B8] text-[#5A4A32] hover:bg-[#EFE3C8]"}`}
+          className={`w-9 shrink-0 flex items-center justify-center rounded-xl border transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${active ? "bg-[color:var(--t-card)] border-[color:var(--t-accent-border)] text-[color:var(--t-accent-dark)] hover:bg-[color:var(--t-accent-soft)]" : "bg-[color:var(--t-card)] border-[color:var(--t-line)] text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-hover)]"}`}
         >
           {active ? <Minus size={14} /> : <Plus size={14} />}
         </button>
@@ -7695,7 +7696,7 @@ export default function DocumentScanner() {
           onClick={() => handleApplyEffect(key)}
           disabled={busy}
           aria-pressed={active}
-          className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold transition-all shadow-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${active ? "bg-[#DC2626] text-white" : "bg-[#F6EEDB] border border-[#E3D6B8] text-[#5A4A32] hover:bg-[#EFE3C8]"}`}
+          className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold transition-all shadow-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${active ? "bg-[color:var(--t-accent)] text-white" : "bg-[color:var(--t-card-2)] border border-[color:var(--t-line)] text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-hover)]"}`}
         >
           {active ? <Check size={14} /> : icon}
           {DL(label)}
@@ -7717,7 +7718,7 @@ export default function DocumentScanner() {
               : DL(`Add ${label}`)
           }
           aria-label={active ? DL(`Remove ${label}`) : DL(`Add ${label}`)}
-          className={`w-9 shrink-0 flex items-center justify-center rounded-xl border transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${active ? "bg-[#FBF6E8] border-[#FBB6B6] text-[#B91C1C] hover:bg-[#FEE9E9]" : "bg-[#FBF6E8] border-[#E3D6B8] text-[#5A4A32] hover:bg-[#EFE3C8]"}`}
+          className={`w-9 shrink-0 flex items-center justify-center rounded-xl border transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${active ? "bg-[color:var(--t-card)] border-[color:var(--t-accent-border)] text-[color:var(--t-accent-dark)] hover:bg-[color:var(--t-accent-soft)]" : "bg-[color:var(--t-card)] border-[color:var(--t-line)] text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-hover)]"}`}
         >
           {active ? <Minus size={14} /> : <Plus size={14} />}
         </button>
@@ -7746,12 +7747,12 @@ export default function DocumentScanner() {
             }}
             disabled={busy}
             aria-pressed={active}
-            className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold transition-all shadow-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${active ? "bg-[#DC2626] text-white" : "bg-[#F6EEDB] border border-[#E3D6B8] text-[#5A4A32] hover:bg-[#EFE3C8]"}`}
+            className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold transition-all shadow-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${active ? "bg-[color:var(--t-accent)] text-white" : "bg-[color:var(--t-card-2)] border border-[color:var(--t-line)] text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-hover)]"}`}
           >
             {active ? <Check size={14} /> : <Sparkles size={14} />}
             {DL(ENHANCE_LABEL)}
             {passes > 1 && (
-              <span className="px-1.5 py-0.5 rounded-md bg-[#FBF6E8]/25 text-[12px] font-bold">
+              <span className="px-1.5 py-0.5 rounded-md bg-[color:var(--t-card)]/25 text-[12px] font-bold">
                 <DocumentText>{"\u00D7"}</DocumentText>
                 {passes}
               </span>
@@ -7780,7 +7781,7 @@ export default function DocumentScanner() {
                 ? DL(`Remove ${ENHANCE_LABEL}`)
                 : DL(`Add ${ENHANCE_LABEL}`)
             }
-            className={`w-9 shrink-0 flex items-center justify-center rounded-xl border transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${active ? "bg-[#FBF6E8] border-[#FBB6B6] text-[#B91C1C] hover:bg-[#FEE9E9]" : "bg-[#FBF6E8] border-[#E3D6B8] text-[#5A4A32] hover:bg-[#EFE3C8]"}`}
+            className={`w-9 shrink-0 flex items-center justify-center rounded-xl border transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${active ? "bg-[color:var(--t-card)] border-[color:var(--t-accent-border)] text-[color:var(--t-accent-dark)] hover:bg-[color:var(--t-accent-soft)]" : "bg-[color:var(--t-card)] border-[color:var(--t-line)] text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-hover)]"}`}
           >
             {active ? <Minus size={14} /> : <Plus size={14} />}
           </button>
@@ -7791,7 +7792,7 @@ export default function DocumentScanner() {
             type="button"
             onClick={() => handleApplyEffect("enhance")}
             disabled={busy || atMax}
-            className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold transition-all shadow-xs cursor-pointer bg-[#D42020] border border-[#DC2626] text-white hover:bg-[#AE1717] disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold transition-all shadow-xs cursor-pointer bg-[color:var(--t-accent)] border border-[color:var(--t-accent)] text-white hover:bg-[color:var(--t-accent-dark)] disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <RotateCw size={14} />
             {atMax ? (
@@ -7826,13 +7827,13 @@ export default function DocumentScanner() {
     // "Restore old colours" brings colour back.
     const restoreOn = aiPresets.includes("restore");
     return (
-      <div className="scanner-tool-card scanner-ai-card bg-[#FBF6E8] border border-[#E3D6B8] rounded-2xl p-4 shadow-xs space-y-3">
-        <div className="flex items-center gap-1.5 text-sm font-bold text-[#3B2F1E] uppercase tracking-wider">
-          <span className="w-1.5 h-3 bg-[#DC2626] rounded-xs" />
-          <Sparkles size={14} className="text-[#DC2626]" />
+      <div className="scanner-tool-card scanner-ai-card bg-[color:var(--t-card)] border border-[color:var(--t-line)] rounded-2xl p-4 shadow-xs space-y-3">
+        <div className="flex items-center gap-1.5 text-sm font-bold text-[color:var(--t-ink)] uppercase tracking-wider">
+          <span className="w-1.5 h-3 bg-[color:var(--t-accent)] rounded-xs" />
+          <Sparkles size={14} className="text-[color:var(--t-accent)]" />
           {DL("Fix with AI")}
         </div>
-        <p className="text-[12px] leading-snug text-[#6B5A40]">
+        <p className="text-[12px] leading-snug text-[color:var(--t-ink-3)]">
           {DL("Choose what the AI should do, then press Run AI.")}
         </p>
 
@@ -7840,14 +7841,14 @@ export default function DocumentScanner() {
           type="button"
           onClick={() => void handleTriggerAutoCrop()}
           disabled={busy}
-          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed bg-[#F6EEDB] border border-[#E3D6B8] text-[#5A4A32] hover:bg-[#EFE3C8]"
+          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed bg-[color:var(--t-card-2)] border border-[color:var(--t-line)] text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-hover)]"
         >
-          <Crop size={15} className="shrink-0 text-[#DC2626]" />
+          <Crop size={15} className="shrink-0 text-[color:var(--t-accent)]" />
           <span className="flex flex-col leading-tight">
             <span className="text-sm font-semibold">
               {DL("Straighten & crop")}
             </span>
-            <span className="text-[11px] font-medium text-[#7A6A50]">
+            <span className="text-[11px] font-medium text-[color:var(--t-muted)]">
               {DL("No AI: the text is never touched")}
             </span>
           </span>
@@ -7863,10 +7864,10 @@ export default function DocumentScanner() {
                 onClick={() => setAiPresets((prev) => toggleItem(prev, key))}
                 disabled={busy}
                 aria-pressed={on}
-                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${on ? "bg-[#DC2626] text-white shadow-xs" : "bg-[#F6EEDB] border border-[#E3D6B8] text-[#5A4A32] hover:bg-[#EFE3C8]"}`}
+                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${on ? "bg-[color:var(--t-accent)] text-white shadow-xs" : "bg-[color:var(--t-card-2)] border border-[color:var(--t-line)] text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-hover)]"}`}
               >
                 <span
-                  className={`w-4 h-4 shrink-0 rounded-md border flex items-center justify-center ${on ? "border-white bg-white/20" : "border-[#C9B88E] bg-[#FBF6E8]"}`}
+                  className={`w-4 h-4 shrink-0 rounded-md border flex items-center justify-center ${on ? "border-white bg-white/20" : "border-[#C9B88E] bg-[color:var(--t-card)]"}`}
                 >
                   {on && <Check size={11} />}
                 </span>
@@ -7875,7 +7876,7 @@ export default function DocumentScanner() {
                     {DL(AI_PRESET_LABELS[key])}
                   </span>
                   <span
-                    className={`text-[11px] font-medium ${on ? "text-white/80" : "text-[#7A6A50]"}`}
+                    className={`text-[11px] font-medium ${on ? "text-white/80" : "text-[color:var(--t-muted)]"}`}
                   >
                     {DL(AI_PRESET_HINTS[key])}
                   </span>
@@ -7891,12 +7892,12 @@ export default function DocumentScanner() {
           type="button"
           onClick={() => void applyAiStep()}
           disabled={busy || !ready}
-          className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold transition-all shadow-xs cursor-pointer bg-[#DC2626] hover:bg-[#B91C1C] text-white disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold transition-all shadow-xs cursor-pointer bg-[color:var(--t-accent)] hover:bg-[color:var(--t-accent-dark)] text-white disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <Sparkles size={15} />
           {DL("Run AI")}
         </button>
-        <p className="text-[12px] leading-snug text-[#6B5A40] text-center">
+        <p className="text-[12px] leading-snug text-[color:var(--t-ink-3)] text-center">
           {ready
             ? DL("Takes about a minute.")
             : DL("Choose at least one option above.")}
@@ -7911,7 +7912,7 @@ export default function DocumentScanner() {
             <p className="text-[13px] font-bold leading-snug text-[#7A3B0A]">
               {DL("Check before you download or print")}
             </p>
-            <p className="text-[12px] leading-snug text-[#6B5A40]">
+            <p className="text-[12px] leading-snug text-[color:var(--t-ink-3)]">
               {DL(
                 "AI can make small mistakes. Match names, dates, numbers and Bangla text with your original. If anything is different, press Undo and try again.",
               )}
@@ -7929,7 +7930,7 @@ export default function DocumentScanner() {
             isErasing ||
             isSavingDocument
           }
-          className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl text-[13px] font-semibold border border-[#E3D6B8] bg-[#FBF6E8] text-[#5A4A32] hover:bg-[#EFE3C8] transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+          className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl text-[13px] font-semibold border border-[color:var(--t-line)] bg-[color:var(--t-card)] text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-hover)] transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
         >
           <RotateCcw size={12} />
           {history.length > 0 ? (
@@ -7944,12 +7945,12 @@ export default function DocumentScanner() {
   const renderToolOptionsPanel = () => {
     if (!isErasing) return null;
     return (
-      <div className="scanner-tool-card scanner-options-card bg-[#FBF6E8] border border-[#E3D6B8] rounded-2xl p-4 shadow-xs space-y-3">
-        <div className="flex items-center gap-1.5 text-sm font-bold text-[#3B2F1E] uppercase tracking-wider">
-          <span className="w-1.5 h-3 bg-[#DC2626] rounded-xs" />
+      <div className="scanner-tool-card scanner-options-card bg-[color:var(--t-card)] border border-[color:var(--t-line)] rounded-2xl p-4 shadow-xs space-y-3">
+        <div className="flex items-center gap-1.5 text-sm font-bold text-[color:var(--t-ink)] uppercase tracking-wider">
+          <span className="w-1.5 h-3 bg-[color:var(--t-accent)] rounded-xs" />
           {DL("Tool options")}
         </div>
-        <div className="rounded-xl border border-[#E3D6B8] bg-[#F6EEDB] p-3 space-y-3">
+        <div className="rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card-2)] p-3 space-y-3">
           {!isLineTool && !isBorderTool && !isWriteTool && !isPunctTool && !isSealTool && (
             <div
               className={`grid gap-2 ${brushTool === "recolor" ? "grid-cols-3" : "grid-cols-2"}`}
@@ -7964,7 +7965,7 @@ export default function DocumentScanner() {
                   type="button"
                   onClick={() => setBrushShape(shape)}
                   aria-pressed={brushShape === shape}
-                  className={`px-2 py-1.5 rounded-lg text-[13px] leading-tight font-semibold transition-all cursor-pointer ${brushShape === shape ? "bg-[#DC2626] text-white" : "bg-[#FBF6E8] border border-[#E3D6B8] text-[#5A4A32] hover:bg-[#EFE3C8]"}`}
+                  className={`px-2 py-1.5 rounded-lg text-[13px] leading-tight font-semibold transition-all cursor-pointer ${brushShape === shape ? "bg-[color:var(--t-accent)] text-white" : "bg-[color:var(--t-card)] border border-[color:var(--t-line)] text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-hover)]"}`}
                 >
                   {shape === "free"
                     ? brushTool === "recolor"
@@ -7977,7 +7978,7 @@ export default function DocumentScanner() {
               ))}
             </div>
           )}
-          <p className="text-[13px] leading-snug text-[#6B5A40]">
+          <p className="text-[13px] leading-snug text-[color:var(--t-ink-3)]">
             {isSealTool && sealCapture
               ? DL(
                   "Drag a box tightly around the seal on the page — it is copied and saved as a new seal design.",
@@ -8042,7 +8043,7 @@ export default function DocumentScanner() {
           {isPunctTool && (
             <>
               <div>
-                <div className="text-[13px] font-semibold text-[#5A4A32] mb-1">
+                <div className="text-[13px] font-semibold text-[color:var(--t-ink-2)] mb-1">
                   {DL("Pick a mark")}
                 </div>
                 <div className="grid grid-cols-6 gap-1.5">
@@ -8060,7 +8061,7 @@ export default function DocumentScanner() {
                         fontFamily: handFontStack(handStyleOf(punctStyle)),
                         fontWeight: handStyleOf(punctStyle).weight,
                       }}
-                      className={`rounded-lg py-1 text-[20px] leading-tight text-[#3B2F1E] cursor-pointer transition-all ${punctMark === m ? "bg-[#FFF3C4] border-2 border-[#DC2626]" : "bg-[#FBF6E8] border border-[#E3D6B8] hover:bg-[#EFE3C8]"}`}
+                      className={`rounded-lg py-1 text-[20px] leading-tight text-[color:var(--t-ink)] cursor-pointer transition-all ${punctMark === m ? "bg-[#FFF3C4] border-2 border-[color:var(--t-accent)]" : "bg-[color:var(--t-card)] border border-[color:var(--t-line)] hover:bg-[color:var(--t-hover)]"}`}
                     >
                       {m}
                     </button>
@@ -8082,15 +8083,15 @@ export default function DocumentScanner() {
                   fontSize: 20,
                   color: punctColor,
                 }}
-                className={`w-full rounded-lg border bg-[#FBF6E8] px-2.5 py-1.5 select-text outline-none ${punctHint ? "border-[#DC2626] ring-2 ring-[#DC2626]/30" : "border-[#E3D6B8]"}`}
+                className={`w-full rounded-lg border bg-[color:var(--t-card)] px-2.5 py-1.5 select-text outline-none ${punctHint ? "border-[color:var(--t-accent)] ring-2 ring-[color:var(--t-accent)]/30" : "border-[color:var(--t-line)]"}`}
               />
               {punctHint && (
-                <p className="text-[13px] font-semibold text-[#B91C1C]">
+                <p className="text-[13px] font-semibold text-[color:var(--t-accent-dark)]">
                   {DL("Pick a mark first.")}
                 </p>
               )}
               <div>
-                <div className="text-[13px] font-semibold text-[#5A4A32] mb-1">
+                <div className="text-[13px] font-semibold text-[color:var(--t-ink-2)] mb-1">
                   {DL("Mark style")}
                 </div>
                 <div className="grid grid-cols-4 gap-1.5">
@@ -8112,7 +8113,7 @@ export default function DocumentScanner() {
                         );
                         setPunctStyle(hs.key);
                       }}
-                      className={`rounded-lg px-1 py-1.5 cursor-pointer transition-all text-center ${punctStyle === hs.key ? "bg-[#FFF3C4] border-2 border-[#DC2626]" : "bg-[#FBF6E8] border border-[#E3D6B8] hover:bg-[#EFE3C8]"}`}
+                      className={`rounded-lg px-1 py-1.5 cursor-pointer transition-all text-center ${punctStyle === hs.key ? "bg-[#FFF3C4] border-2 border-[color:var(--t-accent)]" : "bg-[color:var(--t-card)] border border-[color:var(--t-line)] hover:bg-[color:var(--t-hover)]"}`}
                     >
                       <span
                         style={{
@@ -8120,13 +8121,13 @@ export default function DocumentScanner() {
                           fontWeight: hs.weight,
                           fontSize: 18,
                           lineHeight: 1.15,
-                          color: "#3B2F1E",
+                          color: "var(--t-ink)",
                         }}
                         className="block truncate"
                       >
                         {"।,;"}
                       </span>
-                      <span className="block text-[11px] leading-tight font-semibold text-[#6B5A40] truncate">
+                      <span className="block text-[11px] leading-tight font-semibold text-[color:var(--t-ink-3)] truncate">
                         {DL(hs.label)}
                       </span>
                     </button>
@@ -8135,7 +8136,7 @@ export default function DocumentScanner() {
               </div>
               {renderSwatches(PEN_COLORS, punctColor, setPunctColor, "Mark color")}
               <div>
-                <div className="flex justify-between font-semibold text-[#5A4A32] mb-1 text-sm">
+                <div className="flex justify-between font-semibold text-[color:var(--t-ink-2)] mb-1 text-sm">
                   <span>{DL("Mark size")}</span>
                   <span>{punctSize}</span>
                 </div>
@@ -8145,7 +8146,7 @@ export default function DocumentScanner() {
                   max="100"
                   value={punctSize}
                   onChange={(e) => setPunctSize(Number(e.target.value))}
-                  className="w-full accent-[#DC2626] h-1.5 bg-[#F3E9D2] rounded-lg cursor-pointer"
+                  className="w-full accent-[color:var(--t-accent)] h-1.5 bg-[color:var(--t-card-3)] rounded-lg cursor-pointer"
                 />
               </div>
             </>
@@ -8162,7 +8163,7 @@ export default function DocumentScanner() {
                   setOcrMode((v) => !v);
                 }}
                 aria-pressed={ocrMode}
-                className={`w-full flex items-center justify-center gap-1.5 px-2 py-2 rounded-xl text-[13px] leading-tight font-semibold transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${ocrMode ? "bg-[#DC2626] text-white" : "bg-[#FBF6E8] border border-[#E3D6B8] text-[#5A4A32] hover:bg-[#EFE3C8]"}`}
+                className={`w-full flex items-center justify-center gap-1.5 px-2 py-2 rounded-xl text-[13px] leading-tight font-semibold transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${ocrMode ? "bg-[color:var(--t-accent)] text-white" : "bg-[color:var(--t-card)] border border-[color:var(--t-line)] text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-hover)]"}`}
               >
                 <Frame size={14} />
                 <span>
@@ -8172,12 +8173,12 @@ export default function DocumentScanner() {
                 </span>
               </button>
               {isOcrRunning && (
-                <p className="text-[13px] font-semibold text-[#5A4A32]">
+                <p className="text-[13px] font-semibold text-[color:var(--t-ink-2)]">
                   {DL("Reading text…")} {ocrProgress > 0 ? `${ocrProgress}%` : ""}
                 </p>
               )}
               {ocrNote && !isOcrRunning && (
-                <p className="text-[13px] font-semibold text-[#B91C1C]">
+                <p className="text-[13px] font-semibold text-[color:var(--t-accent-dark)]">
                   {DL(ocrNote)}
                 </p>
               )}
@@ -8190,7 +8191,7 @@ export default function DocumentScanner() {
                   setTextStyleCapture((v) => !v);
                 }}
                 aria-pressed={textStyleCapture}
-                className={`w-full px-2 py-2 rounded-xl text-[13px] leading-tight font-semibold transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${textStyleCapture ? "bg-[#DC2626] text-white" : "bg-[#FBF6E8] border border-[#DC2626] text-[#DC2626] hover:bg-[#EFE3C8]"}`}
+                className={`w-full px-2 py-2 rounded-xl text-[13px] leading-tight font-semibold transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${textStyleCapture ? "bg-[color:var(--t-accent)] text-white" : "bg-[color:var(--t-card)] border border-[color:var(--t-accent)] text-[color:var(--t-accent)] hover:bg-[color:var(--t-hover)]"}`}
               >
                 {isStyleBusy
                   ? DL("Copying writing style…")
@@ -8199,12 +8200,12 @@ export default function DocumentScanner() {
                     : DL("Take writing style from the page")}
               </button>
               {isStyleBusy && ocrProgress > 0 && ocrProgress < 100 && (
-                <p className="text-[13px] font-semibold text-[#5A4A32]">
+                <p className="text-[13px] font-semibold text-[color:var(--t-ink-2)]">
                   {DL("Reading text…")} {ocrProgress}%
                 </p>
               )}
               {styleNote && !isStyleBusy && (
-                <p className="text-[13px] font-semibold text-[#5A4A32]">{styleNote}</p>
+                <p className="text-[13px] font-semibold text-[color:var(--t-ink-2)]">{styleNote}</p>
               )}
               <textarea
                 onPaste={(e) => {
@@ -8252,15 +8253,15 @@ export default function DocumentScanner() {
                   lineHeight: 1.25,
                   color: writeColor,
                 }}
-                className={`w-full rounded-lg border bg-[#FBF6E8] px-2.5 py-1.5 resize-none select-text outline-none ${writeHint ? "border-[#DC2626] ring-2 ring-[#DC2626]/30" : "border-[#E3D6B8]"}`}
+                className={`w-full rounded-lg border bg-[color:var(--t-card)] px-2.5 py-1.5 resize-none select-text outline-none ${writeHint ? "border-[color:var(--t-accent)] ring-2 ring-[color:var(--t-accent)]/30" : "border-[color:var(--t-line)]"}`}
               />
               {writeHint && (
-                <p className="text-[13px] font-semibold text-[#B91C1C]">
+                <p className="text-[13px] font-semibold text-[color:var(--t-accent-dark)]">
                   {DL("Type some text first, then drag a box.")}
                 </p>
               )}
               <div>
-                <div className="text-[13px] font-semibold text-[#5A4A32] mb-1">
+                <div className="text-[13px] font-semibold text-[color:var(--t-ink-2)] mb-1">
                   {DL("Handwriting style")}
                 </div>
                 <div className="grid grid-cols-4 gap-1.5">
@@ -8282,7 +8283,7 @@ export default function DocumentScanner() {
                         );
                         setWriteStyle(hs.key);
                       }}
-                      className={`rounded-lg px-1 py-1.5 cursor-pointer transition-all text-center ${writeStyle === hs.key ? "bg-[#FFF3C4] border-2 border-[#DC2626]" : "bg-[#FBF6E8] border border-[#E3D6B8] hover:bg-[#EFE3C8]"}`}
+                      className={`rounded-lg px-1 py-1.5 cursor-pointer transition-all text-center ${writeStyle === hs.key ? "bg-[#FFF3C4] border-2 border-[color:var(--t-accent)]" : "bg-[color:var(--t-card)] border border-[color:var(--t-line)] hover:bg-[color:var(--t-hover)]"}`}
                     >
                       <span
                         style={{
@@ -8290,13 +8291,13 @@ export default function DocumentScanner() {
                           fontWeight: hs.weight,
                           fontSize: 18,
                           lineHeight: 1.15,
-                          color: "#3B2F1E",
+                          color: "var(--t-ink)",
                         }}
                         className="block truncate"
                       >
                         {"অআ Ab"}
                       </span>
-                      <span className="block text-[11px] leading-tight font-semibold text-[#6B5A40] truncate">
+                      <span className="block text-[11px] leading-tight font-semibold text-[color:var(--t-ink-3)] truncate">
                         {DL(hs.label)}
                       </span>
                     </button>
@@ -8304,7 +8305,7 @@ export default function DocumentScanner() {
                 </div>
               </div>
               <div>
-                <div className="text-[13px] font-semibold text-[#5A4A32] mb-1">
+                <div className="text-[13px] font-semibold text-[color:var(--t-ink-2)] mb-1">
                   {DL("Document style (printed)")}
                 </div>
                 <div className="grid grid-cols-4 gap-1.5">
@@ -8319,7 +8320,7 @@ export default function DocumentScanner() {
                           setWriteColor(cs.color);
                           setWriteStyle(cs.key);
                         }}
-                        className={`w-full rounded-lg px-1 py-1.5 cursor-pointer transition-all text-center ${writeStyle === cs.key ? "bg-[#FFF3C4] border-2 border-[#DC2626]" : "bg-[#FBF6E8] border border-[#E3D6B8] hover:bg-[#EFE3C8]"}`}
+                        className={`w-full rounded-lg px-1 py-1.5 cursor-pointer transition-all text-center ${writeStyle === cs.key ? "bg-[#FFF3C4] border-2 border-[color:var(--t-accent)]" : "bg-[color:var(--t-card)] border border-[color:var(--t-line)] hover:bg-[color:var(--t-hover)]"}`}
                       >
                         {cs.thumb ? (
                           <img
@@ -8330,7 +8331,7 @@ export default function DocumentScanner() {
                         ) : (
                           <span className="block text-[18px] leading-[1.15]">{"অআ Ab"}</span>
                         )}
-                        <span className="block text-[11px] leading-tight font-semibold text-[#6B5A40] truncate">
+                        <span className="block text-[11px] leading-tight font-semibold text-[color:var(--t-ink-3)] truncate">
                           {DL("Copied style")}
                         </span>
                       </button>
@@ -8341,7 +8342,7 @@ export default function DocumentScanner() {
                           if (writeStyle === cs.key) setWriteStyle("printSans");
                           saveCustomTextStyles(customTextList.filter((x) => x.key !== cs.key));
                         }}
-                        className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-[#DC2626] text-white flex items-center justify-center cursor-pointer"
+                        className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-[color:var(--t-accent)] text-white flex items-center justify-center cursor-pointer"
                       >
                         <X size={11} />
                       </button>
@@ -8365,7 +8366,7 @@ export default function DocumentScanner() {
                         );
                         setWriteStyle(hs.key);
                       }}
-                      className={`rounded-lg px-1 py-1.5 cursor-pointer transition-all text-center ${writeStyle === hs.key ? "bg-[#FFF3C4] border-2 border-[#DC2626]" : "bg-[#FBF6E8] border border-[#E3D6B8] hover:bg-[#EFE3C8]"}`}
+                      className={`rounded-lg px-1 py-1.5 cursor-pointer transition-all text-center ${writeStyle === hs.key ? "bg-[#FFF3C4] border-2 border-[color:var(--t-accent)]" : "bg-[color:var(--t-card)] border border-[color:var(--t-line)] hover:bg-[color:var(--t-hover)]"}`}
                     >
                       <span
                         style={{
@@ -8373,13 +8374,13 @@ export default function DocumentScanner() {
                           fontWeight: hs.weight,
                           fontSize: 18,
                           lineHeight: 1.15,
-                          color: "#3B2F1E",
+                          color: "var(--t-ink)",
                         }}
                         className="block truncate"
                       >
                         {"অআ Ab"}
                       </span>
-                      <span className="block text-[11px] leading-tight font-semibold text-[#6B5A40] truncate">
+                      <span className="block text-[11px] leading-tight font-semibold text-[color:var(--t-ink-3)] truncate">
                         {DL(hs.label)}
                       </span>
                     </button>
@@ -8393,7 +8394,7 @@ export default function DocumentScanner() {
                 "Text color",
               )}
               <div>
-                <div className="flex justify-between font-semibold text-[#5A4A32] mb-1 text-sm">
+                <div className="flex justify-between font-semibold text-[color:var(--t-ink-2)] mb-1 text-sm">
                   <span>{DL("Text size")}</span>
                   <span>{writeSize}%</span>
                 </div>
@@ -8403,19 +8404,19 @@ export default function DocumentScanner() {
                   max="100"
                   value={writeSize}
                   onChange={(e) => setWriteSize(Number(e.target.value))}
-                  className="w-full accent-[#DC2626] h-1.5 bg-[#F3E9D2] rounded-lg cursor-pointer"
+                  className="w-full accent-[color:var(--t-accent)] h-1.5 bg-[color:var(--t-card-3)] rounded-lg cursor-pointer"
                 />
               </div>
-              <label className="flex items-center gap-2 text-[13px] font-semibold text-[#5A4A32] cursor-pointer">
+              <label className="flex items-center gap-2 text-[13px] font-semibold text-[color:var(--t-ink-2)] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={writeClearFirst}
                   onChange={(e) => setWriteClearFirst(e.target.checked)}
-                  className="accent-[#DC2626] w-4 h-4 cursor-pointer"
+                  className="accent-[color:var(--t-accent)] w-4 h-4 cursor-pointer"
                 />
                 <span>{DL("Erase the old writing in the box first")}</span>
               </label>
-              <p className="text-[12px] leading-snug text-[#6B5A40]">
+              <p className="text-[12px] leading-snug text-[color:var(--t-ink-3)]">
                 {DL(
                   "Tip: you can also paste a screenshot (Ctrl + V) into the text box. The first time it downloads Bangla reading data.",
                 )}
@@ -8435,7 +8436,7 @@ export default function DocumentScanner() {
                   aria-label={DL(b.label)}
                   aria-pressed={borderStyle === b.key}
                   onClick={() => setBorderStyle(b.key)}
-                  className={`rounded-lg p-1 cursor-pointer transition-all ${borderStyle === b.key ? "bg-[#FFF3C4] border-2 border-[#DC2626]" : "bg-[#FBF6E8] border border-[#E3D6B8] hover:bg-[#EFE3C8]"}`}
+                  className={`rounded-lg p-1 cursor-pointer transition-all ${borderStyle === b.key ? "bg-[#FFF3C4] border-2 border-[color:var(--t-accent)]" : "bg-[color:var(--t-card)] border border-[color:var(--t-line)] hover:bg-[color:var(--t-hover)]"}`}
                 >
                   <BorderPreview style={b.key} />
                 </button>
@@ -8459,7 +8460,7 @@ export default function DocumentScanner() {
               isLineTool ||
               isBorderTool) && (
               <div>
-                <div className="flex justify-between font-semibold text-[#5A4A32] mb-1 text-sm">
+                <div className="flex justify-between font-semibold text-[color:var(--t-ink-2)] mb-1 text-sm">
                   <span>
                     {isBorderTool
                       ? DL("Border thickness")
@@ -8477,20 +8478,20 @@ export default function DocumentScanner() {
                   max="100"
                   value={eraserSize}
                   onChange={(e) => setEraserSize(Number(e.target.value))}
-                  className="w-full accent-[#DC2626] h-1.5 bg-[#F3E9D2] rounded-lg cursor-pointer"
+                  className="w-full accent-[color:var(--t-accent)] h-1.5 bg-[color:var(--t-card-3)] rounded-lg cursor-pointer"
                 />
               </div>
             )}
           {brushTool === "recolor" && (
             <div className="space-y-2">
-              <div className="text-[13px] font-semibold text-[#5A4A32]">
+              <div className="text-[13px] font-semibold text-[color:var(--t-ink-2)]">
                 {DL("Seal colour")}
               </div>
               <button
                 type="button"
                 onClick={() => setStampTint(null)}
                 aria-pressed={stampTint === null}
-                className={`w-full px-2 py-1.5 rounded-lg text-[13px] leading-tight font-semibold cursor-pointer transition-all ${stampTint === null ? "bg-[#DC2626] text-white" : "bg-[#FBF6E8] border border-[#E3D6B8] text-[#5A4A32] hover:bg-[#EFE3C8]"}`}
+                className={`w-full px-2 py-1.5 rounded-lg text-[13px] leading-tight font-semibold cursor-pointer transition-all ${stampTint === null ? "bg-[color:var(--t-accent)] text-white" : "bg-[color:var(--t-card)] border border-[color:var(--t-line)] text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-hover)]"}`}
               >
                 {DL("Keep original colour")}
               </button>
@@ -8500,7 +8501,7 @@ export default function DocumentScanner() {
                 (c) => setStampTint(c),
                 "Choose a new colour",
               )}
-              <p className="text-[12px] leading-snug text-[#6B5A40]">
+              <p className="text-[12px] leading-snug text-[color:var(--t-ink-3)]">
                 {DL(
                   "Pick a colour, then drag a box over the seal — its ink changes to that colour. Works on the original coloured page and on a cleaned page.",
                 )}
@@ -8513,14 +8514,14 @@ export default function DocumentScanner() {
                 type="button"
                 onClick={() => setSealCapture((v) => !v)}
                 aria-pressed={sealCapture}
-                className={`w-full px-2 py-2 rounded-lg text-[13px] leading-tight font-semibold cursor-pointer transition-all ${sealCapture ? "bg-[#DC2626] text-white" : "bg-[#FBF6E8] border border-[#DC2626] text-[#DC2626] hover:bg-[#FFF3C4]"}`}
+                className={`w-full px-2 py-2 rounded-lg text-[13px] leading-tight font-semibold cursor-pointer transition-all ${sealCapture ? "bg-[color:var(--t-accent)] text-white" : "bg-[color:var(--t-card)] border border-[color:var(--t-accent)] text-[color:var(--t-accent)] hover:bg-[#FFF3C4]"}`}
               >
                 {sealCapture
                   ? DL("Now drag a box around the seal… (click to cancel)")
                   : DL("Take seal from the page")}
               </button>
               <div>
-                <div className="text-[13px] font-semibold text-[#5A4A32] mb-1">
+                <div className="text-[13px] font-semibold text-[color:var(--t-ink-2)] mb-1">
                   {DL("Seal design")}
                 </div>
                 <div className="grid grid-cols-3 gap-1.5">
@@ -8530,7 +8531,7 @@ export default function DocumentScanner() {
                         type="button"
                         aria-pressed={sealStyle === `custom:${cs.id}`}
                         onClick={() => setSealStyle(`custom:${cs.id}`)}
-                        className={`w-full rounded-lg p-1 cursor-pointer transition-all ${sealStyle === `custom:${cs.id}` ? "bg-[#FFF3C4] border-2 border-[#DC2626]" : "bg-[#FBF6E8] border border-[#E3D6B8] hover:bg-[#EFE3C8]"}`}
+                        className={`w-full rounded-lg p-1 cursor-pointer transition-all ${sealStyle === `custom:${cs.id}` ? "bg-[#FFF3C4] border-2 border-[color:var(--t-accent)]" : "bg-[color:var(--t-card)] border border-[color:var(--t-line)] hover:bg-[color:var(--t-hover)]"}`}
                       >
                         <SealPreview style={`custom:${cs.id}`} color={sealColor} />
                       </button>
@@ -8542,7 +8543,7 @@ export default function DocumentScanner() {
                           if (sealStyle === `custom:${cs.id}`) setSealStyle("round2");
                           saveCustomSeals(customSeals.filter((x) => x.id !== cs.id));
                         }}
-                        className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-[#DC2626] text-white flex items-center justify-center cursor-pointer"
+                        className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-[color:var(--t-accent)] text-white flex items-center justify-center cursor-pointer"
                       >
                         <X size={11} />
                       </button>
@@ -8556,7 +8557,7 @@ export default function DocumentScanner() {
                       aria-label={DL(sd.label)}
                       aria-pressed={sealStyle === sd.key}
                       onClick={() => setSealStyle(sd.key)}
-                      className={`rounded-lg p-1 cursor-pointer transition-all ${sealStyle === sd.key ? "bg-[#FFF3C4] border-2 border-[#DC2626]" : "bg-[#FBF6E8] border border-[#E3D6B8] hover:bg-[#EFE3C8]"}`}
+                      className={`rounded-lg p-1 cursor-pointer transition-all ${sealStyle === sd.key ? "bg-[#FFF3C4] border-2 border-[color:var(--t-accent)]" : "bg-[color:var(--t-card)] border border-[color:var(--t-line)] hover:bg-[color:var(--t-hover)]"}`}
                     >
                       <SealPreview style={sd.key} color={sealColor} />
                     </button>
@@ -8567,7 +8568,7 @@ export default function DocumentScanner() {
                 const isRectSeal =
                   SEAL_STYLES.find((x) => x.key === sealStyle)?.shape === "rect";
                 const fieldCls =
-                  "w-full rounded-lg border border-[#E3D6B8] bg-[#FBF6E8] px-2 py-1.5 text-[14px] text-[#3B2F1E] outline-none focus:border-[#DC2626]";
+                  "w-full rounded-lg border border-[color:var(--t-line)] bg-[color:var(--t-card)] px-2 py-1.5 text-[14px] text-[color:var(--t-ink)] outline-none focus:border-[color:var(--t-accent)]";
                 return (
                   <div className="space-y-2">
                     <div className="flex flex-wrap gap-1">
@@ -8576,14 +8577,14 @@ export default function DocumentScanner() {
                           key={q}
                           type="button"
                           onClick={() => setSealCenter(q)}
-                          className="px-2 py-0.5 rounded-full text-[12px] bg-[#FBF6E8] border border-[#E3D6B8] text-[#5A4A32] hover:bg-[#EFE3C8] cursor-pointer"
+                          className="px-2 py-0.5 rounded-full text-[12px] bg-[color:var(--t-card)] border border-[color:var(--t-line)] text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-hover)] cursor-pointer"
                         >
                           {q}
                         </button>
                       ))}
                     </div>
                     <label className="block">
-                      <span className="text-[13px] font-semibold text-[#5A4A32]">
+                      <span className="text-[13px] font-semibold text-[color:var(--t-ink-2)]">
                         {isRectSeal ? DL("Top line") : DL("Top curved text")}
                       </span>
                       <input
@@ -8594,7 +8595,7 @@ export default function DocumentScanner() {
                       />
                     </label>
                     <label className="block">
-                      <span className="text-[13px] font-semibold text-[#5A4A32]">
+                      <span className="text-[13px] font-semibold text-[color:var(--t-ink-2)]">
                         {DL("Middle text (new line = next line)")}
                       </span>
                       <textarea
@@ -8605,7 +8606,7 @@ export default function DocumentScanner() {
                       />
                     </label>
                     <label className="block">
-                      <span className="text-[13px] font-semibold text-[#5A4A32]">
+                      <span className="text-[13px] font-semibold text-[color:var(--t-ink-2)]">
                         {isRectSeal ? DL("Bottom line") : DL("Bottom curved text")}
                       </span>
                       <input
@@ -8619,19 +8620,19 @@ export default function DocumentScanner() {
                 );
               })()}
               {isCustomSeal && (
-                <label className="flex items-center gap-2 text-[13px] font-semibold text-[#5A4A32] cursor-pointer">
+                <label className="flex items-center gap-2 text-[13px] font-semibold text-[color:var(--t-ink-2)] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={sealOwnColor}
                     onChange={(e) => setSealOwnColor(e.target.checked)}
-                    className="accent-[#DC2626] w-4 h-4 cursor-pointer"
+                    className="accent-[color:var(--t-accent)] w-4 h-4 cursor-pointer"
                   />
                   <span>{DL("Keep the seal's own colour (exactly as copied)")}</span>
                 </label>
               )}
               {!isCustomSeal && (
               <div>
-                <div className="text-[13px] font-semibold text-[#5A4A32] mb-1">
+                <div className="text-[13px] font-semibold text-[color:var(--t-ink-2)] mb-1">
                   {DL("Seal font")}
                 </div>
                 <div className="grid grid-cols-3 gap-1.5">
@@ -8645,7 +8646,7 @@ export default function DocumentScanner() {
                         fontFamily: handFontStack(handStyleOf(fk)),
                         fontWeight: handStyleOf(fk).weight,
                       }}
-                      className={`rounded-lg px-1 py-1.5 text-[15px] leading-tight text-[#3B2F1E] cursor-pointer transition-all ${sealFont === fk ? "bg-[#FFF3C4] border-2 border-[#DC2626]" : "bg-[#FBF6E8] border border-[#E3D6B8] hover:bg-[#EFE3C8]"}`}
+                      className={`rounded-lg px-1 py-1.5 text-[15px] leading-tight text-[color:var(--t-ink)] cursor-pointer transition-all ${sealFont === fk ? "bg-[#FFF3C4] border-2 border-[color:var(--t-accent)]" : "bg-[color:var(--t-card)] border border-[color:var(--t-line)] hover:bg-[color:var(--t-hover)]"}`}
                     >
                       সিল
                     </button>
@@ -8661,7 +8662,7 @@ export default function DocumentScanner() {
                 { label: "Old / worn look", v: sealWear, set: setSealWear, min: 0, max: 100 },
               ].map((sl) => (
                 <div key={sl.label}>
-                  <div className="flex justify-between font-semibold text-[#5A4A32] mb-1 text-sm">
+                  <div className="flex justify-between font-semibold text-[color:var(--t-ink-2)] mb-1 text-sm">
                     <span>{DL(sl.label)}</span>
                     <span>{sl.v}</span>
                   </div>
@@ -8671,18 +8672,18 @@ export default function DocumentScanner() {
                     max={sl.max}
                     value={sl.v}
                     onChange={(e) => sl.set(Number(e.target.value))}
-                    className="w-full accent-[#DC2626] h-1.5 bg-[#F3E9D2] rounded-lg cursor-pointer"
+                    className="w-full accent-[color:var(--t-accent)] h-1.5 bg-[color:var(--t-card-3)] rounded-lg cursor-pointer"
                   />
                 </div>
               ))}
               {isWriting && (
-                <p className="text-[12px] text-[#6B5A40]">{DL("Loading font…")}</p>
+                <p className="text-[12px] text-[color:var(--t-ink-3)]">{DL("Loading font…")}</p>
               )}
             </>
           )}
           {isStampTool && (
             <div>
-              <div className="flex justify-between font-semibold text-[#5A4A32] mb-1 text-sm">
+              <div className="flex justify-between font-semibold text-[color:var(--t-ink-2)] mb-1 text-sm">
                 <span>
                   {brushTool === "recolor"
                     ? DL("Colour restore strength")
@@ -8696,9 +8697,9 @@ export default function DocumentScanner() {
                 max="100"
                 value={stampStrength}
                 onChange={(e) => setStampStrength(Number(e.target.value))}
-                className="w-full accent-[#DC2626] h-1.5 bg-[#F3E9D2] rounded-lg cursor-pointer"
+                className="w-full accent-[color:var(--t-accent)] h-1.5 bg-[color:var(--t-card-3)] rounded-lg cursor-pointer"
               />
-              <p className="text-[12px] leading-snug text-[#6B5A40] mt-1">
+              <p className="text-[12px] leading-snug text-[color:var(--t-ink-3)] mt-1">
                 {DL(
                   "Faint stamp still visible? Raise the strength and try again. Works on coloured stamps (blue, red, purple).",
                 )}
@@ -8706,12 +8707,12 @@ export default function DocumentScanner() {
             </div>
           )}
           {(isLineTool || isBorderTool || isPunctTool) && (
-            <label className="flex items-center gap-2 text-[13px] font-semibold text-[#5A4A32] cursor-pointer">
+            <label className="flex items-center gap-2 text-[13px] font-semibold text-[color:var(--t-ink-2)] cursor-pointer">
               <input
                 type="checkbox"
                 checked={writeClearFirst}
                 onChange={(e) => setWriteClearFirst(e.target.checked)}
-                className="accent-[#DC2626] w-4 h-4 cursor-pointer"
+                className="accent-[color:var(--t-accent)] w-4 h-4 cursor-pointer"
               />
               <span>{DL("Erase the old writing in the box first")}</span>
             </label>
@@ -8721,7 +8722,7 @@ export default function DocumentScanner() {
               type="button"
               onClick={() => void handleEraseUndoStroke()}
               disabled={eraseStrokeCount === 0}
-              className="flex items-center justify-center gap-1.5 py-2 rounded-xl text-[13px] font-semibold border border-[#E3D6B8] bg-[#FBF6E8] text-[#5A4A32] hover:bg-[#EFE3C8] transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+              className="flex items-center justify-center gap-1.5 py-2 rounded-xl text-[13px] font-semibold border border-[color:var(--t-line)] bg-[color:var(--t-card)] text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-hover)] transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <RotateCcw size={12} />
               {DL("Undo last stroke")}
@@ -8730,7 +8731,7 @@ export default function DocumentScanner() {
               type="button"
               onClick={() => void handleToggleEraser(brushTool)}
               disabled={isWriting}
-              className="flex items-center justify-center gap-1.5 py-2 rounded-xl text-[13px] font-semibold bg-[#DC2626] text-white hover:bg-[#B91C1C] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center justify-center gap-1.5 py-2 rounded-xl text-[13px] font-semibold bg-[color:var(--t-accent)] text-white hover:bg-[color:var(--t-accent-dark)] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Check size={14} />
               {DL("Done editing")}
@@ -8963,7 +8964,7 @@ export default function DocumentScanner() {
   return (
     <div
       style={{ "--scanner-scale": pageScale } as React.CSSProperties}
-      className="page-font scanner-page relative isolate w-full min-h-screen bg-transparent text-[#3B2F1E] font-sans p-3 sm:p-4 lg:p-6 select-none flex flex-col justify-between"
+      className="page-font scanner-page relative isolate w-full min-h-screen bg-transparent text-[color:var(--t-ink)] font-sans p-3 sm:p-4 lg:p-6 select-none flex flex-col justify-between"
     >
       <style jsx global>{`
         @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
@@ -8977,8 +8978,8 @@ export default function DocumentScanner() {
         html:has(.page-font),
         body:has(.page-font) {
           min-height: 100%;
-          background-color: #EFE5CE !important;
-          background-image: linear-gradient(to bottom, #E9DDC3, #EFE5CE) !important;
+          background-color: var(--t-bg-2) !important;
+          background-image: linear-gradient(to bottom, var(--t-bg), var(--t-bg-2)) !important;
           background-attachment: fixed;
         }
 
@@ -9033,11 +9034,11 @@ export default function DocumentScanner() {
         }
 
         .page-font button:hover:not(:disabled) {
-          border-color: #FBB6B6;
+          border-color: var(--t-accent-border);
         }
 
-        .page-font button:not([class*="bg-[#DC2626]"]):not([class*="bg-[#D42020]"]):not([class*="bg-emerald"]):hover:not(:disabled) {
-          color: #B91C1C;
+        .page-font button:not([class*="bg-[color:var(--t-accent)]"]):not([class*="bg-[color:var(--t-accent)]"]):not([class*="bg-emerald"]):hover:not(:disabled) {
+          color: var(--t-accent-dark);
         }
 
         .page-font .group {
@@ -9046,43 +9047,43 @@ export default function DocumentScanner() {
 
         .page-font .group:hover {
           transform: translateY(-2px);
-          box-shadow: 0 1px 4px rgba(59, 47, 30, 0.12);
+          box-shadow: 0 1px 4px color-mix(in srgb, var(--t-ink) 12%, transparent);
         }
 
         .page-font div[class*="cursor-pointer"]:hover {
           transform: translateY(-1px);
-          box-shadow: 0 1px 4px rgba(59, 47, 30, 0.12);
+          box-shadow: 0 1px 4px color-mix(in srgb, var(--t-ink) 12%, transparent);
         }
 
-        .page-font button[class*="bg-[#DC2626]"]:hover:not(:disabled) {
-          background-color: #B91C1C;
+        .page-font button[class*="bg-[color:var(--t-accent)]"]:hover:not(:disabled) {
+          background-color: var(--t-accent-dark);
         }
 
-        .page-font button[class*="bg-[#DC2626]"]:active:not(:disabled) {
-          background-color: #991B1B;
+        .page-font button[class*="bg-[color:var(--t-accent)]"]:active:not(:disabled) {
+          background-color: var(--t-accent-darker);
         }
 
-        .page-font button[class*="bg-[#FBF6E8]"],
-        .page-font button[class*="bg-[#F6EEDB]"],
-        .page-font button[class*="bg-[#F3E9D2]"] {
-          color: #B91C1C;
-          border-color: #FBB6B6;
+        .page-font button[class*="bg-[color:var(--t-card)]"],
+        .page-font button[class*="bg-[color:var(--t-card-2)]"],
+        .page-font button[class*="bg-[color:var(--t-card-3)]"] {
+          color: var(--t-accent-dark);
+          border-color: var(--t-accent-border);
         }
 
-        .page-font button[class*="bg-[#FBF6E8]"]:hover:not(:disabled),
-        .page-font button[class*="bg-[#F6EEDB]"]:hover:not(:disabled),
-        .page-font button[class*="bg-[#F3E9D2]"]:hover:not(:disabled) {
-          background-color: #FEE9E9;
+        .page-font button[class*="bg-[color:var(--t-card)]"]:hover:not(:disabled),
+        .page-font button[class*="bg-[color:var(--t-card-2)]"]:hover:not(:disabled),
+        .page-font button[class*="bg-[color:var(--t-card-3)]"]:hover:not(:disabled) {
+          background-color: var(--t-accent-soft);
         }
 
         .page-font button[aria-pressed="true"] {
-          background-color: #F6D9A8;
-          color: #B91C1C;
-          border-color: #DC2626;
-          box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.4);
+          background-color: var(--t-highlight);
+          color: var(--t-accent-dark);
+          border-color: var(--t-accent);
+          box-shadow: 0 0 0 2px color-mix(in srgb, var(--t-accent) 40%, transparent);
         }
 
-        .page-font div[class*="ring-[#DC2626]/40"]::after {
+        .page-font div[class*="ring-[color:var(--t-accent)]/40"]::after {
           content: "✓";
           position: absolute;
           top: 3px;
@@ -9094,7 +9095,7 @@ export default function DocumentScanner() {
           align-items: center;
           justify-content: center;
           border-radius: 9999px;
-          background: #DC2626;
+          background: var(--t-accent);
           color: #FFFFFF;
           font-size: 11px;
           font-weight: 700;
@@ -9102,43 +9103,43 @@ export default function DocumentScanner() {
           pointer-events: none;
         }
 
-        .page-font div[class*="ring-[#DC2626]/40"] > button {
+        .page-font div[class*="ring-[color:var(--t-accent)]/40"] > button {
           top: auto;
           right: 3px;
           bottom: 3px;
         }
 
         .page-font :is(a, button, label, [role="button"], input, select, textarea):focus-visible {
-          outline: 2px solid #DC2626;
+          outline: 2px solid var(--t-accent);
           outline-offset: 2px;
         }
 
         .page-font a {
-          color: #B91C1C;
+          color: var(--t-accent-dark);
           transition: color 180ms ease;
         }
 
         .page-font a:hover {
-          color: #991B1B;
+          color: var(--t-accent-darker);
         }
 
         .page-font input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]),
         .page-font select,
         .page-font textarea {
-          background-color: #FBF6E8;
-          border-color: #E3D6B8;
-          color: #3B2F1E;
+          background-color: var(--t-card);
+          border-color: var(--t-line);
+          color: var(--t-ink);
           font-size: max(15px, 1em);
         }
 
         .page-font input::placeholder,
         .page-font textarea::placeholder {
-          color: #B0A080;
+          color: var(--t-muted-2);
         }
 
         .page-font .scroll {
           scrollbar-width: thin;
-          scrollbar-color: #F87171 transparent;
+          scrollbar-color: var(--t-accent-light) transparent;
         }
 
         .page-font .scroll::-webkit-scrollbar {
@@ -9147,20 +9148,20 @@ export default function DocumentScanner() {
         }
 
         .page-font .scroll::-webkit-scrollbar-track {
-          background: rgba(216, 201, 166, 0.32);
+          background: color-mix(in srgb, var(--t-line-2) 32%, transparent);
           border-radius: 999px;
           margin: 10px 0;
         }
 
         .page-font .scroll::-webkit-scrollbar-thumb {
-          background: linear-gradient(180deg, #F87171, #DC2626);
+          background: linear-gradient(180deg, var(--t-accent-light), var(--t-accent));
           border-radius: 999px;
-          border: 3px solid #F2E8D2;
+          border: 3px solid var(--t-bg-3);
           min-height: 48px;
         }
 
         .page-font .scroll::-webkit-scrollbar-thumb:hover {
-          background: linear-gradient(180deg, #EF4444, #B91C1C);
+          background: linear-gradient(180deg, #EF4444, var(--t-accent-dark));
         }
 
         /* Desktop fit mode: keep the scanner, all editing controls, saved area,
@@ -9410,14 +9411,14 @@ export default function DocumentScanner() {
 
       <div className="scanner-main-content">
         {errorMessage && (
-          <div className="mb-4 p-3 bg-[#FEE9E9] border border-[#FBB6B6] text-red-700 rounded-xl flex items-center justify-between text-sm font-medium shadow-xs">
+          <div className="mb-4 p-3 bg-[color:var(--t-accent-soft)] border border-[color:var(--t-accent-border)] text-red-700 rounded-xl flex items-center justify-between text-sm font-medium shadow-xs">
             <div className="flex items-center gap-2">
-              <AlertCircle size={16} className="text-[#B91C1C] shrink-0" />
+              <AlertCircle size={16} className="text-[color:var(--t-accent-dark)] shrink-0" />
               <span>{DL(errorMessage)}</span>
             </div>
             <button
               onClick={() => setErrorMessage(null)}
-              className="p-1 hover:bg-[#FEE9E9] rounded-lg cursor-pointer shrink-0"
+              className="p-1 hover:bg-[color:var(--t-accent-soft)] rounded-lg cursor-pointer shrink-0"
             >
               <X size={14} />
             </button>
@@ -9428,21 +9429,21 @@ export default function DocumentScanner() {
           <div className="flex items-center gap-2.5 sm:gap-3">
             <Link
               href="/seba-lagbe-tools"
-              className="p-1.5 sm:p-2 text-[#5A4A32] hover:bg-[#EFE3C8]/60 rounded-lg transition-colors cursor-pointer"
+              className="p-1.5 sm:p-2 text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-hover)]/60 rounded-lg transition-colors cursor-pointer"
               title={DL("Back to Tools")}
             >
               <ArrowLeft size={18} className="sm:w-5 sm:h-5" />
             </Link>
 
-            <div className="w-8 h-8 sm:w-9 sm:h-9 bg-[#FEE9E9] text-[#DC2626] rounded-lg flex items-center justify-center font-bold shadow-xs shrink-0">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 bg-[color:var(--t-accent-soft)] text-[color:var(--t-accent)] rounded-lg flex items-center justify-center font-bold shadow-xs shrink-0">
               <Printer size={18} className="sm:w-5 sm:h-5" />
             </div>
 
             <div>
-              <h1 className="text-lg sm:text-xl font-bold text-[#3B2F1E] leading-tight">
+              <h1 className="text-lg sm:text-xl font-bold text-[color:var(--t-ink)] leading-tight">
                 <DocumentText>{"Document Print\n              "}</DocumentText>
               </h1>
-              <p className="text-[13px] sm:text-sm text-[#6B5A40] font-medium">
+              <p className="text-[13px] sm:text-sm text-[color:var(--t-ink-3)] font-medium">
                 <DocumentText>
                   {"All kind of documents print ready.\n              "}
                 </DocumentText>
@@ -9452,7 +9453,7 @@ export default function DocumentScanner() {
 
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full sm:w-auto justify-end">
             <DocumentScannerVideoGuide />
-            <div className="flex items-center bg-[#FBF6E8] border border-[#E3D6B8] rounded-lg p-0.5 sm:p-1 shadow-xs mr-1 sm:mr-2">
+            <div className="flex items-center bg-[color:var(--t-card)] border border-[color:var(--t-line)] rounded-lg p-0.5 sm:p-1 shadow-xs mr-1 sm:mr-2">
               <button
                 onClick={() => handlePageNavigation(-1)}
                 disabled={
@@ -9463,14 +9464,14 @@ export default function DocumentScanner() {
                   isErasing ||
                   isSavingDocument
                 }
-                className="p-1 sm:p-1.5 text-[#5A4A32] hover:bg-[#EFE3C8] rounded-md transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
+                className="p-1 sm:p-1.5 text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-hover)] rounded-md transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
                 title={DL("Previous document page")}
                 aria-label={DL("Previous document page")}
               >
                 <ChevronLeft size={18} />
               </button>
 
-              <div className="min-w-[34px] px-1 text-center text-[12px] sm:text-[13px] font-bold text-[#6B5A40] tabular-nums">
+              <div className="min-w-[34px] px-1 text-center text-[12px] sm:text-[13px] font-bold text-[color:var(--t-ink-3)] tabular-nums">
                 {images.length > 0 ? (
                   <DocumentText>{`${selectedIndex + 1}/${images.length}`}</DocumentText>
                 ) : (
@@ -9488,7 +9489,7 @@ export default function DocumentScanner() {
                   isErasing ||
                   isSavingDocument
                 }
-                className="p-1 sm:p-1.5 text-[#5A4A32] hover:bg-[#EFE3C8] rounded-md transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
+                className="p-1 sm:p-1.5 text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-hover)] rounded-md transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
                 title={DL("Next document page")}
                 aria-label={DL("Next document page")}
               >
@@ -9498,7 +9499,7 @@ export default function DocumentScanner() {
               <button
                 onClick={() => setIsComparing(!isComparing)}
                 disabled={images.length === 0}
-                className={`p-1 sm:p-1.5 rounded-md transition-colors cursor-pointer ${isComparing ? "bg-[#DC2626] text-white" : "text-[#5A4A32] hover:bg-[#EFE3C8]"} disabled:opacity-40 disabled:cursor-not-allowed`}
+                className={`p-1 sm:p-1.5 rounded-md transition-colors cursor-pointer ${isComparing ? "bg-[color:var(--t-accent)] text-white" : "text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-hover)]"} disabled:opacity-40 disabled:cursor-not-allowed`}
                 title={DL("Compare Original & Cleaned")}
               >
                 <Columns size={15} />
@@ -9515,7 +9516,7 @@ export default function DocumentScanner() {
                 isErasing ||
                 isSavingDocument
               }
-              className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 text-[13px] sm:text-sm font-semibold text-white bg-[#DC2626] hover:bg-[#B91C1C] border border-[#DC2626] rounded-lg transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 text-[13px] sm:text-sm font-semibold text-white bg-[color:var(--t-accent)] hover:bg-[color:var(--t-accent-dark)] border border-[color:var(--t-accent)] rounded-lg transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               title={DL(
                 "Save the current final document to Cloudinary and MongoDB",
               )}
@@ -9544,7 +9545,7 @@ export default function DocumentScanner() {
                 isSavingDocument ||
                 isErasing
               }
-              className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 text-[13px] sm:text-sm font-semibold text-white bg-[#DC2626] hover:bg-[#B91C1C] border border-[#DC2626] rounded-lg transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 text-[13px] sm:text-sm font-semibold text-white bg-[color:var(--t-accent)] hover:bg-[color:var(--t-accent-dark)] border border-[color:var(--t-accent)] rounded-lg transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Printer size={14} />
               <span>
@@ -9560,7 +9561,7 @@ export default function DocumentScanner() {
                 isSavingDocument ||
                 isErasing
               }
-              className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 text-[13px] sm:text-sm font-semibold text-white bg-[#DC2626] hover:bg-[#B91C1C] rounded-lg transition-all shadow-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 text-[13px] sm:text-sm font-semibold text-white bg-[color:var(--t-accent)] hover:bg-[color:var(--t-accent-dark)] rounded-lg transition-all shadow-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <FileDown size={14} />
               <span>
@@ -9571,7 +9572,7 @@ export default function DocumentScanner() {
             <button
               onClick={() => void handleDownloadImage()}
               disabled={images.length === 0 || isErasing}
-              className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 text-[13px] sm:text-sm font-semibold text-white bg-[#DC2626] hover:bg-[#B91C1C] rounded-lg transition-all shadow-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 text-[13px] sm:text-sm font-semibold text-white bg-[color:var(--t-accent)] hover:bg-[color:var(--t-accent-dark)] rounded-lg transition-all shadow-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Download size={14} />
               <span>
@@ -9582,11 +9583,11 @@ export default function DocumentScanner() {
         </div>
 
         <div className="scanner-workspace flex flex-col lg:flex-row gap-4 items-start">
-          <div className="scanner-workspace-panel flex-1 w-full bg-[#F2E8D2] border border-[#E3D6B8] rounded-2xl p-3 sm:p-4 flex flex-col justify-between shadow-xs min-h-[500px] sm:min-h-[600px] lg:min-h-[720px]">
+          <div className="scanner-workspace-panel flex-1 w-full bg-[color:var(--t-bg-3)] border border-[color:var(--t-line)] rounded-2xl p-3 sm:p-4 flex flex-col justify-between shadow-xs min-h-[500px] sm:min-h-[600px] lg:min-h-[720px]">
             <div className="scanner-workspace-inner flex flex-col md:flex-row gap-3 sm:gap-4 h-full flex-1">
               <div className="flex md:flex-col gap-2.5 shrink-0 overflow-x-auto md:overflow-y-auto max-h-none md:max-h-[600px] pb-2 md:pb-0 scrollbar-thin scroll">
-                <label className="w-14 h-18 sm:w-16 sm:h-20 shrink-0 border-2 border-dashed border-[#D8C9A6] bg-[#F6EEDB] hover:bg-[#EFE3C8] rounded-xl flex items-center justify-center cursor-pointer transition-colors">
-                  <Plus size={20} className="text-[#5A4A32] sm:w-6 sm:h-6" />
+                <label className="w-14 h-18 sm:w-16 sm:h-20 shrink-0 border-2 border-dashed border-[color:var(--t-line-2)] bg-[color:var(--t-card-2)] hover:bg-[color:var(--t-hover)] rounded-xl flex items-center justify-center cursor-pointer transition-colors">
+                  <Plus size={20} className="text-[color:var(--t-ink-2)] sm:w-6 sm:h-6" />
                   <input
                     ref={fileInputRef}
                     type="file"
@@ -9601,7 +9602,7 @@ export default function DocumentScanner() {
                   <div
                     key={`${imgSrc}-${idx}`}
                     onClick={() => requestPageNavigation(idx)}
-                    className={`w-14 h-18 sm:w-16 sm:h-20 shrink-0 rounded-xl border-2 overflow-hidden relative cursor-pointer shadow-xs transition-all ${selectedIndex === idx ? "border-[#DC2626] ring-2 ring-[#DC2626]/40 bg-[#F6D9A8] scale-102" : "border-[#E3D6B8] opacity-80 hover:opacity-100"}`}
+                    className={`w-14 h-18 sm:w-16 sm:h-20 shrink-0 rounded-xl border-2 overflow-hidden relative cursor-pointer shadow-xs transition-all ${selectedIndex === idx ? "border-[color:var(--t-accent)] ring-2 ring-[color:var(--t-accent)]/40 bg-[color:var(--t-highlight)] scale-102" : "border-[color:var(--t-line)] opacity-80 hover:opacity-100"}`}
                   >
                     <img
                       src={imgSrc}
@@ -9613,7 +9614,7 @@ export default function DocumentScanner() {
                         e.stopPropagation();
                         handleRemoveImage(idx);
                       }}
-                      className="absolute top-1 right-1 bg-[#DC2626] text-white p-0.5 rounded-full hover:bg-[#B91C1C] shadow cursor-pointer"
+                      className="absolute top-1 right-1 bg-[color:var(--t-accent)] text-white p-0.5 rounded-full hover:bg-[color:var(--t-accent-dark)] shadow cursor-pointer"
                     >
                       <X size={10} />
                     </button>
@@ -9622,7 +9623,7 @@ export default function DocumentScanner() {
               </div>
 
               <div className="scanner-preview-column flex-1 min-w-0 min-h-0 flex flex-col gap-2">
-              <div ref={previewBoxRef} className={`scanner-preview-canvas flex-1 bg-[#FBF6E8] border border-[#E3D6B8] rounded-xl flex items-center justify-center p-1 sm:p-1.5 relative overflow-hidden transition-[min-height] duration-200 ${
+              <div ref={previewBoxRef} className={`scanner-preview-canvas flex-1 bg-[color:var(--t-card)] border border-[color:var(--t-line)] rounded-xl flex items-center justify-center p-1 sm:p-1.5 relative overflow-hidden transition-[min-height] duration-200 ${
                   // While cropping, give the picture as much room as possible
                   // so the edges are easy to see when placing the corners.
                   isManualCropping
@@ -9632,9 +9633,9 @@ export default function DocumentScanner() {
               >
 
                 {images.length === 0 ? (
-                  <label className="flex flex-col items-center justify-center gap-3 cursor-pointer text-[#6B5A40] hover:text-[#5A4A32] transition-colors p-6 text-center">
-                    <Upload size={32} className="text-[#DC2626]" />
-                    <span className="text-sm font-semibold px-4 py-2 bg-[#DC2626] hover:bg-[#B91C1C] text-white rounded-lg shadow-xs cursor-pointer">
+                  <label className="flex flex-col items-center justify-center gap-3 cursor-pointer text-[color:var(--t-ink-3)] hover:text-[color:var(--t-ink-2)] transition-colors p-6 text-center">
+                    <Upload size={32} className="text-[color:var(--t-accent)]" />
+                    <span className="text-sm font-semibold px-4 py-2 bg-[color:var(--t-accent)] hover:bg-[color:var(--t-accent-dark)] text-white rounded-lg shadow-xs cursor-pointer">
                       <DocumentText>
                         {"Upload Document\n                    "}
                       </DocumentText>
@@ -9667,9 +9668,9 @@ export default function DocumentScanner() {
                       <div className="absolute inset-0 bg-white/80 backdrop-blur-xs z-30 flex flex-col items-center justify-center gap-2 p-4 text-center">
                         <Loader2
                           size={32}
-                          className="text-[#DC2626] animate-spin"
+                          className="text-[color:var(--t-accent)] animate-spin"
                         />
-                        <span className="text-sm font-bold text-[#3B2F1E]">
+                        <span className="text-sm font-bold text-[color:var(--t-ink)]">
                           {isAiRunning
                             ? DL("AI is working… this can take up to a minute.")
                             : enhanceProgress
@@ -9698,7 +9699,7 @@ export default function DocumentScanner() {
                           <button
                             type="button"
                             onClick={() => enhanceAbortRef.current?.abort()}
-                            className="mt-1 px-3 py-1.5 border border-[#E3D6B8] text-[#5A4A32] hover:bg-[#EFE3C8] text-[12px] font-bold rounded-lg cursor-pointer flex items-center gap-1"
+                            className="mt-1 px-3 py-1.5 border border-[color:var(--t-line)] text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-hover)] text-[12px] font-bold rounded-lg cursor-pointer flex items-center gap-1"
                           >
                             <X size={12} />
                             <DocumentText>
@@ -9713,9 +9714,9 @@ export default function DocumentScanner() {
                       <div className="absolute inset-0 bg-white/50 z-40 flex flex-col items-center justify-center gap-2 p-4 text-center pointer-events-none">
                         <Loader2
                           size={30}
-                          className="text-[#DC2626] animate-spin"
+                          className="text-[color:var(--t-accent)] animate-spin"
                         />
-                        <span className="text-sm font-bold text-[#3B2F1E]">
+                        <span className="text-sm font-bold text-[color:var(--t-ink)]">
                           <DocumentText>
                             {"Loading handwriting font…"}
                           </DocumentText>
@@ -9727,14 +9728,14 @@ export default function DocumentScanner() {
                       <div className="absolute inset-0 bg-white/75 backdrop-blur-[1px] z-40 flex flex-col items-center justify-center gap-2 p-4 text-center pointer-events-none">
                         <Loader2
                           size={30}
-                          className="text-[#DC2626] animate-spin"
+                          className="text-[color:var(--t-accent)] animate-spin"
                         />
-                        <span className="text-sm font-bold text-[#3B2F1E]">
+                        <span className="text-sm font-bold text-[color:var(--t-ink)]">
                           <DocumentText>
                             {"Saving document...\n                        "}
                           </DocumentText>
                         </span>
-                        <span className="text-[13px] text-[#6B5A40]">
+                        <span className="text-[13px] text-[color:var(--t-ink-3)]">
                           <DocumentText>
                             {
                               "Uploading image and saving your record\n                        "
@@ -9814,7 +9815,7 @@ export default function DocumentScanner() {
                               width: eraserCursor.d,
                               height: eraserCursor.d,
                             }}
-                            className="absolute z-30 pointer-events-none -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#DC2626] bg-[#DC2626]/10 shadow-[0_0_0_1px_rgba(255,255,255,0.9)]"
+                            className="absolute z-30 pointer-events-none -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[color:var(--t-accent)] bg-[color:var(--t-accent)]/10 shadow-[0_0_0_1px_rgba(255,255,255,0.9)]"
                           />
                         )}
                         {lineDraft &&
@@ -9917,7 +9918,7 @@ export default function DocumentScanner() {
                               width: `${(areaRect.x1 - areaRect.x0) * 100}%`,
                               height: `${(areaRect.y1 - areaRect.y0) * 100}%`,
                             }}
-                            className="absolute z-30 pointer-events-none border-2 border-dashed border-[#DC2626] bg-[#DC2626]/10 overflow-hidden"
+                            className="absolute z-30 pointer-events-none border-2 border-dashed border-[color:var(--t-accent)] bg-[color:var(--t-accent)]/10 overflow-hidden"
                           >
                           </div>
                         )}
@@ -9940,7 +9941,7 @@ export default function DocumentScanner() {
                       )}
 
                     {isManualCropping && !isComparing && (
-                      <div className="absolute inset-0 bg-[#3B2F1E]/35 pointer-events-auto z-20">
+                      <div className="absolute inset-0 bg-[color:var(--t-ink)]/35 pointer-events-auto z-20">
                         <svg
                           viewBox="0 0 100 100"
                           preserveAspectRatio="none"
@@ -9950,7 +9951,7 @@ export default function DocumentScanner() {
                             points={corners
                               .map((point) => `${point.x},${point.y}`)
                               .join(" ")}
-                            className="fill-[#DC2626]/15 stroke-[#DC2626] stroke-2"
+                            className="fill-[color:var(--t-accent)]/15 stroke-[color:var(--t-accent)] stroke-2"
                             strokeDasharray="4"
                           />
                         </svg>
@@ -9969,8 +9970,8 @@ export default function DocumentScanner() {
                             }}
                             className="group w-11 h-11 absolute -translate-x-1/2 -translate-y-1/2 cursor-grab active:cursor-grabbing flex items-center justify-center z-30 select-none"
                           >
-                            <span className="w-7 h-7 sm:w-6 sm:h-6 bg-[#DC2626] group-hover:bg-[#B91C1C] border-2 border-[#FBF6E8] rounded-full shadow-lg flex items-center justify-center pointer-events-none">
-                              <span className="w-2 h-2 bg-[#FBF6E8] rounded-full" />
+                            <span className="w-7 h-7 sm:w-6 sm:h-6 bg-[color:var(--t-accent)] group-hover:bg-[color:var(--t-accent-dark)] border-2 border-[color:var(--t-card)] rounded-full shadow-lg flex items-center justify-center pointer-events-none">
+                              <span className="w-2 h-2 bg-[color:var(--t-card)] rounded-full" />
                             </span>
                           </div>
                         ))}
@@ -9982,25 +9983,25 @@ export default function DocumentScanner() {
               </div>
             </div>
 
-            <div className="mt-2 pt-2 border-t border-[#E3D6B8] flex flex-wrap gap-2 items-center justify-between text-sm text-[#5A4A32]">
+            <div className="mt-2 pt-2 border-t border-[color:var(--t-line)] flex flex-wrap gap-2 items-center justify-between text-sm text-[color:var(--t-ink-2)]">
               <div className="flex items-center gap-1.5 sm:gap-2">
                 <button
                   onClick={() => zoomTo(zoomRef.current / 1.25)}
                   aria-label="Zoom out"
-                  className="w-7 h-7 bg-[#FBF6E8] rounded-md border border-[#E3D6B8] flex items-center justify-center font-bold text-[#5A4A32] hover:bg-[#EFE3C8] cursor-pointer"
+                  className="w-7 h-7 bg-[color:var(--t-card)] rounded-md border border-[color:var(--t-line)] flex items-center justify-center font-bold text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-hover)] cursor-pointer"
                 >
                   <Minus size={14} />
                 </button>
                 <button
                   onClick={() => zoomTo(zoomRef.current * 1.25)}
                   aria-label="Zoom in"
-                  className="w-7 h-7 bg-[#FBF6E8] rounded-md border border-[#E3D6B8] flex items-center justify-center font-bold text-[#5A4A32] hover:bg-[#EFE3C8] cursor-pointer"
+                  className="w-7 h-7 bg-[color:var(--t-card)] rounded-md border border-[color:var(--t-line)] flex items-center justify-center font-bold text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-hover)] cursor-pointer"
                 >
                   <Plus size={14} />
                 </button>
                 <button
                   onClick={resetView}
-                  className="px-2.5 py-1 bg-[#FBF6E8] rounded-md border border-[#E3D6B8] font-medium text-[#5A4A32] hover:bg-[#EFE3C8] flex items-center gap-1 cursor-pointer"
+                  className="px-2.5 py-1 bg-[color:var(--t-card)] rounded-md border border-[color:var(--t-line)] font-medium text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-hover)] flex items-center gap-1 cursor-pointer"
                 >
                   <span>
                     <DocumentText>{"Reset view"}</DocumentText>
@@ -10011,7 +10012,7 @@ export default function DocumentScanner() {
                   onClick={() => setHandMode((v) => !v)}
                   aria-pressed={handMode}
                   title={DL("Move the document (drag)")}
-                  className={`px-2.5 py-1 rounded-md border font-medium flex items-center gap-1 cursor-pointer ${handMode ? "bg-[#DC2626] border-[#DC2626] text-white" : "bg-[#FBF6E8] border-[#E3D6B8] text-[#5A4A32] hover:bg-[#EFE3C8]"}`}
+                  className={`px-2.5 py-1 rounded-md border font-medium flex items-center gap-1 cursor-pointer ${handMode ? "bg-[color:var(--t-accent)] border-[color:var(--t-accent)] text-white" : "bg-[color:var(--t-card)] border-[color:var(--t-line)] text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-hover)]"}`}
                 >
                   <Hand size={14} />
                   <span>{DL("Move")}</span>
@@ -10019,11 +10020,11 @@ export default function DocumentScanner() {
               </div>
 
                 {images.length > 0 && (
-                  <div className="scanner-preview-toolbar flex items-center gap-1 sm:gap-1.5 bg-[#FBF6E8] p-0.5 rounded-lg shadow-xs border border-[#E3D6B8] shrink-0">
+                  <div className="scanner-preview-toolbar flex items-center gap-1 sm:gap-1.5 bg-[color:var(--t-card)] p-0.5 rounded-lg shadow-xs border border-[color:var(--t-line)] shrink-0">
                     <button
                       onClick={handleReset}
                       disabled={isProcessing || isSavingDocument || isErasing}
-                      className="px-1.5 py-1 sm:px-2 bg-[#FBF6E8] hover:bg-[#EFE3C8] text-[#5A4A32] hover:text-[#3B2F1E] rounded-lg transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 text-[13px] font-semibold"
+                      className="px-1.5 py-1 sm:px-2 bg-[color:var(--t-card)] hover:bg-[color:var(--t-hover)] text-[color:var(--t-ink-2)] hover:text-[color:var(--t-ink)] rounded-lg transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 text-[13px] font-semibold"
                       title={DL(
                         "Reset all edits, crops, and adjustments to original state",
                       )}
@@ -10037,7 +10038,7 @@ export default function DocumentScanner() {
                     <button
                       onClick={() => replaceFileInputRef.current?.click()}
                       disabled={isProcessing || isSavingDocument || isErasing}
-                      className="px-1.5 py-1 sm:px-2 bg-[#FBF6E8] hover:bg-[#EFE3C8] text-[#5A4A32] hover:text-[#3B2F1E] rounded-lg transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 text-[13px] font-semibold"
+                      className="px-1.5 py-1 sm:px-2 bg-[color:var(--t-card)] hover:bg-[color:var(--t-hover)] text-[color:var(--t-ink-2)] hover:text-[color:var(--t-ink)] rounded-lg transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 text-[13px] font-semibold"
                       title={DL("Replace current image with a new file")}
                     >
                       <ImagePlus size={15} />
@@ -10046,7 +10047,7 @@ export default function DocumentScanner() {
                       </span>
                     </button>
 
-                    <div className="w-[1px] h-4 bg-[#F3E9D2] mx-0.5" />
+                    <div className="w-[1px] h-4 bg-[color:var(--t-card-3)] mx-0.5" />
 
                     <button
                       onClick={handleRotate}
@@ -10056,7 +10057,7 @@ export default function DocumentScanner() {
                         isErasing ||
                         isSavingDocument
                       }
-                      className="px-1.5 py-1 sm:px-2 bg-[#FBF6E8] hover:bg-[#EFE3C8] text-[#5A4A32] hover:text-[#3B2F1E] rounded-lg transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 text-[13px] font-semibold"
+                      className="px-1.5 py-1 sm:px-2 bg-[color:var(--t-card)] hover:bg-[color:var(--t-hover)] text-[color:var(--t-ink-2)] hover:text-[color:var(--t-ink)] rounded-lg transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 text-[13px] font-semibold"
                       title={
                         isManualCropping
                           ? DL("Finish manual crop first")
@@ -10071,7 +10072,7 @@ export default function DocumentScanner() {
                   </div>
                 )}
 
-              <span className="text-[12px] sm:text-[13px] text-[#6B5A40] font-medium">
+              <span className="text-[12px] sm:text-[13px] text-[color:var(--t-ink-3)] font-medium">
                 {(zoom / 100).toFixed(1)}
                 <DocumentText>
                   {"x - Ctrl + scroll to zoom, drag to move\n              "}
@@ -10084,7 +10085,7 @@ export default function DocumentScanner() {
             {/* Tabs: one clear group of tools at a time, so nothing is lost far below the fold. */}
             <div
               role="tablist"
-              className="col-span-full sticky top-0 z-10 flex gap-1 rounded-2xl border border-[#E3D6B8] bg-[#F2E8D2] p-1 shadow-xs"
+              className="col-span-full sticky top-0 z-10 flex gap-1 rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--t-bg-3)] p-1 shadow-xs"
             >
               {(
                 [
@@ -10102,10 +10103,10 @@ export default function DocumentScanner() {
                     aria-selected={on}
                     onClick={() => setSidebarTab(key)}
                     disabled={isErasing}
-                    className={`flex-1 min-w-0 flex flex-col items-center gap-0.5 rounded-xl px-1.5 py-1.5 text-[12.5px] leading-tight font-bold transition-all cursor-pointer disabled:cursor-not-allowed ${on ? "bg-[#DC2626] text-white shadow-xs" : "text-[#5A4A32] hover:bg-[#EFE3C8] disabled:opacity-50"}`}
+                    className={`flex-1 min-w-0 flex flex-col items-center gap-0.5 rounded-xl px-1.5 py-1.5 text-[12.5px] leading-tight font-bold transition-all cursor-pointer disabled:cursor-not-allowed ${on ? "bg-[color:var(--t-accent)] text-white shadow-xs" : "text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-hover)] disabled:opacity-50"}`}
                   >
                     <span
-                      className={`w-4 h-4 rounded-full text-[10px] flex items-center justify-center ${on ? "bg-white/25" : "bg-[#E3D6B8]"}`}
+                      className={`w-4 h-4 rounded-full text-[10px] flex items-center justify-center ${on ? "bg-white/25" : "bg-[color:var(--t-line)]"}`}
                     >
                       {index + 1}
                     </span>
@@ -10117,9 +10118,9 @@ export default function DocumentScanner() {
 
             {activeSidebarTab === "tools" && (
             <div className="scanner-tools-col">
-              <div className="scanner-tool-card bg-[#FBF6E8] border border-[#E3D6B8] rounded-2xl p-4 shadow-xs space-y-3">
-                <div className="flex items-center gap-1.5 text-sm font-bold text-[#3B2F1E] uppercase tracking-wider">
-                  <span className="w-1.5 h-3 bg-[#DC2626] rounded-xs" />
+              <div className="scanner-tool-card bg-[color:var(--t-card)] border border-[color:var(--t-line)] rounded-2xl p-4 shadow-xs space-y-3">
+                <div className="flex items-center gap-1.5 text-sm font-bold text-[color:var(--t-ink)] uppercase tracking-wider">
+                  <span className="w-1.5 h-3 bg-[color:var(--t-accent)] rounded-xs" />
                   <DocumentText>{"Crop\n              "}</DocumentText>
                 </div>
 
@@ -10132,7 +10133,7 @@ export default function DocumentScanner() {
                       isSavingDocument ||
                       isErasing
                     }
-                    className={`w-full flex items-center justify-center gap-2 py-2 rounded-xl text-sm font-semibold transition-all shadow-xs cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${autoCrop && !isManualCropping ? "bg-[#DC2626] text-white" : "bg-[#DC2626] hover:bg-[#B91C1C] text-white"}`}
+                    className={`w-full flex items-center justify-center gap-2 py-2 rounded-xl text-sm font-semibold transition-all shadow-xs cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${autoCrop && !isManualCropping ? "bg-[color:var(--t-accent)] text-white" : "bg-[color:var(--t-accent)] hover:bg-[color:var(--t-accent-dark)] text-white"}`}
                   >
                     <Crop size={14} />
                     <DocumentText>{"Auto crop\n                "}</DocumentText>
@@ -10141,7 +10142,7 @@ export default function DocumentScanner() {
                   <button
                     onClick={handleTriggerManualCrop}
                     disabled={images.length === 0 || isSavingDocument || isErasing}
-                    className={`w-full flex items-center justify-center gap-2 py-2 rounded-xl text-sm font-semibold transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${isManualCropping ? "bg-[#DC2626] text-white" : "bg-[#F6EEDB] border border-[#E3D6B8] text-[#5A4A32] hover:bg-[#EFE3C8]"}`}
+                    className={`w-full flex items-center justify-center gap-2 py-2 rounded-xl text-sm font-semibold transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${isManualCropping ? "bg-[color:var(--t-accent)] text-white" : "bg-[color:var(--t-card-2)] border border-[color:var(--t-line)] text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-hover)]"}`}
                   >
                     <Crop size={14} />
                     <DocumentText>{"Manual crop\n                "}</DocumentText>
@@ -10161,9 +10162,9 @@ export default function DocumentScanner() {
               {activeSidebarTab === "tools" && (
                 <>
               {!isErasing && (
-                <div className="scanner-tool-card bg-[#FBF6E8] border border-[#E3D6B8] rounded-2xl p-4 shadow-xs space-y-3">
-                  <div className="flex items-center gap-1.5 text-sm font-bold text-[#3B2F1E] uppercase tracking-wider">
-                    <span className="w-1.5 h-3 bg-[#DC2626] rounded-xs" />
+                <div className="scanner-tool-card bg-[color:var(--t-card)] border border-[color:var(--t-line)] rounded-2xl p-4 shadow-xs space-y-3">
+                  <div className="flex items-center gap-1.5 text-sm font-bold text-[color:var(--t-ink)] uppercase tracking-wider">
+                    <span className="w-1.5 h-3 bg-[color:var(--t-accent)] rounded-xs" />
                     <DocumentText>{"Enhance Document\n              "}</DocumentText>
                   </div>
 
@@ -10180,7 +10181,7 @@ export default function DocumentScanner() {
                       isErasing ||
                       isSavingDocument
                     }
-                    className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl text-[13px] font-semibold border border-[#E3D6B8] bg-[#FBF6E8] text-[#5A4A32] hover:bg-[#EFE3C8] transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl text-[13px] font-semibold border border-[color:var(--t-line)] bg-[color:var(--t-card)] text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-hover)] transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     <RotateCcw size={12} />
                     {history.length > 0 ? (
@@ -10193,10 +10194,10 @@ export default function DocumentScanner() {
               )}
 
               {!isErasing && (
-                <div className="scanner-tool-card scanner-adjustments-card bg-[#FBF6E8] border border-[#E3D6B8] rounded-2xl p-4 shadow-xs space-y-3 transition-all sm:col-span-2 lg:col-span-1">
+                <div className="scanner-tool-card scanner-adjustments-card bg-[color:var(--t-card)] border border-[color:var(--t-line)] rounded-2xl p-4 shadow-xs space-y-3 transition-all sm:col-span-2 lg:col-span-1">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5 text-sm font-bold text-[#3B2F1E] uppercase tracking-wider">
-                      <span className="w-1.5 h-3 bg-[#DC2626] rounded-xs" />
+                    <div className="flex items-center gap-1.5 text-sm font-bold text-[color:var(--t-ink)] uppercase tracking-wider">
+                      <span className="w-1.5 h-3 bg-[color:var(--t-accent)] rounded-xs" />
                       <DocumentText>{"Adjustments\n                "}</DocumentText>
                     </div>
 
@@ -10207,7 +10208,7 @@ export default function DocumentScanner() {
                         images.length === 0 ||
                         (blackness === 0 && contrast === 0 && brightness === 0)
                       }
-                      className="px-2 py-1 rounded-lg border border-[#E3D6B8] bg-[#F6EEDB] text-[#5A4A32] hover:bg-[#EFE3C8] hover:text-[#3B2F1E] text-[12px] font-semibold transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="px-2 py-1 rounded-lg border border-[color:var(--t-line)] bg-[color:var(--t-card-2)] text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-hover)] hover:text-[color:var(--t-ink)] text-[12px] font-semibold transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                       title={DL("Reset only adjustments")}
                     >
                       <DocumentText>{"Reset\n                "}</DocumentText>
@@ -10216,7 +10217,7 @@ export default function DocumentScanner() {
 
                   <div className="space-y-3 text-sm">
                     <div>
-                      <div className="flex justify-between font-semibold text-[#5A4A32] mb-1">
+                      <div className="flex justify-between font-semibold text-[color:var(--t-ink-2)] mb-1">
                         <span>
                           <DocumentText>{"Black"}</DocumentText>
                         </span>
@@ -10232,12 +10233,12 @@ export default function DocumentScanner() {
                           setBlackness(Number(e.target.value));
                           setHasUnsavedChanges(true);
                         }}
-                        className="w-full accent-[#DC2626] h-1.5 bg-[#F3E9D2] rounded-lg cursor-pointer"
+                        className="w-full accent-[color:var(--t-accent)] h-1.5 bg-[color:var(--t-card-3)] rounded-lg cursor-pointer"
                       />
                     </div>
 
                     <div>
-                      <div className="flex justify-between font-semibold text-[#5A4A32] mb-1">
+                      <div className="flex justify-between font-semibold text-[color:var(--t-ink-2)] mb-1">
                         <span>
                           <DocumentText>{"Color"}</DocumentText>
                         </span>
@@ -10253,12 +10254,12 @@ export default function DocumentScanner() {
                           setBrightness(Number(e.target.value));
                           setHasUnsavedChanges(true);
                         }}
-                        className="w-full accent-[#DC2626] h-1.5 bg-[#F3E9D2] rounded-lg cursor-pointer"
+                        className="w-full accent-[color:var(--t-accent)] h-1.5 bg-[color:var(--t-card-3)] rounded-lg cursor-pointer"
                       />
                     </div>
 
                     <div>
-                      <div className="flex justify-between font-semibold text-[#5A4A32] mb-1">
+                      <div className="flex justify-between font-semibold text-[color:var(--t-ink-2)] mb-1">
                         <span>
                           <DocumentText>{"Contrast"}</DocumentText>
                         </span>
@@ -10274,7 +10275,7 @@ export default function DocumentScanner() {
                           setContrast(Number(e.target.value));
                           setHasUnsavedChanges(true);
                         }}
-                        className="w-full accent-[#DC2626] h-1.5 bg-[#F3E9D2] rounded-lg cursor-pointer"
+                        className="w-full accent-[color:var(--t-accent)] h-1.5 bg-[color:var(--t-card-3)] rounded-lg cursor-pointer"
                       />
                     </div>
                   </div>
@@ -10284,9 +10285,9 @@ export default function DocumentScanner() {
               )}
 
               {activeSidebarTab !== "page" && (
-              <div className="scanner-tool-card bg-[#FBF6E8] border border-[#E3D6B8] rounded-2xl p-4 shadow-xs space-y-3">
-                <div className="flex items-center gap-1.5 text-sm font-bold text-[#3B2F1E] uppercase tracking-wider">
-                  <span className="w-1.5 h-3 bg-[#DC2626] rounded-xs" />
+              <div className="scanner-tool-card bg-[color:var(--t-card)] border border-[color:var(--t-line)] rounded-2xl p-4 shadow-xs space-y-3">
+                <div className="flex items-center gap-1.5 text-sm font-bold text-[color:var(--t-ink)] uppercase tracking-wider">
+                  <span className="w-1.5 h-3 bg-[color:var(--t-accent)] rounded-xs" />
                   <DocumentText>{"Mode\n              "}</DocumentText>
                 </div>
 
@@ -10298,7 +10299,7 @@ export default function DocumentScanner() {
                     onTouchStart={() => setIsHoldingOriginal(true)}
                     onTouchEnd={() => setIsHoldingOriginal(false)}
                     disabled={images.length === 0}
-                    className={`w-full flex items-center justify-center gap-2 py-2 text-sm font-semibold rounded-xl transition-all cursor-pointer select-none active:scale-98 ${isHoldingOriginal ? "bg-[#DC2626] text-white shadow-xs" : "bg-[#F6EEDB] border border-[#E3D6B8] text-[#5A4A32] hover:bg-[#EFE3C8]"} disabled:opacity-50 disabled:cursor-not-allowed`}
+                    className={`w-full flex items-center justify-center gap-2 py-2 text-sm font-semibold rounded-xl transition-all cursor-pointer select-none active:scale-98 ${isHoldingOriginal ? "bg-[color:var(--t-accent)] text-white shadow-xs" : "bg-[color:var(--t-card-2)] border border-[color:var(--t-line)] text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-hover)]"} disabled:opacity-50 disabled:cursor-not-allowed`}
                   >
                     <Eye size={14} />
                     <span>
@@ -10317,22 +10318,22 @@ export default function DocumentScanner() {
               )}
 
               {activeSidebarTab === "page" && (
-                <div className="scanner-tool-card bg-[#FBF6E8] border border-[#E3D6B8] rounded-2xl p-4 shadow-xs space-y-3 sm:col-span-2 lg:col-span-1">
+                <div className="scanner-tool-card bg-[color:var(--t-card)] border border-[color:var(--t-line)] rounded-2xl p-4 shadow-xs space-y-3 sm:col-span-2 lg:col-span-1">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5 text-sm font-bold text-[#3B2F1E] uppercase tracking-wider">
-                      <span className="w-1.5 h-3 bg-[#DC2626] rounded-xs" />
+                    <div className="flex items-center gap-1.5 text-sm font-bold text-[color:var(--t-ink)] uppercase tracking-wider">
+                      <span className="w-1.5 h-3 bg-[color:var(--t-accent)] rounded-xs" />
                       {DL("Page margin")}
                     </div>
                     <button
                       type="button"
                       onClick={() => setPageMargins(NO_MARGINS)}
                       disabled={!hasPageMargins(pageMargins)}
-                      className="px-2 py-1 rounded-lg border border-[#E3D6B8] bg-[#F6EEDB] text-[#5A4A32] hover:bg-[#EFE3C8] text-[12px] font-semibold transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="px-2 py-1 rounded-lg border border-[color:var(--t-line)] bg-[color:var(--t-card-2)] text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-hover)] text-[12px] font-semibold transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                       {DL("Reset")}
                     </button>
                   </div>
-                  <p className="text-[12px] leading-snug text-[#6B5A40]">
+                  <p className="text-[12px] leading-snug text-[color:var(--t-ink-3)]">
                     {DL("Applies to Print, PDF download and Download.")}
                   </p>
                   <div className="grid grid-cols-4 gap-1.5">
@@ -10355,7 +10356,7 @@ export default function DocumentScanner() {
                               left: pr.mm,
                             })
                           }
-                          className={`px-1 py-1.5 rounded-lg text-[12px] leading-tight font-semibold cursor-pointer transition-all ${on ? "bg-[#DC2626] text-white" : "bg-[#F6EEDB] border border-[#E3D6B8] text-[#5A4A32] hover:bg-[#EFE3C8]"}`}
+                          className={`px-1 py-1.5 rounded-lg text-[12px] leading-tight font-semibold cursor-pointer transition-all ${on ? "bg-[color:var(--t-accent)] text-white" : "bg-[color:var(--t-card-2)] border border-[color:var(--t-line)] text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-hover)]"}`}
                         >
                           {DL(pr.label)}
                           <span className="block text-[11px] font-medium opacity-80">
@@ -10373,7 +10374,7 @@ export default function DocumentScanner() {
                       style={{ aspectRatio: "210 / 297" }}
                     >
                       <div
-                        className="absolute bg-[#F3D9D9] border border-dashed border-[#DC2626]"
+                        className="absolute bg-[#F3D9D9] border border-dashed border-[color:var(--t-accent)]"
                         style={{
                           left: `${(pageMargins.left / 210) * 100}%`,
                           right: `${(pageMargins.right / 210) * 100}%`,
@@ -10385,7 +10386,7 @@ export default function DocumentScanner() {
                     <div className="flex-1 space-y-2 text-sm">
                       {(["top", "bottom", "left", "right"] as const).map((side) => (
                         <div key={side}>
-                          <div className="flex justify-between font-semibold text-[#5A4A32] text-[13px]">
+                          <div className="flex justify-between font-semibold text-[color:var(--t-ink-2)] text-[13px]">
                             <span>{DL(side.charAt(0).toUpperCase() + side.slice(1))}</span>
                             <span>{pageMargins[side]} mm</span>
                           </div>
@@ -10402,18 +10403,18 @@ export default function DocumentScanner() {
                                   : { ...prev, [side]: v },
                               );
                             }}
-                            className="w-full accent-[#DC2626] h-1.5 bg-[#F3E9D2] rounded-lg cursor-pointer"
+                            className="w-full accent-[color:var(--t-accent)] h-1.5 bg-[color:var(--t-card-3)] rounded-lg cursor-pointer"
                           />
                         </div>
                       ))}
                     </div>
                   </div>
-                  <label className="flex items-center gap-2 text-[13px] font-semibold text-[#5A4A32] cursor-pointer">
+                  <label className="flex items-center gap-2 text-[13px] font-semibold text-[color:var(--t-ink-2)] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={marginsLinked}
                       onChange={(e) => setMarginsLinked(e.target.checked)}
-                      className="accent-[#DC2626] w-4 h-4 cursor-pointer"
+                      className="accent-[color:var(--t-accent)] w-4 h-4 cursor-pointer"
                     />
                     <span>{DL("Same on all sides")}</span>
                   </label>
@@ -10436,17 +10437,17 @@ export default function DocumentScanner() {
             }
           }}
         >
-          <div className="w-full max-w-6xl h-[min(92vh,900px)] bg-[#F3E9D2] rounded-2xl sm:rounded-3xl shadow-2xl border border-[#D8C9A6] overflow-hidden flex flex-col">
-            <div className="px-3 sm:px-5 py-3 bg-[#FBF6E8] border-b border-[#E3D6B8] flex items-center justify-between gap-3 shrink-0">
+          <div className="w-full max-w-6xl h-[min(92vh,900px)] bg-[color:var(--t-card-3)] rounded-2xl sm:rounded-3xl shadow-2xl border border-[color:var(--t-line-2)] overflow-hidden flex flex-col">
+            <div className="px-3 sm:px-5 py-3 bg-[color:var(--t-card)] border-b border-[color:var(--t-line)] flex items-center justify-between gap-3 shrink-0">
               <div className="min-w-0">
-                <p className="text-[13px] uppercase tracking-[0.16em] text-[#6B5A40] font-bold">
+                <p className="text-[13px] uppercase tracking-[0.16em] text-[color:var(--t-ink-3)] font-bold">
                   <DocumentText>
                     {"Saved document preview\n                "}
                   </DocumentText>
                 </p>
                 <h2
                   id="saved-document-preview-title"
-                  className="text-base sm:text-lg font-bold text-[#3B2F1E] truncate"
+                  className="text-base sm:text-lg font-bold text-[color:var(--t-ink)] truncate"
                 >
                   {previewSavedDocument.name}
                 </h2>
@@ -10455,15 +10456,15 @@ export default function DocumentScanner() {
               <button
                 type="button"
                 onClick={() => setPreviewSavedDocument(null)}
-                className="w-9 h-9 rounded-xl bg-[#F3E9D2] hover:bg-[#EFE3C8] text-[#5A4A32] flex items-center justify-center cursor-pointer shrink-0"
+                className="w-9 h-9 rounded-xl bg-[color:var(--t-card-3)] hover:bg-[color:var(--t-hover)] text-[color:var(--t-ink-2)] flex items-center justify-center cursor-pointer shrink-0"
                 aria-label={DL("Close preview")}
               >
                 <X size={17} />
               </button>
             </div>
 
-            <div className="flex-1 min-h-0 p-3 sm:p-5 flex items-center justify-center overflow-auto scroll bg-[#F3E9D2]/70">
-              <div className="max-w-full max-h-full bg-white rounded-xl shadow-xl border border-[#D8C9A6] p-2 sm:p-3 flex items-center justify-center">
+            <div className="flex-1 min-h-0 p-3 sm:p-5 flex items-center justify-center overflow-auto scroll bg-[color:var(--t-card-3)]/70">
+              <div className="max-w-full max-h-full bg-white rounded-xl shadow-xl border border-[color:var(--t-line-2)] p-2 sm:p-3 flex items-center justify-center">
                 <img {...blockImageMenu}
                   src={previewSavedDocument.src}
                   alt={previewSavedDocument.name}
@@ -10472,12 +10473,12 @@ export default function DocumentScanner() {
               </div>
             </div>
 
-            <div className="px-3 sm:px-5 py-3 bg-[#FBF6E8] border-t border-[#E3D6B8] flex flex-wrap items-center justify-end gap-2 shrink-0">
+            <div className="px-3 sm:px-5 py-3 bg-[color:var(--t-card)] border-t border-[color:var(--t-line)] flex flex-wrap items-center justify-end gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => handleEditSavedDocument(previewSavedDocument)}
                 disabled={isProcessing || isSavingDocument}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] text-white text-sm font-semibold shadow-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[color:var(--t-accent)] hover:bg-[color:var(--t-accent-dark)] text-white text-sm font-semibold shadow-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Edit size={14} />
                 <DocumentText>{"Modify document\n              "}</DocumentText>
@@ -10487,7 +10488,7 @@ export default function DocumentScanner() {
                 type="button"
                 onClick={() => handlePrintSource(previewSavedDocument.src)}
                 disabled={isProcessing || isSavingDocument}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FBF6E8] border border-[#E3D6B8] text-[#5A4A32] hover:bg-[#EFE3C8] text-sm font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[color:var(--t-card)] border border-[color:var(--t-line)] text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-hover)] text-sm font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Printer size={14} />
                 <DocumentText>{"Print\n              "}</DocumentText>
@@ -10504,7 +10505,7 @@ export default function DocumentScanner() {
                   )
                 }
                 disabled={isProcessing || isSavingDocument}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FBF6E8] border border-[#E3D6B8] text-[#5A4A32] hover:bg-[#EFE3C8] text-sm font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[color:var(--t-card)] border border-[color:var(--t-line)] text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-hover)] text-sm font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <FileDown size={14} />
                 <DocumentText>{"PDF download\n              "}</DocumentText>
@@ -10516,7 +10517,7 @@ export default function DocumentScanner() {
                   handleDownloadSavedDocument(previewSavedDocument)
                 }
                 disabled={isProcessing || isSavingDocument}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] text-white text-sm font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[color:var(--t-accent)] hover:bg-[color:var(--t-accent-dark)] text-white text-sm font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Download size={14} />
                 <DocumentText>{"Download image\n              "}</DocumentText>
@@ -10533,22 +10534,22 @@ export default function DocumentScanner() {
           aria-modal="true"
           aria-labelledby="unsaved-document-title"
         >
-          <div className="w-full max-w-sm bg-[#F0DDB5] rounded-2xl border-2 border-[#DC2626] shadow-xl p-5">
+          <div className="w-full max-w-sm bg-[color:var(--t-pop)] rounded-2xl border-2 border-[color:var(--t-accent)] shadow-xl p-5">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#F6EEDB] text-[#DC2626] border border-[#E3D6B8] flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-[color:var(--t-card-2)] text-[color:var(--t-accent)] border border-[color:var(--t-line)] flex items-center justify-center shrink-0">
                 <Save size={19} />
               </div>
 
               <div className="min-w-0">
                 <h2
                   id="unsaved-document-title"
-                  className="text-base font-bold text-[#3B2F1E]"
+                  className="text-base font-bold text-[color:var(--t-ink)]"
                 >
                   <DocumentText>
                     {"Save current document?\n                "}
                   </DocumentText>
                 </h2>
-                <p className="text-sm text-[#6B5A40] mt-1.5 leading-5">
+                <p className="text-sm text-[color:var(--t-ink-3)] mt-1.5 leading-5">
                   <DocumentText>
                     {
                       "You can save your current work before switching to another\n                  document.\n                "
@@ -10563,7 +10564,7 @@ export default function DocumentScanner() {
                 type="button"
                 onClick={handleConfirmNavigationWithoutSave}
                 disabled={isProcessing || isSavingDocument}
-                className="py-2.5 rounded-xl border border-[#E3D6B8] bg-[#F6EEDB] text-[#5A4A32] hover:bg-[#EFE3C8] text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="py-2.5 rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card-2)] text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-hover)] text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <DocumentText>{"No\n              "}</DocumentText>
               </button>
@@ -10571,7 +10572,7 @@ export default function DocumentScanner() {
                 type="button"
                 onClick={handleConfirmNavigationSave}
                 disabled={isProcessing || isSavingDocument}
-                className="py-2.5 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="py-2.5 rounded-xl bg-[color:var(--t-accent)] hover:bg-[color:var(--t-accent-dark)] text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isSavingDocument ? (
                   <DocumentText>{"Saving..."}</DocumentText>
@@ -10584,32 +10585,32 @@ export default function DocumentScanner() {
         </div>
       )}
 
-      <section className="scanner-saved-section mt-4 bg-[#F2E8D2] border border-[#E3D6B8] rounded-2xl p-4 shadow-xs">
+      <section className="scanner-saved-section mt-4 bg-[color:var(--t-bg-3)] border border-[color:var(--t-line)] rounded-2xl p-4 shadow-xs">
         <div className="flex items-center justify-between gap-3 mb-3">
           <div>
-            <h2 className="text-base font-bold text-[#3B2F1E]">
+            <h2 className="text-base font-bold text-[color:var(--t-ink)]">
               <DocumentText>{"Saved Documents\n            "}</DocumentText>
             </h2>
-            <p className="text-[13px] text-[#6B5A40] mt-0.5">
+            <p className="text-[13px] text-[color:var(--t-ink-3)] mt-0.5">
               <DocumentText>
                 {"Saved documents are linked to your account.\n            "}
               </DocumentText>
             </p>
           </div>
 
-          <span className="text-[12px] sm:text-[13px] font-semibold text-[#6B5A40] bg-[#F3E9D2] rounded-full px-2.5 py-1">
+          <span className="text-[12px] sm:text-[13px] font-semibold text-[color:var(--t-ink-3)] bg-[color:var(--t-card-3)] rounded-full px-2.5 py-1">
             {savedDocuments.length}
             <DocumentText>{"saved\n          "}</DocumentText>
           </span>
         </div>
 
         {isLoadingSavedDocuments ? (
-          <div className="border border-[#E3D6B8] rounded-xl bg-[#F6EEDB] p-6 text-center">
+          <div className="border border-[color:var(--t-line)] rounded-xl bg-[color:var(--t-card-2)] p-6 text-center">
             <Loader2
               size={22}
-              className="mx-auto text-[#DC2626] animate-spin mb-2"
+              className="mx-auto text-[color:var(--t-accent)] animate-spin mb-2"
             />
-            <p className="text-sm font-semibold text-[#5A4A32]">
+            <p className="text-sm font-semibold text-[color:var(--t-ink-2)]">
               <DocumentText>
                 {
                   "Saved documents load \u09B9\u099A\u09CD\u099B\u09C7...\n            "
@@ -10618,16 +10619,16 @@ export default function DocumentScanner() {
             </p>
           </div>
         ) : savedDocuments.length === 0 ? (
-          <div className="border border-dashed border-[#E3D6B8] rounded-xl bg-[#F6EEDB] p-6 text-center">
-            <Save size={22} className="mx-auto text-[#7A6A50] mb-2" />
-            <p className="text-sm font-semibold text-[#5A4A32]">
+          <div className="border border-dashed border-[color:var(--t-line)] rounded-xl bg-[color:var(--t-card-2)] p-6 text-center">
+            <Save size={22} className="mx-auto text-[color:var(--t-muted)] mb-2" />
+            <p className="text-sm font-semibold text-[color:var(--t-ink-2)]">
               <DocumentText>
                 {
                   "\u098F\u0996\u09A8\u09CB \u0995\u09CB\u09A8\u09CB document save \u0995\u09B0\u09BE \u09B9\u09DF\u09A8\u09BF\u0964\n            "
                 }
               </DocumentText>
             </p>
-            <p className="text-[13px] text-[#6B5A40] mt-1">
+            <p className="text-[13px] text-[color:var(--t-ink-3)] mt-1">
               <DocumentText>
                 {
                   "Crop, clean \u098F\u09AC\u0982 adjustment \u09B6\u09C7\u09B7 \u0995\u09B0\u09C7 \u0989\u09AA\u09B0\u09C7\u09B0 Save document \u099A\u09BE\u09AA\u09CB\u0964\n            "
@@ -10642,10 +10643,10 @@ export default function DocumentScanner() {
               return (
                 <div
                   key={savedDocument.id}
-                  className="border border-[#E3D6B8] rounded-xl overflow-hidden bg-[#F6EEDB] group"
+                  className="border border-[color:var(--t-line)] rounded-xl overflow-hidden bg-[color:var(--t-card-2)] group"
                 >
                   <div
-                    className="aspect-[1/1.414] bg-white flex items-center justify-center overflow-hidden border-b border-[#E3D6B8] relative cursor-pointer"
+                    className="aspect-[1/1.414] bg-white flex items-center justify-center overflow-hidden border-b border-[color:var(--t-line)] relative cursor-pointer"
                     onClick={() => handleOpenSavedPreview(savedDocument)}
                     onKeyDown={(event) => {
                       if (event.key === "Enter" || event.key === " ") {
@@ -10666,12 +10667,12 @@ export default function DocumentScanner() {
 
                     {isDeleting && (
                       <div className="absolute inset-0 bg-white/75 backdrop-blur-[1px] flex items-center justify-center">
-                        <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FBF6E8] border border-[#E3D6B8] shadow-md">
+                        <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[color:var(--t-card)] border border-[color:var(--t-line)] shadow-md">
                           <Loader2
                             size={15}
-                            className="text-[#DC2626] animate-spin"
+                            className="text-[color:var(--t-accent)] animate-spin"
                           />
-                          <span className="text-[13px] font-semibold text-[#5A4A32]">
+                          <span className="text-[13px] font-semibold text-[color:var(--t-ink-2)]">
                             <DocumentText>
                               {"Deleting...\n                          "}
                             </DocumentText>
@@ -10684,10 +10685,10 @@ export default function DocumentScanner() {
                   <div className="p-2.5">
                     <div className="flex items-center justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="text-[13px] font-bold text-[#3B2F1E] truncate">
+                        <p className="text-[13px] font-bold text-[color:var(--t-ink)] truncate">
                           {savedDocument.name}
                         </p>
-                        <p className="text-[13px] text-[#6B5A40] mt-0.5">
+                        <p className="text-[13px] text-[color:var(--t-ink-3)] mt-0.5">
                           <DocumentText>{"Saved"}</DocumentText>
                           {<DocumentText> </DocumentText>}
                           {index === 0 ? (
@@ -10718,7 +10719,7 @@ export default function DocumentScanner() {
                           handleDownloadSavedDocument(savedDocument);
                         }}
                         disabled={isDeleting}
-                        className="flex-1 flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg bg-[#DC2626] text-white hover:bg-[#B91C1C] text-[12px] font-semibold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="flex-1 flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg bg-[color:var(--t-accent)] text-white hover:bg-[color:var(--t-accent-dark)] text-[12px] font-semibold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         <Download size={12} />
                         <DocumentText>
@@ -10733,7 +10734,7 @@ export default function DocumentScanner() {
                           void handleRemoveSavedDocument(savedDocument);
                         }}
                         disabled={isDeleting}
-                        className="px-2.5 py-1.5 rounded-lg bg-[#FBF6E8] border border-[#E3D6B8] text-[#6B5A40] hover:bg-[#FEE9E9] hover:text-[#991B1B] hover:border-[#FBB6B6] text-[12px] font-semibold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="px-2.5 py-1.5 rounded-lg bg-[color:var(--t-card)] border border-[color:var(--t-line)] text-[color:var(--t-ink-3)] hover:bg-[color:var(--t-accent-soft)] hover:text-[color:var(--t-accent-darker)] hover:border-[color:var(--t-accent-border)] text-[12px] font-semibold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                         aria-label={`${DL("Remove")} ${savedDocument.name}`}
                         title={DL("Delete saved document")}
                       >
@@ -10752,7 +10753,7 @@ export default function DocumentScanner() {
         )}
       </section>
 
-      <div className="scanner-footer-note mt-4 pt-2 text-sm text-[#5A4A32] flex items-center gap-2">
+      <div className="scanner-footer-note mt-4 pt-2 text-sm text-[color:var(--t-ink-2)] flex items-center gap-2">
         <span className="w-2 h-2 rounded-full bg-emerald-600 shrink-0" />
         <span>
           <DocumentText>

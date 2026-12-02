@@ -178,22 +178,22 @@ export default function FileExpiryPopup() {
           pointer-events: auto;
           padding: 16px 16px 16px;
           border-radius: 18px;
-          border: 1px solid #F0D9A8;
-          background: #FFFBF0;
-          box-shadow: 0 18px 44px rgba(59, 47, 30, 0.28), 0 2px 6px rgba(59, 47, 30, 0.12);
+          border: 1px solid var(--k-F0D9A8);
+          background: var(--k-FFFBF0);
+          box-shadow: 0 18px 44px color-mix(in srgb, var(--t-ink) 28%, transparent), 0 2px 6px color-mix(in srgb, var(--t-ink) 12%, transparent);
           animation: fileExpiryIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         .file-expiry-today { border-color: #F5B5B5; background: #FFF5F5; }
         .file-expiry-body { display: flex; align-items: flex-start; gap: 12px; padding-right: 26px; }
         .file-expiry-icon {
           flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
-          background: #FDEBC8; color: #B7791F;
+          background: var(--k-FDEBC8); color: #B7791F;
         }
-        .file-expiry-today .file-expiry-icon { background: #FEE2E2; color: #DC2626; }
+        .file-expiry-today .file-expiry-icon { background: #FEE2E2; color: var(--t-accent); }
         .file-expiry-text { min-width: 0; }
-        .file-expiry-title { margin: 0; font-size: 16px; font-weight: 800; line-height: 1.4; color: #2B2113; }
-        .file-expiry-today .file-expiry-title { color: #991B1B; }
-        .file-expiry-desc { margin: 3px 0 0; font-size: 13.5px; line-height: 1.6; color: #6B5A3E; }
+        .file-expiry-title { margin: 0; font-size: 16px; font-weight: 800; line-height: 1.4; color: var(--k-2B2113); }
+        .file-expiry-today .file-expiry-title { color: var(--t-accent-darker); }
+        .file-expiry-desc { margin: 3px 0 0; font-size: 13.5px; line-height: 1.6; color: var(--k-6B5A3E); }
         .file-expiry-cta {
           margin-top: 13px; width: 100%; height: 44px; border-radius: 12px;
           display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -204,9 +204,9 @@ export default function FileExpiryPopup() {
         .file-expiry-cta:focus-visible, .file-expiry-close:focus-visible { outline: 2px solid #D42020; outline-offset: 2px; }
         .file-expiry-close {
           position: absolute; top: 10px; right: 10px; width: 28px; height: 28px; border: 0; border-radius: 999px;
-          display: grid; place-items: center; background: rgba(59, 47, 30, 0.08); color: #6B5A3E; cursor: pointer;
+          display: grid; place-items: center; background: color-mix(in srgb, var(--t-ink) 8%, transparent); color: var(--k-6B5A3E); cursor: pointer;
         }
-        .file-expiry-close:hover { background: rgba(59, 47, 30, 0.16); }
+        .file-expiry-close:hover { background: color-mix(in srgb, var(--t-ink) 16%, transparent); }
         @keyframes fileExpiryIn {
           from { opacity: 0; transform: translateY(-14px) scale(0.97); }
           to { opacity: 1; transform: translateY(0) scale(1); }

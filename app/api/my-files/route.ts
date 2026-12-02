@@ -20,6 +20,7 @@ type FileWorkspace = "creative" | "sohoz-tools";
 
 const CREATIVE_FILE_CATEGORIES = new Set([
   "ai-template-generated",
+  "ai-design-generated",
   "bulk-photo-edit",
   "ai-photo-edit",
   "manually-edited",

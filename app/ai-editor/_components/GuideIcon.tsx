@@ -419,7 +419,7 @@ const SHARED = (
   </defs>
 );
 const Sh = () => <ellipse cx="24" cy="45" rx="13" ry="1.8" fill="#000" opacity=".18" />;
-const Spark = (x: number, y: number, s = 1, f = "#ffe27a") => (
+const Spark = (x: number, y: number, s = 1, f = "var(--k-FFE27A)") => (
   <path transform={`translate(${x} ${y}) scale(${s})`} d="M0 -6 L1.6 -1.6 L6 0 L1.6 1.6 L0 6 L-1.6 1.6 L-6 0 L-1.6 -1.6Z" fill={f} stroke="#fff" strokeWidth=".5" />
 );
 
@@ -605,8 +605,8 @@ const checkBadge = <><circle cx="39" cy="9" r="5" fill="#16a34a" /><path d="M36.
 const sparkBadge = <path transform="translate(39 9)" d="M0 -6 L1.6 -1.6 L6 0 L1.6 1.6 L0 6 L-1.6 1.6 L-6 0 L-1.6 -1.6Z" fill="#ffd84a" stroke="#fff" strokeWidth=".6" />;
 
 function person(o: { hair?: string; hairBack?: string; beard?: string; beardColor?: string; brow?: string; badge?: React.ReactNode; hairTwoTone?: string }) {
-  const hair = o.hair ?? "#2b1b12";
-  const beardColor = o.beardColor ?? "#2b1b12";
+  const hair = o.hair ?? "var(--k-2B1B12)";
+  const beardColor = o.beardColor ?? "var(--k-2B1B12)";
   const browColor = o.brow ?? hair;
   return (
     <svg viewBox="0 0 48 48" width="100%" height="100%">
@@ -627,7 +627,7 @@ function person(o: { hair?: string; hairBack?: string; beard?: string; beardColo
 }
 
 function browFace(o: { left: string; right: string; color?: string; width?: number; dash?: string; badge?: React.ReactNode; extra?: React.ReactNode }) {
-  const c = o.color ?? "#2b1b12";
+  const c = o.color ?? "var(--k-2B1B12)";
   return (
     <svg viewBox="0 0 48 48" width="100%" height="100%">
       <ellipse cx="24" cy="45.5" rx="15" ry="1.8" fill="#000" opacity=".16" />
@@ -691,7 +691,7 @@ const FACE_PART_ART: Record<string, () => React.ReactElement> = {
   "Silver Gray Hair Color": () => person({ hair: "#aeb4bd", badge: swatch("#aeb4bd") }),
   "White Hair Color": () => person({ hair: "#f1f3f5", badge: swatch("#f1f3f5", "#94a3b8") }),
   "Cover Gray Hair Brown": () => person({ hair: "#d3d8de", hairTwoTone: "#3b2417", badge: checkBadge }),
-  "Even Hair Color": () => person({ hair: "#6b4a36", hairTwoTone: "#8a6a50", badge: checkBadge }),
+  "Even Hair Color": () => person({ hair: "var(--k-6B4A36)", hairTwoTone: "var(--k-8A6A50)", badge: checkBadge }),
   // Forehead
   "Clean Hairline": () => <Composite main="hair" sub="comb" />,
   "Remove Forehead Wrinkles": () => <Composite main="faceLines" sub="eraser" />,
@@ -743,8 +743,8 @@ const FACE_PART_ART: Record<string, () => React.ReactElement> = {
   "Cover Gray Beard": () => person({ beard: "full", beardColor: "#d3d8de", badge: checkBadge }),
   "Silver Gray Beard Color": () => person({ beard: "full", beardColor: "#aeb4bd", badge: swatch("#aeb4bd") }),
   "White Beard Color": () => person({ beard: "full", beardColor: "#f1f3f5", badge: swatch("#f1f3f5", "#94a3b8") }),
-  "Match Beard to Hair Color": () => person({ beard: "full", hair: "#6b4a36", beardColor: "#6b4a36", badge: checkBadge }),
-  "Even Beard Color": () => person({ beard: "full", beardColor: "#6b4a36", badge: checkBadge }),
+  "Match Beard to Hair Color": () => person({ beard: "full", hair: "var(--k-6B4A36)", beardColor: "var(--k-6B4A36)", badge: checkBadge }),
+  "Even Beard Color": () => person({ beard: "full", beardColor: "var(--k-6B4A36)", badge: checkBadge }),
 };
 Object.assign(ART, FACE_PART_ART);
 

@@ -26,8 +26,8 @@ export default function SettingsTabs({
           onClick={() => onChange(tab)}
           className={`w-full px-4 py-3 rounded-xl text-sm font-bold transition-all border text-left ${
             activeTab === tab
-              ? "bg-[#DC2626] text-white border-[#DC2626] shadow-xs"
-              : "bg-[#FBF6E8] text-[#5A4A32] border-[#E3D6B8] hover:bg-[#F6EEDB]"
+              ? "bg-[color:var(--t-accent)] text-white border-[color:var(--t-accent)] shadow-xs"
+              : "bg-[color:var(--t-card)] text-[color:var(--t-ink-2)] border-[color:var(--t-line)] hover:bg-[color:var(--t-card-2)]"
           }`}
         >
           {t(tab)}

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import AlertHtmlView from "./AlertHtmlView";
+import { useUserBrand } from "./UserBrandProvider";
 
 /**
  * Admin -> user popups (Admin panel -> User Alerts). Mounted once in app/layout.tsx.
@@ -55,6 +56,9 @@ function report(id: string, action: "shown" | "dismiss" | "click") {
 export default function UserAlertPopup() {
   const { locale } = useI18n();
   const pathname = usePathname();
+  // Branding Unlock: this user may switch admin popups off on their own screen only.
+  const { switches } = useUserBrand();
+  const popupsOn = switches.showPopups;
   const [alert, setAlert] = useState<ActiveAlert | null>(null);
   const alertRef = useRef<ActiveAlert | null>(null);
   const busyRef = useRef(false);
@@ -63,6 +67,7 @@ export default function UserAlertPopup() {
   const closedIdsRef = useRef<Set<string>>(new Set());
 
   const check = useCallback(async (force = false) => {
+    if (!popupsOn) return;
     if (busyRef.current || alertRef.current) return;
     const now = Date.now();
     if (now < pausedUntilRef.current) return;
@@ -93,7 +98,7 @@ export default function UserAlertPopup() {
     } finally {
       busyRef.current = false;
     }
-  }, []);
+  }, [popupsOn]);
 
   const close = useCallback(
     (action: "dismiss" | "click") => {
@@ -110,13 +115,15 @@ export default function UserAlertPopup() {
   );
 
   useEffect(() => {
-    if (isExcluded(pathname)) {
+    // Switched off (or an excluded page): hide any open popup. Nothing is marked as seen,
+    // so a message the user never saw is still there if they switch popups back on.
+    if (!popupsOn || isExcluded(pathname)) {
       alertRef.current = null;
       setAlert(null);
       return;
     }
     void check();
-  }, [pathname, check]);
+  }, [pathname, check, popupsOn]);
 
   useEffect(() => {
     const onVisible = () => {
@@ -159,16 +166,16 @@ export default function UserAlertPopup() {
         .ual-backdrop {
           position: fixed; inset: 0; z-index: 2147483050;
           display: grid; place-items: center; padding: 16px;
-          background: rgba(43, 33, 19, 0.58); backdrop-filter: blur(5px);
+          background: color-mix(in srgb, var(--k-2B2113) 58%, transparent); backdrop-filter: blur(5px);
           overscroll-behavior: contain; animation: ualFade .25s ease both;
         }
         .ual-box { position: relative; max-height: calc(100dvh - 32px); overflow-y: auto; border-radius: 22px; }
         .ual-x {
           position: absolute; top: 12px; right: 12px; z-index: 5;
           width: 32px; height: 32px; border: 0; border-radius: 999px; cursor: pointer;
-          display: grid; place-items: center; color: #8A7753; background: rgba(255,255,255,.7);
+          display: grid; place-items: center; color: var(--k-8A7753); background: rgba(255,255,255,.7);
         }
-        .ual-x:hover { background: #fff; color: #2B2113; }
+        .ual-x:hover { background: #fff; color: var(--k-2B2113); }
         @keyframes ualFade { from { opacity: 0; } to { opacity: 1; } }
         @media (prefers-reduced-motion: reduce) { .ual-backdrop { animation: none; } }
       `}</style>

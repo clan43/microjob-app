@@ -1,9 +1,13 @@
 "use client";
-import { T } from "@/components/i18n/I18nProvider";
+import { T, useI18n } from "@/components/i18n/I18nProvider";
 import { Dispatch, FormEvent, ReactNode, SetStateAction, useCallback, useEffect, useMemo, useRef, useState, } from "react";
 import Link from "next/link";
 import { AlertTriangle, ArrowLeft, Banknote, CheckCircle2, Download, Edit3, FileText, Plus, Printer, Search, Trash2, Users, X, } from "lucide-react";
 import DashboardNavbar from "../dashboard/_components/DashboardNavbar";
+import { useActiveBrand } from "@/app/_components/useActiveBrand";
+import { prepareOutputBranding, type PreparedOutputBrand } from "@/app/_lib/outputBranding";
+import { normalizeInvoiceSettings, type InvoiceSettings } from "@/app/_lib/userBrandInvoice";
+import { getClientAuthHeaders } from "@/lib/clientAuth";
 /* ───────────────────────── Types ───────────────────────── */
 type Customer = {
     id: string;
@@ -75,7 +79,7 @@ const blankCustomer: CustomerForm = {
     address: "",
     note: "",
 };
-const inputCls = "w-full rounded-xl border border-[#D2C29B] bg-[#FFFBF0] px-3.5 py-2.5 text-sm text-[#2B2113] shadow-sm outline-none transition placeholder:text-[#A99776] hover:border-[#B8A57C] focus:border-[#EF4444] focus:ring-4 focus:ring-[#FDD5D5] disabled:cursor-not-allowed disabled:bg-[#EFE3C8] disabled:text-[#A99776]";
+const inputCls = "w-full rounded-xl border border-[color:var(--k-D2C29B)] bg-[color:var(--k-FFFBF0)] px-3.5 py-2.5 text-sm text-[color:var(--k-2B2113)] shadow-sm outline-none transition placeholder:text-[color:var(--k-A99776)] hover:border-[color:var(--k-B8A57C)] focus:border-[#EF4444] focus:ring-4 focus:ring-[#FDD5D5] disabled:cursor-not-allowed disabled:bg-[color:var(--t-hover)] disabled:text-[color:var(--k-A99776)]";
 const uid = () => typeof crypto !== "undefined" && "randomUUID" in crypto
     ? crypto.randomUUID()
     : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
@@ -181,44 +185,86 @@ function downloadCsv(name: string, rows: (string | number)[][]) {
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-function printInvoice(inv: Invoice, customer: Customer | undefined): boolean {
+function printInvoice(inv: Invoice, customer: Customer | undefined, printWindow: Window, outputBrand: PreparedOutputBrand | null, settings: InvoiceSettings | null = null, bn = false): void {
     const t = totalsOf(inv);
-    let biz = "Seba Lagbe";
-    try {
+    const due = dueOf(inv);
+    const L = (en: string, b: string) => (bn ? b : en);
+    // Branding Unlock: the user's chosen invoice look (only passed in while the package is active).
+    const look = outputBrand && settings ? settings : null;
+    const style = look?.style || "classic";
+    const accent = outputBrand && /^#[0-9a-f]{6}$/i.test(outputBrand.color) && outputBrand.color !== "#6b7280" ? outputBrand.color : "#0f172a";
+    const brandFooter = look
+      ? [
+          look.paymentInfo ? `<div class="box"><b>${L("Payment details", "টাকা পাঠানোর তথ্য")}</b><div style="white-space:pre-line">${esc(look.paymentInfo)}</div></div>` : "",
+          look.terms ? `<div class="box"><b>${L("Terms", "শর্ত")}</b><div style="white-space:pre-line">${esc(look.terms)}</div></div>` : "",
+        ].join("")
+      : "";
+    const thanks = look?.thanks ? `<p class="thanks">${esc(look.thanks)}</p>` : "";
+    let biz = outputBrand?.name || "Seba Lagbe";
+    if (!outputBrand?.name) {
+      try {
         const u = JSON.parse(localStorage.getItem("user") || "{}") as {
-            businessName?: string;
-            name?: string;
-            fullName?: string;
+          businessName?: string;
+          name?: string;
+          fullName?: string;
         };
         biz = u.businessName || u.name || u.fullName || biz;
+      } catch { /* ignore */ }
     }
-    catch {
-        /* ignore */
-    }
+    const logo = !outputBrand?.signatureDataUrl && outputBrand?.logoDataUrl ? `<img class="logo" src="${outputBrand.logoDataUrl}" alt="" />` : "";
+    const brandHeader = outputBrand?.signatureDataUrl
+      ? `<img class="brand-signature" src="${outputBrand.signatureDataUrl}" alt="${esc(biz)}" />`
+      : `<h1>${esc(biz)}</h1>`;
+    const brandContact = outputBrand
+      ? [outputBrand.phone, outputBrand.email, outputBrand.address, outputBrand.website].filter(Boolean).map((value) => `<div class="m">${esc(value)}</div>`).join("")
+      : "";
+    const overdue = isOverdue(inv);
+    const stateText = inv.status === "Paid" ? L("PAID", "পরিশোধিত") : inv.status === "Partial" ? L("PART PAID", "আংশিক পরিশোধ") : inv.status === "Draft" ? L("DRAFT", "খসড়া") : overdue ? L("OVERDUE", "মেয়াদ পার") : L("UNPAID", "বাকি আছে");
+    const stateClass = inv.status === "Paid" ? "ok" : inv.status === "Draft" ? "dr" : inv.status === "Partial" && !overdue ? "part" : "bad";
     const rows = inv.items
-        .map((i, n) => `<tr><td>${n + 1}</td><td>${esc(i.description)}</td><td class="r">${i.quantity}</td><td class="r">${money(i.unitPrice)}</td><td class="r">${money(i.quantity * i.unitPrice)}</td></tr>`)
+        .map((i, n) => `<tr><td class="c">${n + 1}</td><td>${esc(i.description)}</td><td class="r">${i.quantity}</td><td class="r">${money(i.unitPrice)}</td><td class="r"><b>${money(i.quantity * i.unitPrice)}</b></td></tr>`)
         .join("");
+    const dueBox = inv.status === "Draft"
+      ? ""
+      : `<div class="sum"><div class="sb"><span>${L("Total bill", "মোট বিল")}</span><b>${money(t.total)}</b></div><div class="sb gr"><span>${L("Received", "টাকা পেয়েছি")}</span><b>${money(inv.paidAmount)}</b></div><div class="sb ${due > 0 ? "dd" : "gr"}"><span>${L("Still due", "বাকি আছে")}</span><b>${money(due)}</b></div></div>`;
     const html = `<!doctype html><html><head><meta charset="utf-8"><title>${esc(inv.number)}</title><style>
-    body{font-family:system-ui,sans-serif;color:#0f172a;margin:40px;font-size:13px}h1{margin:0;font-size:26px}.m{color:#64748b}
-    .top{display:flex;justify-content:space-between;margin-bottom:28px}table{width:100%;border-collapse:collapse;margin-top:20px}
-    th{background:#f1f5f9;text-align:left;font-size:11px;text-transform:uppercase;color:#475569}th,td{padding:9px 10px;border-bottom:1px solid #e2e8f0}
-    .r{text-align:right}.tot{margin-left:auto;width:260px;margin-top:16px}.tot div{display:flex;justify-content:space-between;padding:4px 0}
-    .g{font-weight:800;font-size:15px;border-top:2px solid #0f172a;margin-top:4px;padding-top:8px!important}@media print{body{margin:16px}}</style></head><body>
-    <div class="top"><div><h1>${esc(biz)}</h1><div class="m">Invoice</div></div><div class="r"><b>${esc(inv.number)}</b><div class="m">Issued: ${esc(inv.issueDate)}</div><div class="m">Due: ${esc(inv.dueDate)}</div><div><b>${inv.status.toUpperCase()}</b></div></div></div>
-    <div class="m">Bill to</div><b>${esc(customer?.name || "Unknown customer")}</b><div>${esc(customer?.phone || "")} ${esc(customer?.email || "")}</div><div>${esc(customer?.address || "")}</div>
-    <table><thead><tr><th>#</th><th>Description</th><th class="r">Qty</th><th class="r">Unit price</th><th class="r">Amount</th></tr></thead><tbody>${rows}</tbody></table>
-    <div class="tot"><div><span>Subtotal</span><span>${money(t.subtotal)}</span></div><div><span>Discount</span><span>-${money(t.discount)}</span></div><div><span>Tax (${inv.taxPercent}%)</span><span>${money(t.tax)}</span></div>
-    <div class="g"><span>Total</span><span>${money(t.total)}</span></div><div><span>Paid</span><span>${money(inv.paidAmount)}</span></div><div><b>Balance due</b><b>${money(dueOf(inv))}</b></div></div>
-    ${inv.notes ? `<p class="m" style="margin-top:28px">Notes: ${esc(inv.notes)}</p>` : ""}<script>window.onload=function(){window.print()}<\/script></body></html>`;
-    const w = window.open("", "_blank", "width=900,height=800");
-    if (!w)
-        return false;
-    w.document.write(html);
-    w.document.close();
-    return true;
+    @page{size:A4;margin:0}
+    *{box-sizing:border-box}
+    body{font-family:"Hind Siliguri","Noto Sans Bengali","Plus Jakarta Sans",system-ui,sans-serif;color:#0f172a;margin:0;padding:14mm 14mm 12mm;font-size:14px;line-height:1.5;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    h1{margin:0;font-size:28px;line-height:1.2;color:${accent}}.m{color:#475569;font-size:13px}.logo{max-height:60px;max-width:140px;object-fit:contain;margin-right:14px}.brand-signature{display:block;max-width:300px;max-height:64px;object-fit:contain;object-position:left center;margin:0 0 5px}
+    .top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;padding-bottom:16px;border-bottom:3px solid ${accent}}
+    .who{display:flex;align-items:center}.meta{text-align:right}.meta .no{font-size:20px;font-weight:800;color:${accent}}.meta .m{margin-top:2px}
+    .tag{display:inline-block;margin-top:8px;padding:3px 14px;border-radius:999px;font-weight:800;font-size:13px;letter-spacing:.5px}
+    .tag.ok{background:#dcfce7;color:#166534}.tag.bad{background:#fee2e2;color:#991b1b}.tag.dr{background:#e2e8f0;color:#334155}.tag.part{background:#fef3c7;color:#92400e}
+    .bill{margin-top:20px;display:flex;justify-content:space-between;gap:20px}.lbl{font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.8px;margin-bottom:3px}.bill .nm{font-size:18px;font-weight:800}
+    table{width:100%;border-collapse:collapse;margin-top:22px}th{background:#f1f5f9;text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:#334155}th,td{padding:11px 12px;border-bottom:1px solid #e2e8f0}
+    .r{text-align:right}.c{text-align:center;width:36px}
+    .sum{display:flex;gap:12px;margin-top:22px}.sb{flex:1;border:1px solid #e2e8f0;border-radius:12px;padding:12px 16px;background:#f8fafc}.sb span{display:block;font-size:13px;color:#475569;font-weight:600}.sb b{display:block;font-size:22px;margin-top:2px}
+    .sb.gr{background:#f0fdf4;border-color:#bbf7d0}.sb.gr b{color:#166534}.sb.dd{background:#fef2f2;border-color:#fecaca}.sb.dd b{color:#b91c1c;font-size:26px}
+    .tot{margin-left:auto;width:290px;margin-top:16px}.tot div{display:flex;justify-content:space-between;padding:4px 0;color:#475569}.tot .g{font-weight:800;font-size:17px;color:#0f172a;border-top:2px solid ${accent};margin-top:4px;padding-top:8px}
+    .notes{margin-top:18px;color:#475569}
+    .boxes{display:flex;gap:14px;margin-top:22px}.box{flex:1;border:1px solid #e2e8f0;border-left:4px solid ${accent};border-radius:10px;padding:12px 14px;font-size:13.5px;line-height:1.7;background:#fff}.box b{display:block;color:${accent};font-size:12px;text-transform:uppercase;letter-spacing:.7px;margin-bottom:3px}
+    .thanks{margin:34px 0 0;text-align:center;font-weight:800;font-size:17px;color:${accent}}
+    .s-modern .top{border-bottom:0;border-left:8px solid ${accent};padding-left:18px;background:${accent}12;border-radius:0 12px 12px 0;padding-top:14px}.s-modern th{background:${accent}1f;color:${accent}}
+    .s-minimal .top{border-bottom:1px solid #cbd5e1}.s-minimal h1{font-size:24px;color:#0f172a}.s-minimal th{background:none;border-bottom:2px solid ${accent};color:#0f172a}.s-minimal td{border-bottom:1px solid #f1f5f9}.s-minimal .sb{background:#fff}.s-minimal .box{border-left-width:1px}
+    @media print{body{padding:10mm}}
+    </style></head><body class="s-${style}">
+    <div class="top"><div class="who">${logo}<div>${brandHeader}${brandContact}</div></div><div class="meta"><div class="m">${L("INVOICE", "ইনভয়েস")}</div><div class="no">${esc(inv.number)}</div><div class="m">${L("Date", "তারিখ")}: ${esc(inv.issueDate)}</div><div class="m">${L("Pay by", "শেষ তারিখ")}: ${esc(inv.dueDate)}</div><span class="tag ${stateClass}">${stateText}</span></div></div>
+    <div class="bill"><div><div class="lbl">${L("Bill to", "যাকে বিল দেওয়া হলো")}</div><div class="nm">${esc(customer?.name || L("Unknown customer", "অজানা কাস্টমার"))}</div><div class="m">${esc(customer?.phone || "")} ${esc(customer?.email || "")}</div><div class="m">${esc(customer?.address || "")}</div></div></div>
+    <table><thead><tr><th class="c">#</th><th>${L("Description", "কাজের বিবরণ")}</th><th class="r">${L("Qty", "পরিমাণ")}</th><th class="r">${L("Unit price", "দর")}</th><th class="r">${L("Amount", "টাকা")}</th></tr></thead><tbody>${rows}</tbody></table>
+    ${t.discount > 0 || t.tax > 0 || inv.status === "Draft" ? `<div class="tot">` : ""}${t.discount > 0 ? `<div><span>${L("Subtotal", "মোট")}</span><span>${money(t.subtotal)}</span></div><div><span>${L("Discount", "ছাড়")}</span><span>-${money(t.discount)}</span></div>` : ""}${t.tax > 0 ? `<div><span>${L("Tax", "ট্যাক্স")} (${inv.taxPercent}%)</span><span>${money(t.tax)}</span></div>` : ""}${t.discount > 0 || t.tax > 0 || inv.status === "Draft" ? `<div class="g"><span>${L("Total", "সর্বমোট")}</span><span>${money(t.total)}</span></div></div>` : ""}
+    ${dueBox}
+    ${inv.notes ? `<p class="notes"><b>${L("Note", "নোট")}:</b> ${esc(inv.notes)}</p>` : ""}
+    ${brandFooter ? `<div class="boxes">${brandFooter}</div>` : ""}${thanks}<script>window.onload=function(){window.print()}<\/script></body></html>`;
+    printWindow.document.write(html);
+    printWindow.document.close();
 }
 /* ───────────────────────── Page ───────────────────────── */
 export default function CustomersInvoicesPage() {
+    const activeBrand = useActiveBrand();
+    const { locale } = useI18n();
+    const bn = String(locale).toLowerCase().startsWith("bn");
+    const L = (en: string, b: string) => (bn ? b : en);
     const [tab, setTab] = useState<"customers" | "invoices">("customers");
     const [customers, setCustomers] = useState<Customer[]>([]);
     const [invoices, setInvoices] = useState<Invoice[]>([]);
@@ -515,7 +561,7 @@ export default function CustomersInvoicesPage() {
         if (i.status === "Draft" || i.status === "Paid")
             return;
         applyPayment(i.id, dueOf(i) || totalsOf(i).total);
-        notify(`${i.number} marked as paid.`);
+        notify(L(`${i.number} marked as paid.`, `${i.number} পুরো পরিশোধিত করা হলো।`));
     };
     const submitPayment = (e: FormEvent) => {
         e.preventDefault();
@@ -526,11 +572,11 @@ export default function CustomersInvoicesPage() {
         if (!inv)
             return setPayment(null);
         if (amt <= 0)
-            return setError("Enter an amount above 0.");
+            return setError(L("Enter an amount above 0.", "০ এর বেশি টাকা লিখুন।"));
         if (amt > dueOf(inv))
-            return setError(`Amount can't be more than the balance due (${money(dueOf(inv))}).`);
+            return setError(L(`Amount can't be more than the balance due (${money(dueOf(inv))}).`, `বাকি আছে মাত্র ${money(dueOf(inv))}, এর বেশি লেখা যাবে না।`));
         applyPayment(inv.id, amt);
-        notify(`Payment of ${money(amt)} recorded.`);
+        notify(L(`Payment of ${money(amt)} recorded.`, `${money(amt)} পেমেন্ট যোগ হয়েছে।`));
         setPayment(null);
         setError("");
     };
@@ -576,11 +622,33 @@ export default function CustomersInvoicesPage() {
             ]);
         }
     };
-    const doPrint = (i: Invoice) => {
-        if (!printInvoice(i, customerMap.get(i.customerId)))
+    const doPrint = async (i: Invoice) => {
+        // Open synchronously from the click so browser popup blockers do not stop printing
+        // while the approved logo is being converted to a PNG data URL.
+        const printWindow = window.open("", "_blank", "width=900,height=800");
+        if (!printWindow) {
             notify("Allow pop-ups to print the invoice.");
+            return;
+        }
+        try {
+            const outputBrand = await prepareOutputBranding(activeBrand);
+            // The user's own invoice look is fetched only while Branding Unlock is active; any problem falls back to the plain layout.
+            let invoiceLook: InvoiceSettings | null = null;
+            if (outputBrand) {
+                try {
+                    const response = await fetch("/api/user/brand/invoice", { credentials: "include", cache: "no-store", headers: getClientAuthHeaders() });
+                    const data = await response.json().catch(() => null);
+                    if (response.ok && data?.success && data.unlocked === true) invoiceLook = normalizeInvoiceSettings({
+                        invoiceStyle: data.invoice?.style, invoicePaymentInfo: data.invoice?.paymentInfo, invoiceTerms: data.invoice?.terms, invoiceThanks: data.invoice?.thanks,
+                    });
+                } catch { /* plain layout */ }
+            }
+            printInvoice(i, customerMap.get(i.customerId), printWindow, outputBrand, invoiceLook, bn);
+        } catch {
+            printInvoice(i, customerMap.get(i.customerId), printWindow, null, null, bn);
+        }
     };
-    return (<div className="acct-page min-h-screen bg-[#F1E8D3] text-[#2B2113]">
+    return (<div className="acct-page min-h-screen bg-[color:var(--k-F1E8D3)] text-[color:var(--k-2B2113)]">
       <style>{`
           .acct-page, .acct-page *:not(svg):not(svg *) {
             font-family: "Plus Jakarta Sans", "Hind Siliguri", "Noto Sans Bengali", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -593,65 +661,65 @@ export default function CustomersInvoicesPage() {
       <main className="mx-auto max-w-[1220px] px-4 py-8 sm:px-6 lg:py-10">
         <div className="mb-7 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <Link href="/dashboard" className="mb-3 inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[#6B5A40] hover:text-[#DC2626]">
+            <Link href="/dashboard" className="mb-3 inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[color:var(--t-ink-3)] hover:text-[color:var(--t-accent)]">
               <ArrowLeft size={14}/><T>{"Back to dashboard\n            "}</T></Link>
             <div className="flex items-center gap-2">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FEE9E9] text-[#DC2626] ring-1 ring-inset ring-[#FDD5D5]">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[color:var(--t-accent-soft)] text-[color:var(--t-accent)] ring-1 ring-inset ring-[#FDD5D5]">
                 <Users size={20}/>
               </span>
               <div>
                 <h1 className="text-2xl font-black tracking-tight sm:text-3xl"><T>{"Customers & Invoices\n                "}</T></h1>
-                <p className="mt-1 text-sm font-medium text-[#6B5A40]"><T>{"Keep customer details, create invoices, and track what is paid\n                  or due.\n                "}</T></p>
+                <p className="mt-1 text-sm font-medium text-[color:var(--t-ink-3)]">{L("Keep customer details, create invoices, and track what is paid or due.", "কাস্টমারের তথ্য রাখুন, ইনভয়েস বানান, আর দেখুন কে কত টাকা দিয়েছে ও কত বাকি।")}</p>
               </div>
             </div>
           </div>
-          <button type="button" onClick={tab === "customers" ? openNewCustomer : openNewInvoice} className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#DC2626] px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-[#B91C1C]">
+          <button type="button" onClick={tab === "customers" ? openNewCustomer : openNewInvoice} className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[color:var(--t-accent)] px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-[color:var(--t-accent-dark)]">
             <Plus size={15}/>{<T>{" "}</T>}
-            {tab === "customers" ? <T>{"Add customer"}</T> : <T>{"Create invoice"}</T>}
+            {tab === "customers" ? L("Add customer", "নতুন কাস্টমার") : L("Create invoice", "নতুন ইনভয়েস বানান")}
           </button>
         </div>
 
         <div className="mb-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <MiniStat label="Customers" value={String(customers.length)} icon={<Users size={18}/>} accent="bg-[#FEE9E9] text-[#DC2626]"/>
-          <MiniStat label="Billed" value={money(stats.billed)} icon={<FileText size={18}/>} accent="bg-[#EFE3C8] text-[#5A4A32]"/>
-          <MiniStat label="Paid" value={money(stats.paid)} tone="text-emerald-600" icon={<CheckCircle2 size={18}/>} accent="bg-emerald-50 text-emerald-600"/>
-          <MiniStat label="Due" value={money(stats.due)} tone={stats.due > 0 ? "text-amber-600" : undefined} sub={stats.overdue ? `${stats.overdue} overdue` : undefined} icon={<Banknote size={18}/>} accent="bg-amber-50 text-amber-600"/>
+          <MiniStat label={L("Customers", "কাস্টমার")} value={String(customers.length)} icon={<Users size={18}/>} accent="bg-[color:var(--t-accent-soft)] text-[color:var(--t-accent)]"/>
+          <MiniStat label={L("Total billed", "মোট বিল করেছি")} value={money(stats.billed)} icon={<FileText size={18}/>} accent="bg-[color:var(--t-hover)] text-[color:var(--t-ink-2)]"/>
+          <MiniStat label={L("Money received", "টাকা পেয়েছি")} value={money(stats.paid)} tone="text-emerald-600" icon={<CheckCircle2 size={18}/>} accent="bg-emerald-50 text-emerald-600"/>
+          <MiniStat label={L("Still to collect", "বাকি আছে (পাব)")} value={money(stats.due)} tone={stats.due > 0 ? "text-amber-600" : undefined} sub={stats.overdue ? L(`${stats.overdue} overdue`, `${stats.overdue}টির সময় পার`) : undefined} icon={<Banknote size={18}/>} accent="bg-amber-50 text-amber-600"/>
         </div>
 
-        <section className="overflow-hidden rounded-2xl border border-[#E3D6B8] bg-[#FFFBF0] shadow-sm">
-          <div className="flex flex-col gap-3 border-b border-[#EFE3C8] p-4 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex w-fit rounded-xl bg-[#EFE3C8] p-1" role="tablist">
+        <section className="overflow-hidden rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--k-FFFBF0)] shadow-sm">
+          <div className="flex flex-col gap-3 border-b border-[color:var(--t-hover)] p-4 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex w-fit rounded-xl bg-[color:var(--t-hover)] p-1" role="tablist">
               {(["customers", "invoices"] as const).map((t) => (<button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => {
                 setTab(t);
                 setQuery("");
                 setFilter("all");
-            }} className={`cursor-pointer rounded-lg px-4 py-2 text-xs font-bold capitalize ${tab === t ? "bg-[#FFFBF0] text-[#B91C1C] shadow-sm" : "text-[#6B5A40] hover:text-[#3B2F1E]"}`}>
-                  {t}
+            }} className={`cursor-pointer rounded-lg px-4 py-2 text-sm font-bold capitalize ${tab === t ? "bg-[color:var(--k-FFFBF0)] text-[color:var(--t-accent-dark)] shadow-sm" : "text-[color:var(--t-ink-3)] hover:text-[color:var(--t-ink)]"}`}>
+                  {t === "customers" ? L("Customers", "কাস্টমার") : L("Invoices", "ইনভয়েস")}
                   {t === "customers"
             ? <T>{` (${customers.length})`}</T> : <T>{` (${invoices.length})`}</T>}
                 </button>))}
             </div>
             <div className="flex flex-wrap gap-2">
               <div className="relative min-w-0 flex-1 sm:min-w-[280px]">
-                <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#A99776]"/>
+                <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[color:var(--k-A99776)]"/>
                 <input value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search" placeholder={tab === "customers"
-            ? "Search name, phone, email..."
-            : "Search invoice number or customer..."} className="w-full rounded-xl border border-[#E3D6B8] bg-[#F8EFD6] py-2.5 pl-9 pr-3 text-sm outline-none focus:border-[#EF4444] focus:bg-[#FFFBF0]"/>
+            ? L("Search name, phone, email...", "নাম, ফোন বা ইমেইল দিয়ে খুঁজুন...")
+            : L("Search invoice number or customer...", "ইনভয়েস নম্বর বা কাস্টমারের নাম দিয়ে খুঁজুন...")} className="w-full rounded-xl border border-[color:var(--t-line)] bg-[color:var(--k-F8EFD6)] py-2.5 pl-9 pr-3 text-sm outline-none focus:border-[#EF4444] focus:bg-[color:var(--k-FFFBF0)]"/>
               </div>
-              {tab === "invoices" && (<select value={filter} onChange={(e) => setFilter(e.target.value as Filter)} aria-label="Filter by status" className="cursor-pointer rounded-xl border border-[#E3D6B8] bg-[#FFFBF0] px-3 py-2 text-xs font-semibold">
-                  <option value="all"><T>{"All statuses"}</T></option>
-                  <option value="Draft"><T>{"Draft"}</T></option>
-                  <option value="Unpaid"><T>{"Unpaid"}</T></option>
-                  <option value="Partial"><T>{"Partial"}</T></option>
-                  <option value="Paid"><T>{"Paid"}</T></option>
-                  <option value="Overdue"><T>{"Overdue"}</T></option>
+              {tab === "invoices" && (<select value={filter} onChange={(e) => setFilter(e.target.value as Filter)} aria-label="Filter by status" className="cursor-pointer rounded-xl border border-[color:var(--t-line)] bg-[color:var(--k-FFFBF0)] px-3 py-2 text-xs font-semibold">
+                  <option value="all">{L("All statuses", "সব ইনভয়েস")}</option>
+                  <option value="Draft">{L("Draft", "খসড়া")}</option>
+                  <option value="Unpaid">{L("Unpaid", "কিছুই পাইনি")}</option>
+                  <option value="Partial">{L("Partial", "কিছু পেয়েছি, বাকি আছে")}</option>
+                  <option value="Paid">{L("Paid", "পুরো পেয়েছি")}</option>
+                  <option value="Overdue">{L("Overdue", "সময় পার হয়ে গেছে")}</option>
                 </select>)}
-              <button type="button" onClick={exportCsv} className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#E3D6B8] bg-[#FFFBF0] px-3 py-2 text-xs font-bold text-[#5A4A32] hover:bg-[#F8EFD6]">
-                <Download size={14}/><T>{"Export CSV\n              "}</T></button>
+              <button type="button" onClick={exportCsv} className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[color:var(--t-line)] bg-[color:var(--k-FFFBF0)] px-3 py-2 text-xs font-bold text-[color:var(--t-ink-2)] hover:bg-[color:var(--k-F8EFD6)]">
+                <Download size={14}/>{L("Export CSV", "এক্সেল ফাইল (CSV)")}</button>
             </div>
           </div>
 
-          {tab === "customers" ? (<CustomerTable customers={filteredCustomers} stats={perCustomer} searching={Boolean(query)} onAdd={openNewCustomer} onEdit={editCustomer} onDelete={deleteCustomer}/>) : (<InvoiceTable onAdd={openNewInvoice} invoices={filteredInvoices} customers={customerMap} searching={Boolean(query) || filter !== "all"} onEdit={editInvoice} onDelete={deleteInvoice} onMarkPaid={markPaid} onPay={(i) => {
+          {tab === "customers" ? (<CustomerTable customers={filteredCustomers} stats={perCustomer} searching={Boolean(query)} onAdd={openNewCustomer} onEdit={editCustomer} onDelete={deleteCustomer}/>) : (<InvoiceTable bn={bn} onAdd={openNewInvoice} invoices={filteredInvoices} customers={customerMap} searching={Boolean(query) || filter !== "all"} onEdit={editInvoice} onDelete={deleteInvoice} onMarkPaid={markPaid} onPay={(i) => {
                 setError("");
                 setPayment({ id: i.id, amount: String(dueOf(i)) });
             }} onPrint={doPrint}/>)}
@@ -660,17 +728,22 @@ export default function CustomersInvoicesPage() {
 
       {customerModal && (<CustomerModal form={customerForm} setForm={setCustomerForm} error={error} editing={Boolean(editingCustomerId)} onClose={() => setCustomerModal(false)} onSubmit={saveCustomer}/>)}
       {invoiceModal && (<InvoiceModal form={invoiceForm} setForm={setInvoiceForm} error={error} customers={customers} editing={Boolean(editingInvoiceId)} onClose={() => setInvoiceModal(false)} onSubmit={saveInvoice} updateItem={updateItem}/>)}
-      {payment && (<Modal title="Record payment" subtitle={`Balance due: ${money(dueOf(invoices.find((i) => i.id === payment.id)!))}`} onClose={() => setPayment(null)}>
+      {payment && (() => {
+        const payInv = invoices.find((i) => i.id === payment.id);
+        const payTotal = payInv ? totalsOf(payInv).total : 0;
+        const payDue = payInv ? dueOf(payInv) : 0;
+        return (<Modal title={L("Record payment received", "টাকা পেয়েছি — পেমেন্ট যোগ করুন")} subtitle={L(`Total ${money(payTotal)} · Received so far ${money(payInv?.paidAmount || 0)} · Still due ${money(payDue)}`, `মোট বিল ${money(payTotal)} · আগে পেয়েছি ${money(payInv?.paidAmount || 0)} · বাকি ${money(payDue)}`)} onClose={() => setPayment(null)}>
           <form onSubmit={submitPayment} className="space-y-4">
             {error && <ErrorBox text={error}/>}
-            <Field label="Amount received (৳)">
+            <Field label={L("Amount received now (৳)", "এখন কত টাকা পেলেন (৳)")} hint={(<button type="button" onClick={() => setPayment({ ...payment, amount: String(payDue) })} className="cursor-pointer font-bold text-[color:var(--t-accent)] hover:text-[color:var(--t-accent-dark)]">{L(`Full due amount (${money(payDue)})`, `পুরো বাকি টাকা (${money(payDue)})`)}</button>)}>
               <input autoFocus inputMode="decimal" value={payment.amount} onChange={(e) => setPayment({ ...payment, amount: e.target.value })} className={inputCls}/>
             </Field>
-            <ModalActions onClose={() => setPayment(null)} submit="Save payment"/>
+            <ModalActions onClose={() => setPayment(null)} submit={L("Save payment", "পেমেন্ট সেভ করুন")}/>
           </form>
-        </Modal>)}
+        </Modal>);
+      })()}
       {confirm && (<ConfirmDialog {...confirm} onClose={() => setConfirm(null)}/>)}
-      {toast && (<div role="status" className="fixed bottom-6 left-1/2 z-[200] -translate-x-1/2 rounded-xl bg-[#2B2113] px-4 py-2.5 text-xs font-semibold text-white shadow-xl">
+      {toast && (<div role="status" className="fixed bottom-6 left-1/2 z-[200] -translate-x-1/2 rounded-xl bg-[color:var(--k-2B2113)] px-4 py-2.5 text-xs font-semibold text-white shadow-xl">
           {toast}
         </div>)}
     </div>);
@@ -692,7 +765,7 @@ function blankInvoice(customerId: string): InvoiceForm {
 }
 /* ───────────────────────── Tables ───────────────────────── */
 const th = "px-5 py-3 whitespace-nowrap";
-const iconBtn = "cursor-pointer rounded-lg p-2 text-[#6B5A40]";
+const iconBtn = "cursor-pointer rounded-lg p-2 text-[color:var(--t-ink-3)]";
 function CustomerTable({ customers, stats, searching, onAdd, onEdit, onDelete, }: {
     onAdd: () => void;
     customers: Customer[];
@@ -706,7 +779,7 @@ function CustomerTable({ customers, stats, searching, onAdd, onEdit, onDelete, }
 }) {
     return (<div className="overflow-x-auto">
       <table className="min-w-full text-left">
-        <thead className="bg-[#F8EFD6] text-[11px] font-bold uppercase tracking-wide text-[#6B5A40]">
+        <thead className="bg-[color:var(--k-F8EFD6)] text-[11px] font-bold uppercase tracking-wide text-[color:var(--t-ink-3)]">
           <tr>
             <th className={th}><T>{"Customer"}</T></th>
             <th className={th}><T>{"Phone"}</T></th>
@@ -716,38 +789,38 @@ function CustomerTable({ customers, stats, searching, onAdd, onEdit, onDelete, }
             <th className={`${th} text-right`}><T>{"Actions"}</T></th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-[#EFE3C8]">
+        <tbody className="divide-y divide-[color:var(--t-hover)]">
           {customers.map((c) => {
             const s = stats.get(c.id);
-            return (<tr key={c.id} className="hover:bg-[#F8EFD6]/70">
+            return (<tr key={c.id} className="hover:bg-[color:var(--k-F8EFD6)]/70">
                 <td className="px-5 py-3">
-                  <p className="text-sm font-black text-[#2B2113]">{c.name}</p>
-                  <p className="mt-0.5 max-w-[220px] truncate text-[11px] text-[#A99776]">
+                  <p className="text-sm font-black text-[color:var(--k-2B2113)]">{c.name}</p>
+                  <p className="mt-0.5 max-w-[220px] truncate text-[11px] text-[color:var(--k-A99776)]">
                     {c.note || "No note"}
                   </p>
                 </td>
-                <td className="px-5 py-3 text-xs font-semibold text-[#5A4A32]">
-                  {c.phone ? (<a href={`tel:${normPhone(c.phone)}`} className="hover:text-[#DC2626]">
+                <td className="px-5 py-3 text-xs font-semibold text-[color:var(--t-ink-2)]">
+                  {c.phone ? (<a href={`tel:${normPhone(c.phone)}`} className="hover:text-[color:var(--t-accent)]">
                       {c.phone}
                     </a>) : <T>{("—")}</T>}
                 </td>
-                <td className="px-5 py-3 text-xs text-[#5A4A32]">
-                  {c.email ? (<a href={`mailto:${c.email}`} className="hover:text-[#DC2626]">
+                <td className="px-5 py-3 text-xs text-[color:var(--t-ink-2)]">
+                  {c.email ? (<a href={`mailto:${c.email}`} className="hover:text-[color:var(--t-accent)]">
                       {c.email}
                     </a>) : <T>{("—")}</T>}
                 </td>
-                <td className="max-w-[260px] px-5 py-3 text-xs text-[#6B5A40]">
+                <td className="max-w-[260px] px-5 py-3 text-xs text-[color:var(--t-ink-3)]">
                   {c.address || "—"}
                 </td>
                 <td className="px-5 py-3 text-right text-xs">
-                  <span className="text-[#6B5A40]">{s?.count || 0}<T>{"inv"}</T></span>
+                  <span className="text-[color:var(--t-ink-3)]">{s?.count || 0}<T>{"inv"}</T></span>
                   {s && s.due > 0 && (<span className="ml-2 font-black text-amber-600">
                       {money(s.due)}
                     </span>)}
                 </td>
                 <td className="px-5 py-3">
                   <div className="flex justify-end gap-1">
-                    <button type="button" aria-label={`Edit ${c.name}`} title="Edit" onClick={() => onEdit(c)} className={`${iconBtn} hover:bg-[#FEE9E9] hover:text-[#DC2626]`}>
+                    <button type="button" aria-label={`Edit ${c.name}`} title="Edit" onClick={() => onEdit(c)} className={`${iconBtn} hover:bg-[color:var(--t-accent-soft)] hover:text-[color:var(--t-accent)]`}>
                       <Edit3 size={15}/>
                     </button>
                     <button type="button" aria-label={`Delete ${c.name}`} title="Delete" onClick={() => onDelete(c)} className={`${iconBtn} hover:bg-rose-50 hover:text-rose-600`}>
@@ -759,17 +832,17 @@ function CustomerTable({ customers, stats, searching, onAdd, onEdit, onDelete, }
         })}
           {customers.length === 0 && (<tr>
               <td colSpan={6} className="px-5 py-14 text-center">
-                <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FEE9E9] text-[#DC2626]">
+                <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[color:var(--t-accent-soft)] text-[color:var(--t-accent)]">
                   <Users size={22}/>
                 </span>
-                <p className="text-sm font-bold text-[#3B2F1E]">
+                <p className="text-sm font-bold text-[color:var(--t-ink)]">
                   {searching ? <T>{"No matching customers"}</T> : <T>{"No customers yet"}</T>}
                 </p>
-                <p className="mt-1 text-xs text-[#6B5A40]">
+                <p className="mt-1 text-xs text-[color:var(--t-ink-3)]">
                   {searching
             ? <T>{"Try a different search."}</T> : <T>{"Add your first customer to start creating invoices."}</T>}
                 </p>
-                {!searching && (<button type="button" onClick={onAdd} className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#DC2626] px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-[#B91C1C]">
+                {!searching && (<button type="button" onClick={onAdd} className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[color:var(--t-accent)] px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-[color:var(--t-accent-dark)]">
                     <Plus size={14}/><T>{"Add customer\n                  "}</T></button>)}
               </td>
             </tr>)}
@@ -777,7 +850,8 @@ function CustomerTable({ customers, stats, searching, onAdd, onEdit, onDelete, }
       </table>
     </div>);
 }
-function InvoiceTable({ onAdd, invoices, customers, searching, onEdit, onDelete, onMarkPaid, onPay, onPrint, }: {
+function InvoiceTable({ bn, onAdd, invoices, customers, searching, onEdit, onDelete, onMarkPaid, onPay, onPrint, }: {
+    bn: boolean;
     onAdd: () => void;
     invoices: Invoice[];
     customers: Map<string, Customer>;
@@ -788,71 +862,79 @@ function InvoiceTable({ onAdd, invoices, customers, searching, onEdit, onDelete,
     onPay: (i: Invoice) => void;
     onPrint: (i: Invoice) => void;
 }) {
+    const L = (en: string, b: string) => (bn ? b : en);
     return (<div className="overflow-x-auto">
       <table className="min-w-full text-left">
-        <thead className="bg-[#F8EFD6] text-[11px] font-bold uppercase tracking-wide text-[#6B5A40]">
+        <thead className="bg-[color:var(--k-F8EFD6)] text-[12px] font-bold tracking-wide text-[color:var(--t-ink-3)]">
           <tr>
-            <th className={th}><T>{"Invoice"}</T></th>
-            <th className={th}><T>{"Customer"}</T></th>
-            <th className={th}><T>{"Issue / Due"}</T></th>
-            <th className={th}><T>{"Status"}</T></th>
-            <th className={`${th} text-right`}><T>{"Total"}</T></th>
-            <th className={`${th} text-right`}><T>{"Balance"}</T></th>
-            <th className={`${th} text-right`}><T>{"Actions"}</T></th>
+            <th className={th}>{L("Invoice", "ইনভয়েস")}</th>
+            <th className={th}>{L("Customer", "কাস্টমার")}</th>
+            <th className={th}>{L("Date / Pay by", "তারিখ / শেষ তারিখ")}</th>
+            <th className={th}>{L("Status", "অবস্থা")}</th>
+            <th className={`${th} text-right`}>{L("Total", "মোট বিল")}</th>
+            <th className={`${th} text-right`}>{L("Received", "পেয়েছি")}</th>
+            <th className={`${th} text-right`}>{L("Still due", "বাকি")}</th>
+            <th className={`${th} text-right`}>{L("Actions", "কাজ")}</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-[#EFE3C8]">
+        <tbody className="divide-y divide-[color:var(--t-hover)]">
           {invoices.map((i) => {
             const c = customers.get(i.customerId);
             const open = i.status !== "Paid" && i.status !== "Draft";
-            return (<tr key={i.id} className="hover:bg-[#F8EFD6]/70">
+            return (<tr key={i.id} className="hover:bg-[color:var(--k-F8EFD6)]/70">
                 <td className="px-5 py-3">
                   <div className="flex items-center gap-2">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FEE9E9] text-[#DC2626]">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[color:var(--t-accent-soft)] text-[color:var(--t-accent)]">
                       <FileText size={15}/>
                     </span>
-                    <span className="text-sm font-black text-[#2B2113]">
+                    <span className="text-sm font-black text-[color:var(--k-2B2113)]">
                       {i.number}
                     </span>
                   </div>
                 </td>
                 <td className="px-5 py-3">
-                  <p className="text-sm font-bold text-[#2B2113]">
+                  <p className="text-sm font-bold text-[color:var(--k-2B2113)]">
                     {c?.name || "Unknown customer"}
                   </p>
-                  <p className="text-[11px] text-[#A99776]">
+                  <p className="text-[11px] text-[color:var(--k-A99776)]">
                     {c?.phone || c?.email || ""}
                   </p>
                 </td>
-                <td className="px-5 py-3 text-xs text-[#6B5A40]">
+                <td className="px-5 py-3 text-xs text-[color:var(--t-ink-3)]">
                   <div>{i.issueDate}</div>
-                  <div className={`mt-0.5 ${isOverdue(i) ? "font-bold text-rose-600" : ""}`}><T>{"Due "}</T>{i.dueDate}
+                  <div className={`mt-0.5 ${isOverdue(i) ? "font-bold text-rose-600" : ""}`}>{L("Pay by ", "শেষ তারিখ ")}{i.dueDate}
                   </div>
                 </td>
                 <td className="px-5 py-3">
-                  <StatusPill status={isOverdue(i) ? "Overdue" : i.status}/>
+                  <StatusPill bn={bn} status={isOverdue(i) ? "Overdue" : i.status}/>
                 </td>
-                <td className="px-5 py-3 text-right text-sm font-black text-[#2B2113]">
+                <td className="px-5 py-3 text-right text-sm font-black text-[color:var(--k-2B2113)]">
                   {money(totalsOf(i).total)}
                 </td>
-                <td className={`px-5 py-3 text-right text-sm font-bold ${dueOf(i) > 0 ? "text-amber-600" : "text-[#A99776]"}`}>
-                  {money(dueOf(i))}
+                <td className="px-5 py-3 text-right text-sm font-bold text-emerald-600">
+                  {money(i.status === "Draft" ? 0 : i.paidAmount)}
+                  {i.status !== "Draft" && totalsOf(i).total > 0 ? (<div className="ml-auto mt-1 h-1.5 w-20 overflow-hidden rounded-full bg-[color:var(--t-hover)]" aria-hidden="true">
+                      <div className="h-full rounded-full bg-emerald-500" style={{ width: `${Math.min(100, Math.round((i.paidAmount / totalsOf(i).total) * 100))}%` }}/>
+                    </div>) : null}
+                </td>
+                <td className={`px-5 py-3 text-right text-base font-black ${dueOf(i) > 0 ? "text-rose-600" : "text-emerald-600"}`}>
+                  {dueOf(i) > 0 ? money(dueOf(i)) : i.status === "Draft" ? "—" : L("✓ Cleared", "✓ শোধ")}
                 </td>
                 <td className="px-5 py-3">
                   <div className="flex justify-end gap-1">
-                    {open && (<button type="button" title="Record payment" aria-label="Record payment" onClick={() => onPay(i)} className={`${iconBtn} hover:bg-[#FFF1DC] hover:text-[#B8741F]`}>
+                    {open && (<button type="button" title={L("Record payment received", "টাকা পেয়েছি (পেমেন্ট যোগ করুন)")} aria-label="Record payment" onClick={() => onPay(i)} className={`${iconBtn} hover:bg-[color:var(--k-FFF1DC)] hover:text-[#B8741F]`}>
                         <Banknote size={15}/>
                       </button>)}
-                    {open && (<button type="button" title="Mark paid" aria-label="Mark paid" onClick={() => onMarkPaid(i)} className={`${iconBtn} hover:bg-emerald-50 hover:text-emerald-600`}>
+                    {open && (<button type="button" title={L("Mark fully paid", "পুরো টাকা পেয়েছি")} aria-label="Mark paid" onClick={() => onMarkPaid(i)} className={`${iconBtn} hover:bg-emerald-50 hover:text-emerald-600`}>
                         <CheckCircle2 size={15}/>
                       </button>)}
-                    <button type="button" title="Print / save PDF" aria-label="Print invoice" onClick={() => onPrint(i)} className={`${iconBtn} hover:bg-[#EFE3C8] hover:text-[#2B2113]`}>
+                    <button type="button" title={L("Print / save PDF", "প্রিন্ট / PDF")} aria-label="Print invoice" onClick={() => onPrint(i)} className={`${iconBtn} hover:bg-[color:var(--t-hover)] hover:text-[color:var(--k-2B2113)]`}>
                       <Printer size={15}/>
                     </button>
-                    <button type="button" title="Edit" aria-label="Edit invoice" onClick={() => onEdit(i)} className={`${iconBtn} hover:bg-[#FEE9E9] hover:text-[#DC2626]`}>
+                    <button type="button" title={L("Edit", "এডিট")} aria-label="Edit invoice" onClick={() => onEdit(i)} className={`${iconBtn} hover:bg-[color:var(--t-accent-soft)] hover:text-[color:var(--t-accent)]`}>
                       <Edit3 size={15}/>
                     </button>
-                    <button type="button" title="Delete" aria-label="Delete invoice" onClick={() => onDelete(i)} className={`${iconBtn} hover:bg-rose-50 hover:text-rose-600`}>
+                    <button type="button" title={L("Delete", "মুছুন")} aria-label="Delete invoice" onClick={() => onDelete(i)} className={`${iconBtn} hover:bg-rose-50 hover:text-rose-600`}>
                       <Trash2 size={15}/>
                     </button>
                   </div>
@@ -861,17 +943,17 @@ function InvoiceTable({ onAdd, invoices, customers, searching, onEdit, onDelete,
         })}
           {invoices.length === 0 && (<tr>
               <td colSpan={7} className="px-5 py-14 text-center">
-                <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FEE9E9] text-[#DC2626]">
+                <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[color:var(--t-accent-soft)] text-[color:var(--t-accent)]">
                   <FileText size={22}/>
                 </span>
-                <p className="text-sm font-bold text-[#3B2F1E]">
+                <p className="text-sm font-bold text-[color:var(--t-ink)]">
                   {searching ? <T>{"No matching invoices"}</T> : <T>{"No invoices yet"}</T>}
                 </p>
-                <p className="mt-1 text-xs text-[#6B5A40]">
+                <p className="mt-1 text-xs text-[color:var(--t-ink-3)]">
                   {searching
             ? <T>{"Try a different search or filter."}</T> : <T>{"Create your first invoice for a customer."}</T>}
                 </p>
-                {!searching && (<button type="button" onClick={onAdd} className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#DC2626] px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-[#B91C1C]">
+                {!searching && (<button type="button" onClick={onAdd} className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[color:var(--t-accent)] px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-[color:var(--t-accent-dark)]">
                     <Plus size={14}/><T>{"Create invoice\n                  "}</T></button>)}
               </td>
             </tr>)}
@@ -880,21 +962,25 @@ function InvoiceTable({ onAdd, invoices, customers, searching, onEdit, onDelete,
     </div>);
 }
 /* ───────────────────────── Small components ───────────────────────── */
-function StatusPill({ status }: {
+function StatusPill({ status, bn = false }: {
     status: InvoiceStatus | "Overdue";
+    bn?: boolean;
 }) {
+    const names: Record<string, string> = bn
+        ? { Draft: "খসড়া", Unpaid: "বাকি", Partial: "আংশিক", Paid: "পরিশোধিত", Overdue: "সময় পার" }
+        : { Draft: "Draft", Unpaid: "Unpaid", Partial: "Partial", Paid: "Paid", Overdue: "Overdue" };
     const styles = {
-        Draft: "bg-[#EFE3C8] text-[#5A4A32]",
+        Draft: "bg-[color:var(--t-hover)] text-[color:var(--t-ink-2)]",
         Unpaid: "bg-amber-50 text-amber-700",
-        Partial: "bg-[#FFF1DC] text-[#9A5F14]",
+        Partial: "bg-[color:var(--k-FFF1DC)] text-[#9A5F14]",
         Paid: "bg-emerald-50 text-emerald-700",
         Overdue: "bg-rose-50 text-rose-700",
     }[status];
-    return (<span className={`rounded-full px-2 py-1 text-[10px] font-black uppercase ${styles}`}>
-      {status}
+    return (<span className={`rounded-full px-2.5 py-1 text-[11px] font-black ${bn ? "" : "uppercase"} ${styles}`}>
+      {names[status]}
     </span>);
 }
-function MiniStat({ label, value, tone = "text-[#2B2113]", sub, icon, accent, }: {
+function MiniStat({ label, value, tone = "text-[color:var(--k-2B2113)]", sub, icon, accent, }: {
     label: string;
     value: string;
     tone?: string;
@@ -902,12 +988,12 @@ function MiniStat({ label, value, tone = "text-[#2B2113]", sub, icon, accent, }:
     icon: ReactNode;
     accent: string;
 }) {
-    return (<div className="flex items-center gap-3 rounded-2xl border border-[#E3D6B8] bg-[#FFFBF0] p-4 shadow-sm">
+    return (<div className="flex items-center gap-3 rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--k-FFFBF0)] p-4 shadow-sm">
       <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${accent}`}>
         {icon}
       </span>
       <div className="min-w-0">
-        <p className="text-xs font-bold text-[#6B5A40]">{label}</p>
+        <p className="text-xs font-bold text-[color:var(--t-ink-3)]">{label}</p>
         <p className={`truncate text-xl font-black ${tone}`}>{value}</p>
         {sub && <p className="text-[11px] font-bold text-rose-600">{sub}</p>}
       </div>
@@ -989,7 +1075,7 @@ function InvoiceModal({ form, setForm, error, customers, editing, onClose, onSub
                 </option>))}
             </select>
           </Field>
-          <label className="flex cursor-pointer items-end gap-2 pb-2.5 text-xs font-bold text-[#3B2F1E]">
+          <label className="flex cursor-pointer items-end gap-2 pb-2.5 text-xs font-bold text-[color:var(--t-ink)]">
             <input type="checkbox" checked={form.draft} onChange={(e) => setForm((f) => ({ ...f, draft: e.target.checked }))} className="h-4 w-4 cursor-pointer"/>{<T>{" "}</T>}<T>{"Save as draft (not counted in totals)\n          "}</T></label>
           <Field label="Issue date">
             <input type="date" value={form.issueDate} onChange={set("issueDate")} className={inputCls}/>
@@ -1000,7 +1086,7 @@ function InvoiceModal({ form, setForm, error, customers, editing, onClose, onSub
         </div>
         <div>
           <div className="mb-2 flex items-center justify-between">
-            <p className="text-sm font-black text-[#2B2113]"><T>{"Items"}</T></p>
+            <p className="text-sm font-black text-[color:var(--k-2B2113)]"><T>{"Items"}</T></p>
             <button type="button" onClick={() => setForm((f) => ({
             ...f,
             items: [
@@ -1012,9 +1098,9 @@ function InvoiceModal({ form, setForm, error, customers, editing, onClose, onSub
                     unitPrice: "",
                 },
             ],
-        }))} className="cursor-pointer text-xs font-bold text-[#DC2626] hover:text-[#B91C1C]"><T>{"+ Add item\n            "}</T></button>
+        }))} className="cursor-pointer text-xs font-bold text-[color:var(--t-accent)] hover:text-[color:var(--t-accent-dark)]"><T>{"+ Add item\n            "}</T></button>
           </div>
-          <div className="hidden gap-2 px-1 pb-1 text-[10px] font-bold uppercase tracking-wide text-[#A99776] sm:grid sm:grid-cols-[1fr_80px_110px_100px_38px]">
+          <div className="hidden gap-2 px-1 pb-1 text-[10px] font-bold uppercase tracking-wide text-[color:var(--k-A99776)] sm:grid sm:grid-cols-[1fr_80px_110px_100px_38px]">
             <span><T>{"Description"}</T></span>
             <span><T>{"Qty"}</T></span>
             <span><T>{"Unit price"}</T></span>
@@ -1022,17 +1108,17 @@ function InvoiceModal({ form, setForm, error, customers, editing, onClose, onSub
             <span />
           </div>
           <div className="space-y-2">
-            {form.items.map((item, idx) => (<div key={item.id} className="grid grid-cols-2 gap-2 rounded-xl border border-[#E3D6B8] bg-[#F8EFD6]/60 p-3 sm:grid-cols-[1fr_80px_110px_100px_38px] sm:items-center sm:border-0 sm:bg-transparent sm:p-0">
+            {form.items.map((item, idx) => (<div key={item.id} className="grid grid-cols-2 gap-2 rounded-xl border border-[color:var(--t-line)] bg-[color:var(--k-F8EFD6)]/60 p-3 sm:grid-cols-[1fr_80px_110px_100px_38px] sm:items-center sm:border-0 sm:bg-transparent sm:p-0">
                 <input value={item.description} maxLength={120} onChange={(e) => updateItem(item.id, "description", e.target.value)} placeholder={`Item ${idx + 1} (e.g. Banner printing)`} aria-label={`Item ${idx + 1} description`} className={`${inputCls} col-span-2 sm:col-span-1`}/>
                 <input value={item.quantity} onChange={(e) => updateItem(item.id, "quantity", e.target.value)} inputMode="decimal" placeholder="Qty" aria-label="Quantity" className={inputCls}/>
                 <input value={item.unitPrice} onChange={(e) => updateItem(item.id, "unitPrice", e.target.value)} inputMode="decimal" placeholder="Unit price" aria-label="Unit price" className={inputCls}/>
-                <span className="text-right text-xs font-bold text-[#5A4A32]">
+                <span className="text-right text-xs font-bold text-[color:var(--t-ink-2)]">
                   {money(num(item.quantity) * num(item.unitPrice))}
                 </span>
                 <button type="button" aria-label="Remove item" disabled={form.items.length === 1} onClick={() => setForm((f) => ({
                 ...f,
                 items: f.items.filter((r) => r.id !== item.id),
-            }))} className="h-[38px] cursor-pointer rounded-lg border border-[#E3D6B8] text-[#A99776] hover:bg-rose-50 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-30">
+            }))} className="h-[38px] cursor-pointer rounded-lg border border-[color:var(--t-line)] text-[color:var(--k-A99776)] hover:bg-rose-50 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-30">
                   <Trash2 size={14} className="mx-auto"/>
                 </button>
               </div>))}
@@ -1045,32 +1131,32 @@ function InvoiceModal({ form, setForm, error, customers, editing, onClose, onSub
           <Field label="Tax (%)">
             <input value={form.taxPercent} onChange={set("taxPercent")} inputMode="decimal" className={inputCls}/>
           </Field>
-          <Field label="Amount paid (৳)" hint={!form.draft && (<button type="button" onClick={() => setForm((f) => ({ ...f, paidAmount: String(t.total) }))} className="cursor-pointer font-bold text-[#DC2626] hover:text-[#B91C1C]"><T>{"Mark fully paid ("}</T>{money(t.total)}<T>{")\n                "}</T></button>)}>
+          <Field label="Amount paid (৳)" hint={!form.draft && (<button type="button" onClick={() => setForm((f) => ({ ...f, paidAmount: String(t.total) }))} className="cursor-pointer font-bold text-[color:var(--t-accent)] hover:text-[color:var(--t-accent-dark)]"><T>{"Mark fully paid ("}</T>{money(t.total)}<T>{")\n                "}</T></button>)}>
             <input value={form.paidAmount} onChange={set("paidAmount")} inputMode="decimal" disabled={form.draft} className={inputCls}/>
           </Field>
         </div>
         <Field label="Notes">
           <textarea maxLength={300} value={form.notes} onChange={set("notes")} rows={2} className={`${inputCls} resize-none`} placeholder="Optional notes (shown on the printed invoice)"/>
         </Field>
-        <div className="rounded-xl border border-[#E3D6B8] bg-[#F8EFD6] p-4">
+        <div className="rounded-xl border border-[color:var(--t-line)] bg-[color:var(--k-F8EFD6)] p-4">
           <div className="ml-auto grid max-w-xs gap-2 text-sm">
-            <div className="flex justify-between text-[#6B5A40]">
+            <div className="flex justify-between text-[color:var(--t-ink-3)]">
               <span><T>{"Subtotal"}</T></span>
               <strong>{money(t.subtotal)}</strong>
             </div>
-            <div className="flex justify-between text-[#6B5A40]">
+            <div className="flex justify-between text-[color:var(--t-ink-3)]">
               <span><T>{"Discount"}</T></span>
               <strong><T>{"-"}</T>{money(t.discount)}</strong>
             </div>
-            <div className="flex justify-between text-[#6B5A40]">
+            <div className="flex justify-between text-[color:var(--t-ink-3)]">
               <span><T>{"Tax"}</T></span>
               <strong>{money(t.tax)}</strong>
             </div>
-            <div className="flex justify-between border-t border-[#E3D6B8] pt-2 font-black text-[#2B2113]">
+            <div className="flex justify-between border-t border-[color:var(--t-line)] pt-2 font-black text-[color:var(--k-2B2113)]">
               <span><T>{"Total"}</T></span>
               <strong>{money(t.total)}</strong>
             </div>
-            {!form.draft && (<div className="flex justify-between text-[#6B5A40]">
+            {!form.draft && (<div className="flex justify-between text-[color:var(--t-ink-3)]">
                 <span><T>{"Balance due"}</T></span>
                 <strong>
                   {money(Math.max(t.total - num(form.paidAmount), 0))}
@@ -1102,17 +1188,17 @@ function Modal({ title, subtitle, onClose, children, wide = false, }: {
             document.body.style.overflow = prev;
         };
     }, [onClose]);
-    return (<div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#2B2113]/40 p-4 backdrop-blur-sm" onMouseDown={(e) => {
+    return (<div className="fixed inset-0 z-[100] flex items-center justify-center bg-[color:var(--k-2B2113)]/40 p-4 backdrop-blur-sm" onMouseDown={(e) => {
             if (e.target === e.currentTarget)
                 onClose();
         }}>
-      <div role="dialog" aria-modal="true" aria-label={title} className={`max-h-[90vh] w-full overflow-y-auto rounded-2xl border border-[#E3D6B8] bg-[#FFFBF0] shadow-2xl ${wide ? "max-w-3xl" : "max-w-lg"}`}>
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#EFE3C8] bg-[#FFFBF0] px-5 py-4">
+      <div role="dialog" aria-modal="true" aria-label={title} className={`max-h-[90vh] w-full overflow-y-auto rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--k-FFFBF0)] shadow-2xl ${wide ? "max-w-3xl" : "max-w-lg"}`}>
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[color:var(--t-hover)] bg-[color:var(--k-FFFBF0)] px-5 py-4">
           <div>
             <h2 className="text-lg font-black">{title}</h2>
-            <p className="mt-0.5 text-xs text-[#6B5A40]">{subtitle}</p>
+            <p className="mt-0.5 text-xs text-[color:var(--t-ink-3)]">{subtitle}</p>
           </div>
-          <button type="button" aria-label="Close" onClick={onClose} className="cursor-pointer rounded-lg p-2 text-[#A99776] hover:bg-[#EFE3C8] hover:text-[#3B2F1E]">
+          <button type="button" aria-label="Close" onClick={onClose} className="cursor-pointer rounded-lg p-2 text-[color:var(--k-A99776)] hover:bg-[color:var(--t-hover)] hover:text-[color:var(--t-ink)]">
             <X size={17}/>
           </button>
         </div>
@@ -1132,10 +1218,10 @@ function ConfirmDialog({ title, message, action, onClose, }: {
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-rose-50 text-rose-600">
           <AlertTriangle size={18}/>
         </span>
-        <p className="pt-1.5 text-sm text-[#5A4A32]">{message}</p>
+        <p className="pt-1.5 text-sm text-[color:var(--t-ink-2)]">{message}</p>
       </div>
       <div className="flex justify-end gap-2 pt-5">
-        <button type="button" onClick={onClose} className="cursor-pointer rounded-xl border border-[#E3D6B8] px-4 py-2.5 text-xs font-bold text-[#5A4A32] hover:bg-[#F8EFD6]">
+        <button type="button" onClick={onClose} className="cursor-pointer rounded-xl border border-[color:var(--t-line)] px-4 py-2.5 text-xs font-bold text-[color:var(--t-ink-2)] hover:bg-[color:var(--k-F8EFD6)]">
           {info ? <T>{"OK"}</T> : <T>{"Cancel"}</T>}
         </button>
         {!info && (<button type="button" onClick={() => {
@@ -1149,9 +1235,9 @@ function ModalActions({ onClose, submit, }: {
     onClose: () => void;
     submit: string;
 }) {
-    return (<div className="flex justify-end gap-2 border-t border-[#EFE3C8] pt-4">
-      <button type="button" onClick={onClose} className="cursor-pointer rounded-xl border border-[#D2C29B] bg-[#FFFBF0] px-5 py-2.5 text-sm font-bold text-[#5A4A32] hover:bg-[#F8EFD6]"><T>{"Cancel\n      "}</T></button>
-      <button type="submit" className="cursor-pointer rounded-xl bg-[#DC2626] px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-[#B91C1C] focus:outline-none focus:ring-4 focus:ring-[#FBB8B8]">
+    return (<div className="flex justify-end gap-2 border-t border-[color:var(--t-hover)] pt-4">
+      <button type="button" onClick={onClose} className="cursor-pointer rounded-xl border border-[color:var(--k-D2C29B)] bg-[color:var(--k-FFFBF0)] px-5 py-2.5 text-sm font-bold text-[color:var(--t-ink-2)] hover:bg-[color:var(--k-F8EFD6)]"><T>{"Cancel\n      "}</T></button>
+      <button type="submit" className="cursor-pointer rounded-xl bg-[color:var(--t-accent)] px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-[color:var(--t-accent-dark)] focus:outline-none focus:ring-4 focus:ring-[#FBB8B8]">
         {submit}
       </button>
     </div>);
@@ -1171,12 +1257,12 @@ function Field({ label, children, required, hint, className = "", }: {
     className?: string;
 }) {
     return (<label className={`block ${className}`}>
-      <span className="mb-1.5 flex items-center gap-1 text-xs font-bold text-[#3B2F1E]">
+      <span className="mb-1.5 flex items-center gap-1 text-xs font-bold text-[color:var(--t-ink)]">
         {label}
         {required && <span className="text-rose-500"><T>{"*"}</T></span>}
       </span>
       {children}
-      {hint && (<span className="mt-1.5 block text-[11px] font-medium text-[#A99776]">
+      {hint && (<span className="mt-1.5 block text-[11px] font-medium text-[color:var(--k-A99776)]">
           {hint}
         </span>)}
     </label>);

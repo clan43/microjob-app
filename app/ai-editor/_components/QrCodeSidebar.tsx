@@ -280,7 +280,7 @@ export default function QrCodeSidebar({ uploadUrl = "", freeAccess = false, comp
   );
 
   const localHint = isLocalOrigin && uploadState === "waiting" && (
-    <p className="ai-qr-hint mb-3 rounded-lg border border-stone-200 bg-[#F6EEDB] px-3 py-2 text-[12px] leading-4 text-stone-600"><AiT>For local testing, use your computer's network address instead of localhost.</AiT></p>
+    <p className="ai-qr-hint mb-3 rounded-lg border border-stone-200 bg-[color:var(--t-card-2)] px-3 py-2 text-[12px] leading-4 text-stone-600"><AiT>For local testing, use your computer's network address instead of localhost.</AiT></p>
   );
   const onceHint = uploadState === "waiting" && <p className={`ai-qr-hint ${compact ? "mb-2" : "mb-3"} text-center text-[12px] leading-4 text-stone-400`}><AiT>This QR code can be used once and expires after about 10 minutes.</AiT></p>;
 
@@ -292,7 +292,7 @@ export default function QrCodeSidebar({ uploadUrl = "", freeAccess = false, comp
             {copied ? <Check size={16} className="text-emerald-600" /> : <Copy size={16} />}
             {copied ? <AiT>Copied</AiT> : <AiT>Copy upload link</AiT>}
           </button>
-          <button type="button" onClick={openUploadPage} className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-stone-200 bg-[#FBF6E8] px-3 py-2.5 text-sm font-medium text-stone-700 transition hover:bg-[#F6EEDB]" title={t("Open upload page")} aria-label={t("Open upload page")}>
+          <button type="button" onClick={openUploadPage} className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-stone-200 bg-[color:var(--t-card)] px-3 py-2.5 text-sm font-medium text-stone-700 transition hover:bg-[color:var(--t-card-2)]" title={t("Open upload page")} aria-label={t("Open upload page")}>
             <ExternalLink size={15} />
           </button>
         </div>
@@ -313,7 +313,7 @@ export default function QrCodeSidebar({ uploadUrl = "", freeAccess = false, comp
   );
 
   const header = (
-    <div className={`${compact ? "mb-2 p-2" : "mb-3 p-3"} flex items-center gap-3 rounded-xl border border-stone-100 bg-[#FBF6E8] text-stone-900`}>
+    <div className={`${compact ? "mb-2 p-2" : "mb-3 p-3"} flex items-center gap-3 rounded-xl border border-stone-100 bg-[color:var(--t-card)] text-stone-900`}>
       <div className={`flex ${compact ? "h-8 w-8" : "h-10 w-10"} shrink-0 items-center justify-center rounded-xl bg-stone-100`}>
         <Smartphone size={compact ? 18 : 22} className="text-stone-600" />
       </div>
@@ -327,10 +327,10 @@ export default function QrCodeSidebar({ uploadUrl = "", freeAccess = false, comp
   if (compact) {
     return (
       <aside className="w-full">
-        <div className="rounded-2xl border border-stone-200 bg-[#FBF6E8] p-3 shadow-[0_8px_24px_rgba(15,23,42,0.06)]">
+        <div className="rounded-2xl border border-stone-200 bg-[color:var(--t-card)] p-3 shadow-[0_8px_24px_rgba(15,23,42,0.06)]">
           {header}
           <div className="flex items-center gap-3">
-            <div className="flex shrink-0 items-center justify-center rounded-xl border border-stone-200 bg-[#FBF6E8] p-2">
+            <div className="flex shrink-0 items-center justify-center rounded-xl border border-stone-200 bg-[color:var(--t-card)] p-2">
               {showQr ? (
                 <LocalQrCode value={mobileUrl} label={t("QR code")} sizeClass={qrSizeClass} />
               ) : (
@@ -353,10 +353,10 @@ export default function QrCodeSidebar({ uploadUrl = "", freeAccess = false, comp
 
   return (
     <aside className="w-full max-w-[280px] xl:max-w-none xl:h-full xl:min-h-0">
-      <div className="rounded-2xl border border-stone-200 bg-[#FBF6E8] p-4 shadow-[0_8px_24px_rgba(15,23,42,0.06)] xl:flex xl:h-full xl:min-h-0 xl:flex-col xl:overflow-hidden xl:p-[clamp(8px,1.4vh,16px)] [&>*]:shrink-0">
+      <div className="rounded-2xl border border-stone-200 bg-[color:var(--t-card)] p-4 shadow-[0_8px_24px_rgba(15,23,42,0.06)] xl:flex xl:h-full xl:min-h-0 xl:flex-col xl:overflow-hidden xl:p-[clamp(8px,1.4vh,16px)] [&>*]:shrink-0">
         {header}
 
-        <div className="ai-qr-box mb-3 flex min-h-[184px] items-center justify-center rounded-xl border border-stone-200 bg-[#FBF6E8] p-3 xl:relative xl:mb-2 xl:min-h-[80px] xl:flex-1 xl:shrink xl:basis-0 xl:overflow-hidden">
+        <div className="ai-qr-box mb-3 flex min-h-[184px] items-center justify-center rounded-xl border border-stone-200 bg-[color:var(--t-card)] p-3 xl:relative xl:mb-2 xl:min-h-[80px] xl:flex-1 xl:shrink xl:basis-0 xl:overflow-hidden">
           {showQr ? (
             <LocalQrCode value={mobileUrl} label={t("QR code")} fill />
           ) : (

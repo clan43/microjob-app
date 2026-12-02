@@ -458,37 +458,37 @@ function GeoCombobox({ value, onChange, options, placeholder, disabled, }: {
                 return;
             setOpen(true);
             requestAnimationFrame(() => inputRef.current?.focus());
-        }} className={`w-full bg-[#FBF6E8] border rounded-lg px-2.5 py-1 text-sm flex items-center gap-1.5 transition-colors ${disabled
-            ? "border-[#E3D6B8]/70 bg-[#F6EEDB] cursor-not-allowed"
-            : "border-[#E3D6B8] cursor-text focus-within:border-[#DC2626]"}`}>
-        {selected ? (<span className="inline-flex items-center gap-1 bg-[#FEE9E9] text-[#B91C1C] rounded-md pl-1.5 pr-1 py-0.5 font-semibold max-w-full">
+        }} className={`w-full bg-[color:var(--t-card)] border rounded-lg px-2.5 py-1 text-sm flex items-center gap-1.5 transition-colors ${disabled
+            ? "border-[color:var(--t-line)]/70 bg-[color:var(--t-card-2)] cursor-not-allowed"
+            : "border-[color:var(--t-line)] cursor-text focus-within:border-[color:var(--t-accent)]"}`}>
+        {selected ? (<span className="inline-flex items-center gap-1 bg-[color:var(--t-accent-soft)] text-[color:var(--t-accent-dark)] rounded-md pl-1.5 pr-1 py-0.5 font-semibold max-w-full">
             <span className="truncate">{selected.bn}</span>
             {!disabled && (<button type="button" onClick={(e) => {
                     e.stopPropagation();
                     onChange("");
                     setQuery("");
-                }} className="text-[#B91C1C] hover:text-[#991B1B] shrink-0">
+                }} className="text-[color:var(--t-accent-dark)] hover:text-[color:var(--t-accent-darker)] shrink-0">
                 <X size={11}/>
               </button>)}
           </span>) : null}
         <input ref={inputRef} type="text" disabled={disabled} value={query} onChange={(e) => {
             setQuery(e.target.value);
             setOpen(true);
-        }} onFocus={() => !disabled && setOpen(true)} placeholder={selected ? "" : placeholder} className="flex-1 min-w-[2rem] outline-none bg-transparent text-sm text-[#3B2F1E] placeholder:text-[#B0A080] disabled:cursor-not-allowed"/>
-        <ChevronDown size={13} className={`text-[#7A6A50] shrink-0 transition-transform ${open ? "rotate-180" : ""}`}/>
+        }} onFocus={() => !disabled && setOpen(true)} placeholder={selected ? "" : placeholder} className="flex-1 min-w-[2rem] outline-none bg-transparent text-sm text-[color:var(--t-ink)] placeholder:text-[color:var(--t-muted-2)] disabled:cursor-not-allowed"/>
+        <ChevronDown size={13} className={`text-[color:var(--t-muted)] shrink-0 transition-transform ${open ? "rotate-180" : ""}`}/>
       </div>
 
-      {open && !disabled && (<div className="absolute z-20 mt-1 w-full max-h-56 overflow-y-auto bg-[#FBF6E8] border border-[#E3D6B8] rounded-lg shadow-lg p-2">
-          {filtered.length === 0 ? (<p className="text-[13px] text-[#7A6A50] px-2 py-2 text-center"><T>{"No results found\n            "}</T></p>) : (<div className={filtered.length > 12
+      {open && !disabled && (<div className="absolute z-20 mt-1 w-full max-h-56 overflow-y-auto bg-[color:var(--t-card)] border border-[color:var(--t-line)] rounded-lg shadow-lg p-2">
+          {filtered.length === 0 ? (<p className="text-[13px] text-[color:var(--t-muted)] px-2 py-2 text-center"><T>{"No results found\n            "}</T></p>) : (<div className={filtered.length > 12
                     ? "grid grid-cols-2 gap-x-2"
                     : "flex flex-col"}>
               {filtered.map((o) => (<button key={o.id} type="button" onClick={() => {
                         onChange(o.id);
                         setOpen(false);
                         setQuery("");
-                    }} className={`text-left text-sm px-2 py-1.5 rounded-md hover:bg-[#FEE9E9] transition-colors truncate ${o.id === value
-                        ? "bg-[#FEE9E9] text-[#B91C1C] font-semibold"
-                        : "text-[#3B2F1E]"}`}>
+                    }} className={`text-left text-sm px-2 py-1.5 rounded-md hover:bg-[color:var(--t-accent-soft)] transition-colors truncate ${o.id === value
+                        ? "bg-[color:var(--t-accent-soft)] text-[color:var(--t-accent-dark)] font-semibold"
+                        : "text-[color:var(--t-ink)]"}`}>
                   {o.bn}
                 </button>))}
             </div>)}
@@ -519,8 +519,8 @@ function Section({ title, children, }: {
     title: string;
     children: React.ReactNode;
 }) {
-    return (<div className="space-y-2 border border-[#E3D6B8] rounded-xl p-3 bg-[#F6EEDB]">
-      <h3 className="text-[13.5px] font-bold text-[#B91C1C]"><T>{title}</T></h3>
+    return (<div className="space-y-2 border border-[color:var(--t-line)] rounded-xl p-3 bg-[color:var(--t-card-2)]">
+      <h3 className="text-[13.5px] font-bold text-[color:var(--t-accent-dark)]"><T>{title}</T></h3>
       {children}
     </div>);
 }
@@ -532,10 +532,10 @@ function Field({ label, children, hint, counter, }: {
 }) {
     return (<div className="space-y-0.5 min-w-0">
       <div className="flex items-end justify-between gap-2">
-        <label className="text-[13px] font-semibold text-[#5A4A32] leading-tight">
+        <label className="text-[13px] font-semibold text-[color:var(--t-ink-2)] leading-tight">
           <T>{label}</T>
         </label>
-        {counter && (<span className="text-[12px] font-medium text-[#7A6A50] shrink-0">
+        {counter && (<span className="text-[12px] font-medium text-[color:var(--t-muted)] shrink-0">
             {counter}
           </span>)}
       </div>
@@ -550,7 +550,7 @@ function TextInput({ value, onChange, placeholder, inputMode, maxLength, }: {
     inputMode?: "text" | "numeric" | "tel";
     maxLength?: number;
 }) {
-    return (<input type="text" inputMode={inputMode} maxLength={maxLength} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="w-full bg-[#FBF6E8] border border-[#E3D6B8] rounded-lg px-2.5 py-1 text-sm text-[#3B2F1E] focus:outline-none focus:border-[#DC2626]"/>);
+    return (<input type="text" inputMode={inputMode} maxLength={maxLength} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="w-full bg-[color:var(--t-card)] border border-[color:var(--t-line)] rounded-lg px-2.5 py-1 text-sm text-[color:var(--t-ink)] focus:outline-none focus:border-[color:var(--t-accent)]"/>);
 }
 // 4 separate boxes for the postal code (digits only, auto-advance, paste-able).
 function PostCodeBoxes({ value, onChange, }: {
@@ -600,7 +600,7 @@ function PostCodeBoxes({ value, onChange, }: {
                     return;
                 onChange(pasted);
                 focusBox(pasted.length);
-            }} className="w-8 h-8 text-center text-sm font-bold text-[#3B2F1E] bg-[#FBF6E8] border border-[#E3D6B8] rounded-lg focus:outline-none focus:border-[#DC2626]"/>))}
+            }} className="w-8 h-8 text-center text-sm font-bold text-[color:var(--t-ink)] bg-[color:var(--t-card)] border border-[color:var(--t-line)] rounded-lg focus:outline-none focus:border-[color:var(--t-accent)]"/>))}
     </div>);
 }
 // ---- Form-13 paper primitives (plain CSS classes from PAPER_CSS) ----------
@@ -655,41 +655,41 @@ function DobPicker({ value, onPick, placeholder, }: {
     const currentYear = new Date().getFullYear();
     const yearOptions = useMemo(() => Array.from({ length: currentYear - 1930 + 1 }, (_, i) => currentYear - i), [currentYear]);
     return (<div ref={rootRef} className="relative">
-      <div onClick={() => setOpen((o) => !o)} className="w-full bg-[#FBF6E8] border border-[#E3D6B8] rounded-lg px-2.5 py-1 text-sm flex items-center gap-1.5 cursor-pointer focus-within:border-[#DC2626]">
-        <CalendarIcon size={13} className="text-[#7A6A50] shrink-0"/>
-        {value ? (<span className="flex-1 text-[#3B2F1E] font-semibold">
+      <div onClick={() => setOpen((o) => !o)} className="w-full bg-[color:var(--t-card)] border border-[color:var(--t-line)] rounded-lg px-2.5 py-1 text-sm flex items-center gap-1.5 cursor-pointer focus-within:border-[color:var(--t-accent)]">
+        <CalendarIcon size={13} className="text-[color:var(--t-muted)] shrink-0"/>
+        {value ? (<span className="flex-1 text-[color:var(--t-ink)] font-semibold">
             {isBangla ? formatDateBn(value) : formatDateEn(value)}
-          </span>) : (<span className="flex-1 text-[#7A6A50]">{placeholder}</span>)}
+          </span>) : (<span className="flex-1 text-[color:var(--t-muted)]">{placeholder}</span>)}
         {value && (<button type="button" onClick={(e) => {
                 e.stopPropagation();
                 onPick(null);
-            }} className="text-[#7A6A50] hover:text-[#3B2F1E] shrink-0">
+            }} className="text-[color:var(--t-muted)] hover:text-[color:var(--t-ink)] shrink-0">
             <X size={12}/>
           </button>)}
       </div>
 
-      {open && (<div className="absolute z-20 mt-1 right-0 w-64 bg-[#FBF6E8] border border-[#E3D6B8] rounded-xl shadow-lg p-3">
+      {open && (<div className="absolute z-20 mt-1 right-0 w-64 bg-[color:var(--t-card)] border border-[color:var(--t-line)] rounded-xl shadow-lg p-3">
           <div className="flex items-center justify-between mb-2">
-            <button type="button" onClick={() => setViewDate(new Date(year, month - 1, 1))} className="p-1 hover:bg-[#EFE3C8] rounded-md text-[#7A6A50]">
+            <button type="button" onClick={() => setViewDate(new Date(year, month - 1, 1))} className="p-1 hover:bg-[color:var(--t-hover)] rounded-md text-[color:var(--t-muted)]">
               <ChevronLeft size={14}/>
             </button>
             <div className="flex items-center gap-1">
-              <span className="text-sm font-bold text-[#3B2F1E]">
+              <span className="text-sm font-bold text-[color:var(--t-ink)]">
                 {isBangla ? BN_MONTHS[month] : EN_MONTHS[month]}
               </span>
-              <select value={year} onChange={(e) => setViewDate(new Date(Number(e.target.value), month, 1))} className="text-[13px] font-bold text-[#3B2F1E] border border-[#E3D6B8] rounded px-1 py-0.5 outline-none">
+              <select value={year} onChange={(e) => setViewDate(new Date(Number(e.target.value), month, 1))} className="text-[13px] font-bold text-[color:var(--t-ink)] border border-[color:var(--t-line)] rounded px-1 py-0.5 outline-none">
                 {yearOptions.map((y) => (<option key={y} value={y}>
                     {isBangla ? toBn(y) : y}
                   </option>))}
               </select>
             </div>
-            <button type="button" onClick={() => setViewDate(new Date(year, month + 1, 1))} className="p-1 hover:bg-[#EFE3C8] rounded-md text-[#7A6A50]">
+            <button type="button" onClick={() => setViewDate(new Date(year, month + 1, 1))} className="p-1 hover:bg-[color:var(--t-hover)] rounded-md text-[color:var(--t-muted)]">
               <ChevronRight size={14}/>
             </button>
           </div>
 
           <div className="grid grid-cols-7 gap-1 mb-1">
-            {(isBangla ? ["র", "সো", "ম", "বু", "বৃ", "শু", "শ"] : ["S", "M", "T", "W", "T", "F", "S"]).map((d, i) => (<span key={i} className="text-[12px] text-center font-semibold text-[#7A6A50]">
+            {(isBangla ? ["র", "সো", "ম", "বু", "বৃ", "শু", "শ"] : ["S", "M", "T", "W", "T", "F", "S"]).map((d, i) => (<span key={i} className="text-[12px] text-center font-semibold text-[color:var(--t-muted)]">
                 {d}
               </span>))}
           </div>
@@ -704,10 +704,10 @@ function DobPicker({ value, onPick, placeholder, }: {
                         onPick(thisDate);
                         setOpen(false);
                     }} className={`text-[13px] rounded-md py-1 transition-colors ${selected
-                        ? "bg-[#DC2626] text-white font-bold"
+                        ? "bg-[color:var(--t-accent)] text-white font-bold"
                         : isFuture
-                            ? "text-[#B0A080] cursor-not-allowed"
-                            : "text-[#3B2F1E] hover:bg-[#FEE9E9]"}`}>
+                            ? "text-[color:var(--t-muted-2)] cursor-not-allowed"
+                            : "text-[color:var(--t-ink)] hover:bg-[color:var(--t-accent-soft)]"}`}>
                   {isBangla ? toBn(day) : day}
                 </button>);
             })}
@@ -741,18 +741,18 @@ function MonthYearPicker({ month, year, onPick, placeholder, }: {
     }, []);
     const display = month !== null && year !== null ? `${isBangla ? BN_MONTHS[month] : EN_MONTHS[month]}, ${isBangla ? toBn(year) : year}` : "";
     return (<div ref={rootRef} className="relative">
-      <div onClick={() => setOpen((o) => !o)} className="w-full bg-[#FBF6E8] border border-[#E3D6B8] rounded-lg px-2.5 py-1 text-sm flex items-center gap-1.5 cursor-pointer focus-within:border-[#DC2626]">
-        <CalendarIcon size={13} className="text-[#7A6A50] shrink-0"/>
-        {display ? (<span className="flex-1 text-[#3B2F1E] font-semibold">{display}</span>) : (<span className="flex-1 text-[#7A6A50]">{placeholder}</span>)}
+      <div onClick={() => setOpen((o) => !o)} className="w-full bg-[color:var(--t-card)] border border-[color:var(--t-line)] rounded-lg px-2.5 py-1 text-sm flex items-center gap-1.5 cursor-pointer focus-within:border-[color:var(--t-accent)]">
+        <CalendarIcon size={13} className="text-[color:var(--t-muted)] shrink-0"/>
+        {display ? (<span className="flex-1 text-[color:var(--t-ink)] font-semibold">{display}</span>) : (<span className="flex-1 text-[color:var(--t-muted)]">{placeholder}</span>)}
       </div>
 
-      {open && (<div className="absolute z-20 mt-1 right-0 w-60 bg-[#FBF6E8] border border-[#E3D6B8] rounded-xl shadow-lg p-3">
+      {open && (<div className="absolute z-20 mt-1 right-0 w-60 bg-[color:var(--t-card)] border border-[color:var(--t-line)] rounded-xl shadow-lg p-3">
           <div className="flex items-center justify-between mb-2">
-            <button type="button" onClick={() => setViewYear((y) => y - 1)} className="p-1 hover:bg-[#EFE3C8] rounded-md text-[#7A6A50]">
+            <button type="button" onClick={() => setViewYear((y) => y - 1)} className="p-1 hover:bg-[color:var(--t-hover)] rounded-md text-[color:var(--t-muted)]">
               <ChevronLeft size={14}/>
             </button>
-            <span className="text-sm font-bold text-[#3B2F1E]">{isBangla ? toBn(viewYear) : viewYear}</span>
-            <button type="button" onClick={() => setViewYear((y) => y + 1)} disabled={viewYear >= new Date().getFullYear()} className="p-1 hover:bg-[#EFE3C8] rounded-md text-[#7A6A50] disabled:opacity-30">
+            <span className="text-sm font-bold text-[color:var(--t-ink)]">{isBangla ? toBn(viewYear) : viewYear}</span>
+            <button type="button" onClick={() => setViewYear((y) => y + 1)} disabled={viewYear >= new Date().getFullYear()} className="p-1 hover:bg-[color:var(--t-hover)] rounded-md text-[color:var(--t-muted)] disabled:opacity-30">
               <ChevronRight size={14}/>
             </button>
           </div>
@@ -765,10 +765,10 @@ function MonthYearPicker({ month, year, onPick, placeholder, }: {
                         onPick(i, viewYear);
                         setOpen(false);
                     }} className={`text-[12.5px] rounded-md py-1.5 px-1 transition-colors ${selected
-                        ? "bg-[#DC2626] text-white font-bold"
+                        ? "bg-[color:var(--t-accent)] text-white font-bold"
                         : disabled
-                            ? "text-[#B0A080] cursor-not-allowed"
-                            : "text-[#3B2F1E] hover:bg-[#FEE9E9]"}`}>
+                            ? "text-[color:var(--t-muted-2)] cursor-not-allowed"
+                            : "text-[color:var(--t-ink)] hover:bg-[color:var(--t-accent-soft)]"}`}>
                   {m}
                 </button>);
             })}
@@ -785,23 +785,23 @@ function AgeWarningModal({ age, turns18On, onFixDate, onContinue, }: {
     const { locale } = useSebaLagbeToolsI18n();
     const isBangla = String(locale).toLowerCase().startsWith("bn");
     return (<div className="print-hide fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-      <div className="bg-[#FBF6E8] rounded-2xl max-w-sm w-full p-6 shadow-xl relative">
-        <button onClick={onFixDate} className="absolute top-3 right-3 text-[#7A6A50] hover:text-[#3B2F1E]">
+      <div className="bg-[color:var(--t-card)] rounded-2xl max-w-sm w-full p-6 shadow-xl relative">
+        <button onClick={onFixDate} className="absolute top-3 right-3 text-[color:var(--t-muted)] hover:text-[color:var(--t-ink)]">
           <X size={16}/>
         </button>
-        <div className="w-11 h-11 mx-auto rounded-full bg-[#FBB6B6] text-[#DC2626] flex items-center justify-center mb-3">
+        <div className="w-11 h-11 mx-auto rounded-full bg-[color:var(--t-accent-border)] text-[color:var(--t-accent)] flex items-center justify-center mb-3">
           <AlertTriangle size={20}/>
         </div>
-        <h3 className="text-base font-bold text-[#3B2F1E] text-center"><T>{"Age "}</T>{age}<T>{"\u2014 not yet 18\n        "}</T></h3>
-        <p className="text-sm text-[#7A6A50] text-center mt-1"><T>{"The electoral roll requires an age of at least 18.\n        "}</T></p>
-        <div className="bg-[#F6EEDB] border border-[#FBB6B6] rounded-xl p-3 mt-4 text-left text-[13px] text-[#5A4A32] space-y-1.5 leading-relaxed">
+        <h3 className="text-base font-bold text-[color:var(--t-ink)] text-center"><T>{"Age "}</T>{age}<T>{"\u2014 not yet 18\n        "}</T></h3>
+        <p className="text-sm text-[color:var(--t-muted)] text-center mt-1"><T>{"The electoral roll requires an age of at least 18.\n        "}</T></p>
+        <div className="bg-[color:var(--t-card-2)] border border-[color:var(--t-accent-border)] rounded-xl p-3 mt-4 text-left text-[13px] text-[color:var(--t-ink-2)] space-y-1.5 leading-relaxed">
           <p><T>{"\u2022 But under 18 the name is not added to the voter list \u2014 the office\n            may return this form.\n          "}</T></p>
-          <p className="text-[#DC2626] font-bold"><T>{"\u2022 Turns 18 on: "}</T>{isBangla ? formatDateBn(turns18On) : formatDateEn(turns18On)}
+          <p className="text-[color:var(--t-accent)] font-bold"><T>{"\u2022 Turns 18 on: "}</T>{isBangla ? formatDateBn(turns18On) : formatDateEn(turns18On)}
           </p>
         </div>
         <div className="flex items-center justify-center gap-2 pt-4">
-          <button onClick={onFixDate} className="flex-1 py-2 text-sm font-bold text-[#5A4A32] hover:bg-[#EFE3C8] rounded-xl border border-[#E3D6B8] transition-colors"><T>{"Fix the date\n          "}</T></button>
-          <button onClick={onContinue} className="flex-1 py-2 text-sm font-bold text-white bg-[#DC2626] hover:bg-[#B91C1C] rounded-xl transition-colors"><T>{"Continue anyway\n          "}</T></button>
+          <button onClick={onFixDate} className="flex-1 py-2 text-sm font-bold text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-hover)] rounded-xl border border-[color:var(--t-line)] transition-colors"><T>{"Fix the date\n          "}</T></button>
+          <button onClick={onContinue} className="flex-1 py-2 text-sm font-bold text-white bg-[color:var(--t-accent)] hover:bg-[color:var(--t-accent-dark)] rounded-xl transition-colors"><T>{"Continue anyway\n          "}</T></button>
         </div>
       </div>
     </div>);
@@ -1262,7 +1262,7 @@ export default function VoterMigrationForm() {
     const postalHint = newPostalCode && newPostalCode.length !== 4
         ? "Post code must be 4 digits"
         : undefined;
-    return (<div className="voter-migration-root page-font relative isolate min-h-screen w-full text-[#3B2F1E] font-sans pb-16">
+    return (<div className="voter-migration-root page-font relative isolate min-h-screen w-full text-[color:var(--t-ink)] font-sans pb-16">
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
@@ -1272,7 +1272,7 @@ export default function VoterMigrationForm() {
           position: relative;
           isolation: isolate;
           min-height: 100vh;
-          color: #3B2F1E;
+          color: var(--t-ink);
           font-family: "Plus Jakarta Sans", "Hind Siliguri", "Noto Sans Bengali", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
           font-optical-sizing: auto;
           -webkit-font-smoothing: antialiased;
@@ -1286,7 +1286,7 @@ export default function VoterMigrationForm() {
           inset: 0;
           z-index: -1;
           pointer-events: none;
-          background: linear-gradient(180deg, #E9DDC3 0%, #EFE5CE 100%);
+          background: linear-gradient(180deg, var(--t-bg) 0%, var(--t-bg-2) 100%);
         }
 
         .voter-migration-root h1,
@@ -1310,37 +1310,37 @@ export default function VoterMigrationForm() {
         .voter-migration-root input:focus-visible,
         .voter-migration-root select:focus-visible,
         .voter-migration-root textarea:focus-visible {
-          outline: 2px solid rgba(220, 38, 38, 0.45);
+          outline: 2px solid color-mix(in srgb, var(--t-accent) 45%, transparent);
           outline-offset: 2px;
         }
 
         .voter-migration-root input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
         .voter-migration-root select,
         .voter-migration-root textarea {
-          background-color: #FBF6E8;
-          border-color: #E3D6B8;
-          color: #3B2F1E;
+          background-color: var(--t-card);
+          border-color: var(--t-line);
+          color: var(--t-ink);
         }
 
         .voter-migration-root input:focus,
         .voter-migration-root select:focus,
         .voter-migration-root textarea:focus {
-          border-color: #DC2626;
-          box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.16);
+          border-color: var(--t-accent);
+          box-shadow: 0 0 0 2px color-mix(in srgb, var(--t-accent) 16%, transparent);
           outline: none;
         }
 
-        .voter-migration-root button[class~="bg-[#FBF6E8]"] {
-          color: #B91C1C;
-          border-color: #FBB6B6;
+        .voter-migration-root button[class~="bg-[color:var(--t-card)]"] {
+          color: var(--t-accent-dark);
+          border-color: var(--t-accent-border);
         }
 
-        .voter-migration-root button[class~="bg-[#DC2626]"]:hover { background-color: #B91C1C; }
+        .voter-migration-root button[class~="bg-[color:var(--t-accent)]"]:hover { background-color: var(--t-accent-dark); }
 
         .voter-migration-root .print-preview-scroll,
         .voter-migration-root .print-preview-shell {
           scrollbar-width: thin;
-          scrollbar-color: #F87171 transparent;
+          scrollbar-color: var(--t-accent-light) transparent;
         }
 
         .voter-migration-root .print-preview-scroll::-webkit-scrollbar,
@@ -1353,20 +1353,20 @@ export default function VoterMigrationForm() {
 
         .voter-migration-root .print-preview-scroll::-webkit-scrollbar-thumb,
         .voter-migration-root .print-preview-shell::-webkit-scrollbar-thumb {
-          background: linear-gradient(180deg, #F87171, #DC2626);
-          border-radius: 999px; border: 3px solid #F2E8D2; min-height: 48px;
+          background: linear-gradient(180deg, var(--t-accent-light), var(--t-accent));
+          border-radius: 999px; border: 3px solid var(--t-bg-3); min-height: 48px;
         }
 
         .voter-migration-root .print-preview-scroll::-webkit-scrollbar-thumb:hover,
         .voter-migration-root .print-preview-shell::-webkit-scrollbar-thumb:hover {
-          background: linear-gradient(180deg, #EF4444, #B91C1C);
+          background: linear-gradient(180deg, #EF4444, var(--t-accent-dark));
         }
 
         .f13-sheet {
           width: 210mm;
           background: #ffffff;
-          box-shadow: 0 1px 3px rgba(59, 47, 30, 0.12),
-            0 8px 24px rgba(59, 47, 30, 0.08);
+          box-shadow: 0 1px 3px color-mix(in srgb, var(--t-ink) 12%, transparent),
+            0 8px 24px color-mix(in srgb, var(--t-ink) 8%, transparent);
         }
 
         /* Fallback only: used if the isolated print frame can't be created. */
@@ -1436,7 +1436,7 @@ export default function VoterMigrationForm() {
                 setPendingDob(null);
             }}/>)}
 
-      {toast && (<div className="print-hide fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#3B2F1E] text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2">
+      {toast && (<div className="print-hide fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[color:var(--t-ink)] text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2">
           <CheckCircle2 size={14} className="text-emerald-400"/>
           <T>{toast}</T>
         </div>)}
@@ -1444,34 +1444,34 @@ export default function VoterMigrationForm() {
       <div className="w-full space-y-6">
         <div className="print-hide flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 text-sm text-[#7A6A50] font-medium mb-2">
-              <button onClick={() => router.back()} className="p-1 hover:bg-[#EFE3C8]/60 rounded-md transition-colors text-[#3B2F1E] flex items-center justify-center -ml-1" title={L("Go back")}>
+            <div className="flex items-center gap-2 text-sm text-[color:var(--t-muted)] font-medium mb-2">
+              <button onClick={() => router.back()} className="p-1 hover:bg-[color:var(--t-hover)]/60 rounded-md transition-colors text-[color:var(--t-ink)] flex items-center justify-center -ml-1" title={L("Go back")}>
                 <ArrowLeft size={16}/>
               </button>
-              <Link href="/seba-lagbe-tools" className="hover:text-[#3B2F1E]"><T>{"Seba Lagbe Tools\n              "}</T></Link>
+              <Link href="/seba-lagbe-tools" className="hover:text-[color:var(--t-ink)]"><T>{"Seba Lagbe Tools\n              "}</T></Link>
               <span><T>{"/"}</T></span>
-              <span className="hover:text-[#3B2F1E] cursor-pointer"><T>{"General Tools\n              "}</T></span>
+              <span className="hover:text-[color:var(--t-ink)] cursor-pointer"><T>{"General Tools\n              "}</T></span>
               <span><T>{"/"}</T></span>
-              <span className="text-[#3B2F1E] font-semibold"><T>{"Voter Migration Form\n              "}</T></span>
+              <span className="text-[color:var(--t-ink)] font-semibold"><T>{"Voter Migration Form\n              "}</T></span>
             </div>
 
             <div className="flex items-center gap-2.5 flex-wrap">
-              <div className="w-8 h-8 bg-[#FEE9E9] text-[#B91C1C] rounded-lg flex items-center justify-center font-bold shadow-2xs">
+              <div className="w-8 h-8 bg-[color:var(--t-accent-soft)] text-[color:var(--t-accent-dark)] rounded-lg flex items-center justify-center font-bold shadow-2xs">
                 <FileText size={18}/>
               </div>
-              <h1 className="text-2xl font-bold text-[#3B2F1E] tracking-tight"><T>{"Voter Migration Form\n              "}</T></h1>
+              <h1 className="text-2xl font-bold text-[color:var(--t-ink)] tracking-tight"><T>{"Voter Migration Form\n              "}</T></h1>
               <span className="bg-emerald-100 text-emerald-700 text-[13px] font-bold px-2 py-0.5 rounded-full"><T>{"Free\n              "}</T></span>
-              <span className="flex items-center gap-1 text-[13px] text-[#7A6A50] font-semibold">
-                <CheckCircle2 size={12} className="text-[#B0A080]"/><T>{"Used "}</T>{(String(locale).toLowerCase().startsWith("bn") ? toBn(usageCount) : usageCount)}<T>{"times\n              "}</T></span>
+              <span className="flex items-center gap-1 text-[13px] text-[color:var(--t-muted)] font-semibold">
+                <CheckCircle2 size={12} className="text-[color:var(--t-muted-2)]"/><T>{"Used "}</T>{(String(locale).toLowerCase().startsWith("bn") ? toBn(usageCount) : usageCount)}<T>{"times\n              "}</T></span>
             </div>
-            <p className="text-sm text-[#7A6A50] font-medium mt-1"><T>{"Fill in your details on the left \u2014 see a live Form-13 on the right\n              and download it as PDF.\n            "}</T></p>
+            <p className="text-sm text-[color:var(--t-muted)] font-medium mt-1"><T>{"Fill in your details on the left \u2014 see a live Form-13 on the right\n              and download it as PDF.\n            "}</T></p>
           </div>
 
           <div className="flex items-center gap-2 self-start sm:self-auto">
-            <button type="button" onClick={() => setIsFavorite(!isFavorite)} aria-label={L("Add to favorites")} title={L("Add to favorites")} className="p-2 bg-[#FBF6E8] rounded-lg border border-[#E3D6B8] text-[#7A6A50] hover:text-[#B91C1C] hover:border-[#DC2626] transition-all shadow-2xs">
-              <Star size={16} className={isFavorite ? "fill-[#DC2626] text-[#B91C1C]" : ""}/>
+            <button type="button" onClick={() => setIsFavorite(!isFavorite)} aria-label={L("Add to favorites")} title={L("Add to favorites")} className="p-2 bg-[color:var(--t-card)] rounded-lg border border-[color:var(--t-line)] text-[color:var(--t-muted)] hover:text-[color:var(--t-accent-dark)] hover:border-[color:var(--t-accent)] transition-all shadow-2xs">
+              <Star size={16} className={isFavorite ? "fill-[color:var(--t-accent)] text-[color:var(--t-accent-dark)]" : ""}/>
             </button>
-            <button type="button" aria-label={L("Share tool")} title={L("Share tool")} className="p-2 bg-[#FBF6E8] rounded-lg border border-[#E3D6B8] text-[#7A6A50] hover:text-[#3B2F1E] transition-all shadow-2xs">
+            <button type="button" aria-label={L("Share tool")} title={L("Share tool")} className="p-2 bg-[color:var(--t-card)] rounded-lg border border-[color:var(--t-line)] text-[color:var(--t-muted)] hover:text-[color:var(--t-ink)] transition-all shadow-2xs">
               <Share size={16}/>
             </button>
           </div>
@@ -1479,10 +1479,10 @@ export default function VoterMigrationForm() {
 
         <div className="print-workspace grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="print-hide lg:col-span-5 space-y-4">
-            <div className="bg-[#FBF6E8] border border-[#E3D6B8] rounded-2xl p-3 shadow-2xs space-y-3">
-              <div className="flex items-center justify-between pb-2 border-b border-[#E3D6B8]/70">
-                <span className="text-sm font-bold text-[#3B2F1E] uppercase tracking-wider"><T>{"Settings\n                "}</T></span>
-                <span className="text-[13px] text-[#7A6A50] font-medium"><T>{"Preview updates as you type.\n                "}</T></span>
+            <div className="bg-[color:var(--t-card)] border border-[color:var(--t-line)] rounded-2xl p-3 shadow-2xs space-y-3">
+              <div className="flex items-center justify-between pb-2 border-b border-[color:var(--t-line)]/70">
+                <span className="text-sm font-bold text-[color:var(--t-ink)] uppercase tracking-wider"><T>{"Settings\n                "}</T></span>
+                <span className="text-[13px] text-[color:var(--t-muted)] font-medium"><T>{"Preview updates as you type.\n                "}</T></span>
               </div>
 
               <Section title={L("1. Recipient (election office)")}>
@@ -1626,13 +1626,13 @@ export default function VoterMigrationForm() {
               </Section>
 
               <div className="grid grid-cols-2 gap-2 pt-1">
-                <button onClick={handlePrint} disabled={isProcessing !== null} className="w-full py-2 bg-[#FBF6E8] hover:bg-[#EFE3C8] text-[#DC2626] border border-[#FBB6B6] text-sm font-bold rounded-xl transition-all shadow-2xs flex items-center justify-center gap-1.5 disabled:opacity-60">
+                <button onClick={handlePrint} disabled={isProcessing !== null} className="w-full py-2 bg-[color:var(--t-card)] hover:bg-[color:var(--t-hover)] text-[color:var(--t-accent)] border border-[color:var(--t-accent-border)] text-sm font-bold rounded-xl transition-all shadow-2xs flex items-center justify-center gap-1.5 disabled:opacity-60">
                   {isProcessing === "print" ? (<Loader2 size={14} className="animate-spin"/>) : (<Printer size={14}/>)}
                   <span>
                     {isProcessing === "print" ? <T>{"Processing..."}</T> : <T>{"Print"}</T>}
                   </span>
                 </button>
-                <button onClick={handleClear} className="w-full py-2 bg-[#FEE9E9] hover:bg-[#FEE9E9] text-red-600 border border-[#FBB6B6] text-sm font-bold rounded-xl transition-all shadow-2xs flex items-center justify-center gap-1.5">
+                <button onClick={handleClear} className="w-full py-2 bg-[color:var(--t-accent-soft)] hover:bg-[color:var(--t-accent-soft)] text-red-600 border border-[color:var(--t-accent-border)] text-sm font-bold rounded-xl transition-all shadow-2xs flex items-center justify-center gap-1.5">
                   <RotateCcw size={14}/>
                   <span><T>{"Clear all"}</T></span>
                 </button>
@@ -1641,38 +1641,38 @@ export default function VoterMigrationForm() {
           </div>
 
           <div className="print-preview-column lg:col-span-7 lg:sticky lg:top-4 space-y-4">
-            <div className="print-preview-shell bg-[#FBF6E8] border border-[#E3D6B8] rounded-2xl p-3 shadow-2xs">
-              <div className="print-hide flex items-center justify-between pb-3 border-b border-[#E3D6B8]/70">
-                <span className="text-sm font-bold text-[#3B2F1E] uppercase tracking-wider flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-[#DC2626]"></span>
+            <div className="print-preview-shell bg-[color:var(--t-card)] border border-[color:var(--t-line)] rounded-2xl p-3 shadow-2xs">
+              <div className="print-hide flex items-center justify-between pb-3 border-b border-[color:var(--t-line)]/70">
+                <span className="text-sm font-bold text-[color:var(--t-ink)] uppercase tracking-wider flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-[color:var(--t-accent)]"></span>
                   <span><T>{"Live preview"}</T></span>
                 </span>
                 <div className="flex items-center gap-2">
-                  <div className="flex items-center gap-1 bg-[#F3E9D2] rounded-lg px-1 py-0.5">
-                    <button onClick={() => setZoom((z) => Math.max(60, z - 10))} className="p-1 hover:bg-[#FBF6E8] rounded-md text-[#7A6A50]" aria-label={L("Zoom out")}>
+                  <div className="flex items-center gap-1 bg-[color:var(--t-card-3)] rounded-lg px-1 py-0.5">
+                    <button onClick={() => setZoom((z) => Math.max(60, z - 10))} className="p-1 hover:bg-[color:var(--t-card)] rounded-md text-[color:var(--t-muted)]" aria-label={L("Zoom out")}>
                       <Minus size={12}/>
                     </button>
-                    <span className="text-[13px] font-bold text-[#5A4A32] w-9 text-center">
+                    <span className="text-[13px] font-bold text-[color:var(--t-ink-2)] w-9 text-center">
                       {zoom}<T>{"%\n                    "}</T></span>
-                    <button onClick={() => setZoom((z) => Math.min(150, z + 10))} className="p-1 hover:bg-[#FBF6E8] rounded-md text-[#7A6A50]" aria-label={L("Zoom in")}>
+                    <button onClick={() => setZoom((z) => Math.min(150, z + 10))} className="p-1 hover:bg-[color:var(--t-card)] rounded-md text-[color:var(--t-muted)]" aria-label={L("Zoom in")}>
                       <Plus size={12}/>
                     </button>
                   </div>
                   <div className="relative">
-                    <button onClick={() => setPageMenuOpen((o) => !o)} className="text-[13px] font-semibold text-white bg-[#3B2F1E] px-2.5 py-1 rounded-md flex items-center gap-1"><T>{"Page "}</T>{String(locale).toLowerCase().startsWith("bn") ? toBn(activePage) : activePage}<T>{"of 2\n                      "}</T><ChevronDown size={11}/>
+                    <button onClick={() => setPageMenuOpen((o) => !o)} className="text-[13px] font-semibold text-white bg-[color:var(--t-ink)] px-2.5 py-1 rounded-md flex items-center gap-1"><T>{"Page "}</T>{String(locale).toLowerCase().startsWith("bn") ? toBn(activePage) : activePage}<T>{"of 2\n                      "}</T><ChevronDown size={11}/>
                     </button>
-                    {pageMenuOpen && (<div className="absolute right-0 mt-1 w-28 bg-[#FBF6E8] border border-[#E3D6B8] rounded-lg shadow-lg py-1 z-10">
-                        <button onClick={() => scrollToPage(1)} className="w-full text-left px-3 py-1.5 text-[13px] text-[#3B2F1E] hover:bg-[#EFE3C8]"><T>{"Page 1\n                        "}</T></button>
-                        <button onClick={() => scrollToPage(2)} className="w-full text-left px-3 py-1.5 text-[13px] text-[#3B2F1E] hover:bg-[#EFE3C8]"><T>{"Page 2\n                        "}</T></button>
+                    {pageMenuOpen && (<div className="absolute right-0 mt-1 w-28 bg-[color:var(--t-card)] border border-[color:var(--t-line)] rounded-lg shadow-lg py-1 z-10">
+                        <button onClick={() => scrollToPage(1)} className="w-full text-left px-3 py-1.5 text-[13px] text-[color:var(--t-ink)] hover:bg-[color:var(--t-hover)]"><T>{"Page 1\n                        "}</T></button>
+                        <button onClick={() => scrollToPage(2)} className="w-full text-left px-3 py-1.5 text-[13px] text-[color:var(--t-ink)] hover:bg-[color:var(--t-hover)]"><T>{"Page 2\n                        "}</T></button>
                       </div>)}
                   </div>
-                  <span className="text-[13px] font-semibold text-[#7A6A50] bg-[#F3E9D2] px-2.5 py-0.5 rounded-md">
+                  <span className="text-[13px] font-semibold text-[color:var(--t-muted)] bg-[color:var(--t-card-3)] px-2.5 py-0.5 rounded-md">
                     {anyFieldFilled ? <T>{"Preview"}</T> : <T>{"Empty"}</T>}
                   </span>
                 </div>
               </div>
 
-              <div ref={previewScrollRef} className={`print-preview-scroll mt-3 max-h-[85vh] overflow-auto rounded-lg bg-[#F3E9D2]/70 p-2 select-none ${isPanning ? "cursor-grabbing" : "cursor-grab"}`} onPointerDown={handlePreviewPointerDown} onPointerMove={handlePreviewPointerMove} onPointerUp={stopPreviewPan} onPointerCancel={stopPreviewPan} style={{ touchAction: "none" }}>
+              <div ref={previewScrollRef} className={`print-preview-scroll mt-3 max-h-[85vh] overflow-auto rounded-lg bg-[color:var(--t-card-3)]/70 p-2 select-none ${isPanning ? "cursor-grabbing" : "cursor-grab"}`} onPointerDown={handlePreviewPointerDown} onPointerMove={handlePreviewPointerMove} onPointerUp={stopPreviewPan} onPointerCancel={stopPreviewPan} style={{ touchAction: "none" }}>
                 <div className="print-scale-wrap" style={{
             width: PAGE_W_PX * previewScale,
             height: (PAGE_H_PX * 2 + PAGE_GAP_PX) * previewScale,
@@ -1861,13 +1861,13 @@ export default function VoterMigrationForm() {
           </div>
         </div>
 
-        <div className="print-hide bg-[#FBF6E8] border border-[#E3D6B8] rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-2xs">
-          <div className="text-sm font-medium text-[#7A6A50] flex items-center gap-2">
+        <div className="print-hide bg-[color:var(--t-card)] border border-[color:var(--t-line)] rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-2xs">
+          <div className="text-sm font-medium text-[color:var(--t-muted)] flex items-center gap-2">
             <span className={`w-2 h-2 rounded-full ${isComplete
             ? "bg-emerald-500"
             : anyFieldFilled
-                ? "bg-[#DC2626]"
-                : "bg-[#DC2626]"}`}></span>
+                ? "bg-[color:var(--t-accent)]"
+                : "bg-[color:var(--t-accent)]"}`}></span>
             <span>
               {isComplete
         ? <T>{"Form complete — download or print your application."}</T> : anyFieldFilled
@@ -1877,18 +1877,18 @@ export default function VoterMigrationForm() {
           </div>
 
           <div className="flex items-center gap-3 w-full sm:w-auto justify-end flex-wrap">
-            <button onClick={handleClear} className="px-4 py-2 bg-[#F3E9D2] hover:bg-[#EFE3C8] text-[#3B2F1E] text-sm font-bold rounded-xl transition-colors"><T>{"Clear all\n            "}</T></button>
-            <button onClick={handleRestoreLastApplication} className="px-4 py-2 bg-[#F3E9D2] hover:bg-[#EFE3C8] text-[#3B2F1E] text-sm font-bold rounded-xl transition-colors flex items-center gap-1.5">
+            <button onClick={handleClear} className="px-4 py-2 bg-[color:var(--t-card-3)] hover:bg-[color:var(--t-hover)] text-[color:var(--t-ink)] text-sm font-bold rounded-xl transition-colors"><T>{"Clear all\n            "}</T></button>
+            <button onClick={handleRestoreLastApplication} className="px-4 py-2 bg-[color:var(--t-card-3)] hover:bg-[color:var(--t-hover)] text-[color:var(--t-ink)] text-sm font-bold rounded-xl transition-colors flex items-center gap-1.5">
               <RefreshCw size={13}/>
               <span><T>{"Restore last application"}</T></span>
             </button>
-            <button onClick={handlePrint} disabled={isProcessing !== null} className="px-5 py-2 bg-[#FBF6E8] hover:bg-[#EFE3C8] text-[#3B2F1E] border border-[#E3D6B8] text-sm font-bold rounded-xl transition-all shadow-sm flex items-center gap-2 disabled:opacity-60">
+            <button onClick={handlePrint} disabled={isProcessing !== null} className="px-5 py-2 bg-[color:var(--t-card)] hover:bg-[color:var(--t-hover)] text-[color:var(--t-ink)] border border-[color:var(--t-line)] text-sm font-bold rounded-xl transition-all shadow-sm flex items-center gap-2 disabled:opacity-60">
               {isProcessing === "print" ? (<Loader2 size={14} className="animate-spin"/>) : (<Printer size={14}/>)}
               <span>
                 {isProcessing === "print" ? <T>{"Processing..."}</T> : <T>{"Print"}</T>}
               </span>
             </button>
-            <button onClick={handleDownloadPdf} disabled={isProcessing !== null} className="px-5 py-2 bg-[#DC2626] hover:bg-[#B91C1C] text-white text-sm font-bold rounded-xl transition-all shadow-sm flex items-center gap-2 disabled:opacity-60">
+            <button onClick={handleDownloadPdf} disabled={isProcessing !== null} className="px-5 py-2 bg-[color:var(--t-accent)] hover:bg-[color:var(--t-accent-dark)] text-white text-sm font-bold rounded-xl transition-all shadow-sm flex items-center gap-2 disabled:opacity-60">
               {isProcessing === "download" ? (<Loader2 size={14} className="animate-spin"/>) : (<Download size={14}/>)}
               <span>
                 {isProcessing === "download" ? <T>{"Processing..."}</T> : <T>{"Download PDF"}</T>}
@@ -1897,35 +1897,35 @@ export default function VoterMigrationForm() {
           </div>
         </div>
 
-        <div className="print-hide bg-[#F6EEDB] border border-[#E3D6B8] rounded-2xl p-5 space-y-3">
-          <h3 className="text-sm font-bold text-[#5A4A32] uppercase tracking-wide"><T>{"Important Information and Instructions:\n          "}</T></h3>
-          <p className="text-sm text-[#3B2F1E] font-medium"><T>{"Attach the following documents with the application:\n          "}</T></p>
-          <ul className="list-disc list-inside text-sm text-[#5A4A32] space-y-1.5 font-medium">
+        <div className="print-hide bg-[color:var(--t-card-2)] border border-[color:var(--t-line)] rounded-2xl p-5 space-y-3">
+          <h3 className="text-sm font-bold text-[color:var(--t-ink-2)] uppercase tracking-wide"><T>{"Important Information and Instructions:\n          "}</T></h3>
+          <p className="text-sm text-[color:var(--t-ink)] font-medium"><T>{"Attach the following documents with the application:\n          "}</T></p>
+          <ul className="list-disc list-inside text-sm text-[color:var(--t-ink-2)] space-y-1.5 font-medium">
             <li><T>{"A photocopy of the National ID (NID) must be attached."}</T></li>
             <li><T>{"A certificate from a first-class officer / mayor / councillor /\n              union chairman proving you live at the new address.\n            "}</T></li>
             <li><T>{"A copy of a utility bill (if available)."}</T></li>
             <li><T>{"House rent receipt / chowkidari tax receipt / municipal tax\n              receipt or other proof.\n            "}</T></li>
           </ul>
           <p className="text-[13px] font-bold text-red-600 pt-1"><T>{"Fill in every field accurately. Wrong information can get the\n            application rejected.\n          "}</T></p>
-          <p className="text-[13px] font-medium text-[#5A4A32]"><T>{"Print the completed Form-13, sign it, and submit it to your upazila\n            / thana election office.\n          "}</T></p>
-          <p className="text-[13px] font-medium text-[#5A4A32]"><T>{"You do not need a broker or any payment to migrate your vote \u2014 this\n            service is free of charge.\n          "}</T></p>
+          <p className="text-[13px] font-medium text-[color:var(--t-ink-2)]"><T>{"Print the completed Form-13, sign it, and submit it to your upazila\n            / thana election office.\n          "}</T></p>
+          <p className="text-[13px] font-medium text-[color:var(--t-ink-2)]"><T>{"You do not need a broker or any payment to migrate your vote \u2014 this\n            service is free of charge.\n          "}</T></p>
         </div>
 
-        <div className="print-hide bg-[#F6EEDB] border border-[#E3D6B8] rounded-2xl p-3.5 flex items-center gap-2.5 text-sm text-[#B91C1C] font-medium">
-          <ShieldCheck size={16} className="text-[#DC2626] shrink-0"/>
+        <div className="print-hide bg-[color:var(--t-card-2)] border border-[color:var(--t-line)] rounded-2xl p-3.5 flex items-center gap-2.5 text-sm text-[color:var(--t-accent-dark)] font-medium">
+          <ShieldCheck size={16} className="text-[color:var(--t-accent)] shrink-0"/>
           <span><T>{"Your files are processed in the browser \u2014 they are not uploaded to\n            any server.\n          "}</T></span>
         </div>
 
-        <div className="print-hide bg-[#FBF6E8] border border-[#E3D6B8] rounded-2xl overflow-hidden shadow-2xs">
-          <button onClick={() => setShowHowToUse(!showHowToUse)} className="w-full p-4 text-left flex items-center justify-between font-bold text-sm text-[#3B2F1E] hover:bg-[#EFE3C8]/50 transition-colors">
+        <div className="print-hide bg-[color:var(--t-card)] border border-[color:var(--t-line)] rounded-2xl overflow-hidden shadow-2xs">
+          <button onClick={() => setShowHowToUse(!showHowToUse)} className="w-full p-4 text-left flex items-center justify-between font-bold text-sm text-[color:var(--t-ink)] hover:bg-[color:var(--t-hover)]/50 transition-colors">
             <div className="flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#DC2626]"></span>
+              <span className="w-1.5 h-1.5 rounded-full bg-[color:var(--t-accent)]"></span>
               <span><T>{"How to use"}</T></span>
             </div>
             {showHowToUse ? <ChevronUp size={16}/> : <ChevronDown size={16}/>}
           </button>
 
-          {showHowToUse && (<div className="p-4 pt-0 text-sm text-[#5A4A32] space-y-2 border-t border-[#E3D6B8]/70 font-medium leading-relaxed">
+          {showHowToUse && (<div className="p-4 pt-0 text-sm text-[color:var(--t-ink-2)] space-y-2 border-t border-[color:var(--t-line)]/70 font-medium leading-relaxed">
               <p><T>{"1. Fill in your personal details, election office name, current\n                and new address on the left panel.\n              "}</T></p>
               <p><T>{"2. Watch the official Form-13 update live on the right panel.\n              "}</T></p>
               <p><T>{"3. Print or download the 2-page form as a PDF to submit."}</T></p>
@@ -1933,19 +1933,19 @@ export default function VoterMigrationForm() {
         </div>
 
         <div className="print-hide pt-4 space-y-3">
-          <h2 className="text-base font-bold text-[#3B2F1E] tracking-tight"><T>{"Tools in the same category\n          "}</T></h2>
+          <h2 className="text-base font-bold text-[color:var(--t-ink)] tracking-tight"><T>{"Tools in the same category\n          "}</T></h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {relatedTools.map((tool, idx) => {
             const ToolIcon = tool.icon;
-            return (<Link key={idx} href={tool.href} className="bg-[#FBF6E8] border border-[#E3D6B8] rounded-2xl p-5 shadow-2xs hover:shadow-md hover:border-[#DC2626] transition-all flex flex-col justify-between group">
+            return (<Link key={idx} href={tool.href} className="bg-[color:var(--t-card)] border border-[color:var(--t-line)] rounded-2xl p-5 shadow-2xs hover:shadow-md hover:border-[color:var(--t-accent)] transition-all flex flex-col justify-between group">
                   <div>
-                    <div className="w-9 h-9 bg-[#FEE9E9] text-[#DC2626] rounded-lg flex items-center justify-center mb-3 group-hover:bg-[#FEE9E9] transition-colors">
+                    <div className="w-9 h-9 bg-[color:var(--t-accent-soft)] text-[color:var(--t-accent)] rounded-lg flex items-center justify-center mb-3 group-hover:bg-[color:var(--t-accent-soft)] transition-colors">
                       <ToolIcon size={18}/>
                     </div>
-                    <h3 className="text-sm font-bold text-[#3B2F1E] mb-1 group-hover:text-[#DC2626] transition-colors">
+                    <h3 className="text-sm font-bold text-[color:var(--t-ink)] mb-1 group-hover:text-[color:var(--t-accent)] transition-colors">
                       {<T>{tool.title}</T>}
                     </h3>
-                    <p className="text-[13px] text-[#7A6A50] font-medium leading-relaxed">
+                    <p className="text-[13px] text-[color:var(--t-muted)] font-medium leading-relaxed">
                       {<T>{tool.description}</T>}
                     </p>
                   </div>

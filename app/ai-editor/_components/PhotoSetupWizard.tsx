@@ -280,7 +280,7 @@ const COLOR_PICKERS: Record<
 };
 const COLOR_DOTS: Record<string, string> = {
   "Black Hair Color": "#1A1A1A", "Cover Gray Hair": "#1A1A1A", "Dark Brown Hair Color": "#3B2416", "Cover Gray Hair Brown": "#3B2416",
-  "Brown Hair Color": "#6B4226", "Auburn Hair Color": "#8B3A1F", "Dark Blonde Hair Color": "#B08D57", "Silver Gray Hair Color": "#B8BCC2",
+  "Brown Hair Color": "#6B4226", "Auburn Hair Color": "#8B3A1F", "Dark Blonde Hair Color": "var(--k-B08D57)", "Silver Gray Hair Color": "#B8BCC2",
   "White Hair Color": "#F5F5F5",
   "Black Beard Color": "#1A1A1A", "Cover Gray Beard": "#1A1A1A", "Dark Brown Beard Color": "#3B2416", "Brown Beard Color": "#6B4226",
   "Silver Gray Beard Color": "#B8BCC2", "White Beard Color": "#F5F5F5",
@@ -529,9 +529,9 @@ export default function PhotoSetupWizard({
     bg.type === "transparent" ? TRANSPARENT_STYLE : { backgroundColor: bg.value };
 
   const optionBase =
-    "relative rounded-xl border-2 transition-all cursor-pointer text-[#3B2F1E] hover:-translate-y-0.5 hover:shadow-md";
-  const optionOn = "border-[#DC2626] bg-[#F6D9A8] ring-2 ring-[#DC2626]/30";
-  const optionOff = "border-[#E3D6B8] bg-[#FBF6E8] hover:bg-[#EFE3C8]";
+    "relative rounded-xl border-2 transition-all cursor-pointer text-[color:var(--t-ink)] hover:-translate-y-0.5 hover:shadow-md";
+  const optionOn = "border-[color:var(--t-accent)] bg-[color:var(--t-highlight)] ring-2 ring-[color:var(--t-accent)]/30";
+  const optionOff = "border-[color:var(--t-line)] bg-[color:var(--t-card)] hover:bg-[color:var(--t-hover)]";
 
   const CheckBadge = () => (
     <span className="absolute top-1.5 right-1.5 bg-[#059669] text-white rounded-full p-1 shadow-md z-10">
@@ -577,7 +577,7 @@ export default function PhotoSetupWizard({
           </div>
 
           {draft.size === "Visa" && (
-            <div className="rounded-xl border border-[#E3D6B8] bg-[#F7EFD9] p-3">
+            <div className="rounded-xl border border-[color:var(--t-line)] bg-[color:var(--k-F7EFD9)] p-3">
               <p className="text-sm font-semibold mb-2">ভিসা ছবির মাপ বাছাই করুন</p>
               <div className="flex flex-wrap gap-2">
                 {visaSizesList.map((v) => {
@@ -588,7 +588,7 @@ export default function PhotoSetupWizard({
                       type="button"
                       onClick={() => update({ visaSize: v.label })}
                       className={`px-3 py-1.5 rounded-lg border text-sm font-semibold cursor-pointer transition ${
-                        on ? "bg-[#DC2626] border-[#DC2626] text-white" : "bg-[#FBF6E8] border-[#E3D6B8] hover:bg-[#EFE3C8]"
+                        on ? "bg-[color:var(--t-accent)] border-[color:var(--t-accent)] text-white" : "bg-[color:var(--t-card)] border-[color:var(--t-line)] hover:bg-[color:var(--t-hover)]"
                       }`}
                     >
                       {t(v.label)}
@@ -600,7 +600,7 @@ export default function PhotoSetupWizard({
           )}
 
           {draft.size === "Admission" && (
-            <div className="rounded-xl border border-[#E3D6B8] bg-[#F7EFD9] p-3">
+            <div className="rounded-xl border border-[color:var(--t-line)] bg-[color:var(--k-F7EFD9)] p-3">
               <p className="text-sm font-semibold mb-2">ভর্তির ছবির মাপ বাছাই করুন</p>
               <AdmissionPicker
                 selectedLabel={draft.admissionSize}
@@ -734,7 +734,7 @@ export default function PhotoSetupWizard({
           )}
 
           {draft.clothing >= 0 && (
-            <div className="sticky bottom-0 rounded-xl border-2 border-[#DC2626]/60 bg-[#F0DDB5] p-3 shadow-lg">
+            <div className="sticky bottom-0 rounded-xl border-2 border-[color:var(--t-accent)]/60 bg-[color:var(--t-pop)] p-3 shadow-lg">
               <p className="text-sm font-semibold mb-2">
                 {t(CLOTHING_NAMES[draft.clothing] || "Clothing")} — কোন রঙের চান?
               </p>
@@ -750,7 +750,7 @@ export default function PhotoSetupWizard({
                       onClick={() => update({ clothingColor: c.hex })}
                       style={{ backgroundColor: c.hex }}
                       className={`w-10 h-10 sm:w-8 sm:h-8 rounded-full border border-stone-400/40 shadow-sm flex items-center justify-center cursor-pointer transition-transform hover:scale-110 ${
-                        on ? "ring-2 ring-[#DC2626] ring-offset-2 ring-offset-[#F0DDB5]" : ""
+                        on ? "ring-2 ring-[color:var(--t-accent)] ring-offset-2 ring-offset-[color:var(--t-pop)]" : ""
                       }`}
                     >
                       {on && (
@@ -817,7 +817,7 @@ export default function PhotoSetupWizard({
             })}
           </div>
 
-          <p className="rounded-xl border border-[#E3D6B8] bg-[#F7EFD9] px-3 py-2 text-[13px] leading-snug text-[#5A4A32]">
+          <p className="rounded-xl border border-[color:var(--t-line)] bg-[color:var(--k-F7EFD9)] px-3 py-2 text-[13px] leading-snug text-[color:var(--t-ink-2)]">
             টিপ: রং বাছলে মুখ, গলা ও কান সেই রঙে পরিষ্কারভাবে আসবে। চোখ, দাঁত, ঠোঁট, চুল আর পোশাকের রং বদলাবে না। চেহারা একই রাখা হয়।
           </p>
         </div>
@@ -852,8 +852,8 @@ export default function PhotoSetupWizard({
               );
             })}
           </div>
-          <div className="rounded-xl border-2 border-[#E3D6B8] bg-[#FBF6E8] p-3">
-            <p className="flex items-center gap-1.5 text-[15px] font-extrabold text-[#3B2F1E]">
+          <div className="rounded-xl border-2 border-[color:var(--t-line)] bg-[color:var(--t-card)] p-3">
+            <p className="flex items-center gap-1.5 text-[15px] font-extrabold text-[color:var(--t-ink)]">
               <Gem size={16} className="text-[#B9852A]" /> কানে দুল বা নাকে ফুল/পিন আছে?
               <span className="text-[12px] font-semibold text-stone-500">(ঐচ্ছিক)</span>
             </p>
@@ -880,7 +880,7 @@ export default function PhotoSetupWizard({
               })}
             </div>
           </div>
-          <p className="rounded-xl border border-[#E3D6B8] bg-[#F7EFD9] px-3 py-2 text-[13px] leading-snug text-[#5A4A32]">
+          <p className="rounded-xl border border-[color:var(--t-line)] bg-[color:var(--k-F7EFD9)] px-3 py-2 text-[13px] leading-snug text-[color:var(--t-ink-2)]">
             টিপ: পাসপোর্ট, ভিসা বা সরকারি ফর্মের ছবিতে সাধারণত স্বাভাবিক বা হালকা হাসি নিরাপদ। ছবি কোথায় দেবেন তার নিয়ম দেখে নিন। শুধু মুখের ভাব বদলায়, চেহারা একই থাকে।
           </p>
         </div>
@@ -894,13 +894,13 @@ export default function PhotoSetupWizard({
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <div className="relative mx-auto aspect-[96/110] w-full max-w-[150px] overflow-hidden rounded-xl border-2 border-[#DC2626]/40">
+              <div className="relative mx-auto aspect-[96/110] w-full max-w-[150px] overflow-hidden rounded-xl border-2 border-[color:var(--t-accent)]/40">
                 <PoseFigure tilted />
-                <span className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-[#DC2626] text-white shadow">
+                <span className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-[color:var(--t-accent)] text-white shadow">
                   <X size={14} strokeWidth={3.5} />
                 </span>
               </div>
-              <p className="text-center text-[13px] font-bold text-[#B91C1C]">কাত / বাঁকা ছবি</p>
+              <p className="text-center text-[13px] font-bold text-[color:var(--t-accent-dark)]">কাত / বাঁকা ছবি</p>
             </div>
             <div className="space-y-1.5">
               <div className="relative mx-auto aspect-[96/110] w-full max-w-[150px] overflow-hidden rounded-xl border-2 border-[#059669]/50">
@@ -950,7 +950,7 @@ export default function PhotoSetupWizard({
             </button>
           </div>
 
-          <p className="rounded-xl border border-[#E3D6B8] bg-[#F7EFD9] px-3 py-2 text-[13px] leading-snug text-[#5A4A32]">
+          <p className="rounded-xl border border-[color:var(--t-line)] bg-[color:var(--k-F7EFD9)] px-3 py-2 text-[13px] leading-snug text-[color:var(--t-ink-2)]">
             টিপ: ছবি কাত হলে, ঘাড় বা কাঁধ হেলে থাকলে অথবা চোখ অন্য দিকে থাকলে “হ্যাঁ” বাছুন। চেহারা একই রাখা হয়। তবে খুব বেশি কাত বা পাশ ফেরা ছবিতে সামান্য পার্থক্য হতে পারে।
           </p>
         </div>
@@ -972,7 +972,7 @@ export default function PhotoSetupWizard({
       const pickerValue = picker ? pickerOptions.find((g) => draft.guides.includes(g.label))?.label ?? "" : "";
       const pickerNode =
         picker && !pickerHidden ? (
-          <div className="rounded-xl border-2 border-[#DC2626]/50 bg-[#F0DDB5] p-3 shadow">
+          <div className="rounded-xl border-2 border-[color:var(--t-accent)]/50 bg-[color:var(--t-pop)] p-3 shadow">
                 <p className="text-sm font-semibold mb-0.5">{pickerStyleChosen ? picker.withStyleTitle : picker.aloneTitle}</p>
                 <p className="text-[12px] text-stone-600 mb-2">ঐচ্ছিক। রং না বদলাতে চাইলে প্রথম অপশনটাই রেখে দিন।</p>
                 <div className="flex items-center gap-2">
@@ -984,7 +984,7 @@ export default function PhotoSetupWizard({
                   <select
                     value={pickerValue}
                     onChange={(e) => setColorChoice(picker.colorCategory, e.target.value)}
-                    className="w-full cursor-pointer rounded-lg border border-[#E3D6B8] bg-[#FBF6E8] px-3 py-2.5 text-sm font-semibold text-[#3B2F1E] focus:outline-none focus:ring-2 focus:ring-[#DC2626]/40"
+                    className="w-full cursor-pointer rounded-lg border border-[color:var(--t-line)] bg-[color:var(--t-card)] px-3 py-2.5 text-sm font-semibold text-[color:var(--t-ink)] focus:outline-none focus:ring-2 focus:ring-[color:var(--t-accent)]/40"
                   >
                     <option value="">{picker.none}</option>
                     {pickerOptions.map((g) => (
@@ -1000,10 +1000,10 @@ export default function PhotoSetupWizard({
       const selectedStyleIndex = picker ? catGuides.findIndex((g) => picker.styleLabels.includes(g.label) && draft.guides.includes(g.label)) : -1;
       const pairEndIndex = selectedStyleIndex >= 0 ? Math.min(selectedStyleIndex - (selectedStyleIndex % 2) + 1, catGuides.length - 1) : -1;
       return (
-        <div className={combined ? "break-inside-avoid mb-3 space-y-2 rounded-2xl border-2 border-[#E3D6B8] bg-white/60 p-3" : "space-y-3"}>
+        <div className={combined ? "break-inside-avoid mb-3 space-y-2 rounded-2xl border-2 border-[color:var(--t-line)] bg-white/60 p-3" : "space-y-3"}>
           {combined && (
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-[15px] font-extrabold leading-snug text-[#3B2F1E]">{STEP_TITLES[cat.id] ?? t(cat.label)}</h3>
+              <h3 className="text-[15px] font-extrabold leading-snug text-[color:var(--t-ink)]">{STEP_TITLES[cat.id] ?? t(cat.label)}</h3>
               {selectedInCat(cat.id) > 0 && (
                 <span className="shrink-0 rounded-full bg-[#059669] px-2 py-0.5 text-[12px] font-bold text-white">✓ {bn(selectedInCat(cat.id))}</span>
               )}
@@ -1016,7 +1016,7 @@ export default function PhotoSetupWizard({
             </span>
             <span
               className={`rounded-full px-3.5 py-1.5 text-[13px] font-bold whitespace-nowrap ${
-                guideCount > 0 ? "bg-[#059669] text-white" : "bg-[#E3D6B8] text-stone-600"
+                guideCount > 0 ? "bg-[#059669] text-white" : "bg-[color:var(--t-line)] text-stone-600"
               }`}
             >
               {guideCount > 0 ? `✓ ${bn(guideCount)}টি বাছাই হয়েছে` : "এখনও কিছু বাছা হয়নি"}
@@ -1024,8 +1024,8 @@ export default function PhotoSetupWizard({
           </div>
           )}
           {!combined && whenText && (
-            <details className="rounded-xl border border-[#E3D6B8] bg-white/70 px-3 py-2 text-[14px] leading-snug text-[#5A4A32]">
-              <summary className="cursor-pointer font-bold text-[#3B2F1E]">কখন এটা লাগে? (বিস্তারিত দেখুন)</summary>
+            <details className="rounded-xl border border-[color:var(--t-line)] bg-white/70 px-3 py-2 text-[14px] leading-snug text-[color:var(--t-ink-2)]">
+              <summary className="cursor-pointer font-bold text-[color:var(--t-ink)]">কখন এটা লাগে? (বিস্তারিত দেখুন)</summary>
               <p className="mt-1.5">{whenText}</p>
             </details>
           )}
@@ -1041,7 +1041,7 @@ export default function PhotoSetupWizard({
                     className={`${optionBase} ${on ? optionOn : optionOff} flex items-center ${combined ? "gap-2 px-2.5 py-2" : "gap-3 px-3 py-3 sm:px-3.5 sm:py-4"} text-left`}
                   >
                     {on && <CheckBadge />}
-                    <span className="shrink-0 text-[#DC2626]">
+                    <span className="shrink-0 text-[color:var(--t-accent)]">
                       <GuideIcon label={g.label} size={combined ? 30 : 38} />
                     </span>
                     <span className={`${combined ? "text-[14.5px]" : "text-[15px] sm:text-[16px]"} font-bold leading-tight pr-7`}>{t(g.label)}</span>
@@ -1065,7 +1065,7 @@ export default function PhotoSetupWizard({
           )}
 
           {cat.id === "lips-teeth" && draft.guides.includes("Lipstick") && (
-            <div className="rounded-xl border-2 border-[#DC2626]/60 bg-[#F0DDB5] p-3 shadow">
+            <div className="rounded-xl border-2 border-[color:var(--t-accent)]/60 bg-[color:var(--t-pop)] p-3 shadow">
               <p className="text-sm font-semibold mb-2">লিপস্টিক — কোন রঙের চান?</p>
               <div className="flex flex-wrap gap-2">
                 <button
@@ -1073,7 +1073,7 @@ export default function PhotoSetupWizard({
                   aria-pressed={!lipstickColorName}
                   onClick={() => setLipstickColor("")}
                   className={`px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer transition ${
-                    !lipstickColorName ? "bg-[#DC2626] border-[#DC2626] text-white" : "bg-[#FBF6E8] border-[#E3D6B8] hover:bg-[#EFE3C8]"
+                    !lipstickColorName ? "bg-[color:var(--t-accent)] border-[color:var(--t-accent)] text-white" : "bg-[color:var(--t-card)] border-[color:var(--t-line)] hover:bg-[color:var(--t-hover)]"
                   }`}
                 >
                   ত্বকের সাথে মানানসই (অটো)
@@ -1087,7 +1087,7 @@ export default function PhotoSetupWizard({
                       aria-pressed={on}
                       onClick={() => setLipstickColor(c.name)}
                       className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer transition ${
-                        on ? "bg-[#F6D9A8] border-[#DC2626] ring-2 ring-[#DC2626]/30" : "bg-[#FBF6E8] border-[#E3D6B8] hover:bg-[#EFE3C8]"
+                        on ? "bg-[color:var(--t-highlight)] border-[color:var(--t-accent)] ring-2 ring-[color:var(--t-accent)]/30" : "bg-[color:var(--t-card)] border-[color:var(--t-line)] hover:bg-[color:var(--t-hover)]"
                       }`}
                     >
                       <span className="h-4 w-4 rounded-full border border-black/10" style={{ backgroundColor: c.hex }} />
@@ -1118,15 +1118,15 @@ export default function PhotoSetupWizard({
     return (
       <div className="space-y-3">
         {rows.map((row) => (
-          <div key={row.label} className="flex items-center justify-between gap-3 rounded-xl border border-[#E3D6B8] bg-white/70 px-4 py-3">
+          <div key={row.label} className="flex items-center justify-between gap-3 rounded-xl border border-[color:var(--t-line)] bg-white/70 px-4 py-3">
             <div className="min-w-0">
               <p className="text-xs text-stone-500">{row.label}</p>
-              <p className="text-[15px] font-bold text-[#3B2F1E] truncate">{row.value}</p>
+              <p className="text-[15px] font-bold text-[color:var(--t-ink)] truncate">{row.value}</p>
             </div>
             <button
               type="button"
               onClick={() => setStep(row.goTo)}
-              className="shrink-0 rounded-lg bg-[#F3E9D2] px-3 py-1.5 text-xs font-semibold text-[#5A4A32] hover:bg-[#E3D6B8] cursor-pointer"
+              className="shrink-0 rounded-lg bg-[color:var(--t-card-3)] px-3 py-1.5 text-xs font-semibold text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-line)] cursor-pointer"
             >
               বদলান
             </button>
@@ -1135,10 +1135,10 @@ export default function PhotoSetupWizard({
         {guideCount > 0 && (
           <div className="flex flex-wrap gap-1.5">
             {draft.guides.filter((g) => !isOptionEntry(g)).map((g) => (
-              <span key={g} className="inline-flex items-center gap-1 rounded-full bg-[#F6D9A8] px-2.5 py-1 text-xs font-semibold text-[#3B2F1E]">
+              <span key={g} className="inline-flex items-center gap-1 rounded-full bg-[color:var(--t-highlight)] px-2.5 py-1 text-xs font-semibold text-[color:var(--t-ink)]">
                 {t(g.startsWith("Custom Instruction:") ? "Custom added" : g)}
                 {g === "Lipstick" && lipstickColorName ? ` · ${LIPSTICK_COLORS.find((c) => c.name === lipstickColorName)?.bn ?? lipstickColorName}` : ""}
-                <button type="button" onClick={() => toggleGuide(g)} className="cursor-pointer hover:text-[#DC2626]" aria-label="সরান">
+                <button type="button" onClick={() => toggleGuide(g)} className="cursor-pointer hover:text-[color:var(--t-accent)]" aria-label="সরান">
                   <X size={12} />
                 </button>
               </span>
@@ -1179,29 +1179,29 @@ export default function PhotoSetupWizard({
   };
 
   const renderIntroBanner = () => (
-    <div className="mt-3 mb-3 rounded-2xl border-2 border-[#F59E0B] bg-[#FFF7E0] p-3 sm:p-4 shadow-sm">
+    <div className="mt-3 mb-3 rounded-2xl border-2 border-[#F59E0B] bg-[color:var(--k-FFF7E0)] p-3 sm:p-4 shadow-sm">
       <p className="mb-2 flex items-center gap-2 text-[16px] sm:text-[19px] font-extrabold leading-snug text-[#92400E]">
         <Lightbulb size={22} className="shrink-0" /> কোনটা বেছে নেবেন? এক নজরে বুঝে নিন
       </p>
       <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">
         <div className="flex items-start gap-2.5 rounded-xl bg-[#ECFDF5] border border-[#059669]/40 px-3 py-2.5">
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#059669] text-[17px] font-extrabold text-white">১</span>
-          <p className="text-[14px] sm:text-[16px] leading-snug text-[#3B2F1E]">
+          <p className="text-[14px] sm:text-[16px] leading-snug text-[color:var(--t-ink)]">
             <b className="text-[#065F46]">ছবি প্রায় ঠিকঠাক আছে, শর্টকাটে কাজ সারতে চান?</b> তাহলে <b>১ নম্বর “সব ঠিক করে দিন”</b> ব্যবহার করুন। মাত্র ৬ ধাপ।
           </p>
         </div>
-        <div className="flex items-start gap-2.5 rounded-xl bg-[#FEF2F2] border border-[#DC2626]/40 px-3 py-2.5">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#DC2626] text-[17px] font-extrabold text-white">২</span>
-          <div className="min-w-0 text-[14px] sm:text-[16px] leading-snug text-[#3B2F1E]">
+        <div className="flex items-start gap-2.5 rounded-xl bg-[#FEF2F2] border border-[color:var(--t-accent)]/40 px-3 py-2.5">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[color:var(--t-accent)] text-[17px] font-extrabold text-white">২</span>
+          <div className="min-w-0 text-[14px] sm:text-[16px] leading-snug text-[color:var(--t-ink)]">
             <p>
-              <b className="text-[#B91C1C]">নিজের ইচ্ছামতো সবকিছু ঠিক করতে চান?</b> তাহলে <b>২ নম্বর “আমি নিজে বেছে নিতে চাই”</b> ব্যবহার করুন। চুল, ভ্রু, ঠোঁট, দাড়ি, ত্বক, চেহারা সহ সবকিছু নিজে ঠিক করা যাবে, সাথে বাড়তি গাইডিংও আছে।
+              <b className="text-[color:var(--t-accent-dark)]">নিজের ইচ্ছামতো সবকিছু ঠিক করতে চান?</b> তাহলে <b>২ নম্বর “আমি নিজে বেছে নিতে চাই”</b> ব্যবহার করুন। চুল, ভ্রু, ঠোঁট, দাড়ি, ত্বক, চেহারা সহ সবকিছু নিজে ঠিক করা যাবে, সাথে বাড়তি গাইডিংও আছে।
             </p>
             {GUIDE_VIDEO_URL && (
               <a
                 href={GUIDE_VIDEO_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-[#DC2626] px-3 py-1.5 text-[14px] font-extrabold text-white hover:bg-[#B91C1C]"
+                className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-[color:var(--t-accent)] px-3 py-1.5 text-[14px] font-extrabold text-white hover:bg-[color:var(--t-accent-dark)]"
               >
                 <PlayCircle size={18} /> ভিডিওতে দেখে নিন
               </a>
@@ -1227,7 +1227,7 @@ export default function PhotoSetupWizard({
           <Sparkles size={30} />
         </span>
         <span className="text-[19px] sm:text-[22px] font-extrabold leading-tight text-[#065F46]">সব ঠিক করে দিন</span>
-        <span className="text-[15px] leading-snug text-[#3B2F1E]">
+        <span className="text-[15px] leading-snug text-[color:var(--t-ink)]">
           শুধু ছবির মাপ, ব্যাকগ্রাউন্ড, পোশাক, সোজা পোজ, গায়ের রং আর মুখের ভাব বেছে নিন। বাকি সব (মুখ ক্লিন, চোখ, চুল, আলো) নিজে থেকেই ঠিক হয়ে যাবে।
         </span>
         <span className="rounded-full bg-white/80 px-3 py-1 text-[13px] font-semibold text-[#065F46]">মাত্র ৬টা ধাপ</span>
@@ -1236,17 +1236,17 @@ export default function PhotoSetupWizard({
       <button
         type="button"
         onClick={() => setIntro(false)}
-        className="relative flex flex-col items-center gap-3 rounded-2xl border-4 border-[#E3D6B8] bg-[#FBF6E8] p-4 sm:p-6 text-center shadow-md transition hover:-translate-y-0.5 hover:border-[#DC2626] hover:shadow-xl cursor-pointer"
+        className="relative flex flex-col items-center gap-3 rounded-2xl border-4 border-[color:var(--t-line)] bg-[color:var(--t-card)] p-4 sm:p-6 text-center shadow-md transition hover:-translate-y-0.5 hover:border-[color:var(--t-accent)] hover:shadow-xl cursor-pointer"
       >
-        <span className="absolute left-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-[#DC2626] text-[17px] font-extrabold text-white">২</span>
-        <span className="flex h-12 w-12 sm:h-16 sm:w-16 items-center justify-center rounded-full bg-[#DC2626] text-white">
+        <span className="absolute left-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-[color:var(--t-accent)] text-[17px] font-extrabold text-white">২</span>
+        <span className="flex h-12 w-12 sm:h-16 sm:w-16 items-center justify-center rounded-full bg-[color:var(--t-accent)] text-white">
           <Hand size={30} />
         </span>
-        <span className="text-[19px] sm:text-[22px] font-extrabold leading-tight text-[#3B2F1E]">আমি নিজে বেছে নিতে চাই</span>
-        <span className="text-[15px] leading-snug text-[#3B2F1E]">
+        <span className="text-[19px] sm:text-[22px] font-extrabold leading-tight text-[color:var(--t-ink)]">আমি নিজে বেছে নিতে চাই</span>
+        <span className="text-[15px] leading-snug text-[color:var(--t-ink)]">
           মাপ, ব্যাকগ্রাউন্ড, পোশাক আর চুল, দাড়ি, ত্বকের মতো বাড়তি পরিবর্তনও আমি নিজে ঠিক করব। ৪টা ধাপ।
         </span>
-        <span className="rounded-xl bg-[#DC2626] px-6 py-2.5 text-base font-extrabold text-white">ধাপে ধাপে করব</span>
+        <span className="rounded-xl bg-[color:var(--t-accent)] px-6 py-2.5 text-base font-extrabold text-white">ধাপে ধাপে করব</span>
       </button>
     </div>
   );
@@ -1261,16 +1261,16 @@ export default function PhotoSetupWizard({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className={`flex h-[100dvh] w-full max-w-[1000px] flex-col overflow-hidden rounded-t-2xl bg-[#FBF6E8] shadow-2xl ai-editor-font select-none sm:h-auto sm:max-h-[96dvh] sm:rounded-2xl`}>
+      <div className={`flex h-[100dvh] w-full max-w-[1000px] flex-col overflow-hidden rounded-t-2xl bg-[color:var(--t-card)] shadow-2xl ai-editor-font select-none sm:h-auto sm:max-h-[96dvh] sm:rounded-2xl`}>
         {/* Header + progress */}
-        <div className="shrink-0 border-b border-[#E3D6B8] px-3 pt-2 sm:px-6 sm:pt-3">
+        <div className="shrink-0 border-b border-[color:var(--t-line)] px-3 pt-2 sm:px-6 sm:pt-3">
           <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1 sm:gap-y-2">
             <div className="order-2 flex w-full min-w-0 items-start gap-3 sm:order-none sm:w-auto sm:flex-1">
-              <span className="mt-0.5 hidden rounded-xl bg-[#D42020] p-2 text-white sm:block">
+              <span className="mt-0.5 hidden rounded-xl bg-[color:var(--k-D42020)] p-2 text-white sm:block">
                 <Camera size={20} />
               </span>
               <div className="min-w-0">
-                <h2 className="text-lg sm:text-2xl font-extrabold text-[#3B2F1E] leading-snug">
+                <h2 className="text-lg sm:text-2xl font-extrabold text-[color:var(--t-ink)] leading-snug">
                   {intro ? "কীভাবে শুরু করবেন?" : currentStepInfo.title}
                 </h2>
                 <p className="text-[13px] sm:text-[15px] text-stone-600 leading-snug">
@@ -1285,7 +1285,7 @@ export default function PhotoSetupWizard({
                   onClick={speakScreen}
                   aria-label={speaking ? "পড়া বন্ধ করুন" : "বাংলায় পড়ে শোনান"}
                   className={`flex items-center gap-1.5 rounded-full border-2 px-3 py-1.5 text-[13px] sm:text-sm font-extrabold cursor-pointer transition ${
-                    speaking ? "border-[#DC2626] bg-[#DC2626] text-white" : "border-[#059669] bg-[#ECFDF5] text-[#065F46] hover:bg-[#D1FAE5]"
+                    speaking ? "border-[color:var(--t-accent)] bg-[color:var(--t-accent)] text-white" : "border-[#059669] bg-[#ECFDF5] text-[#065F46] hover:bg-[#D1FAE5]"
                   }`}
                 >
                   {speaking ? <VolumeX size={18} /> : <Volume2 size={18} />}
@@ -1293,14 +1293,14 @@ export default function PhotoSetupWizard({
                 </button>
               )}
               {!intro && (
-                <span className="order-first mr-auto rounded-full bg-[#DC2626] px-3 py-1.5 text-[13px] sm:order-none sm:mr-0 sm:text-sm font-extrabold text-white tabular-nums whitespace-nowrap">
+                <span className="order-first mr-auto rounded-full bg-[color:var(--t-accent)] px-3 py-1.5 text-[13px] sm:order-none sm:mr-0 sm:text-sm font-extrabold text-white tabular-nums whitespace-nowrap">
                   ধাপ {bn(stage + 1)} / {bn(stageList.length)}
                 </span>
               )}
               <button
                 type="button"
                 onClick={() => onClose()}
-                className="rounded-lg p-2 text-stone-500 hover:bg-[#EFE3C8] cursor-pointer"
+                className="rounded-lg p-2 text-stone-500 hover:bg-[color:var(--t-hover)] cursor-pointer"
                 aria-label="বন্ধ করুন"
               >
                 <X size={20} />
@@ -1309,7 +1309,7 @@ export default function PhotoSetupWizard({
           </div>
           {!intro && (
             <>
-              <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#E3D6B8] sm:mt-3 sm:h-2.5">
+              <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[color:var(--t-line)] sm:mt-3 sm:h-2.5">
                 <div
                   className="h-full rounded-full bg-gradient-to-r from-[#059669] to-[#34D399] transition-[width] duration-500 ease-out"
                   style={{ width: `${progress}%` }}
@@ -1321,7 +1321,7 @@ export default function PhotoSetupWizard({
                   const active = i === stage;
                   return (
                     <React.Fragment key={label}>
-                      {i > 0 && <span className={`mt-[15px] sm:mt-[19px] h-1 flex-1 rounded-full ${i <= stage ? "bg-[#059669]" : "bg-[#E3D6B8]"}`} />}
+                      {i > 0 && <span className={`mt-[15px] sm:mt-[19px] h-1 flex-1 rounded-full ${i <= stage ? "bg-[#059669]" : "bg-[color:var(--t-line)]"}`} />}
                       <button
                         type="button"
                         disabled={!done}
@@ -1333,15 +1333,15 @@ export default function PhotoSetupWizard({
                             done
                               ? "bg-[#059669] text-white"
                               : active
-                                ? "bg-[#DC2626] text-white ring-4 ring-[#DC2626]/25"
-                                : "bg-[#E3D6B8] text-stone-500"
+                                ? "bg-[color:var(--t-accent)] text-white ring-4 ring-[color:var(--t-accent)]/25"
+                                : "bg-[color:var(--t-line)] text-stone-500"
                           }`}
                         >
                           {done ? <Check size={20} strokeWidth={3.5} /> : <Icon size={18} />}
                         </span>
                         <span
                           className={`text-center text-[12px] sm:text-[14px] font-bold leading-tight ${
-                            active ? "text-[#DC2626]" : done ? "text-[#059669]" : "text-stone-400"
+                            active ? "text-[color:var(--t-accent)]" : done ? "text-[#059669]" : "text-stone-400"
                           }`}
                         >
                           {label}
@@ -1359,7 +1359,7 @@ export default function PhotoSetupWizard({
         {/* Body */}
         <div className="flex min-h-0 flex-1 flex-col md:flex-row">
           {/* Photo preview: always visible so the user sees which photo they are editing */}
-          <div className={`${intro ? "hidden md:flex" : "flex"} shrink-0 border-b md:border-b-0 md:border-r border-[#E3D6B8] bg-[#F3E9D2] px-3 py-2 md:w-[250px] md:p-4 md:flex-col items-center gap-2.5 md:gap-3`}>
+          <div className={`${intro ? "hidden md:flex" : "flex"} shrink-0 border-b md:border-b-0 md:border-r border-[color:var(--t-line)] bg-[color:var(--t-card-3)] px-3 py-2 md:w-[250px] md:p-4 md:flex-col items-center gap-2.5 md:gap-3`}>
             <div className="h-14 w-11 md:h-auto md:w-full md:aspect-[45/55] shrink-0 overflow-hidden rounded-lg md:rounded-xl border-2 border-white shadow-md bg-white">
               {image ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -1440,13 +1440,13 @@ export default function PhotoSetupWizard({
                         swatch: null as React.ReactNode,
                       }]),
                 ].map(({ Icon, label, value, set, swatch }) => (
-                  <div key={label} className="flex w-[148px] shrink-0 items-center gap-2 rounded-lg border border-[#E3D6B8] bg-[#FBF6E8] px-2 py-1 md:w-auto md:shrink md:gap-2.5 md:px-2.5 md:py-1.5">
-                    <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md ${set ? "bg-[#DC2626] text-white" : "bg-[#E3D6B8] text-stone-500"}`}>
+                  <div key={label} className="flex w-[148px] shrink-0 items-center gap-2 rounded-lg border border-[color:var(--t-line)] bg-[color:var(--t-card)] px-2 py-1 md:w-auto md:shrink md:gap-2.5 md:px-2.5 md:py-1.5">
+                    <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md ${set ? "bg-[color:var(--t-accent)] text-white" : "bg-[color:var(--t-line)] text-stone-500"}`}>
                       <Icon size={14} />
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="text-[10.5px] leading-tight text-stone-500">{label}</p>
-                      <p className={`flex items-center gap-1.5 text-[12.5px] font-semibold leading-tight ${set ? "text-[#3B2F1E]" : "text-stone-400"}`}>
+                      <p className={`flex items-center gap-1.5 text-[12.5px] font-semibold leading-tight ${set ? "text-[color:var(--t-ink)]" : "text-stone-400"}`}>
                         {swatch}
                         <span className="truncate">{value}</span>
                       </p>
@@ -1461,7 +1461,7 @@ export default function PhotoSetupWizard({
         </div>
 
         {/* Footer */}
-        <div className="shrink-0 flex flex-col gap-2 border-t border-[#E3D6B8] bg-[#F7EFD9] px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:flex-row sm:items-center sm:justify-end sm:px-6 sm:py-3">
+        <div className="shrink-0 flex flex-col gap-2 border-t border-[color:var(--t-line)] bg-[color:var(--k-F7EFD9)] px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:flex-row sm:items-center sm:justify-end sm:px-6 sm:py-3">
           <div className={`flex flex-wrap items-center justify-end gap-2 ${intro ? "hidden" : ""}`}>
             {step === 0 && (
               <button
@@ -1470,7 +1470,7 @@ export default function PhotoSetupWizard({
                   setIntro(true);
                   setQuick(false);
                 }}
-                className="flex shrink-0 items-center gap-1 rounded-xl bg-[#F3E9D2] px-3 py-3 text-[14px] sm:px-4 sm:text-[15px] font-bold text-[#5A4A32] hover:bg-[#E3D6B8] cursor-pointer"
+                className="flex shrink-0 items-center gap-1 rounded-xl bg-[color:var(--t-card-3)] px-3 py-3 text-[14px] sm:px-4 sm:text-[15px] font-bold text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-line)] cursor-pointer"
               >
                 <ChevronLeft size={16} /> শুরুতে ফিরুন
               </button>
@@ -1479,7 +1479,7 @@ export default function PhotoSetupWizard({
               <button
                 type="button"
                 onClick={goBack}
-                className="flex shrink-0 items-center gap-1 rounded-xl bg-[#F3E9D2] px-3 py-3 text-[14px] sm:px-4 sm:text-[15px] font-bold text-[#5A4A32] hover:bg-[#E3D6B8] cursor-pointer"
+                className="flex shrink-0 items-center gap-1 rounded-xl bg-[color:var(--t-card-3)] px-3 py-3 text-[14px] sm:px-4 sm:text-[15px] font-bold text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-line)] cursor-pointer"
               >
                 <ChevronLeft size={16} /> পেছনে
               </button>
@@ -1491,7 +1491,7 @@ export default function PhotoSetupWizard({
                   <button
                     type="button"
                     onClick={() => onApply(draft, { generate: true })}
-                    className="rounded-lg px-3 py-2 text-center text-[13px] sm:py-2.5 sm:text-sm font-semibold text-stone-500 underline underline-offset-2 hover:text-[#DC2626] cursor-pointer max-sm:order-first max-sm:w-full"
+                    className="rounded-lg px-3 py-2 text-center text-[13px] sm:py-2.5 sm:text-sm font-semibold text-stone-500 underline underline-offset-2 hover:text-[color:var(--t-accent)] cursor-pointer max-sm:order-first max-sm:w-full"
                   >
                     বাকি সব বাদ দিয়ে এখনই ছবি তৈরি করুন
                   </button>
@@ -1504,7 +1504,7 @@ export default function PhotoSetupWizard({
                       if (step === 2) update({ clothing: -1 });
                       goNext();
                     }}
-                    className="rounded-xl bg-[#F3E9D2] px-4 py-3 text-center text-[14px] sm:text-[15px] font-bold text-[#5A4A32] hover:bg-[#E3D6B8] cursor-pointer max-sm:order-first max-sm:w-full"
+                    className="rounded-xl bg-[color:var(--t-card-3)] px-4 py-3 text-center text-[14px] sm:text-[15px] font-bold text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-line)] cursor-pointer max-sm:order-first max-sm:w-full"
                   >
                     {step === 1 ? "আমার ব্যাকগ্রাউন্ডই থাক" : "আমার পোশাকই থাক"}
                   </button>
@@ -1536,7 +1536,7 @@ export default function PhotoSetupWizard({
                 <button
                   type="button"
                   onClick={() => onApply(draft, { generate: true })}
-                  className="flex min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-[#D42020] px-4 py-3 text-base font-extrabold text-white shadow-lg hover:bg-[#AE1717] cursor-pointer sm:flex-none sm:px-8"
+                  className="flex min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-[color:var(--k-D42020)] px-4 py-3 text-base font-extrabold text-white shadow-lg hover:bg-[#AE1717] cursor-pointer sm:flex-none sm:px-8"
                 >
                   <ImageIcon size={20} /> ছবি তৈরি করুন
                 </button>

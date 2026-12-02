@@ -1,3 +1,4 @@
+import { applyBrandWatermarkToCanvas, type PreparedOutputBrand } from "@/app/_lib/outputBranding";
 import type jsPDF from "jspdf";
 import { parseAdmissionLabel, resolveExportFormat } from "./admissionSizes";
 
@@ -532,9 +533,10 @@ export async function renderPhotoToExportCanvas(image: ExportableImage) {
         physical: target.physical,
     };
 }
-export async function downloadPhotoFormat(image: ExportableImage, format: "jpg" | "png") {
+export async function downloadPhotoFormat(image: ExportableImage, format: "jpg" | "png", brand: PreparedOutputBrand | null = null) {
     const exported = await renderPhotoToExportCanvas(image);
     try {
+        await applyBrandWatermarkToCanvas(exported.canvas, brand);
         const fmt = resolveExportFormat(format, image.size);
         const rawBlob = await canvasToBlob(exported.canvas, fmt, image.size);
         const finalBlob = await addDpiMetadata(rawBlob, fmt, exported.dpi);
@@ -555,7 +557,7 @@ function drawContain(ctx: CanvasRenderingContext2D, img: HTMLImageElement, x: nu
     const drawHeight = img.naturalHeight * scale;
     ctx.drawImage(img, x + (width - drawWidth) / 2, y + (height - drawHeight) / 2, drawWidth, drawHeight);
 }
-export async function downloadPhotoPrintSheet(image: ExportableImage) {
+export async function downloadPhotoPrintSheet(image: ExportableImage, brand: PreparedOutputBrand | null = null) {
     const editedCanvas = await renderPhotoToExportCanvas(image).then((result) => result.canvas);
     let source: HTMLImageElement | null = null;
     let printCanvas: HTMLCanvasElement | null = null;
@@ -595,6 +597,7 @@ export async function downloadPhotoPrintSheet(image: ExportableImage) {
                 ctx.strokeRect(x, y, cellWidth, cellHeight);
             }
         }
+        await applyBrandWatermarkToCanvas(printCanvas, brand);
         const rawBlob = await canvasToBlob(printCanvas, "jpg");
         const finalBlob = await addDpiMetadata(rawBlob, "jpg", 300);
         downloadBlob(finalBlob, `print-sheet-4x6in-1800x1200-300dpi-${Date.now()}.jpg`);
@@ -927,13 +930,14 @@ function exportFilenameToken(value?: string): string {
 }
 
 /** Downloads all selected photos in one ZIP containing full-resolution images. */
-export async function downloadPhotosArchive(images: ExportableImage[], format: "jpg" | "png"): Promise<void> {
+export async function downloadPhotosArchive(images: ExportableImage[], format: "jpg" | "png", brand: PreparedOutputBrand | null = null): Promise<void> {
     if (!images.length) throw new Error("Please select at least one photo.");
     const files: Array<{ name: string; bytes: Uint8Array }> = [];
     for (let index = 0; index < images.length; index += 1) {
         const image = images[index];
         const exported = await renderPhotoToExportCanvas(image);
         try {
+            await applyBrandWatermarkToCanvas(exported.canvas, brand);
             const fmt = resolveExportFormat(format, image.size);
             const rawBlob = await canvasToBlob(exported.canvas, fmt, image.size);
             const finalBlob = await addDpiMetadata(rawBlob, fmt, exported.dpi);
@@ -949,7 +953,7 @@ export async function downloadPhotosArchive(images: ExportableImage[], format: "
 }
 
 /** Exports all selected photos into a single multi-page PDF (one photo per page). */
-export async function downloadPhotosPdf(images: ExportableImage[]): Promise<void> {
+export async function downloadPhotosPdf(images: ExportableImage[], brand: PreparedOutputBrand | null = null): Promise<void> {
     if (!images.length) throw new Error("Please select at least one photo.");
     // jsPDF is large: it is only loaded when a PDF is really created, not with the page.
     const { default: JsPdfClass } = await import("jspdf");
@@ -966,6 +970,7 @@ export async function downloadPhotosPdf(images: ExportableImage[]): Promise<void
             pdf.addPage([widthMm, heightMm], orientation);
         }
         try {
+            await applyBrandWatermarkToCanvas(exported.canvas, brand);
             const imageData = exported.canvas.toDataURL("image/jpeg", 0.97);
             pdf.addImage(imageData, "JPEG", 0, 0, widthMm, heightMm);
         }

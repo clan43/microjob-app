@@ -18,7 +18,7 @@ export const UI_CACHE_KEY = "sohoj_ui_v1";
  * page is shown anyway after this many milliseconds. Set it to 0 to never hold (English may flash).
  */
 export const I18N_HOLD_MAX_MS = 2500;
-export const NAV_ITEM_COUNT = 8; // must equal NAV_ITEMS.length in DashboardNavbar.tsx (checked there in dev)
+export const NAV_ITEM_COUNT = 9; // must equal NAV_ITEMS.length in DashboardNavbar.tsx (checked there in dev)
 
 const SCRIPT = `(function(){try{
 var d=document.documentElement,s=d.style,N=${NAV_ITEM_COUNT};
@@ -27,6 +27,7 @@ if(lc!=='bn'&&lc!=='en'){var cm=document.cookie.match(/(?:^|; )sohozkaj_locale=(
 if(lc==='bn'){d.lang='bn';d.setAttribute('data-locale','bn');d.setAttribute('data-i18n-hold','1');
 setTimeout(function(){d.removeAttribute('data-i18n-hold')},${I18N_HOLD_MAX_MS})}
 if(/(?:^|;\\s*)sohoj_login_success=1(?:;|$)/.test(document.cookie)){d.setAttribute('data-login-pending','1');setTimeout(function(){d.removeAttribute('data-login-pending')},4000)}
+try{var bc=JSON.parse(localStorage.getItem('sebalagbe:user-brand-switches:v2')||'null');var st=bc&&bc.dashboardSettings&&bc.dashboardSettings.siteTheme;if(st==='blue'||st==='green'||st==='maroon'||st==='purple'||st==='black')d.setAttribute('data-site-theme',st)}catch(e){}
 var fine=window.matchMedia('(pointer:fine)').matches;
 d.setAttribute('data-fit',fine?'1':'0');
 var hr=new Date().getHours();

@@ -22,6 +22,7 @@ import {
   LifeBuoy,
   LoaderCircle,
   Lock,
+  Palette,
   Send,
   ShieldCheck,
   Sparkles,
@@ -207,9 +208,9 @@ function FeaturesPanel() {
   return (
     <section
       aria-label="প্রিমিয়াম সুবিধা"
-      className="overflow-hidden rounded-2xl border border-[#E8DFCC] bg-white shadow-sm"
+      className="overflow-hidden rounded-2xl border border-[color:var(--k-E8DFCC)] bg-white shadow-sm"
     >
-      <div className="bg-gradient-to-br from-[#DC2626] to-[#991B1B] px-6 py-6 text-white">
+      <div className="bg-gradient-to-br from-[color:var(--t-accent)] to-[color:var(--t-accent-darker)] px-6 py-6 text-white">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wider">
           <Sparkles size={13} /> Premium
         </span>
@@ -227,14 +228,14 @@ function FeaturesPanel() {
         {TOOL_FEATURES.map(({ icon: Icon, title, body }) => (
           <div
             key={title}
-            className="flex items-start gap-3.5 rounded-xl border border-[#EEE6D3] bg-[#FCFAF5] px-4 py-3.5"
+            className="flex items-start gap-3.5 rounded-xl border border-[color:var(--k-EEE6D3)] bg-[#FCFAF5] px-4 py-3.5"
           >
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FEF2F2] text-[#DC2626] ring-1 ring-inset ring-[#FECACA]">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FEF2F2] text-[color:var(--t-accent)] ring-1 ring-inset ring-[#FECACA]">
               <Icon size={21} />
             </span>
             <div className="min-w-0">
-              <p className="text-base font-bold text-[#2B2116]">{title}</p>
-              <p className="mt-0.5 text-[13.5px] leading-5 text-[#5A4A32]">
+              <p className="text-base font-bold text-[color:var(--k-2B2116)]">{title}</p>
+              <p className="mt-0.5 text-[13.5px] leading-5 text-[color:var(--t-ink-2)]">
                 {body}
               </p>
             </div>
@@ -242,13 +243,13 @@ function FeaturesPanel() {
         ))}
       </div>
 
-      <ul className="space-y-2.5 border-t border-[#EEE6D3] px-6 py-5">
+      <ul className="space-y-2.5 border-t border-[color:var(--k-EEE6D3)] px-6 py-5">
         {PERKS.map(({ icon: Icon, text }) => (
           <li
             key={text}
-            className="flex items-center gap-2.5 text-[14.5px] font-semibold text-[#3B2F1E]"
+            className="flex items-center gap-2.5 text-[14.5px] font-semibold text-[color:var(--t-ink)]"
           >
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#FEF2F2] text-[#DC2626]">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#FEF2F2] text-[color:var(--t-accent)]">
               <Icon size={14} strokeWidth={3} />
             </span>
             {text}
@@ -283,6 +284,8 @@ export default function SubscriptionPage() {
   const [pendingSubscription, setPendingSubscription] =
     useState<PendingSubscriptionStatus | null>(null);
   const [subscriptionLoading, setSubscriptionLoading] = useState(true);
+  // True only while this user's Branding Unlock package is running (checked on the server).
+  const [brandingActive, setBrandingActive] = useState(false);
 
   // Payment mode + gateways
   const [mode, setMode] = useState<PayMode>(null);
@@ -333,6 +336,14 @@ export default function SubscriptionPage() {
       }
       setCurrentSubscription(data?.subscription ?? null);
       setPendingSubscription(data?.pendingSubscription ?? null);
+      void fetch("/api/user/branding-access", {
+        method: "GET",
+        credentials: "include",
+        cache: "no-store",
+      })
+        .then((brandingResponse) => brandingResponse.json().catch(() => ({})))
+        .then((brandingData) => setBrandingActive(brandingData?.unlocked === true))
+        .catch(() => setBrandingActive(false));
     } catch (error) {
       console.error("Failed to load current subscription:", error);
       setCurrentSubscription(null);
@@ -617,7 +628,7 @@ export default function SubscriptionPage() {
   /* Render                                                              */
   /* ------------------------------------------------------------------ */
   return (
-    <div className="page-font flex min-h-screen flex-col bg-[#F0E6CF] font-sans text-[#2B2116] lg:h-dvh lg:overflow-hidden">
+    <div className="page-font flex min-h-screen flex-col bg-[color:var(--k-F0E6CF)] font-sans text-[color:var(--k-2B2116)] lg:h-dvh lg:overflow-hidden">
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
         .page-font.page-font, .page-font.page-font *:not(.font-mono):not(svg):not(svg *) {
@@ -628,11 +639,11 @@ export default function SubscriptionPage() {
           text-rendering: optimizeLegibility;
         }
         .page-font h1, .page-font h2, .page-font h3, .page-font h4 { letter-spacing: -0.01em; }
-        .scroll { scrollbar-width: thin; scrollbar-color: #F87171 transparent; }
+        .scroll { scrollbar-width: thin; scrollbar-color: var(--t-accent-light) transparent; }
         .scroll::-webkit-scrollbar { width: 12px; height: 12px; }
         .scroll::-webkit-scrollbar-track { background: rgba(148,163,184,0.18); border-radius: 999px; margin: 10px 0; }
-        .scroll::-webkit-scrollbar-thumb { background: linear-gradient(180deg,#F87171,#DC2626); border-radius: 999px; border: 3px solid #F0E6CF; min-height: 48px; }
-        .scroll::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg,#EF4444,#B91C1C); }
+        .scroll::-webkit-scrollbar-thumb { background: linear-gradient(180deg,var(--t-accent-light),var(--t-accent)); border-radius: 999px; border: 3px solid var(--k-F0E6CF); min-height: 48px; }
+        .scroll::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg,#EF4444,var(--t-accent-dark)); }
         @keyframes sub-open { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
       `}</style>
       <DashboardNavbar />
@@ -644,16 +655,16 @@ export default function SubscriptionPage() {
           {/* ---------- Header ---------- */}
           <header className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
-              <h1 className="text-2xl font-extrabold tracking-tight text-[#2B2116] sm:text-3xl">
+              <h1 className="text-2xl font-extrabold tracking-tight text-[color:var(--k-2B2116)] sm:text-3xl">
                 আপনার সাবস্ক্রিপশন প্ল্যান বেছে নিন
               </h1>
-              <p className="mt-1 text-sm font-medium text-[#5A4A32] sm:text-[15px]">
+              <p className="mt-1 text-sm font-medium text-[color:var(--t-ink-2)] sm:text-[15px]">
                 একবার পেমেন্ট করুন, মেয়াদ শেষে চাইলে নিজে নবায়ন করুন।
               </p>
             </div>
             <Link
               href="/seba-lagbe-tools"
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#E8DFCC] bg-white px-3.5 py-2 text-sm font-semibold text-[#5A4A32] shadow-sm transition hover:border-[#DC2626]/40 hover:text-[#DC2626]"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[color:var(--k-E8DFCC)] bg-white px-3.5 py-2 text-sm font-semibold text-[color:var(--t-ink-2)] shadow-sm transition hover:border-[color:var(--t-accent)]/40 hover:text-[color:var(--t-accent)]"
             >
               <ArrowLeft size={15} />
               টুলসে ফিরে যান
@@ -664,7 +675,7 @@ export default function SubscriptionPage() {
           {subscriptionLoading ? (
             <div
               aria-busy="true"
-              className="h-16 animate-pulse rounded-xl border border-[#E8DFCC] bg-white"
+              className="h-16 animate-pulse rounded-xl border border-[color:var(--k-E8DFCC)] bg-white"
             />
           ) : currentSubscription ? (
             (() => {
@@ -676,41 +687,50 @@ export default function SubscriptionPage() {
               return (
                 <section
                   aria-label="বর্তমান সাবস্ক্রিপশন"
-                  className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-xl border border-[#E8DFCC] bg-white px-4 py-3 shadow-sm"
+                  className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-xl border border-[color:var(--k-E8DFCC)] bg-white px-4 py-3 shadow-sm"
                 >
                   <div className="flex items-center gap-2.5">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#FEF2F2] text-[#DC2626] ring-1 ring-inset ring-[#FECACA]">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#FEF2F2] text-[color:var(--t-accent)] ring-1 ring-inset ring-[#FECACA]">
                       <BadgeCheck size={18} />
                     </span>
                     <div>
-                      <p className="text-xs font-semibold text-[#7A6A50]">
+                      <p className="text-xs font-semibold text-[color:var(--t-muted)]">
                         বর্তমান সাবস্ক্রিপশন
                       </p>
-                      <p className="text-base font-bold text-[#2B2116]">
+                      <p className="text-base font-bold text-[color:var(--k-2B2116)]">
                         <T>{currentSubscription.planName}</T>
                       </p>
                     </div>
                   </div>
                   <span
-                    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-sm font-semibold ring-1 ring-inset ${isActive ? "bg-emerald-50 text-emerald-700 ring-emerald-200" : "bg-[#F3E9D2] text-[#5A4A32] ring-[#E3D6B8]"}`}
+                    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-sm font-semibold ring-1 ring-inset ${isActive ? "bg-emerald-50 text-emerald-700 ring-emerald-200" : "bg-[color:var(--t-card-3)] text-[color:var(--t-ink-2)] ring-[color:var(--t-line)]"}`}
                   >
                     <span
-                      className={`h-1.5 w-1.5 rounded-full ${isActive ? "bg-emerald-500" : "bg-[#B0A080]"}`}
+                      className={`h-1.5 w-1.5 rounded-full ${isActive ? "bg-emerald-500" : "bg-[color:var(--t-muted-2)]"}`}
                     />
                     <T>{statusLabel}</T>
                   </span>
-                  <div className="flex items-center gap-2 text-sm font-medium text-[#5A4A32]">
-                    <CalendarClock size={16} className="text-[#DC2626]" />
+                  <div className="flex items-center gap-2 text-sm font-medium text-[color:var(--t-ink-2)]">
+                    <CalendarClock size={16} className="text-[color:var(--t-accent)]" />
                     {expired ? "মেয়াদ শেষ হয়েছে " : "মেয়াদ শেষ হবে "}
-                    <strong className="font-bold text-[#2B2116]">
+                    <strong className="font-bold text-[color:var(--k-2B2116)]">
                       {formatDate(currentSubscription.expiresAt)}
                     </strong>
                     {!expired && daysLeft !== null && (
-                      <span className="rounded bg-[#FEF2F2] px-1.5 py-0.5 text-xs font-bold text-[#B91C1C] ring-1 ring-inset ring-[#FECACA]">
+                      <span className="rounded bg-[#FEF2F2] px-1.5 py-0.5 text-xs font-bold text-[color:var(--t-accent-dark)] ring-1 ring-inset ring-[#FECACA]">
                         {isBn ? toBnDigits(daysLeft) : daysLeft} দিন বাকি
                       </span>
                     )}
                   </div>
+                  {brandingActive && !expired && (
+                    <Link
+                      href="/my-brand"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[color:var(--t-accent)] px-3 py-1.5 text-sm font-bold text-white shadow-sm transition hover:bg-[color:var(--t-accent-dark)] sm:ml-auto"
+                    >
+                      <Palette size={14} />
+                      {isBn ? "ব্র্যান্ড সেট করুন" : "Set up your brand"}
+                    </Link>
+                  )}
                 </section>
               );
             })()
@@ -720,16 +740,16 @@ export default function SubscriptionPage() {
           {pendingSubscription && (
             <section
               aria-live="polite"
-              className="flex flex-wrap items-start gap-3 rounded-xl border border-amber-200 bg-[#FFFBEB] px-4 py-3 shadow-sm"
+              className="flex flex-wrap items-start gap-3 rounded-xl border border-amber-200 bg-[color:var(--k-FFFBEB)] px-4 py-3 shadow-sm"
             >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#DC2626] text-white">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[color:var(--t-accent)] text-white">
                 <Clock3 size={18} />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="text-base font-bold text-[#2B2116]">
+                <p className="text-base font-bold text-[color:var(--k-2B2116)]">
                   পেমেন্ট যাচাই চলছে
                 </p>
-                <p className="mt-0.5 text-sm font-medium leading-6 text-[#5A4A32]">
+                <p className="mt-0.5 text-sm font-medium leading-6 text-[color:var(--t-ink-2)]">
                   {pendingSubscription.planName} ·{" "}
                   {formatPrice(pendingSubscription.amount)}
                   {pendingSubscription.paymentMethod
@@ -758,14 +778,14 @@ export default function SubscriptionPage() {
             {/* RIGHT: payment panel */}
             <section
               aria-label="পেমেন্ট প্যানেল"
-              className="rounded-2xl border border-[#E8DFCC] bg-white p-5 shadow-sm sm:p-6"
+              className="rounded-2xl border border-[color:var(--k-E8DFCC)] bg-white p-5 shadow-sm sm:p-6"
             >
               {/* Step 1: plan */}
               <div className="flex items-center gap-2.5">
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#DC2626] text-sm font-bold text-white">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[color:var(--t-accent)] text-sm font-bold text-white">
                   ১
                 </span>
-                <h2 className="text-lg font-bold text-[#2B2116]">
+                <h2 className="text-lg font-bold text-[color:var(--k-2B2116)]">
                   প্ল্যান বেছে নিন
                 </h2>
               </div>
@@ -786,10 +806,10 @@ export default function SubscriptionPage() {
                       role="radio"
                       aria-checked={isSelected}
                       onClick={() => handleSelectPlan(plan.id)}
-                      className={`flex w-full items-center gap-3 rounded-xl border-2 px-4 py-3 text-left outline-none transition-all duration-200 focus-visible:ring-4 focus-visible:ring-[#DC2626]/30 ${isSelected ? "border-[#DC2626] bg-[#FFF8F6] shadow-sm ring-4 ring-[#DC2626]/10" : "border-[#E8DFCC] bg-white hover:border-[#D6C7A5]"}`}
+                      className={`flex w-full items-center gap-3 rounded-xl border-2 px-4 py-3 text-left outline-none transition-all duration-200 focus-visible:ring-4 focus-visible:ring-[color:var(--t-accent)]/30 ${isSelected ? "border-[color:var(--t-accent)] bg-[#FFF8F6] shadow-sm ring-4 ring-[color:var(--t-accent)]/10" : "border-[color:var(--k-E8DFCC)] bg-white hover:border-[color:var(--k-D6C7A5)]"}`}
                     >
                       <span
-                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${isSelected ? "border-[#DC2626] bg-[#DC2626]" : "border-[#D8C9A6] bg-white"}`}
+                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${isSelected ? "border-[color:var(--t-accent)] bg-[color:var(--t-accent)]" : "border-[color:var(--t-line-2)] bg-white"}`}
                       >
                         <Check
                           size={12}
@@ -799,24 +819,29 @@ export default function SubscriptionPage() {
                       </span>
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                          <h3 className="text-base font-bold text-[#2B2116]">
+                          <h3 className="text-base font-bold text-[color:var(--k-2B2116)]">
                             <T>{plan.name}</T>
                           </h3>
-                          <span className="text-xs font-medium text-[#7A6A50]">
+                          <span className="text-xs font-medium text-[color:var(--t-muted)]">
                             <T>{plan.duration}</T>
                           </span>
                           {plan.badge ? (
-                            <span className="rounded-full bg-[#DC2626] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                            <span className="rounded-full bg-[color:var(--t-accent)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
                               <T>{plan.badge}</T>
+                            </span>
+                          ) : null}
+                          {plan.brandingUnlocked ? (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[#EEF2FF] px-2 py-0.5 text-[10px] font-bold text-[#4338CA]">
+                              <Palette size={11} /> ব্র্যান্ডিং আনলক
                             </span>
                           ) : null}
                         </div>
                         {plan.regularPrice > plan.price ? (
-                          <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-[#7A6A50]">
-                            <span className="line-through decoration-[#9A8A6C]">
+                          <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-[color:var(--t-muted)]">
+                            <span className="line-through decoration-[color:var(--k-9A8A6C)]">
                               {formatPrice(plan.regularPrice)}
                             </span>
-                            <span className="font-bold text-[#B91C1C]">
+                            <span className="font-bold text-[color:var(--t-accent-dark)]">
                               {isBn
                                 ? `${toBnDigits(savings)}% ছাড়`
                                 : `${savings}% OFF`}
@@ -824,7 +849,7 @@ export default function SubscriptionPage() {
                           </p>
                         ) : null}
                       </div>
-                      <p className="shrink-0 text-2xl font-extrabold leading-none tracking-tight text-[#DC2626]">
+                      <p className="shrink-0 text-2xl font-extrabold leading-none tracking-tight text-[color:var(--t-accent)]">
                         {formatPrice(plan.price)}
                       </p>
                     </button>
@@ -832,12 +857,24 @@ export default function SubscriptionPage() {
                 })}
               </div>
 
+              {selected?.brandingUnlocked ? (
+                <div className="mt-3 flex items-start gap-3 rounded-xl border border-[#C7D2FE] bg-[#EEF2FF] px-4 py-3">
+                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#4338CA] text-white">
+                    <Palette size={16} />
+                  </span>
+                  <p className="text-[13px] leading-5 text-[#312E81]">
+                    <span className="font-bold">ব্র্যান্ডিং আনলক প্যাকেজ:</span>{" "}
+                    সব পেইড টুলের সাথে আপনার নিজের ব্র্যান্ডের নাম ও লোগো শুধু আপনার লগইন করা স্ক্রিনে এবং আপনার প্রিন্ট, PDF, ইনভয়েস ও ছবির ওয়াটারমার্কে বসাতে পারবেন। অন্য কারো স্ক্রিন বা সাইটের পাবলিক পেজ বদলাবে না।
+                  </p>
+                </div>
+              ) : null}
+
               {/* Step 2: payment method */}
               <div className="mt-6 flex items-center gap-2.5">
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#DC2626] text-sm font-bold text-white">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[color:var(--t-accent)] text-sm font-bold text-white">
                   ২
                 </span>
-                <h2 className="text-lg font-bold text-[#2B2116]">
+                <h2 className="text-lg font-bold text-[color:var(--k-2B2116)]">
                   পেমেন্টের ধরন বেছে নিন
                 </h2>
               </div>
@@ -857,16 +894,16 @@ export default function SubscriptionPage() {
                     setMode("auto");
                     setPaymentError("");
                   }}
-                  className={`flex items-start gap-3 rounded-xl border-2 px-4 py-3 text-left outline-none transition-all duration-200 focus-visible:ring-4 focus-visible:ring-[#DC2626]/30 disabled:cursor-not-allowed disabled:opacity-55 ${mode === "auto" ? "border-[#0F766E] bg-[#F0FDFA] ring-4 ring-[#0F766E]/10" : "border-[#E8DFCC] bg-white hover:border-[#D6C7A5]"}`}
+                  className={`flex items-start gap-3 rounded-xl border-2 px-4 py-3 text-left outline-none transition-all duration-200 focus-visible:ring-4 focus-visible:ring-[color:var(--t-accent)]/30 disabled:cursor-not-allowed disabled:opacity-55 ${mode === "auto" ? "border-[#0F766E] bg-[#F0FDFA] ring-4 ring-[#0F766E]/10" : "border-[color:var(--k-E8DFCC)] bg-white hover:border-[color:var(--k-D6C7A5)]"}`}
                 >
                   <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#0F766E] text-white">
                     <CreditCard size={18} />
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-[15px] font-bold text-[#2B2116]">
+                    <span className="block text-[15px] font-bold text-[color:var(--k-2B2116)]">
                       অটো পেমেন্ট
                     </span>
-                    <span className="mt-0.5 block text-[12.5px] leading-5 text-[#5A4A32]">
+                    <span className="mt-0.5 block text-[12.5px] leading-5 text-[color:var(--t-ink-2)]">
                       {!gatewayStatusChecked
                         ? "লোড হচ্ছে…"
                         : autoAvailable
@@ -885,16 +922,16 @@ export default function SubscriptionPage() {
                     setMode("manual");
                     setPaymentError("");
                   }}
-                  className={`flex items-start gap-3 rounded-xl border-2 px-4 py-3 text-left outline-none transition-all duration-200 focus-visible:ring-4 focus-visible:ring-[#DC2626]/30 ${mode === "manual" ? "border-[#DC2626] bg-[#FFF8F6] ring-4 ring-[#DC2626]/10" : "border-[#E8DFCC] bg-white hover:border-[#D6C7A5]"}`}
+                  className={`flex items-start gap-3 rounded-xl border-2 px-4 py-3 text-left outline-none transition-all duration-200 focus-visible:ring-4 focus-visible:ring-[color:var(--t-accent)]/30 ${mode === "manual" ? "border-[color:var(--t-accent)] bg-[#FFF8F6] ring-4 ring-[color:var(--t-accent)]/10" : "border-[color:var(--k-E8DFCC)] bg-white hover:border-[color:var(--k-D6C7A5)]"}`}
                 >
-                  <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#DC2626] text-white">
+                  <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[color:var(--t-accent)] text-white">
                     <Wallet size={18} />
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-[15px] font-bold text-[#2B2116]">
+                    <span className="block text-[15px] font-bold text-[color:var(--k-2B2116)]">
                       ম্যানুয়াল পেমেন্ট
                     </span>
-                    <span className="mt-0.5 block text-[12.5px] leading-5 text-[#5A4A32]">
+                    <span className="mt-0.5 block text-[12.5px] leading-5 text-[color:var(--t-ink-2)]">
                       Send Money করে TrxID জমা দিন
                     </span>
                   </span>
@@ -902,23 +939,23 @@ export default function SubscriptionPage() {
               </div>
 
               {/* Total */}
-              <div className="mt-4 flex items-center justify-between gap-3 rounded-xl bg-[#FCFAF5] px-4 py-3 ring-1 ring-inset ring-[#EEE6D3]">
+              <div className="mt-4 flex items-center justify-between gap-3 rounded-xl bg-[#FCFAF5] px-4 py-3 ring-1 ring-inset ring-[color:var(--k-EEE6D3)]">
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#7A6A50]">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[color:var(--t-muted)]">
                     আপনার নির্বাচন
                   </p>
-                  <p className="text-[15px] font-bold text-[#2B2116]">
+                  <p className="text-[15px] font-bold text-[color:var(--k-2B2116)]">
                     <T>{selected.name}</T>
-                    <span className="ml-1.5 text-sm font-medium text-[#7A6A50]">
+                    <span className="ml-1.5 text-sm font-medium text-[color:var(--t-muted)]">
                       · <T>{selected.duration}</T>
                     </span>
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#7A6A50]">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[color:var(--t-muted)]">
                     সর্বমোট
                   </p>
-                  <p className="text-2xl font-extrabold leading-none text-[#DC2626]">
+                  <p className="text-2xl font-extrabold leading-none text-[color:var(--t-accent)]">
                     {formatPrice(selected.price)}
                   </p>
                 </div>
@@ -970,7 +1007,7 @@ export default function SubscriptionPage() {
                   className="mt-4 rounded-xl border-2 border-[#FECACA] bg-[#FFF8F6] p-4"
                   style={{ animation: "sub-open 220ms ease-out" }}
                 >
-                  <h3 className="text-base font-bold text-[#B91C1C]">
+                  <h3 className="text-base font-bold text-[color:var(--t-accent-dark)]">
                     ম্যানুয়াল পেমেন্টের নিয়ম
                   </h3>
                   <ol className="mt-2.5 space-y-2">
@@ -978,7 +1015,7 @@ export default function SubscriptionPage() {
                       <>নিচের যেকোনো একটি নম্বর কপি করুন।</>,
                       <>
                         bKash / Nagad অ্যাপে গিয়ে ওই নম্বরে ঠিক{" "}
-                        <strong className="text-[#B91C1C]">
+                        <strong className="text-[color:var(--t-accent-dark)]">
                           {formatPrice(selected.price)}
                         </strong>{" "}
                         <strong>Send Money</strong> করুন।
@@ -995,9 +1032,9 @@ export default function SubscriptionPage() {
                     ].map((text, index) => (
                       <li
                         key={index}
-                        className="flex items-start gap-2.5 text-[13.5px] font-medium leading-5 text-[#3B2F1E]"
+                        className="flex items-start gap-2.5 text-[13.5px] font-medium leading-5 text-[color:var(--t-ink)]"
                       >
-                        <span className="mt-px flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#DC2626] text-[11px] font-bold text-white">
+                        <span className="mt-px flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[color:var(--t-accent)] text-[11px] font-bold text-white">
                           {toBnDigits(index + 1)}
                         </span>
                         <span>{text}</span>
@@ -1006,7 +1043,7 @@ export default function SubscriptionPage() {
                   </ol>
 
                   {reviewPending ? (
-                    <p className="mt-4 flex items-start gap-2 rounded-lg border border-amber-200 bg-[#FFFBEB] px-3 py-2.5 text-[13.5px] font-semibold leading-5 text-amber-900">
+                    <p className="mt-4 flex items-start gap-2 rounded-lg border border-amber-200 bg-[color:var(--k-FFFBEB)] px-3 py-2.5 text-[13.5px] font-semibold leading-5 text-amber-900">
                       <Clock3 size={17} className="mt-0.5 shrink-0" />
                       আপনার একটি পেমেন্ট ইতিমধ্যে রিভিউতে আছে। যাচাই শেষ না
                       হওয়া পর্যন্ত নতুন পেমেন্ট জমা দেওয়া যাবে না।
@@ -1014,7 +1051,7 @@ export default function SubscriptionPage() {
                   ) : manualState === "loading" || manualState === "idle" ? (
                     <div
                       aria-busy="true"
-                      className="mt-4 flex items-center gap-2.5 rounded-lg bg-white px-3 py-3 text-sm font-medium text-[#5A4A32] ring-1 ring-inset ring-[#EEE6D3]"
+                      className="mt-4 flex items-center gap-2.5 rounded-lg bg-white px-3 py-3 text-sm font-medium text-[color:var(--t-ink-2)] ring-1 ring-inset ring-[color:var(--k-EEE6D3)]"
                     >
                       <LoaderCircle size={16} className="animate-spin" />{" "}
                       পেমেন্টের তথ্য লোড হচ্ছে…
@@ -1048,27 +1085,27 @@ export default function SubscriptionPage() {
                         {wallets.map(({ name, number }) => (
                           <div
                             key={name}
-                            className="flex items-center gap-3 rounded-lg bg-white px-3 py-2.5 ring-1 ring-inset ring-[#EEE6D3]"
+                            className="flex items-center gap-3 rounded-lg bg-white px-3 py-2.5 ring-1 ring-inset ring-[color:var(--k-EEE6D3)]"
                           >
-                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#FBF6E8] ring-1 ring-[#E3D6B8]">
+                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[color:var(--t-card)] ring-1 ring-[color:var(--t-line)]">
                               {name === "bKash" || name === "Nagad" ? (
                                 <WalletLogo wallet={name} size={28} />
                               ) : (
-                                <Wallet size={20} className="text-[#DC2626]" />
+                                <Wallet size={20} className="text-[color:var(--t-accent)]" />
                               )}
                             </span>
                             <div className="min-w-0 flex-1">
-                              <p className="text-xs font-semibold text-[#7A6A50]">
+                              <p className="text-xs font-semibold text-[color:var(--t-muted)]">
                                 {name} · Send Money
                               </p>
-                              <p className="font-mono text-lg font-extrabold tracking-wide text-[#2B2116]">
+                              <p className="font-mono text-lg font-extrabold tracking-wide text-[color:var(--k-2B2116)]">
                                 {number}
                               </p>
                             </div>
                             <button
                               type="button"
                               onClick={() => void copyNumber(name, number)}
-                              className="inline-flex items-center gap-1.5 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-1.5 text-sm font-bold text-[#B91C1C] transition hover:bg-[#FEE2E2] active:scale-[0.97]"
+                              className="inline-flex items-center gap-1.5 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-1.5 text-sm font-bold text-[color:var(--t-accent-dark)] transition hover:bg-[#FEE2E2] active:scale-[0.97]"
                             >
                               {copiedWallet === name ? (
                                 <Check size={14} />
@@ -1086,13 +1123,13 @@ export default function SubscriptionPage() {
                         onSubmit={handleManualSubmit}
                         className="mt-4 space-y-3 border-t border-[#FECACA] pt-4"
                       >
-                        <p className="text-sm font-bold text-[#2B2116]">
+                        <p className="text-sm font-bold text-[color:var(--k-2B2116)]">
                           টাকা পাঠানোর পর তথ্য জমা দিন
                         </p>
 
                         {wallets.length > 1 && (
                           <div>
-                            <label className="mb-1.5 block text-[13px] font-bold text-[#3B2F1E]">
+                            <label className="mb-1.5 block text-[13px] font-bold text-[color:var(--t-ink)]">
                               কোন মাধ্যমে পাঠিয়েছেন?
                             </label>
                             <div className="flex flex-wrap gap-2">
@@ -1102,7 +1139,7 @@ export default function SubscriptionPage() {
                                   type="button"
                                   onClick={() => setManualWallet(name)}
                                   aria-pressed={activeWallet === name}
-                                  className={`rounded-lg border-2 px-4 py-1.5 text-sm font-bold transition ${activeWallet === name ? "border-[#DC2626] bg-[#FEF2F2] text-[#B91C1C]" : "border-[#E8DFCC] bg-white text-[#5A4A32] hover:border-[#D6C7A5]"}`}
+                                  className={`rounded-lg border-2 px-4 py-1.5 text-sm font-bold transition ${activeWallet === name ? "border-[color:var(--t-accent)] bg-[#FEF2F2] text-[color:var(--t-accent-dark)]" : "border-[color:var(--k-E8DFCC)] bg-white text-[color:var(--t-ink-2)] hover:border-[color:var(--k-D6C7A5)]"}`}
                                 >
                                   {name}
                                 </button>
@@ -1114,7 +1151,7 @@ export default function SubscriptionPage() {
                         <div>
                           <label
                             htmlFor="senderNumber"
-                            className="mb-1.5 block text-[13px] font-bold text-[#3B2F1E]"
+                            className="mb-1.5 block text-[13px] font-bold text-[color:var(--t-ink)]"
                           >
                             যে নম্বর থেকে টাকা পাঠিয়েছেন
                           </label>
@@ -1129,14 +1166,14 @@ export default function SubscriptionPage() {
                             placeholder="01XXXXXXXXX"
                             required
                             maxLength={20}
-                            className="w-full rounded-lg border border-[#E3D6B8] bg-white px-3.5 py-2.5 text-base outline-none transition placeholder:text-[#B0A080] focus:border-[#DC2626] focus:ring-2 focus:ring-[#DC2626]/20"
+                            className="w-full rounded-lg border border-[color:var(--t-line)] bg-white px-3.5 py-2.5 text-base outline-none transition placeholder:text-[color:var(--t-muted-2)] focus:border-[color:var(--t-accent)] focus:ring-2 focus:ring-[color:var(--t-accent)]/20"
                           />
                         </div>
 
                         <div>
                           <label
                             htmlFor="transactionId"
-                            className="mb-1.5 block text-[13px] font-bold text-[#3B2F1E]"
+                            className="mb-1.5 block text-[13px] font-bold text-[color:var(--t-ink)]"
                           >
                             Transaction ID (TrxID)
                           </label>
@@ -1155,9 +1192,9 @@ export default function SubscriptionPage() {
                             maxLength={10}
                             pattern="[A-Za-z0-9]{8,10}"
                             title="TrxID অবশ্যই ৮–১০টি ইংরেজি অক্ষর/সংখ্যার হতে হবে।"
-                            className="w-full rounded-lg border border-[#E3D6B8] bg-white px-3.5 py-2.5 font-mono text-base uppercase tracking-wider outline-none transition placeholder:font-sans placeholder:normal-case placeholder:tracking-normal placeholder:text-[#B0A080] focus:border-[#DC2626] focus:ring-2 focus:ring-[#DC2626]/20"
+                            className="w-full rounded-lg border border-[color:var(--t-line)] bg-white px-3.5 py-2.5 font-mono text-base uppercase tracking-wider outline-none transition placeholder:font-sans placeholder:normal-case placeholder:tracking-normal placeholder:text-[color:var(--t-muted-2)] focus:border-[color:var(--t-accent)] focus:ring-2 focus:ring-[color:var(--t-accent)]/20"
                           />
-                          <p className="mt-1 text-xs leading-5 text-[#7A6A50]">
+                          <p className="mt-1 text-xs leading-5 text-[color:var(--t-muted)]">
                             TrxID ৮–১০টি ইংরেজি অক্ষর/সংখ্যার হয়। SMS-এ যেভাবে
                             আছে সেভাবেই লিখুন।
                           </p>
@@ -1183,7 +1220,7 @@ export default function SubscriptionPage() {
                         <button
                           type="submit"
                           disabled={submitting || !activeWallet}
-                          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#DC2626] px-5 py-2.5 text-base font-bold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#B91C1C] hover:shadow-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#DC2626]/30 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-70"
+                          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-[color:var(--t-accent)] px-5 py-2.5 text-base font-bold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-[color:var(--t-accent-dark)] hover:shadow-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[color:var(--t-accent)]/30 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-70"
                         >
                           {submitting ? (
                             <LoaderCircle size={18} className="animate-spin" />
@@ -1209,7 +1246,7 @@ export default function SubscriptionPage() {
                 </div>
               )}
 
-              <p className="mt-4 flex items-center justify-center gap-1.5 text-center text-xs text-[#7A6A50]">
+              <p className="mt-4 flex items-center justify-center gap-1.5 text-center text-xs text-[color:var(--t-muted)]">
                 <Lock size={13} className="shrink-0" />
                 পেমেন্ট যাচাই হওয়ার পরই সাবস্ক্রিপশন অ্যাক্সেস চালু হয়
               </p>

@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
-import { ArrowDown, ArrowUp, BadgePercent, Check, CircleDollarSign, Clock3, Edit3, Plus, Save, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, BadgePercent, Check, CircleDollarSign, Clock3, Edit3, Palette, Plus, Save, Trash2, X } from "lucide-react";
 import { getClientAuthHeaders } from "@/lib/clientAuth";
-import type { SubscriptionDurationUnit, SubscriptionPlan } from "@/app/_lib/subscriptionPlans";
+import { BRANDING_PLAN_ID, SUBSCRIPTION_PLAN_BY_ID, type SubscriptionDurationUnit, type SubscriptionPlan } from "@/app/_lib/subscriptionPlans";
 
 type Draft = {
   name: string;
@@ -13,11 +13,13 @@ type Draft = {
   regularPrice: string;
   badge: string;
   note: string;
+  brandingUnlocked: boolean;
 };
 
 const EMPTY_DRAFT: Draft = {
   name: "", durationValue: "1", durationUnit: "month", price: "99",
   regularPrice: "350", badge: "", note: "Full access to all paid tools",
+  brandingUnlocked: false,
 };
 const PANEL = "rounded-2xl border border-[#E3D6B8] bg-[#FBF6E8] shadow-[0_10px_28px_-20px_rgba(59,47,30,0.45)]";
 const INPUT = "mt-1.5 h-10 w-full rounded-lg border border-[#D8C9A6] bg-[#FFFDF6] px-3 text-sm text-[#3B2F1E] outline-none transition placeholder:text-[#A8987A] focus:border-[#DC2626] focus:ring-4 focus:ring-[#DC2626]/10";
@@ -46,6 +48,7 @@ function toDraft(plan: SubscriptionPlan): Draft {
     regularPrice: String(plan.regularPrice),
     badge: plan.badge,
     note: plan.note,
+    brandingUnlocked: plan.brandingUnlocked === true,
   };
 }
 
@@ -107,6 +110,18 @@ export default function SubscriptionPlansPanel() {
     }
   }, []);
 
+  // One-click ৳2599 "Branding Unlock" package. Needed because a saved catalogue in the
+  // database always wins over the built-in defaults, so existing sites never receive
+  // new default plans on their own. Price and duration stay editable afterwards.
+  const hasBrandingPlan = plans.some((plan) => plan.id === BRANDING_PLAN_ID);
+  const addBrandingPackage = async () => {
+    setError("");
+    if (plans.some((plan) => plan.id === BRANDING_PLAN_ID)) return setError("The Branding Unlock package already exists. Edit it from the list below.");
+    const base = SUBSCRIPTION_PLAN_BY_ID[BRANDING_PLAN_ID];
+    const next = [...plans, { ...base, sortOrder: plans.length }];
+    await persistPlans(next, "Branding Unlock package (৳2599) added.");
+  };
+
   const clearEditor = () => {
     setDraft(EMPTY_DRAFT);
     setEditingId(null);
@@ -142,6 +157,7 @@ export default function SubscriptionPlansPanel() {
       badge: draft.badge.trim().slice(0, 40),
       active: original?.active ?? true,
       sortOrder: original?.sortOrder ?? plans.length,
+      brandingUnlocked: draft.brandingUnlocked,
     };
     const next = existingIndex >= 0
       ? plans.map((plan, index) => index === existingIndex ? nextPlan : plan)
@@ -226,10 +242,18 @@ export default function SubscriptionPlansPanel() {
           <label className={`${LABEL} sm:col-span-2`}>Plan description
             <input className={INPUT} maxLength={120} value={draft.note} onChange={(e) => setDraft((v) => ({ ...v, note: e.target.value }))} placeholder="Full access to all paid tools" />
           </label>
+          <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#D8C9A6] bg-[#FFFDF6] px-4 py-3 sm:col-span-2 xl:col-span-4">
+            <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 accent-[#DC2626]" checked={draft.brandingUnlocked} onChange={(e) => setDraft((v) => ({ ...v, brandingUnlocked: e.target.checked }))} />
+            <span>
+              <span className="flex items-center gap-1.5 text-sm font-bold text-[#3B2F1E]"><Palette size={14} className="text-[#DC2626]" />Branding Unlock</span>
+              <span className="mt-0.5 block text-xs leading-5 text-[#7A6A50]">Customers who buy this plan can put their own brand on their own screens and outputs only. Applies to new orders; orders already placed keep what they were sold.</span>
+            </span>
+          </label>
           <div className="flex flex-wrap items-center gap-2 sm:col-span-2 xl:col-span-4">
             <button type="submit" disabled={saving || loading} className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#DC2626] px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-[#B91C1C] disabled:cursor-not-allowed disabled:opacity-60"><Save size={15} />{saving ? "Saving…" : editingId ? "Save plan changes" : "Add subscription plan"}</button>
             {editingId && <button type="button" disabled={saving} onClick={clearEditor} className="inline-flex h-10 items-center gap-2 rounded-lg border border-[#D8C9A6] bg-white px-4 text-sm font-semibold text-[#5A4A32] hover:bg-[#F6EEDB]"><X size={15} />Cancel edit</button>}
             <span className="text-xs text-[#8A7A5F]">Duration is saved as an exact number of days for payment activation.</span>
+            {!hasBrandingPlan && !editingId && <button type="button" disabled={saving || loading} onClick={() => void addBrandingPackage()} className="inline-flex h-10 items-center gap-2 rounded-lg border border-[#D8C9A6] bg-white px-4 text-sm font-semibold text-[#5A4A32] hover:bg-[#F6EEDB] disabled:opacity-50"><Palette size={15} />Add ৳2599 Branding Unlock package</button>}
           </div>
         </form>
       </section>
@@ -251,7 +275,7 @@ export default function SubscriptionPlansPanel() {
                   <div className="flex min-w-0 flex-1 items-start gap-3">
                     <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F2E8D2] text-[#8A5A00]"><Clock3 size={17} /></div>
                     <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2"><h3 className="font-bold text-[#3B2F1E]">{plan.name}</h3><span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${plan.active ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>{plan.active ? "ACTIVE" : "PAUSED"}</span>{plan.badge && <span className="rounded-full bg-[#FEE9E9] px-2 py-0.5 text-[10px] font-bold text-[#B91C1C]">{plan.badge}</span>}</div>
+                      <div className="flex flex-wrap items-center gap-2"><h3 className="font-bold text-[#3B2F1E]">{plan.name}</h3><span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${plan.active ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>{plan.active ? "ACTIVE" : "PAUSED"}</span>{plan.badge && <span className="rounded-full bg-[#FEE9E9] px-2 py-0.5 text-[10px] font-bold text-[#B91C1C]">{plan.badge}</span>}{plan.brandingUnlocked && <span className="inline-flex items-center gap-1 rounded-full bg-[#EEF2FF] px-2 py-0.5 text-[10px] font-bold text-[#4338CA]"><Palette size={10} />BRANDING</span>}</div>
                       <p className="mt-1 text-xs text-[#7A6A50]">{plan.duration} · {plan.days.toLocaleString("en-BD")} days · ID: <code>{plan.id}</code></p>
                       <p className="mt-1 truncate text-xs text-[#8A7A5F]">{plan.note}</p>
                     </div>

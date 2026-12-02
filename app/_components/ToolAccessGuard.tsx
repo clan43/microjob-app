@@ -16,6 +16,7 @@ const TOOL_PATHS = [
   "/ai-editor",
   "/ai-photo",
   "/ai-template",
+  "/ai-design",
   "/bulk-photo-edit",
   "/manual-editor",
   "/dorkar-link",
@@ -140,34 +141,34 @@ export default function ToolAccessGuard({ children }: { children: React.ReactNod
       <main
         aria-busy="true"
         aria-hidden="true"
-        className="min-h-screen bg-gradient-to-b from-[#E9DDC3] to-[#EFE5CE]"
+        className="min-h-screen bg-gradient-to-b from-[color:var(--t-bg)] to-[color:var(--t-bg-2)]"
       />
     );
   }
 
   if (status === "blocked") {
     return (
-      <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-b from-[#E9DDC3] to-[#EFE5CE] px-4 py-12">
+      <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-b from-[color:var(--t-bg)] to-[color:var(--t-bg-2)] px-4 py-12">
         {/* soft red glow behind the card */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-1/2 h-[560px] w-[560px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(220,38,38,0.12)_0%,rgba(220,38,38,0)_65%)]"
+          className="pointer-events-none absolute left-1/2 top-1/2 h-[560px] w-[560px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--t-accent)_12%,transparent)_0%,color-mix(in_srgb,var(--t-accent)_0%,transparent)_65%)]"
         />
 
-        <section className="relative w-full max-w-xl overflow-hidden rounded-3xl border border-[#E3D6B8] bg-[#FBF6E8] shadow-[0_30px_80px_-30px_rgba(59,47,30,0.5)]">
+        <section className="relative w-full max-w-xl overflow-hidden rounded-3xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] shadow-[0_30px_80px_-30px_color-mix(in_srgb,var(--t-ink)_50%,transparent)]">
           {/* dark header */}
-          <div className="relative bg-[#3B2F1E] px-8 pb-9 pt-9 text-center">
+          <div className="relative bg-[color:var(--t-ink)] px-8 pb-9 pt-9 text-center">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(248,113,113,0.22)_0%,rgba(248,113,113,0)_70%)]"
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,color-mix(in_srgb,var(--t-accent-light)_22%,transparent)_0%,color-mix(in_srgb,var(--t-accent-light)_0%,transparent)_70%)]"
             />
-            <div className="relative mx-auto flex h-[68px] w-[68px] items-center justify-center rounded-full bg-gradient-to-br from-[#DC2626] to-[#B91C1C] shadow-[0_0_0_6px_rgba(220,38,38,0.22),0_10px_30px_-6px_rgba(220,38,38,0.7)]">
+            <div className="relative mx-auto flex h-[68px] w-[68px] items-center justify-center rounded-full bg-gradient-to-br from-[color:var(--t-accent)] to-[color:var(--t-accent-dark)] shadow-[0_0_0_6px_color-mix(in_srgb,var(--t-accent)_22%,transparent),0_10px_30px_-6px_color-mix(in_srgb,var(--t-accent)_70%,transparent)]">
               <ShieldOff size={30} strokeWidth={1.8} className="text-white" />
             </div>
-            <p className="relative mt-5 text-[11px] font-bold uppercase tracking-[0.22em] text-[#E3D6B8]/70">
+            <p className="relative mt-5 text-[11px] font-bold uppercase tracking-[0.22em] text-[color:var(--t-line)]/70">
               SebaLagbe.com · Account security
             </p>
-            <h1 className="relative mt-2 text-[26px] font-extrabold leading-tight tracking-tight text-[#FBF6E8]">
+            <h1 className="relative mt-2 text-[26px] font-extrabold leading-tight tracking-tight text-[color:var(--t-card)]">
               Unusual activity detected
             </h1>
             <p className="relative mt-1 text-base font-semibold text-[#F2B93B]">
@@ -177,41 +178,41 @@ export default function ToolAccessGuard({ children }: { children: React.ReactNod
 
           {/* body */}
           <div className="px-7 pb-8 pt-6 sm:px-9">
-            <div className="mx-auto flex w-fit items-center gap-2 rounded-full border border-[#E3D6B8] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#5A4A32]">
-              <span className="h-2 w-2 rounded-full bg-[#DC2626] shadow-[0_0_0_3px_rgba(220,38,38,0.18)]" />
+            <div className="mx-auto flex w-fit items-center gap-2 rounded-full border border-[color:var(--t-line)] bg-white px-3.5 py-1.5 text-xs font-semibold text-[color:var(--t-ink-2)]">
+              <span className="h-2 w-2 rounded-full bg-[color:var(--t-accent)] shadow-[0_0_0_3px_color-mix(in_srgb,var(--t-accent)_18%,transparent)]" />
               Tools access temporarily paused · টুলস সাময়িকভাবে বন্ধ
             </div>
 
-            <p className="mt-5 text-center text-[15px] leading-7 text-[#3B2F1E]">
+            <p className="mt-5 text-center text-[15px] leading-7 text-[color:var(--t-ink)]">
               We noticed unusual activity on your account, so an administrator has temporarily turned off your access to the tools.
               If you want to know more, please contact the admin.
             </p>
 
-            <div className="my-5 flex items-center gap-3 text-[#C9B791]" aria-hidden="true">
-              <span className="h-px flex-1 bg-[#E3D6B8]" />
-              <span className="h-1.5 w-1.5 rotate-45 bg-[#DC2626]" />
-              <span className="h-px flex-1 bg-[#E3D6B8]" />
+            <div className="my-5 flex items-center gap-3 text-[color:var(--k-C9B791)]" aria-hidden="true">
+              <span className="h-px flex-1 bg-[color:var(--t-line)]" />
+              <span className="h-1.5 w-1.5 rotate-45 bg-[color:var(--t-accent)]" />
+              <span className="h-px flex-1 bg-[color:var(--t-line)]" />
             </div>
 
-            <p className="text-center text-[15px] leading-7 text-[#3B2F1E]">
+            <p className="text-center text-[15px] leading-7 text-[color:var(--t-ink)]">
               আপনার অ্যাকাউন্টে কিছু অস্বাভাবিক অ্যাক্টিভিটি থাকার কারণে অ্যাডমিন সাময়িক সময়ের জন্য আপনার টুলসের অ্যাক্সেস বন্ধ করে দিয়েছে।
               বিস্তারিত জানতে চাইলে অ্যাডমিনের সাথে যোগাযোগ করুন।
             </p>
 
             {gate.reason && gate.reason !== "Unusual image generation activity" && (
-              <div className="mt-5 rounded-xl border border-[#E3D6B8] bg-white px-4 py-3 text-left text-sm text-[#5A4A32]">
-                <span className="font-semibold text-[#3B2F1E]">Note from admin:</span> {gate.reason}
+              <div className="mt-5 rounded-xl border border-[color:var(--t-line)] bg-white px-4 py-3 text-left text-sm text-[color:var(--t-ink-2)]">
+                <span className="font-semibold text-[color:var(--t-ink)]">Note from admin:</span> {gate.reason}
               </div>
             )}
 
             <a
               href="/dashboard"
-              className="mt-7 flex w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-b from-[#E23B3B] to-[#C81E1E] px-5 py-3.5 text-[15px] font-bold text-white shadow-[0_12px_24px_-10px_rgba(220,38,38,0.8)] transition hover:brightness-110 active:scale-[0.99]"
+              className="mt-7 flex w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-b from-[#E23B3B] to-[#C81E1E] px-5 py-3.5 text-[15px] font-bold text-white shadow-[0_12px_24px_-10px_color-mix(in_srgb,var(--t-accent)_80%,transparent)] transition hover:brightness-110 active:scale-[0.99]"
             >
               <MessageCircle size={18} strokeWidth={2.2} />
               Contact admin · অ্যাডমিনের সাথে যোগাযোগ
             </a>
-            <p className="mt-3 text-center text-xs text-[#7A6A4F]">
+            <p className="mt-3 text-center text-xs text-[color:var(--k-7A6A4F)]">
               Chat with the admin from your dashboard · ড্যাশবোর্ড থেকে অ্যাডমিনকে মেসেজ করুন
             </p>
           </div>

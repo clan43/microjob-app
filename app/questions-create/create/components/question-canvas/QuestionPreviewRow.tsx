@@ -620,8 +620,8 @@ export default function QuestionPreviewRow({ question, questionNumber, fontSize,
         onSetActiveQuestion?.(question.id);
     };
     return (<div ref={rowRef} data-joint-measure-question="true" data-question-id={question.id} data-region-edit-target={regionBlockId} contentEditable={regionBlockActive} suppressContentEditableWarning onInput={handleRegionRowInput} onBlur={handleRegionRowBlur} draggable={!isEditing} onDragStart={onDragStart} onDragOver={onDragOver} onDrop={onDrop} onDragEnd={onDragEnd} onDoubleClick={beginEdit} onMouseEnter={showToolbarNow} onMouseLeave={hideToolbarSoon} onClick={handleRowClick} className={`paper-question-row group relative rounded-sm border border-transparent px-1.5 transition ${isDragOver
-            ? "border-dashed border-[#DC2626] bg-[#F6D9A8]/60"
-            : "hover:bg-[#EFE3C8]"} ${isEditing ? "bg-[#F6D9A8]/60 ring-1 ring-[#DC2626]/30" : ""}`} style={{
+            ? "border-dashed border-[color:var(--k-DC2626)] bg-[color:var(--k-F6D9A8)]/60"
+            : "hover:bg-[color:var(--k-EFE3C8)]"} ${isEditing ? "bg-[color:var(--k-F6D9A8)]/60 ring-1 ring-[color:var(--k-DC2626)]/30" : ""}`} style={{
             paddingTop: `${Math.max(0, 2 + extraSpacing / 2)}px`,
             paddingBottom: `${Math.max(0, 2 + extraSpacing / 2)}px`,
         }}>
@@ -633,7 +633,7 @@ export default function QuestionPreviewRow({ question, questionNumber, fontSize,
             left: `${effectiveOffsetX}%`,
         }}>
             <div className={showResizeUI
-            ? "relative rounded-[4px] ring-1 ring-[#DC2626]/30"
+            ? "relative rounded-[4px] ring-1 ring-[color:var(--k-DC2626)]/30"
             : "relative"}>
               {/* Preview is ALWAYS rendered so the row height stays stable
         and the column / pagination layout never breaks while editing. */}
@@ -743,10 +743,10 @@ export default function QuestionPreviewRow({ question, questionNumber, fontSize,
                 if (event.key === "Escape") {
                     setEditingMarkId(null);
                 }
-            }} className="h-6 w-10 rounded border border-[#DC2626] bg-[#FBF6E8] px-1 text-center text-[12px] font-bold outline-none focus:ring-2 focus:ring-[#DC2626]/20"/>) : (<button type="button" onClick={(event) => {
+            }} className="h-6 w-10 rounded border border-[color:var(--k-DC2626)] bg-[#FBF6E8] px-1 text-center text-[12px] font-bold outline-none focus:ring-2 focus:ring-[color:var(--k-DC2626)]/20"/>) : (<button type="button" onClick={(event) => {
                 event.stopPropagation();
                 setEditingMarkId(question.id);
-            }} className="cursor-pointer rounded px-1 text-[12px] font-bold text-[#5A4A32] hover:bg-[#EFE3C8] hover:text-[#DC2626]">
+            }} className="cursor-pointer rounded px-1 text-[12px] font-bold text-[color:var(--k-5A4A32)] hover:bg-[color:var(--k-EFE3C8)] hover:text-[color:var(--k-DC2626)]">
                         <span data-region-edit-target={`question:${question.id}:marks`}>
                           {Object.prototype.hasOwnProperty.call(canvasTextOverrides, `question:${question.id}:marks`)
                 ? canvasTextOverrides[`question:${question.id}:marks`]
@@ -801,9 +801,9 @@ export default function QuestionPreviewRow({ question, questionNumber, fontSize,
             </div>
 
             {showResizeUI ? (<div className="screen-only pointer-events-none absolute inset-0 z-50" data-print-control="true" aria-hidden="true">
-                <div className="absolute inset-0 rounded-[4px] border border-dashed border-[#DC2626]/60"/>
+                <div className="absolute inset-0 rounded-[4px] border border-dashed border-[color:var(--k-DC2626)]/60"/>
 
-                <button type="button" aria-label="Move question horizontally" className="pointer-events-auto absolute left-1/2 top-[-8px] flex h-4 min-w-7 -translate-x-1/2 items-center justify-center rounded-full border border-[#FBF6E8] bg-[#DC2626] px-1 text-white shadow-[0_1px_4px_rgba(0,0,0,0.18)] cursor-move" onPointerDown={beginQuestionMove} onPointerMove={handleQuestionMoveMove} onPointerUp={finishQuestionMove} onPointerCancel={cancelQuestionMove} onClick={(event) => event.stopPropagation()} onDoubleClick={(event) => event.stopPropagation()} onMouseDown={(event) => event.stopPropagation()} title={t("Drag to move question left or right")}>
+                <button type="button" aria-label="Move question horizontally" className="pointer-events-auto absolute left-1/2 top-[-8px] flex h-4 min-w-7 -translate-x-1/2 items-center justify-center rounded-full border border-[#FBF6E8] bg-[color:var(--k-DC2626)] px-1 text-white shadow-[0_1px_4px_rgba(0,0,0,0.18)] cursor-move" onPointerDown={beginQuestionMove} onPointerMove={handleQuestionMoveMove} onPointerUp={finishQuestionMove} onPointerCancel={cancelQuestionMove} onClick={(event) => event.stopPropagation()} onDoubleClick={(event) => event.stopPropagation()} onMouseDown={(event) => event.stopPropagation()} title={t("Drag to move question left or right")}>
                   <Move size={8}/>
                 </button>
 
@@ -812,10 +812,10 @@ export default function QuestionPreviewRow({ question, questionNumber, fontSize,
                 ["ne", "right-[-5px] top-[-5px] cursor-nesw-resize"],
                 ["sw", "left-[-5px] bottom-[-5px] cursor-nesw-resize"],
                 ["se", "right-[-5px] bottom-[-5px] cursor-nwse-resize"],
-            ] as const).map(([corner, positionClass]) => (<button key={corner} type="button" aria-label={`Resize question ${corner.toUpperCase()} corner`} className={`pointer-events-auto absolute h-2.5 w-2.5 rounded-full border border-[#FBF6E8] bg-[#DC2626] shadow-[0_1px_4px_rgba(0,0,0,0.18)] ${positionClass}`} onPointerDown={beginQuestionResize} onPointerMove={handleQuestionResizeMove} onPointerUp={finishQuestionResize} onPointerCancel={cancelQuestionResize} onClick={(event) => event.stopPropagation()} onDoubleClick={(event) => event.stopPropagation()} onMouseDown={(event) => event.stopPropagation()}/>))}
+            ] as const).map(([corner, positionClass]) => (<button key={corner} type="button" aria-label={`Resize question ${corner.toUpperCase()} corner`} className={`pointer-events-auto absolute h-2.5 w-2.5 rounded-full border border-[#FBF6E8] bg-[color:var(--k-DC2626)] shadow-[0_1px_4px_rgba(0,0,0,0.18)] ${positionClass}`} onPointerDown={beginQuestionResize} onPointerMove={handleQuestionResizeMove} onPointerUp={finishQuestionResize} onPointerCancel={cancelQuestionResize} onClick={(event) => event.stopPropagation()} onDoubleClick={(event) => event.stopPropagation()} onMouseDown={(event) => event.stopPropagation()}/>))}
               </div>) : null}
 
-            {isResizing ? (<div className="screen-only pointer-events-none absolute left-1/2 top-[-20px] z-[60] -translate-x-1/2 ui-font rounded-full bg-[#3B2F1E]/85 px-2.5 py-0.5 text-[12px] font-bold text-[#FBF6E8]" data-print-control="true">
+            {isResizing ? (<div className="screen-only pointer-events-none absolute left-1/2 top-[-20px] z-[60] -translate-x-1/2 ui-font rounded-full bg-[color:var(--k-3B2F1E)]/85 px-2.5 py-0.5 text-[12px] font-bold text-[#FBF6E8]" data-print-control="true">
                 {Math.round(boxScale)}<T>{"%\n              "}</T></div>) : null}
 
             {/* Edit form used to float as an absolute overlay directly inside
@@ -830,7 +830,7 @@ export default function QuestionPreviewRow({ question, questionNumber, fontSize,
           height still never changes while editing, since this renders
           outside the row's DOM subtree. */}
             {isEditing && mounted
-            ? createPortal(<div className="page-font fixed inset-0 z-[100] flex items-center justify-center bg-[#3B2F1E]/45 p-4 print:hidden" onMouseDown={(event) => {
+            ? createPortal(<div className="page-font fixed inset-0 z-[100] flex items-center justify-center bg-[color:var(--k-3B2F1E)]/45 p-4 print:hidden" onMouseDown={(event) => {
                     if (event.target !== event.currentTarget)
                         return;
                     setDraft(question);
@@ -875,23 +875,23 @@ export default function QuestionPreviewRow({ question, questionNumber, fontSize,
                     left: toolbarPos?.left ?? 0,
                     visibility: toolbarPos ? "visible" : "hidden",
                 }} onMouseEnter={showToolbarNow} onMouseLeave={hideToolbarSoon} onClick={(event) => event.stopPropagation()} onDoubleClick={(event) => event.stopPropagation()} onMouseDown={(event) => event.preventDefault()}>
-              <button type="button" onClick={beginEdit} className="flex h-8 items-center gap-1.5 rounded-lg bg-[#DC2626] px-3 text-[13px] font-bold text-white transition duration-150 hover:bg-[#B91C1C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 active:scale-[0.97]" title={t("Edit question")}>
+              <button type="button" onClick={beginEdit} className="flex h-8 items-center gap-1.5 rounded-lg bg-[color:var(--k-DC2626)] px-3 text-[13px] font-bold text-white transition duration-150 hover:bg-[color:var(--k-B91C1C)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--k-DC2626)]/40 active:scale-[0.97]" title={t("Edit question")}>
                 <Pencil size={13}/><T>{"Edit"}</T></button>
               <span aria-hidden="true" className="mx-1 h-5 w-px bg-[#E3D6B8]"/>
-              <button type="button" onClick={() => onAdjustQuestionLayout?.(question.id, "fontScale", -5)} className="flex h-8 min-w-8 items-center justify-center rounded-lg px-2 text-[13px] font-bold text-[#3B2F1E] transition duration-150 hover:bg-[#EFE3C8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 active:scale-[0.97]" title={t("Decrease question font size")}><T>{"A\u2212"}</T></button>
-              <button type="button" onClick={() => onAdjustQuestionLayout?.(question.id, "fontScale", 5)} className="flex h-8 min-w-8 items-center justify-center rounded-lg px-2 text-[13px] font-bold text-[#3B2F1E] transition duration-150 hover:bg-[#EFE3C8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 active:scale-[0.97]" title={t("Increase question font size")}><T>{"A+"}</T></button>
+              <button type="button" onClick={() => onAdjustQuestionLayout?.(question.id, "fontScale", -5)} className="flex h-8 min-w-8 items-center justify-center rounded-lg px-2 text-[13px] font-bold text-[color:var(--k-3B2F1E)] transition duration-150 hover:bg-[color:var(--k-EFE3C8)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--k-DC2626)]/40 active:scale-[0.97]" title={t("Decrease question font size")}><T>{"A\u2212"}</T></button>
+              <button type="button" onClick={() => onAdjustQuestionLayout?.(question.id, "fontScale", 5)} className="flex h-8 min-w-8 items-center justify-center rounded-lg px-2 text-[13px] font-bold text-[color:var(--k-3B2F1E)] transition duration-150 hover:bg-[color:var(--k-EFE3C8)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--k-DC2626)]/40 active:scale-[0.97]" title={t("Increase question font size")}><T>{"A+"}</T></button>
               <span aria-hidden="true" className="mx-1 h-5 w-px bg-[#E3D6B8]"/>
-              <button type="button" onClick={() => onAdjustQuestionLayout?.(question.id, "spacing", -1)} className="flex h-8 min-w-8 items-center justify-center rounded-lg px-2 text-[13px] font-bold text-[#3B2F1E] transition duration-150 hover:bg-[#EFE3C8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 active:scale-[0.97]" title={t("Reduce spacing")}><T>{"S\u2212"}</T></button>
-              <button type="button" onClick={() => onAdjustQuestionLayout?.(question.id, "spacing", 1)} className="flex h-8 min-w-8 items-center justify-center rounded-lg px-2 text-[13px] font-bold text-[#3B2F1E] transition duration-150 hover:bg-[#EFE3C8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 active:scale-[0.97]" title={t("Increase spacing")}><T>{"S+"}</T></button>
+              <button type="button" onClick={() => onAdjustQuestionLayout?.(question.id, "spacing", -1)} className="flex h-8 min-w-8 items-center justify-center rounded-lg px-2 text-[13px] font-bold text-[color:var(--k-3B2F1E)] transition duration-150 hover:bg-[color:var(--k-EFE3C8)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--k-DC2626)]/40 active:scale-[0.97]" title={t("Reduce spacing")}><T>{"S\u2212"}</T></button>
+              <button type="button" onClick={() => onAdjustQuestionLayout?.(question.id, "spacing", 1)} className="flex h-8 min-w-8 items-center justify-center rounded-lg px-2 text-[13px] font-bold text-[color:var(--k-3B2F1E)] transition duration-150 hover:bg-[color:var(--k-EFE3C8)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--k-DC2626)]/40 active:scale-[0.97]" title={t("Increase spacing")}><T>{"S+"}</T></button>
               {jointPage && onMoveToPage && pageCount ? (<>
                   <span aria-hidden="true" className="mx-1 h-5 w-px bg-[#E3D6B8]"/>
-                  <select value={currentPageIndex ?? 0} onChange={(event) => onMoveToPage(question.id, Number(event.target.value))} className="h-8 max-w-[96px] rounded-lg border border-[#E3D6B8] bg-[#FBF6E8] px-1.5 text-[13px] font-bold text-[#3B2F1E] outline-none focus:border-[#DC2626] focus:ring-2 focus:ring-[#DC2626]/20" title={t("Move question to page")}>
+                  <select value={currentPageIndex ?? 0} onChange={(event) => onMoveToPage(question.id, Number(event.target.value))} className="h-8 max-w-[96px] rounded-lg border border-[#E3D6B8] bg-[#FBF6E8] px-1.5 text-[13px] font-bold text-[color:var(--k-3B2F1E)] outline-none focus:border-[color:var(--k-DC2626)] focus:ring-2 focus:ring-[color:var(--k-DC2626)]/20" title={t("Move question to page")}>
                     {Array.from({ length: pageCount }, (_, index) => (<option key={index} value={index}><T>{"Page "}</T>{index + 1}
                       </option>))}
                   </select>
                 </>) : null}
               <span aria-hidden="true" className="mx-1 h-5 w-px bg-[#E3D6B8]"/>
-              <button type="button" onClick={onRemove} className="flex h-8 w-8 items-center justify-center rounded-lg text-red-500 transition duration-150 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 active:scale-[0.97]" title={t("Remove question")}>
+              <button type="button" onClick={onRemove} className="flex h-8 w-8 items-center justify-center rounded-lg text-red-500 transition duration-150 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--k-DC2626)]/40 active:scale-[0.97]" title={t("Remove question")}>
                 <Trash2 size={14}/>
               </button>
             </div>, document.body)

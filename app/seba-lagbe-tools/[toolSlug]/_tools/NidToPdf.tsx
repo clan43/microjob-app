@@ -34,14 +34,38 @@ import {
   Eye,
   CheckCircle2,
   Printer,
+  Smartphone,
+  ChevronDown,
 } from "lucide-react";
 import jsPDF from "jspdf";
+import { useActiveBrand } from "@/app/_components/useActiveBrand";
+// Same phone -> computer QR upload that the AI Editor uses (free tool: login only, no subscription).
+import QrCodeSidebar from "@/app/ai-editor/_components/QrCodeSidebar";
+import { addBrandWatermarkToPdfPage, buildPrintBrandMarkup, prepareOutputBranding, type PreparedOutputBrand } from "@/app/_lib/outputBranding";
 import { createPortal } from "react-dom";
 import NidSettingsPanel from "@/components/nidToPdfComponent/NidSettingsPanel";
 // Same client-side card/document corner detection (OpenCV.js) that the
 // Document Scanner page uses. If this file lives in another folder, change the
 // path below (or copy documentCorners.ts next to this file).
 import { detectDocumentCornersCv } from "./documentCorners";
+// Second step of Auto crop: makes the four corners exact by finding the real card edges.
+import {
+  findCardOnLightPage,
+  insetCorners,
+  refineCardCorners,
+} from "./cardEdgeRefine";
+// AI Auto crop (same /api/image-generate route as the Document Scanner); OpenCV stays as the fallback.
+import { NidAiError, composeNidTextSafe, requestNidAiCrop, type NidAiFinish } from "./nidAi";
+import { splitTwoCardPage } from "./nidSplit";
+// Rounded corners: measures the card's real corners (radius + stray margin) from the picture.
+import {
+  DEFAULT_GEOMETRY,
+  cardClipCss,
+  cardClipCssPercent,
+  cardClipPath,
+  measureCardGeometry,
+  type CardGeometry,
+} from "./cardRoundCorners";
 
 /* -------------------------------------------------------------------------- */
 /* Page-specific, hydration-safe English ↔ Bangla translation                */
@@ -118,6 +142,11 @@ const NID_TRANSLATIONS: Record<string, string> = {
   "front and back": "সামনে ও পেছনে",
   "nid photo…": "NID ছবির প্রক্রিয়া চলছে…",
   "auto cropping front…": "সামনের ছবি স্বয়ংক্রিয়ভাবে ক্রপ করা হচ্ছে…",
+  "cancel auto crop": "বাতিল করুন",
+  "colour or black & white could not be applied safely, so only the crop was done.":
+    "রঙ বা সাদা-কালো নিরাপদে প্রয়োগ করা যায়নি, তাই শুধু ক্রপ করা হয়েছে।",
+  "the ai picture was used as it is. please check every name and number on the card.":
+    "AI-এর ছবিটি যেমন আছে তেমনই ব্যবহার করা হয়েছে। কার্ডের প্রতিটি নাম ও নম্বর মিলিয়ে দেখুন।",
   "auto crop applied · click to verify":
     "স্বয়ংক্রিয় ক্রপ প্রয়োগ হয়েছে · যাচাই করতে ক্লিক করুন",
   "manual crop applied · click to verify":
@@ -161,6 +190,19 @@ const NID_TRANSLATIONS: Record<string, string> = {
   "auto crop was cancelled or timed out. please try again.":
     "স্বয়ংক্রিয় ক্রপ বাতিল হয়েছে বা নির্ধারিত সময় পেরিয়ে গেছে। আবার চেষ্টা করুন।",
   "front nid image is not available.": "সামনের NID ছবিটি পাওয়া যাচ্ছে না।",
+  "ai needs an active subscription, and the normal auto crop could not find the card edges either. turn auto crop off and use manual crop.":
+    "AI ব্যবহার করতে সক্রিয় সাবস্ক্রিপশন লাগে, আর সাধারণ অটো ক্রপও কার্ডের প্রান্ত খুঁজে পায়নি। Auto crop বন্ধ করে ম্যানুয়াল Crop ব্যবহার করুন।",
+  "ai limit reached for now, and the normal auto crop could not find the card edges either. turn auto crop off and use manual crop.":
+    "এই মুহূর্তে AI-এর লিমিট শেষ, আর সাধারণ অটো ক্রপও কার্ডের প্রান্ত খুঁজে পায়নি। Auto crop বন্ধ করে ম্যানুয়াল Crop ব্যবহার করুন।",
+  "the ai picture did not look like a card, and the normal auto crop could not find the card edges either. turn auto crop off and use manual crop.":
+    "AI-এর ছবি কার্ডের মতো আসেনি, আর সাধারণ অটো ক্রপও কার্ডের প্রান্ত খুঁজে পায়নি। Auto crop বন্ধ করে ম্যানুয়াল Crop ব্যবহার করুন।",
+  "ai could not finish this time, and the normal auto crop could not find the card edges either. turn auto crop off and use manual crop.":
+    "এবার AI কাজ শেষ করতে পারেনি, আর সাধারণ অটো ক্রপও কার্ডের প্রান্ত খুঁজে পায়নি। Auto crop বন্ধ করে ম্যানুয়াল Crop ব্যবহার করুন।",
+  "ai may take up to a minute per photo.": "AI-তে প্রতিটি ছবিতে প্রায় ১ মিনিট লাগতে পারে।",
+  "ai needs an active subscription, so the normal auto crop was used. colour or black & white was not applied.":
+    "AI ব্যবহার করতে সক্রিয় সাবস্ক্রিপশন লাগে, তাই সাধারণ অটো ক্রপ করা হয়েছে। রঙ ফিরিয়ে আনা বা সাদা-কালো করা হয়নি।",
+  "ai could not be used this time, so the normal auto crop was used. colour or black & white was not applied.":
+    "এবার AI ব্যবহার করা যায়নি, তাই সাধারণ অটো ক্রপ করা হয়েছে। রঙ ফিরিয়ে আনা বা সাদা-কালো করা হয়নি।",
   "back nid image is not available.": "পেছনের NID ছবিটি পাওয়া যাচ্ছে না।",
   "could not prepare the print job. please try again.":
     "প্রিন্টের কাজ প্রস্তুত করা যায়নি। আবার চেষ্টা করুন।",
@@ -273,10 +315,13 @@ const AUTO_CROP_ERROR =
 // Auto crop runs fully in the browser with OpenCV.js (no backend request).
 // Same script id / URL as the Document Scanner page, so it is shared.
 const OPENCV_SCRIPT_ID = "opencv-js";
-const OPENCV_SCRIPT_URL = "https://docs.opencv.org/4.8.0/opencv.js";
+// Served from /public/opencv.js (OpenCV 4.8.0), so there is no slow download from another site.
+const OPENCV_SCRIPT_URL = "/opencv.js";
 const OPENCV_WAIT_TIMEOUT_MS = 80000;
 // Auto crop gives up after this long (covers a slow first OpenCV download).
 const AUTO_CROP_TIMEOUT_MS = 90000;
+// With AI, one card side can take up to ~5 minutes (the route itself stops at 300 s).
+const AI_AUTO_CROP_TIMEOUT_MS = 330000;
 let openCvScriptFailed = false;
 const getOpenCv = () =>
   (
@@ -345,11 +390,11 @@ const NID_PAGE_CSS = `
   text-rendering: optimizeLegibility;
 }
 .page-font h1, .page-font h2, .page-font h3, .page-font h4 { letter-spacing: -0.01em; }
-.scroll { scrollbar-width: thin; scrollbar-color: #F87171 transparent; }
+.scroll { scrollbar-width: thin; scrollbar-color: var(--t-accent-light) transparent; }
 .scroll::-webkit-scrollbar { width: 12px; height: 12px; }
 .scroll::-webkit-scrollbar-track { background: rgba(148,163,184,0.18); border-radius: 999px; margin: 10px 0; }
-.scroll::-webkit-scrollbar-thumb { background: linear-gradient(180deg,#F87171,#DC2626); border-radius: 999px; border: 3px solid #F2E8D2; min-height: 48px; }
-.scroll::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg,#EF4444,#B91C1C); }
+.scroll::-webkit-scrollbar-thumb { background: linear-gradient(180deg,var(--t-accent-light),var(--t-accent)); border-radius: 999px; border: 3px solid var(--t-bg-3); min-height: 48px; }
+.scroll::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg,#EF4444,var(--t-accent-dark)); }
 
 /* NID Joiner: keep the complete desktop page inside one viewport. */
 .nid-joiner-fit-screen {
@@ -494,7 +539,6 @@ const CARD_SIZE_MM = {
 const PAGE_MARGIN_MM = 15; // safe for printers' unprintable edge
 const CARD_GAP_MM = 6; // front <-> back
 const ROW_GAP_MM = 8; // between copies
-const CARD_RADIUS_MM = 3.2; // real ID-1 corner radius
 const CARD_BORDER_MM = 0.2;
 const CARD_BORDER_COLOR = "#d1d5db";
 const EXPORT_DPI = 300;
@@ -702,23 +746,6 @@ function applyCardFilter(
   }
   ctx.putImageData(image, 0, 0);
 }
-function roundedRectPath(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  r: number,
-) {
-  const rr = Math.min(r, w / 2, h / 2);
-  ctx.beginPath();
-  ctx.moveTo(x + rr, y);
-  ctx.arcTo(x + w, y, x + w, y + h, rr);
-  ctx.arcTo(x + w, y + h, x, y + h, rr);
-  ctx.arcTo(x, y + h, x, y, rr);
-  ctx.arcTo(x, y, x + w, y, rr);
-  ctx.closePath();
-}
 function createWhiteCanvas(width: number, height: number) {
   const canvas = document.createElement("canvas");
   canvas.width = width;
@@ -736,7 +763,7 @@ function createWhiteCanvas(width: number, height: number) {
 const WATERMARK_MAX_LENGTH = 48;
 const WATERMARK_FONT =
   '"Hind Siliguri","Noto Sans Bengali","Noto Sans",system-ui,sans-serif';
-const WATERMARK_COLOR = "rgba(185, 28, 28, 0.30)";
+const WATERMARK_COLOR = "color-mix(in srgb, var(--t-accent-dark) 30%, transparent)";
 const WATERMARK_ANGLE_DEG = -18;
 const WATERMARK_ROW_POSITIONS = [0.22, 0.5, 0.78]; // fractions of card height
 let watermarkMeasureCtx: CanvasRenderingContext2D | null = null;
@@ -848,26 +875,43 @@ async function renderCardCanvas(
   applyCardFilter(base.ctx, w, h, filter);
   // Stamp after the filter, so black-and-white mode does not wash it out.
   if (watermark) drawWatermark(base.ctx, w, h, watermark);
-  // 3) rounded clip + border on a white card
-  const radius = rounded ? CARD_RADIUS_MM * pxPerMm : 0;
+  // 3) rounded clip + border on a white card.
+  // The real corners are measured from the picture (radius per corner + any stray margin),
+  // so the cut follows the card's own corners; no corner found -> standard 3.2 mm radius.
+  const geometry: CardGeometry = rounded
+    ? measureCardGeometry(img, input.fit)
+    : DEFAULT_GEOMETRY;
+  const sc = w / NID_CROP_WIDTH; // frame px -> export px
   const borderPx = Math.max(1, Math.round(CARD_BORDER_MM * pxPerMm));
   const card = createWhiteCanvas(w, h);
-  card.ctx.save();
-  roundedRectPath(card.ctx, 0, 0, w, h, radius);
-  card.ctx.clip();
-  card.ctx.drawImage(base.canvas, 0, 0);
-  card.ctx.restore();
-  card.ctx.lineWidth = borderPx;
-  card.ctx.strokeStyle = CARD_BORDER_COLOR;
-  roundedRectPath(
-    card.ctx,
-    borderPx / 2,
-    borderPx / 2,
-    w - borderPx,
-    h - borderPx,
-    Math.max(0, radius - borderPx / 2),
-  );
-  card.ctx.stroke();
+  if (rounded) {
+    card.ctx.save();
+    cardClipPath(card.ctx, geometry, sc);
+    card.ctx.clip();
+    card.ctx.drawImage(base.canvas, 0, 0);
+    card.ctx.restore();
+    card.ctx.lineWidth = borderPx;
+    card.ctx.strokeStyle = CARD_BORDER_COLOR;
+    const half = borderPx / 2;
+    cardClipPath(
+      card.ctx,
+      {
+        ...geometry,
+        left: geometry.left + half / sc,
+        top: geometry.top + half / sc,
+        right: geometry.right + half / sc,
+        bottom: geometry.bottom + half / sc,
+        radii: geometry.radii.map((r) => Math.max(0, r - half / sc)) as CardGeometry["radii"],
+      },
+      sc,
+    );
+    card.ctx.stroke();
+  } else {
+    card.ctx.drawImage(base.canvas, 0, 0);
+    card.ctx.lineWidth = borderPx;
+    card.ctx.strokeStyle = CARD_BORDER_COLOR;
+    card.ctx.strokeRect(borderPx / 2, borderPx / 2, w - borderPx, h - borderPx);
+  }
   // 4) rotation (multiples of 90)
   const rot = normalizeSheetRotation(input.rotation);
   if (rot === 0) return card.canvas;
@@ -908,6 +952,7 @@ function canvasToBlob(
 async function exportSheetToPdf(
   o: SheetExportOptions,
   filename = "nid-card.pdf",
+  brand: PreparedOutputBrand | null = null,
 ) {
   const layout = computeSheetLayout({
     ...o,
@@ -948,11 +993,13 @@ async function exportSheetToPdf(
         "NONE",
       );
     });
+    // The official card/passport image remains untouched; the brand sits in the page footer.
+    addBrandWatermarkToPdfPage(pdf, brand);
   });
   pdf.save(filename);
 }
 /** Print: isolated hidden iframe, @page A4, mm-positioned images. Never touches the React tree. */
-async function printSheet(o: SheetExportOptions) {
+async function printSheet(o: SheetExportOptions, brand: PreparedOutputBrand | null = null) {
   const layout = computeSheetLayout({
     ...o,
     frontRotation: o.front?.rotation ?? 0,
@@ -978,7 +1025,7 @@ async function printSheet(o: SheetExportOptions) {
             (placement) =>
               `<img class="card" alt="" src="${blobUrls[placement.side]}" style="left:${mm(placement.x)};top:${mm(placement.y)};width:${mm(placement.width)};height:${mm(placement.height)}">`,
           )
-          .join("")}</section>`,
+          .join("")}${buildPrintBrandMarkup(brand)}</section>`,
     )
     .join("");
   const html = `<!doctype html><html><head><meta charset="utf-8"><title>NID Card</title>
@@ -992,6 +1039,8 @@ async function printSheet(o: SheetExportOptions) {
           overflow: hidden; break-after: page; page-break-after: always; }
   .page:last-child { break-after: auto; page-break-after: auto; }
   .card { position: absolute; display: block; }
+  .user-brand-print { position: absolute; right: 2mm; bottom: 1mm; max-width: 34mm; opacity: .56; pointer-events: none; }
+  .user-brand-print img { display: block; width: 100%; height: auto; }
 </style></head><body>${pagesHtml}</body></html>`;
   const iframe = document.createElement("iframe");
   iframe.setAttribute("aria-hidden", "true");
@@ -1186,31 +1235,233 @@ function orderCardCorners(points: CropPoint[]): CropPoint[] {
     2;
   return width >= height ? [tl, tr, br, bl] : [bl, tl, tr, br];
 }
+/** Average colour of the picture border, used to pad a photo whose card touches the edge. */
+function borderColour(canvas: HTMLCanvasElement): string {
+  const probe = document.createElement("canvas");
+  probe.width = 1;
+  probe.height = 1;
+  const pctx = probe.getContext("2d", { willReadFrequently: true });
+  if (!pctx) return "#808080";
+  const strip = Math.max(1, Math.round(Math.min(canvas.width, canvas.height) * 0.02));
+  const strips: Array<[number, number, number, number]> = [
+    [0, 0, canvas.width, strip],
+    [0, canvas.height - strip, canvas.width, strip],
+    [0, 0, strip, canvas.height],
+    [canvas.width - strip, 0, strip, canvas.height],
+  ];
+  let r = 0;
+  let g = 0;
+  let b = 0;
+  for (const [sx, sy, sw, sh] of strips) {
+    pctx.clearRect(0, 0, 1, 1);
+    pctx.drawImage(canvas, sx, sy, sw, sh, 0, 0, 1, 1);
+    const d = pctx.getImageData(0, 0, 1, 1).data;
+    r += d[0];
+    g += d[1];
+    b += d[2];
+  }
+  return `rgb(${Math.round(r / 4)},${Math.round(g / 4)},${Math.round(b / 4)})`;
+}
 /**
  * Auto crop, 100% client-side: finds the card corners with OpenCV.js
  * (documentCorners.ts) and straightens the card to the fixed NID frame.
  * Returns the cropped PNG, like the old backend call did.
+ * If the card edges are not found, one more try is made on a copy with a margin
+ * around it (helps when the card touches the edge of the photo, common for the back side).
  */
 async function autoCropCanvas(
   canvas: HTMLCanvasElement,
   signal?: AbortSignal,
+  minCoverage = 0,
 ): Promise<Blob> {
   await waitForOpenCv(signal);
   if (signal?.aborted) throw new DOMException("Cancelled", "AbortError");
   // Let the processing indicator paint before the heavy work starts.
   await new Promise((resolve) => setTimeout(resolve, 0));
-  const detected = detectDocumentCornersCv(getOpenCv(), canvas);
-  if (!detected) throw new Error(AUTO_CROP_ERROR);
-  const corners = orderCardCorners(
-    detected.map((point: { x: number; y: number }) => ({
+  const cv = getOpenCv();
+  let points: CropPoint[] | null = null;
+  const detected = detectDocumentCornersCv(cv, canvas);
+  if (detected) {
+    points = detected.map((point: { x: number; y: number }) => ({
       x: point.x * canvas.width,
       y: point.y * canvas.height,
-    })),
-  );
+    }));
+  } else {
+    const pad = Math.round(Math.max(canvas.width, canvas.height) * 0.08);
+    const padded = document.createElement("canvas");
+    padded.width = canvas.width + pad * 2;
+    padded.height = canvas.height + pad * 2;
+    const pctx = padded.getContext("2d");
+    if (pctx) {
+      pctx.fillStyle = borderColour(canvas);
+      pctx.fillRect(0, 0, padded.width, padded.height);
+      pctx.drawImage(canvas, pad, pad);
+      const retry = detectDocumentCornersCv(cv, padded);
+      if (retry) {
+        points = retry.map((point: { x: number; y: number }) => ({
+          x: Math.min(canvas.width, Math.max(0, point.x * padded.width - pad)),
+          y: Math.min(canvas.height, Math.max(0, point.y * padded.height - pad)),
+        }));
+      }
+    }
+  }
+  const quadArea = (q: CropPoint[]) => {
+    let twiceArea = 0;
+    for (let i = 0; i < q.length; i++) {
+      const p1 = q[i];
+      const p2 = q[(i + 1) % q.length];
+      twiceArea += p1.x * p2.y - p2.x * p1.y;
+    }
+    return Math.abs(twiceArea) / 2;
+  };
+  // 1) The outline OpenCV found. When the picture was already cut down to one card (the
+  //    "both sides on one page" case) the real card fills almost all of it, so a much smaller
+  //    outline is a part of the card (for example the dark barcode block on the back side)
+  //    and is not used.
+  let openCvCorners: CropPoint[] | null = null;
+  if (points) {
+    const ordered = orderCardCorners(points);
+    const coverage = quadArea(ordered) / (canvas.width * canvas.height);
+    if (!(minCoverage > 0 && coverage < minCoverage)) openCvCorners = ordered;
+  }
+  // 2) A card on a clean white page (scan, screenshot, photo on white paper) is light too, so
+  //    OpenCV often misses it or picks only a part of it. Here the card is "everything that is
+  //    not page colour", which is exact to about a pixel.
+  let pageCorners: CropPoint[] | null = null;
   try {
-    return await warpPerspective(canvas, corners);
-  } catch {
+    const found = findCardOnLightPage(canvas);
+    if (found) pageCorners = orderCardCorners(found);
+  } catch (pageError) {
+    console.warn("White page card search skipped:", pageError);
+  }
+  let corners: CropPoint[];
+  let finalCorners: CropPoint[];
+  if (
+    pageCorners &&
+    (!openCvCorners || quadArea(openCvCorners) < quadArea(pageCorners) * 0.7)
+  ) {
+    corners = pageCorners;
+    finalCorners = insetCorners(pageCorners);
+  } else if (openCvCorners) {
+    // OpenCV's outline is only rough (a few pixels in or out). Find the real card edges and
+    // use exact corners; if that is not possible the rough corners are used as before.
+    corners = openCvCorners;
+    finalCorners = corners;
+    try {
+      finalCorners = refineCardCorners(canvas, corners);
+    } catch (refineError) {
+      console.warn("Card edge refinement skipped:", refineError);
+    }
+  } else {
     throw new Error(AUTO_CROP_ERROR);
+  }
+  try {
+    return await warpPerspective(canvas, finalCorners);
+  } catch {
+    try {
+      return await warpPerspective(canvas, corners);
+    } catch {
+      throw new Error(AUTO_CROP_ERROR);
+    }
+  }
+}
+/**
+ * Cuts the card out of the person's OWN photo with OpenCV (no AI, so not one letter can
+ * change). Waits for OpenCV only a short time; returns null when the card edges are not found.
+ */
+async function ownCardCrop(
+  canvas: HTMLCanvasElement,
+  signal?: AbortSignal,
+  minCoverage = 0,
+): Promise<Blob | null> {
+  const local = new AbortController();
+  const onAbort = () => local.abort();
+  signal?.addEventListener("abort", onAbort);
+  const timer = window.setTimeout(() => local.abort(), 20000);
+  try {
+    return await autoCropCanvas(canvas, local.signal, minCoverage);
+  } catch (error) {
+    if (signal?.aborted) throw new DOMException("Cancelled", "AbortError");
+    console.warn("Own-photo card crop was not possible:", error);
+    return null;
+  } finally {
+    window.clearTimeout(timer);
+    signal?.removeEventListener("abort", onAbort);
+  }
+}
+/**
+ * Auto crop for ONE card side.
+ *  - "Only crop": the card is cut from the person's own pixels (OpenCV). Text can never change.
+ *    The AI is used only when OpenCV cannot find the card edges.
+ *  - "Colour" / "Black & white": the AI gives a clean paper / colours, and the result is
+ *    composed text-safe: every letter, digit, barcode and the portrait come from the person's
+ *    own photo (same method as the Document Scanner). If that is not possible the person
+ *    still gets the plain crop and a short notice.
+ */
+async function autoCropSmart(
+  canvas: HTMLCanvasElement,
+  finish: NidAiFinish,
+  signal?: AbortSignal,
+  // true = `canvas` is already one card cut out of a two-card page (see nidSplit.ts).
+  alreadyCutToCard = false,
+): Promise<{ blob: Blob; notice: string }> {
+  let own = await ownCardCrop(canvas, signal, alreadyCutToCard ? 0.75 : 0);
+  if (!own && alreadyCutToCard) {
+    // The card is already cut out of the person's own page, so if OpenCV cannot improve on
+    // it (or picks only a part such as the barcode), the cut piece itself is the crop.
+    own = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob((value) => resolve(value), "image/png"),
+    );
+  }
+  if (own && finish === "crop") return { blob: own, notice: "" };
+  // "Only crop" never needs the AI: if the card edges are not found, say so at once instead of
+  // waiting minutes for the AI.
+  if (!own && finish === "crop") throw new Error(AUTO_CROP_ERROR);
+  try {
+    const aiBlob = await requestNidAiCrop(canvas, finish, signal);
+    if (own) {
+      try {
+        return { blob: await composeNidTextSafe(own, aiBlob, finish), notice: "" };
+      } catch (composeError) {
+        console.warn("Text-safe compose failed, using the plain crop:", composeError);
+        return {
+          blob: own,
+          notice: "Colour or black & white could not be applied safely, so only the crop was done.",
+        };
+      }
+    }
+    // OpenCV could not find the card, so there is nothing of the person's own pixels to
+    // compose with: the AI picture is used as it is.
+    return {
+      blob: aiBlob,
+      notice:
+        finish === "crop"
+          ? ""
+          : "The AI picture was used as it is. Please check every name and number on the card.",
+    };
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") throw error;
+    if (signal?.aborted) throw new DOMException("Cancelled", "AbortError");
+    console.warn("AI auto crop was not used:", error);
+    if (own) {
+      return {
+        blob: own,
+        notice:
+          error instanceof NidAiError && error.reason === "subscription"
+            ? "AI needs an active subscription, so the normal Auto crop was used. Colour or black & white was not applied."
+            : "AI could not be used this time, so the normal Auto crop was used. Colour or black & white was not applied.",
+      };
+    }
+    const reason = error instanceof NidAiError ? error.reason : "failed";
+    throw new Error(
+      reason === "subscription"
+        ? "AI needs an active subscription, and the normal Auto crop could not find the card edges either. Turn Auto crop off and use manual Crop."
+        : reason === "limit"
+          ? "AI limit reached for now, and the normal Auto crop could not find the card edges either. Turn Auto crop off and use manual Crop."
+          : reason === "shape"
+            ? "The AI picture did not look like a card, and the normal Auto crop could not find the card edges either. Turn Auto crop off and use manual Crop."
+            : "AI could not finish this time, and the normal Auto crop could not find the card edges either. Turn Auto crop off and use manual Crop.",
+    );
   }
 }
 // --- PERSPECTIVE WARP HELPER FUNCTIONS ---
@@ -1804,17 +2055,17 @@ function CropModal({ file, sideTitle, onClose, onApply }: CropModalProps) {
     y: point.y * dispSize.height,
   }));
   const modal = (
-    <div className="fixed inset-0 z-[9998] w-screen h-[100dvh] min-h-[100svh] bg-gradient-to-b from-[#E9DDC3] to-[#EFE5CE] flex flex-col font-sans page-font select-none overflow-hidden">
-      <div className="bg-[#FBF6E8] border-b border-[#E3D6B8] px-4 sm:px-6 py-3 flex items-center justify-between shadow-sm shrink-0">
+    <div className="fixed inset-0 z-[9998] w-screen h-[100dvh] min-h-[100svh] bg-gradient-to-b from-[color:var(--t-bg)] to-[color:var(--t-bg-2)] flex flex-col font-sans page-font select-none overflow-hidden">
+      <div className="bg-[color:var(--t-card)] border-b border-[color:var(--t-line)] px-4 sm:px-6 py-3 flex items-center justify-between shadow-sm shrink-0">
         <div className="min-w-0 pr-3">
           <div className="flex items-center gap-2">
-            <Crop size={16} className="text-[#DC2626] shrink-0" />
-            <h2 className="text-[17px] font-bold text-[#3B2F1E] truncate">
+            <Crop size={16} className="text-[color:var(--t-accent)] shrink-0" />
+            <h2 className="text-[17px] font-bold text-[color:var(--t-ink)] truncate">
               <NidT>{"Crop \u2014 "}</NidT>
               {sideTitle}
             </h2>
           </div>
-          <p className="text-[13px] text-[#6B5A40] font-medium ml-6 truncate">
+          <p className="text-[13px] text-[color:var(--t-ink-3)] font-medium ml-6 truncate">
             {file.name}
           </p>
         </div>
@@ -1823,15 +2074,15 @@ function CropModal({ file, sideTitle, onClose, onApply }: CropModalProps) {
           type="button"
           onClick={onClose}
           disabled={isProcessing}
-          className="p-1.5 text-[#7A6A50] hover:text-[#3B2F1E] bg-[#F6EEDB] hover:bg-[#EFE3C8] rounded-lg border border-[#E3D6B8] transition-colors cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 disabled:opacity-70 disabled:cursor-not-allowed shrink-0"
+          className="p-1.5 text-[color:var(--t-muted)] hover:text-[color:var(--t-ink)] bg-[color:var(--t-card-2)] hover:bg-[color:var(--t-hover)] rounded-lg border border-[color:var(--t-line)] transition-colors cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40 disabled:opacity-70 disabled:cursor-not-allowed shrink-0"
           aria-label={t("Close manual crop")}
         >
           <X size={16} />
         </button>
       </div>
 
-      <div className="px-4 sm:px-6 py-2.5 bg-[#F6EEDB]/50 text-[#6B5A40] font-medium border-b border-[#E3D6B8] shrink-0">
-        <p className="text-[14px] font-semibold text-[#3B2F1E]">
+      <div className="px-4 sm:px-6 py-2.5 bg-[color:var(--t-card-2)]/50 text-[color:var(--t-ink-3)] font-medium border-b border-[color:var(--t-line)] shrink-0">
+        <p className="text-[14px] font-semibold text-[color:var(--t-ink)]">
           <NidT>
             {
               "Drag all four blue corner handles onto the card edges. The selected\n        area will be straightened to a CR80-sized rectangle.\n      "
@@ -1926,7 +2177,7 @@ function CropModal({ file, sideTitle, onClose, onApply }: CropModalProps) {
                 points={pPx.map((point) => `${point.x},${point.y}`).join(" ")}
                 fill={
                   liveCropIssue
-                    ? "rgba(220, 38, 38, 0.10)"
+                    ? "color-mix(in srgb, var(--t-accent) 10%, transparent)"
                     : "rgba(59, 130, 246, 0.04)"
                 }
                 stroke={liveCropIssue ? "#DC2626" : "#0088ff"}
@@ -2000,20 +2251,20 @@ function CropModal({ file, sideTitle, onClose, onApply }: CropModalProps) {
           )}
 
           {isImageLoading && (
-            <div className="absolute inset-0 flex items-center justify-center bg-[#FBF6E8] text-[13px] font-semibold text-[#6B5A40] min-w-[280px] min-h-[180px]">
+            <div className="absolute inset-0 flex items-center justify-center bg-[color:var(--t-card)] text-[13px] font-semibold text-[color:var(--t-ink-3)] min-w-[280px] min-h-[180px]">
               <NidT>{"Loading image\u2026\n            "}</NidT>
             </div>
           )}
 
           {imageError && (
-            <div className="absolute inset-0 flex items-center justify-center bg-[#FBF6E8] p-6 text-center text-[13px] font-semibold text-[#B91C1C] min-w-[280px] min-h-[180px]">
+            <div className="absolute inset-0 flex items-center justify-center bg-[color:var(--t-card)] p-6 text-center text-[13px] font-semibold text-[color:var(--t-accent-dark)] min-w-[280px] min-h-[180px]">
               <NidT>{imageError}</NidT>
             </div>
           )}
 
           {isProcessing && !imageError && (
-            <div className="absolute inset-0 bg-[#FBF6E8]/45 backdrop-blur-[1px] flex items-center justify-center pointer-events-none">
-              <div className="rounded-full bg-[#3B2F1E] text-white px-3 py-1.5 text-[12px] font-bold shadow-lg">
+            <div className="absolute inset-0 bg-[color:var(--t-card)]/45 backdrop-blur-[1px] flex items-center justify-center pointer-events-none">
+              <div className="rounded-full bg-[color:var(--t-ink)] text-white px-3 py-1.5 text-[12px] font-bold shadow-lg">
                 <NidT>{"Cropping\u2026\n              "}</NidT>
               </div>
             </div>
@@ -2021,9 +2272,9 @@ function CropModal({ file, sideTitle, onClose, onApply }: CropModalProps) {
         </div>
       </div>
 
-      <div className="bg-[#FBF6E8] border-t border-[#E3D6B8] px-4 sm:px-6 py-3 shrink-0">
+      <div className="bg-[color:var(--t-card)] border-t border-[color:var(--t-line)] px-4 sm:px-6 py-3 shrink-0">
         {cropError && (
-          <div className="mb-2 rounded-xl border border-[#FBB6B6] bg-[#FEE9E9] px-3 py-2 text-[13px] font-semibold text-[#B91C1C]">
+          <div className="mb-2 rounded-xl border border-[color:var(--t-accent-border)] bg-[color:var(--t-accent-soft)] px-3 py-2 text-[13px] font-semibold text-[color:var(--t-accent-dark)]">
             <NidT>{cropError}</NidT>
           </div>
         )}
@@ -2050,19 +2301,19 @@ function CropModal({ file, sideTitle, onClose, onApply }: CropModalProps) {
             type="button"
             onClick={handleResetPoints}
             disabled={isProcessing || isImageLoading || !!imageError}
-            className="px-4 py-2 border border-[#E3D6B8] text-[#3B2F1E] text-[15px] font-bold rounded-xl hover:bg-[#EFE3C8] transition-all cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 disabled:opacity-70 disabled:cursor-not-allowed"
+            className="px-4 py-2 border border-[color:var(--t-line)] text-[color:var(--t-ink)] text-[15px] font-bold rounded-xl hover:bg-[color:var(--t-hover)] transition-all cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40 disabled:opacity-70 disabled:cursor-not-allowed"
           >
             <NidT>{"Reset corners\n          "}</NidT>
           </button>
 
-          <div className="flex items-center justify-center gap-1 text-[#3B2F1E] [@media(pointer:coarse)]:hidden">
+          <div className="flex items-center justify-center gap-1 text-[color:var(--t-ink)] [@media(pointer:coarse)]:hidden">
             <button
               type="button"
               onClick={() => zoomBy(1 / CROP_ZOOM_STEP)}
               disabled={zoom <= CROP_MIN_ZOOM}
               title={t("Zoom Out")}
               aria-label={t("Zoom Out")}
-              className="p-2 border border-[#E3D6B8] rounded-xl hover:bg-[#EFE3C8] transition-all cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="p-2 border border-[color:var(--t-line)] rounded-xl hover:bg-[color:var(--t-hover)] transition-all cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <ZoomOut size={16} />
             </button>
@@ -2075,7 +2326,7 @@ function CropModal({ file, sideTitle, onClose, onApply }: CropModalProps) {
               disabled={zoom >= CROP_MAX_ZOOM}
               title={t("Zoom In")}
               aria-label={t("Zoom In")}
-              className="p-2 border border-[#E3D6B8] rounded-xl hover:bg-[#EFE3C8] transition-all cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="p-2 border border-[color:var(--t-line)] rounded-xl hover:bg-[color:var(--t-hover)] transition-all cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <ZoomIn size={16} />
             </button>
@@ -2085,7 +2336,7 @@ function CropModal({ file, sideTitle, onClose, onApply }: CropModalProps) {
               disabled={zoom === 1}
               title={t("Reset Zoom")}
               aria-label={t("Reset Zoom")}
-              className="p-2 border border-[#E3D6B8] rounded-xl hover:bg-[#EFE3C8] transition-all cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="p-2 border border-[color:var(--t-line)] rounded-xl hover:bg-[color:var(--t-hover)] transition-all cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Maximize2 size={16} />
             </button>
@@ -2096,7 +2347,7 @@ function CropModal({ file, sideTitle, onClose, onApply }: CropModalProps) {
               type="button"
               onClick={onClose}
               disabled={isProcessing}
-              className="px-5 py-2 border border-[#E3D6B8] text-[#3B2F1E] text-[15px] font-bold rounded-xl hover:bg-[#EFE3C8] transition-all cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 disabled:opacity-70 disabled:cursor-not-allowed"
+              className="px-5 py-2 border border-[color:var(--t-line)] text-[color:var(--t-ink)] text-[15px] font-bold rounded-xl hover:bg-[color:var(--t-hover)] transition-all cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40 disabled:opacity-70 disabled:cursor-not-allowed"
             >
               <NidT>{"Cancel\n            "}</NidT>
             </button>
@@ -2109,7 +2360,7 @@ function CropModal({ file, sideTitle, onClose, onApply }: CropModalProps) {
                 !!imageError ||
                 dispSize.width === 0
               }
-              className="px-5 py-2 bg-[#D42020] hover:bg-[#AE1717] text-white text-[15px] font-bold rounded-xl transition-all shadow-sm flex items-center gap-2 cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 disabled:opacity-70 disabled:cursor-not-allowed"
+              className="px-5 py-2 bg-[color:var(--t-accent)] hover:bg-[color:var(--t-accent-dark)] text-white text-[15px] font-bold rounded-xl transition-all shadow-sm flex items-center gap-2 cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40 disabled:opacity-70 disabled:cursor-not-allowed"
             >
               {isProcessing ? (
                 <NidT>{"Cropping…"}</NidT>
@@ -2134,6 +2385,9 @@ interface CropReviewModalProps {
   watermark: string;
   /** false = the photo as uploaded (not cropped to the card yet). */
   cropped: boolean;
+  /** Rounded-corners switch of the sheet; the review shows the same cut as the PDF. */
+  roundedCorners: boolean;
+  geometry: CardGeometry;
   onClose: () => void;
   onManualCrop: () => void;
 }
@@ -2143,9 +2397,12 @@ function CropReviewModal({
   filterStyle,
   watermark,
   cropped,
+  roundedCorners,
+  geometry,
   onClose,
   onManualCrop,
 }: CropReviewModalProps) {
+  const roundedView = roundedCorners && cropped;
   const { t } = useNidText();
   const imageUrl = useObjectUrl(file);
   const [imageLoading, setImageLoading] = useState(true);
@@ -2189,12 +2446,12 @@ function CropReviewModal({
       : dimensions.width / dimensions.height;
   const modal = (
     <div
-      className="fixed inset-0 z-[9999] w-screen h-[100dvh] min-h-[100svh] bg-[#3B2F1E]/95 backdrop-blur-md flex flex-col font-sans page-font overflow-hidden"
+      className="fixed inset-0 z-[9999] w-screen h-[100dvh] min-h-[100svh] bg-[color:var(--t-ink)]/95 backdrop-blur-md flex flex-col font-sans page-font overflow-hidden"
       role="dialog"
       aria-modal="true"
       aria-labelledby="nid-crop-review-title"
     >
-      <div className="bg-[#FBF6E8] border-b border-[#E3D6B8] px-4 sm:px-6 py-3 flex items-center justify-between shadow-lg shrink-0">
+      <div className="bg-[color:var(--t-card)] border-b border-[color:var(--t-line)] px-4 sm:px-6 py-3 flex items-center justify-between shadow-lg shrink-0">
         <div className="min-w-0 pr-3">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center shrink-0">
@@ -2203,12 +2460,12 @@ function CropReviewModal({
             <div className="min-w-0">
               <h2
                 id="nid-crop-review-title"
-                className="text-[17px] sm:text-[18px] font-extrabold text-[#3B2F1E] truncate"
+                className="text-[17px] sm:text-[18px] font-extrabold text-[color:var(--t-ink)] truncate"
               >
                 <NidT>{cropped ? "Crop Preview \u2014 " : "Preview \u2014 "}</NidT>
                 {sideTitle}
               </h2>
-              <p className="text-[13px] sm:text-[14px] text-[#6B5A40] font-medium truncate mt-0.5">
+              <p className="text-[13px] sm:text-[14px] text-[color:var(--t-ink-3)] font-medium truncate mt-0.5">
                 <NidT>
                   {cropped
                     ? "This is the exact cropped image that will be used in your PDF."
@@ -2222,7 +2479,7 @@ function CropReviewModal({
         <button
           type="button"
           onClick={onClose}
-          className="p-2 text-[#7A6A50] hover:text-[#3B2F1E] bg-[#F6EEDB] hover:bg-[#EFE3C8] rounded-xl border border-[#E3D6B8] transition-colors cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 shrink-0"
+          className="p-2 text-[color:var(--t-muted)] hover:text-[color:var(--t-ink)] bg-[color:var(--t-card-2)] hover:bg-[color:var(--t-hover)] rounded-xl border border-[color:var(--t-line)] transition-colors cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40 shrink-0"
           aria-label={t("Close crop preview")}
         >
           <X size={17} />
@@ -2231,11 +2488,16 @@ function CropReviewModal({
 
       <div className="flex-1 min-h-0 overflow-auto scroll px-4 py-5 sm:px-6 sm:py-7">
         <div className="w-full min-h-full flex flex-col items-center justify-center">
-          <div className="w-full max-w-7xl rounded-3xl border border-[#FBF6E8]/15 bg-[#FBF6E8]/10 p-2 sm:p-4 shadow-xl">
-            <div className="w-full rounded-2xl bg-[#F3E9D2] border border-[#FBF6E8]/20 flex items-center justify-center overflow-hidden relative [background-image:radial-gradient(#B0A080_1px,transparent_1px)] [background-size:16px_16px]">
+          <div className="w-full max-w-7xl rounded-3xl border border-[color:var(--t-card)]/15 bg-[color:var(--t-card)]/10 p-2 sm:p-4 shadow-xl">
+            <div className="w-full rounded-2xl bg-[color:var(--t-card-3)] border border-[color:var(--t-card)]/20 flex items-center justify-center overflow-hidden relative [background-image:radial-gradient(var(--t-muted-2)_1px,transparent_1px)] [background-size:16px_16px]">
               <div
-                className="relative rounded-xl bg-white overflow-hidden shadow-[0_18px_50px_rgba(59,47,30,0.3)]"
+                className={`relative overflow-hidden ${
+                  roundedView
+                    ? ""
+                    : "rounded-xl bg-white shadow-[0_18px_50px_color-mix(in_srgb,var(--t-ink)_30%,transparent)]"
+                }`}
                 style={{
+                  clipPath: roundedView ? cardClipCssPercent(geometry) : undefined,
                   aspectRatio: String(frameAspect),
                   // As wide as possible, but never taller than 74% of the screen.
                   width: `min(96vw, 1240px, calc(74vh * ${frameAspect}))`,
@@ -2249,7 +2511,7 @@ function CropReviewModal({
                     onError={handleImageError}
                     draggable={false}
                     style={{ filter: filterStyle }}
-                    className={`absolute inset-0 block w-full h-full max-w-none max-h-none select-none bg-white ${
+                    className={`absolute inset-0 block w-full h-full max-w-none max-h-none select-none ${roundedView ? "" : "bg-white"} ${
                       cropped ? "object-fill" : "object-contain"
                     }`}
                   />
@@ -2260,8 +2522,8 @@ function CropReviewModal({
                 )}
 
                 {imageLoading && !imageError && (
-                  <div className="absolute inset-0 flex items-center justify-center bg-[#FBF6E8]/90">
-                    <div className="rounded-full bg-[#3B2F1E]/90 text-white px-4 py-2 text-[13px] font-bold shadow-xl">
+                  <div className="absolute inset-0 flex items-center justify-center bg-[color:var(--t-card)]/90">
+                    <div className="rounded-full bg-[color:var(--t-ink)]/90 text-white px-4 py-2 text-[13px] font-bold shadow-xl">
                       <NidT>
                         {cropped
                           ? "Loading final crop\u2026"
@@ -2272,7 +2534,7 @@ function CropReviewModal({
                 )}
 
                 {imageError && (
-                  <div className="absolute inset-0 flex items-center justify-center px-6 text-center text-[15px] sm:text-[16px] font-semibold text-[#B91C1C] bg-[#FBF6E8]">
+                  <div className="absolute inset-0 flex items-center justify-center px-6 text-center text-[15px] sm:text-[16px] font-semibold text-[color:var(--t-accent-dark)] bg-[color:var(--t-card)]">
                     <NidT>{imageError}</NidT>
                   </div>
                 )}
@@ -2280,7 +2542,7 @@ function CropReviewModal({
             </div>
           </div>
 
-          <div className="w-full max-w-7xl mt-4 rounded-2xl border border-[#FBF6E8]/10 bg-[#FBF6E8]/95 shadow-xl px-4 py-3.5 sm:px-5 sm:py-4 shrink-0">
+          <div className="w-full max-w-7xl mt-4 rounded-2xl border border-[color:var(--t-card)]/10 bg-[color:var(--t-card)]/95 shadow-xl px-4 py-3.5 sm:px-5 sm:py-4 shrink-0">
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
@@ -2288,13 +2550,13 @@ function CropReviewModal({
                     size={16}
                     className="text-emerald-600 shrink-0"
                   />
-                  <p className="text-[15px] sm:text-[17px] font-extrabold text-[#3B2F1E]">
+                  <p className="text-[15px] sm:text-[17px] font-extrabold text-[color:var(--t-ink)]">
                     <NidT>
                       {cropped ? "Review the final crop" : "Check your photo"}
                     </NidT>
                   </p>
                 </div>
-                <p className="text-[13px] sm:text-[14px] text-[#6B5A40] font-medium mt-1.5 leading-relaxed">
+                <p className="text-[13px] sm:text-[14px] text-[color:var(--t-ink-3)] font-medium mt-1.5 leading-relaxed">
                   <NidT>
                     {cropped
                       ? "Check that the full NID card is visible, all four corners are included, and no important text or edge is cut off."
@@ -2302,7 +2564,7 @@ function CropReviewModal({
                   </NidT>
                 </p>
                 {dimensions.width > 0 && dimensions.height > 0 && (
-                  <p className="text-[13px] text-[#6B5A40] font-semibold mt-1">
+                  <p className="text-[13px] text-[color:var(--t-ink-3)] font-semibold mt-1">
                     <NidT>{cropped ? "Output size: " : "Photo size: "}</NidT>
                     {dimensions.width}
                     <NidT>{"\u00D7 "}</NidT>
@@ -2317,19 +2579,19 @@ function CropReviewModal({
                   type="button"
                   onClick={onManualCrop}
                   disabled={imageLoading || !!imageError}
-                  className="group rounded-2xl border border-[#E3D6B8] bg-[#F6EEDB] px-4 py-3 text-left hover:bg-[#EFE3C8] hover:border-[#DC2626] transition-all cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 disabled:opacity-70 disabled:cursor-not-allowed"
+                  className="group rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--t-card-2)] px-4 py-3 text-left hover:bg-[color:var(--t-hover)] hover:border-[color:var(--t-accent)] transition-all cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40 disabled:opacity-70 disabled:cursor-not-allowed"
                 >
                   <span className="flex items-center gap-2.5">
-                    <span className="w-8 h-8 rounded-xl bg-[#FBF6E8] text-[#DC2626] border border-[#E3D6B8] flex items-center justify-center shrink-0 shadow-sm">
+                    <span className="w-8 h-8 rounded-xl bg-[color:var(--t-card)] text-[color:var(--t-accent)] border border-[color:var(--t-line)] flex items-center justify-center shrink-0 shadow-sm">
                       <Crop size={15} />
                     </span>
                     <span className="min-w-0">
-                      <span className="block text-[15px] font-extrabold text-[#3B2F1E]">
+                      <span className="block text-[15px] font-extrabold text-[color:var(--t-ink)]">
                         <NidT>
                           {cropped ? "Not correct? Crop manually" : "Crop this photo"}
                         </NidT>
                       </span>
-                      <span className="block text-[13px] font-semibold text-[#DC2626]/80 mt-0.5">
+                      <span className="block text-[13px] font-semibold text-[color:var(--t-accent)]/80 mt-0.5">
                         <NidT>
                           {
                             "Adjust all 4 card corners yourself\n                      "
@@ -2344,10 +2606,10 @@ function CropReviewModal({
                   type="button"
                   onClick={onClose}
                   disabled={imageLoading || !!imageError}
-                  className="group rounded-2xl bg-[#D42020] hover:bg-[#AE1717] px-4 py-3 text-left transition-all cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 shadow-sm disabled:opacity-70 disabled:cursor-not-allowed"
+                  className="group rounded-2xl bg-[color:var(--t-accent)] hover:bg-[color:var(--t-accent-dark)] px-4 py-3 text-left transition-all cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40 shadow-sm disabled:opacity-70 disabled:cursor-not-allowed"
                 >
                   <span className="flex items-center gap-2.5">
-                    <span className="w-8 h-8 rounded-xl bg-[#FBF6E8]/15 text-white border border-[#FBF6E8]/20 flex items-center justify-center shrink-0">
+                    <span className="w-8 h-8 rounded-xl bg-[color:var(--t-card)]/15 text-white border border-[color:var(--t-card)]/20 flex items-center justify-center shrink-0">
                       <CheckCircle2 size={15} />
                     </span>
                     <span className="min-w-0">
@@ -2379,9 +2641,17 @@ function CropReviewModal({
 }
 // --- MAIN NID TO PDF PAGE ---
 export default function NidToPdf() {
+  const activeBrand = useActiveBrand();
   const { t, locale } = useNidText();
   const isBn = String(locale ?? "").toLowerCase().startsWith("bn");
   const [autoCrop, setAutoCrop] = useState(false);
+  // Phone -> computer transfer (QR). `phoneTarget` = which side the next phone photo fills.
+  const [phoneOpen, setPhoneOpen] = useState(false);
+  const [phoneTarget, setPhoneTarget] = useState<"front" | "back">("front");
+  const [phoneLast, setPhoneLast] = useState<"front" | "back" | null>(null);
+  const phoneTargetRef = useRef<"front" | "back">("front");
+  // What the AI does besides cropping: nothing / bring back colours / black & white.
+  const [aiFinish, setAiFinish] = useState<NidAiFinish>("crop");
   const [orientation, setOrientation] = useState<"portrait" | "landscape">(
     "portrait",
   );
@@ -2421,7 +2691,7 @@ export default function NidToPdf() {
   const [processingSide, setProcessingSide] = useState<"front" | "back" | null>(
     null,
   );
-  const [processingBoth, setProcessingBoth] = useState(false);
+  const [, setProcessingBoth] = useState(false);
   const [processingError, setProcessingError] = useState<string | null>(null);
   const [frontAutoCropped, setFrontAutoCropped] = useState(false);
   const [backAutoCropped, setBackAutoCropped] = useState(false);
@@ -2433,6 +2703,35 @@ export default function NidToPdf() {
   const imageCount = (frontImage ? 1 : 0) + (backImage ? 1 : 0);
   const frontImageUrl = useObjectUrl(frontImage);
   const backImageUrl = useObjectUrl(backImage);
+  // Rounded corners: real corner shape of each card, measured from the picture itself
+  // (same measuring code as the PDF export, so preview and print match).
+  const [frontGeometry, setFrontGeometry] = useState<CardGeometry>(DEFAULT_GEOMETRY);
+  const [backGeometry, setBackGeometry] = useState<CardGeometry>(DEFAULT_GEOMETRY);
+  useEffect(() => {
+    if (!roundedCorners) return;
+    let alive = true;
+    const run = async (
+      file: File | null,
+      cropped: boolean,
+      set: (g: CardGeometry) => void,
+    ) => {
+      if (!file) {
+        set(DEFAULT_GEOMETRY);
+        return;
+      }
+      try {
+        const img = await loadImageFromFile(file);
+        if (alive) set(measureCardGeometry(img, cropped ? "cover" : "contain"));
+      } catch {
+        if (alive) set(DEFAULT_GEOMETRY);
+      }
+    };
+    void run(frontImage, frontCropReviewReady, setFrontGeometry);
+    void run(backImage, backCropReviewReady, setBackGeometry);
+    return () => {
+      alive = false;
+    };
+  }, [roundedCorners, frontImage, backImage, frontCropReviewReady, backCropReviewReady]);
   const cancelAutoCropProcessing = useCallback(() => {
     autoCropRequestIdRef.current += 1;
     if (autoCropAbortRef.current) {
@@ -2472,12 +2771,16 @@ export default function NidToPdf() {
       autoCropAbortRef.current = controller;
       const timeoutId = window.setTimeout(
         () => controller.abort(),
-        AUTO_CROP_TIMEOUT_MS,
+        AI_AUTO_CROP_TIMEOUT_MS * sides.length,
       );
+      let aiNotice = "";
+      const failedSides: Array<"front" | "back"> = [];
       setProcessingError(null);
       setProcessingBoth(sides.length === 2);
       setProcessingSide(sides[0]);
       try {
+        // Sides are always handled one after the other, in the order given (front, then back).
+        // A problem with one side never stops the other side.
         for (const side of sides) {
           if (
             requestId !== autoCropRequestIdRef.current ||
@@ -2508,10 +2811,22 @@ export default function NidToPdf() {
               workingCanvas,
               `${side}-manual-source.png`,
             );
-            const responseBlob = await autoCropCanvas(
-              workingCanvas,
+            // One picture that holds BOTH sides (front above/left of back): this slot gets
+            // its own card, front = first, back = second.
+            const pair = splitTwoCardPage(workingCanvas);
+            const cardCanvas = pair
+              ? side === "front"
+                ? pair[0]
+                : pair[1]
+              : workingCanvas;
+            const smart = await autoCropSmart(
+              cardCanvas,
+              aiFinish,
               controller.signal,
+              Boolean(pair),
             );
+            const responseBlob = smart.blob;
+            if (smart.notice) aiNotice = smart.notice;
             const croppedFile = await normalizeCropResultToCardRatio(
               responseBlob,
               sourceFile.name.replace(/\.[^.]+$/, ".png"),
@@ -2527,6 +2842,8 @@ export default function NidToPdf() {
               setFrontCropSource(rotatedSourceFile);
               setFrontAutoCropped(true);
               setFrontCropReviewReady(true);
+              // Auto crop also switches Rounded corners on (the person can still turn it off).
+              setRoundedCorners(true);
               // Rotation was baked into the image before auto crop.
               setFrontRotation(0);
             } else {
@@ -2534,11 +2851,44 @@ export default function NidToPdf() {
               setBackCropSource(rotatedSourceFile);
               setBackAutoCropped(true);
               setBackCropReviewReady(true);
+              // Auto crop also switches Rounded corners on (the person can still turn it off).
+              setRoundedCorners(true);
               // Rotation was baked into the image before auto crop.
               setBackRotation(0);
             }
+          } catch (sideError) {
+            if (
+              sideError instanceof DOMException &&
+              sideError.name === "AbortError"
+            ) {
+              throw sideError;
+            }
+            console.error(`Auto crop failed for the ${side} side:`, sideError);
+            failedSides.push(side);
+            if (side === "front") setFrontAutoCropped(false);
+            else setBackAutoCropped(false);
           } finally {
             URL.revokeObjectURL(sourceUrl);
+          }
+        }
+        if (requestId === autoCropRequestIdRef.current) {
+          if (failedSides.length > 0) {
+            const names = failedSides
+              .map((side) =>
+                isBn
+                  ? side === "front"
+                    ? "সামনের"
+                    : "পেছনের"
+                  : side,
+              )
+              .join(isBn ? " ও " : " and ");
+            setProcessingError(
+              isBn
+                ? `${names} ছবির কার্ডের প্রান্ত খুঁজে পাওয়া যায়নি। ছবিটি আরও পরিষ্কারভাবে তুলুন, অথবা “ক্রপ” বাটন দিয়ে নিজে ক্রপ করুন।`
+                : `Could not find the card edges in the ${names} photo. Retake it more clearly, or use the manual Crop button.`,
+            );
+          } else if (aiNotice) {
+            setProcessingError(aiNotice);
           }
         }
       } catch (error) {
@@ -2555,8 +2905,6 @@ export default function NidToPdf() {
           setProcessingError(
             error instanceof Error ? error.message : AUTO_CROP_ERROR,
           );
-          if (sides.includes("front")) setFrontAutoCropped(false);
-          if (sides.includes("back")) setBackAutoCropped(false);
         }
       } finally {
         window.clearTimeout(timeoutId);
@@ -2569,93 +2917,90 @@ export default function NidToPdf() {
         }
       }
     },
-    [frontImage, backImage, frontRotation, backRotation],
+    [frontImage, backImage, frontRotation, backRotation, aiFinish, isBn],
   );
-  const openAutoCropChoice = useCallback(() => {
-    if (imageCount < 2) return;
-    setProcessingError(null);
-    setAutoCropChoiceOpen(true);
-  }, [imageCount]);
+  // Turning Auto crop on only switches the option on. Nothing starts by itself:
+  // the person picks what the AI should do and presses the Start button.
   const handleAutoCropToggle = useCallback(
     (enabled: boolean) => {
       setProcessingError(null);
+      setAutoCropChoiceOpen(false);
       if (!enabled) {
         setAutoCrop(false);
-        setAutoCropChoiceOpen(false);
         cancelAutoCropProcessing();
         return;
       }
       setAutoCrop(true);
-      if (!frontImage && !backImage) return;
-      if (frontImage && backImage) {
-        openAutoCropChoice();
-        return;
-      }
-      void processAutoCropSides([frontImage ? "front" : "back"]);
     },
-    [
-      frontImage,
-      backImage,
-      openAutoCropChoice,
-      processAutoCropSides,
-      cancelAutoCropProcessing,
-    ],
+    [cancelAutoCropProcessing],
   );
-  const handleAutoCropChoice = useCallback(
-    (choice: "front" | "back" | "both") => {
-      setAutoCropChoiceOpen(false);
-      setProcessingError(null);
-      if (choice === "front") {
-        if (!frontImage) {
-          setProcessingError("Front NID image is not available.");
-          return;
-        }
-        void processAutoCropSides(["front"]);
-        return;
-      }
-      if (choice === "back") {
-        if (!backImage) {
-          setProcessingError("Back NID image is not available.");
-          return;
-        }
-        void processAutoCropSides(["back"]);
-        return;
-      }
-      const sides: Array<"front" | "back"> = [];
-      if (frontImage) sides.push("front");
-      if (backImage) sides.push("back");
-      void processAutoCropSides(sides);
-    },
-    [frontImage, backImage, processAutoCropSides],
-  );
-  const handleFrontImage = (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
+  // The Start button: front first, then back (only the sides that have a photo).
+  // If a side was already cropped, it is redone from its original photo, so a new
+  // choice (colour / black & white) can be applied.
+  const handleStartAutoCrop = useCallback(() => {
+    if (processingSide !== null) return;
+    const sides: Array<"front" | "back"> = [];
+    const overrides: Partial<Record<"front" | "back", File | null>> = {};
+    if (frontImage) {
+      sides.push("front");
+      overrides.front = frontCropSource ?? frontImage;
+    }
+    if (backImage) {
+      sides.push("back");
+      overrides.back = backCropSource ?? backImage;
+    }
+    if (sides.length === 0) return;
+    setProcessingError(null);
+    setCropReviewSide(null);
+    void processAutoCropSides(sides, overrides);
+  }, [
+    processingSide,
+    frontImage,
+    backImage,
+    frontCropSource,
+    backCropSource,
+    processAutoCropSides,
+  ]);
+  const setFrontFromFile = (file: File) => {
     setProcessingError(null);
     setCropReviewSide(null);
     setFrontAutoCropped(false);
     setFrontCropReviewReady(false);
     setFrontCropSource(file);
     setFrontImage(file);
-    if (autoCrop) {
-      void processAutoCropSides(["front"], { front: file });
-    }
   };
-  const handleBackImage = (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
+  const setBackFromFile = (file: File) => {
     setProcessingError(null);
     setCropReviewSide(null);
     setBackAutoCropped(false);
     setBackCropReviewReady(false);
     setBackCropSource(file);
     setBackImage(file);
-    if (autoCrop) {
-      void processAutoCropSides(["back"], { back: file });
-    }
   };
+  const handleFrontImage = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setFrontFromFile(file);
+  };
+  const handleBackImage = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setBackFromFile(file);
+  };
+  // Photos that arrive from the phone (QR) go to the chosen side, then the choice flips to the
+  // other side so "front, then back" works without touching the computer.
+  const handlePhonePhoto = useCallback((file: File) => {
+    const side = phoneTargetRef.current;
+    if (side === "front") setFrontFromFile(file);
+    else setBackFromFile(file);
+    const next = side === "front" ? "back" : "front";
+    phoneTargetRef.current = next;
+    setPhoneTarget(next);
+    setPhoneLast(side);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const handleSwap = () => {
     cancelAutoCropProcessing();
     setAutoCropChoiceOpen(false);
@@ -2840,7 +3185,8 @@ export default function NidToPdf() {
     isPrintingRef.current = true;
     setIsPreparingPrint(true);
     try {
-      await printSheet(buildSheetExportOptions());
+      const outputBrand = await prepareOutputBranding(activeBrand);
+      await printSheet(buildSheetExportOptions(), outputBrand);
     } catch (error) {
       console.error("Error preparing print:", error);
       setProcessingError("Could not prepare the print job. Please try again.");
@@ -2853,7 +3199,8 @@ export default function NidToPdf() {
     if (isGeneratingPdf || (!frontImage && !backImage)) return;
     setIsGeneratingPdf(true);
     try {
-      await exportSheetToPdf(buildSheetExportOptions());
+      const outputBrand = await prepareOutputBranding(activeBrand);
+      await exportSheetToPdf(buildSheetExportOptions(), undefined, outputBrand);
     } catch (error) {
       console.error("Error generating PDF:", error);
       setProcessingError("Could not generate the PDF. Please try again.");
@@ -2862,7 +3209,7 @@ export default function NidToPdf() {
     }
   };
   return (
-    <div className="nid-joiner-fit-screen w-full text-[#3B2F1E] font-sans page-font">
+    <div className="nid-joiner-fit-screen w-full text-[color:var(--t-ink)] font-sans page-font">
       <style>{NID_PAGE_CSS}</style>
       {croppingSide === "front" && frontImage && (
         <CropModal
@@ -2909,6 +3256,8 @@ export default function NidToPdf() {
           filterStyle={imageFilterStyle}
           watermark={watermarkText}
           cropped={frontCropReviewReady}
+          roundedCorners={roundedCorners}
+          geometry={frontGeometry}
           onClose={() => setCropReviewSide(null)}
           onManualCrop={() => openManualCropFromReview("front")}
         />
@@ -2921,162 +3270,17 @@ export default function NidToPdf() {
           filterStyle={imageFilterStyle}
           watermark={watermarkText}
           cropped={backCropReviewReady}
+          roundedCorners={roundedCorners}
+          geometry={backGeometry}
           onClose={() => setCropReviewSide(null)}
           onManualCrop={() => openManualCropFromReview("back")}
         />
       )}
 
-      {autoCropChoiceOpen && imageCount === 2 && (
-        <div
-          className="fixed inset-0 z-[60] bg-[#3B2F1E]/45 backdrop-blur-[2px] flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="nid-auto-crop-choice-title"
-          onMouseDown={(e) => {
-            if (e.target === e.currentTarget) {
-              setAutoCropChoiceOpen(false);
-              setAutoCrop(false);
-              cancelAutoCropProcessing();
-            }
-          }}
-        >
-          <div
-            className="w-full max-w-md bg-[#FBF6E8] rounded-2xl border border-[#E3D6B8] shadow-xl overflow-hidden"
-            onMouseDown={(e) => e.stopPropagation()}
-          >
-            <div className="px-5 py-4 border-b border-[#E3D6B8] flex items-start justify-between gap-4">
-              <div>
-                <div className="flex items-center gap-2">
-                  <div className="w-9 h-9 rounded-xl bg-[#F6EEDB] text-[#DC2626] border border-[#E3D6B8] flex items-center justify-center shrink-0">
-                    <Crop size={16} />
-                  </div>
-                  <div>
-                    <h2
-                      id="nid-auto-crop-choice-title"
-                      className="text-[17px] font-extrabold text-[#3B2F1E]"
-                    >
-                      <NidT>{"Choose Auto Crop\n                    "}</NidT>
-                    </h2>
-                    <p className="text-[13px] text-[#6B5A40] font-medium mt-0.5">
-                      <NidT>
-                        {
-                          "You uploaded both sides. Which image should be\n                      auto-cropped?\n                    "
-                        }
-                      </NidT>
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setAutoCropChoiceOpen(false);
-                  setAutoCrop(false);
-                  cancelAutoCropProcessing();
-                }}
-                className="p-1.5 rounded-lg bg-[#F6EEDB] border border-[#E3D6B8] text-[#7A6A50] hover:text-[#3B2F1E] hover:bg-[#EFE3C8] transition-colors cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 shrink-0"
-                aria-label={t("Close auto crop selection")}
-              >
-                <X size={15} />
-              </button>
-            </div>
-
-            <div className="p-5 space-y-2.5">
-              <button
-                type="button"
-                onClick={() => handleAutoCropChoice("front")}
-                disabled={processingSide !== null || !frontImage}
-                className="w-full flex items-center justify-between gap-3 p-3.5 rounded-xl border border-[#E3D6B8] bg-[#FBF6E8] hover:border-[#DC2626] hover:bg-[#EFE3C8] hover:-translate-y-0.5 hover:shadow-sm transition-all cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 disabled:opacity-70 disabled:cursor-not-allowed text-left"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#F3E9D2] flex items-center justify-center text-[#3B2F1E] text-[15px] font-extrabold">
-                    <NidT>{"F\n                  "}</NidT>
-                  </div>
-                  <div>
-                    <p className="text-[15px] font-bold text-[#3B2F1E]">
-                      <NidT>{"Front only\n                    "}</NidT>
-                    </p>
-                    <p className="text-[13px] text-[#6B5A40] mt-0.5">
-                      <NidT>
-                        {"Auto-crop only the front side.\n                    "}
-                      </NidT>
-                    </p>
-                  </div>
-                </div>
-                <ChevronRight size={15} className="text-[#7A6A50]" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleAutoCropChoice("back")}
-                disabled={processingSide !== null || !backImage}
-                className="w-full flex items-center justify-between gap-3 p-3.5 rounded-xl border border-[#E3D6B8] bg-[#FBF6E8] hover:border-[#DC2626] hover:bg-[#EFE3C8] hover:-translate-y-0.5 hover:shadow-sm transition-all cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 disabled:opacity-70 disabled:cursor-not-allowed text-left"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#F3E9D2] flex items-center justify-center text-[#3B2F1E] text-[15px] font-extrabold">
-                    <NidT>{"B\n                  "}</NidT>
-                  </div>
-                  <div>
-                    <p className="text-[15px] font-bold text-[#3B2F1E]">
-                      <NidT>{"Back only\n                    "}</NidT>
-                    </p>
-                    <p className="text-[13px] text-[#6B5A40] mt-0.5">
-                      <NidT>
-                        {"Auto-crop only the back side.\n                    "}
-                      </NidT>
-                    </p>
-                  </div>
-                </div>
-                <ChevronRight size={15} className="text-[#7A6A50]" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleAutoCropChoice("both")}
-                disabled={processingSide !== null}
-                className="w-full flex items-center justify-between gap-3 p-3.5 rounded-xl border border-[#E3D6B8] bg-[#F6EEDB]/60 hover:bg-[#EFE3C8]/70 transition-all cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 disabled:opacity-70 disabled:cursor-not-allowed text-left"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#FEE9E9] text-[#DC2626] flex items-center justify-center text-[15px] font-extrabold">
-                    <NidT>{"FB\n                  "}</NidT>
-                  </div>
-                  <div>
-                    <p className="text-[15px] font-bold text-[#3B2F1E]">
-                      <NidT>{"Both sides\n                    "}</NidT>
-                    </p>
-                    <p className="text-[13px] text-[#6B5A40] mt-0.5">
-                      <NidT>
-                        {
-                          "Auto-crop front and back sequentially.\n                    "
-                        }
-                      </NidT>
-                    </p>
-                  </div>
-                </div>
-                <ChevronRight size={15} className="text-[#DC2626]" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setAutoCropChoiceOpen(false);
-                  setAutoCrop(false);
-                  cancelAutoCropProcessing();
-                }}
-                className="w-full py-2.5 mt-1 rounded-xl border border-[#E3D6B8] bg-[#F6EEDB] text-[#3B2F1E] hover:bg-[#EFE3C8] text-[15px] font-bold transition-colors cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40"
-              >
-                <NidT>{"Cancel\n              "}</NidT>
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      <div className="nid-joiner-breadcrumb flex items-center gap-2 text-[15px] text-[#7A6A50]">
+      <div className="nid-joiner-breadcrumb flex items-center gap-2 text-[15px] text-[color:var(--t-muted)]">
         <Link
           href="/seba-lagbe-tools"
-          className="flex items-center gap-1 hover:text-[#3B2F1E] transition-colors"
+          className="flex items-center gap-1 hover:text-[color:var(--t-ink)] transition-colors"
         >
           <ArrowLeft size={14} />
           <span>
@@ -3092,26 +3296,26 @@ export default function NidToPdf() {
         <span>
           <NidT>{"/"}</NidT>
         </span>
-        <span className="font-semibold text-[#3B2F1E]">
+        <span className="font-semibold text-[color:var(--t-ink)]">
           <NidT>{"NID Joiner"}</NidT>
         </span>
       </div>
 
-      <div className="nid-joiner-hero bg-[#FBF6E8] p-5 rounded-2xl border border-[#E3D6B8] shadow-sm flex items-center justify-between">
+      <div className="nid-joiner-hero bg-[color:var(--t-card)] p-5 rounded-2xl border border-[color:var(--t-line)] shadow-sm flex items-center justify-between">
         <div className="flex items-center gap-3.5">
           <div className="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center shrink-0 border border-emerald-100">
             <CreditCard size={24} />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-[22px] font-bold text-[#3B2F1E]">
+              <h1 className="text-[22px] font-bold text-[color:var(--t-ink)]">
                 <NidT>{"NID Joiner"}</NidT>
               </h1>
               <span className="bg-emerald-100 text-emerald-700 text-[12px] font-bold px-2 py-0.5 rounded-full">
                 <NidT>{"Free\n              "}</NidT>
               </span>
             </div>
-            <p className="text-[15px] text-[#7A6A50] font-medium mt-0.5">
+            <p className="text-[15px] text-[color:var(--t-muted)] font-medium mt-0.5">
               <NidT>
                 {
                   "Turn NID card front and back photos into a clean A4 PDF \u2014 all in\n              your browser.\n            "
@@ -3122,13 +3326,89 @@ export default function NidToPdf() {
         </div>
 
         <div className="flex items-center gap-2">
-          <button className="p-2 text-[#7A6A50] hover:text-[#5A4A32] bg-[#F6EEDB] hover:bg-[#EFE3C8] rounded-xl transition-all border border-[#E3D6B8] cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40">
+          <button className="p-2 text-[color:var(--t-muted)] hover:text-[color:var(--t-ink-2)] bg-[color:var(--t-card-2)] hover:bg-[color:var(--t-hover)] rounded-xl transition-all border border-[color:var(--t-line)] cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40">
             <Star size={16} />
           </button>
-          <button className="p-2 text-[#7A6A50] hover:text-[#5A4A32] bg-[#F6EEDB] hover:bg-[#EFE3C8] rounded-xl transition-all border border-[#E3D6B8] cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40">
+          <button className="p-2 text-[color:var(--t-muted)] hover:text-[color:var(--t-ink-2)] bg-[color:var(--t-card-2)] hover:bg-[color:var(--t-hover)] rounded-xl transition-all border border-[color:var(--t-line)] cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40">
             <Share2 size={16} />
           </button>
         </div>
+      </div>
+
+      <div className="nid-phone-transfer bg-[color:var(--t-card)] rounded-2xl border border-[color:var(--t-line)] shadow-sm">
+        <button
+          type="button"
+          onClick={() => setPhoneOpen((open) => !open)}
+          aria-expanded={phoneOpen}
+          className="w-full flex items-center gap-3 px-4 py-3 text-left cursor-pointer rounded-2xl hover:bg-[color:var(--t-hover)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40"
+        >
+          <span className="w-9 h-9 rounded-xl bg-[color:var(--t-accent-soft)] text-[color:var(--t-accent)] border border-[color:var(--t-accent-border)] flex items-center justify-center shrink-0">
+            <Smartphone size={18} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[15px] font-bold text-[color:var(--t-ink)]">
+              {isBn ? "ফোন থেকে NID-র ছবি আনুন (QR)" : "Bring NID photos from your phone (QR)"}
+            </span>
+            <span className="block text-[13px] text-[color:var(--t-muted)] font-medium">
+              {isBn
+                ? "QR স্ক্যান করে ফোনের গ্যালারি থেকে ছবি বেছে নিন — ছবি সরাসরি এখানে চলে আসবে।"
+                : "Scan the QR with your phone and pick a photo — it lands here automatically."}
+            </span>
+          </span>
+          <ChevronDown
+            size={18}
+            className={`shrink-0 text-[color:var(--t-muted)] transition-transform ${phoneOpen ? "rotate-180" : ""}`}
+          />
+        </button>
+        {phoneOpen && (
+          <div className="px-4 pb-4 grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+            <div className="flex flex-col gap-3">
+              <div>
+                <p className="text-[13px] font-bold text-[color:var(--t-ink)] mb-1.5">
+                  {isBn ? "পরের ছবিটা কোন পাশের?" : "Which side is the next photo?"}
+                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  {(["front", "back"] as const).map((side) => {
+                    const active = phoneTarget === side;
+                    const filled = side === "front" ? Boolean(frontImage) : Boolean(backImage);
+                    return (
+                      <button
+                        key={side}
+                        type="button"
+                        onClick={() => {
+                          phoneTargetRef.current = side;
+                          setPhoneTarget(side);
+                        }}
+                        className={`px-3 py-2 rounded-xl border text-[14px] font-bold cursor-pointer transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40 ${
+                          active
+                            ? "border-[color:var(--t-accent)] bg-[color:var(--t-accent-soft)] text-[color:var(--t-accent-dark)]"
+                            : "border-[color:var(--t-line)] bg-[color:var(--t-card-2)] text-[color:var(--t-ink)] hover:bg-[color:var(--t-hover)]"
+                        }`}
+                      >
+                        {side === "front"
+                          ? isBn ? "সামনের পাশ" : "Front"
+                          : isBn ? "পেছনের পাশ" : "Back"}
+                        {filled ? " ✓" : ""}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+              <p role="status" aria-live="polite" className="text-[13px] font-semibold text-[color:var(--t-muted)] min-h-[18px]">
+                {phoneLast === "front" &&
+                  (isBn ? "✓ সামনের ছবি এসেছে। এবার পেছনের ছবি পাঠান।" : "✓ Front photo received. Now send the back photo.")}
+                {phoneLast === "back" &&
+                  (isBn ? "✓ পেছনের ছবি এসেছে। কাজ শেষ হলে এই বক্স বন্ধ করতে পারেন।" : "✓ Back photo received. You can close this box.")}
+              </p>
+              <p className="text-[12px] text-[color:var(--t-muted-2)] leading-4">
+                {isBn
+                  ? "প্রতিটা QR একবারই চলে। ছবি পাঠানোর পর নতুন QR নিজে থেকে তৈরি হয়। ছবি সার্ভারে অল্প সময়ের জন্য থাকে, কম্পিউটারে চলে আসার পর মুছে যায়।"
+                  : "Each QR works once; a new one appears after every photo. The photo is kept on the server only briefly and is removed once it reaches your computer."}
+              </p>
+            </div>
+            <QrCodeSidebar freeAccess compact onPhotoReceived={handlePhonePhoto} />
+          </div>
+        )}
       </div>
 
       <div className="nid-joiner-main grid grid-cols-1 lg:grid-cols-12 gap-5">
@@ -3136,6 +3416,15 @@ export default function NidToPdf() {
         <NidSettingsPanel
           autoCrop={autoCrop}
           setAutoCrop={handleAutoCropToggle}
+          aiFinish={aiFinish}
+          setAiFinish={setAiFinish}
+          onStartAutoCrop={handleStartAutoCrop}
+          hasUploads={imageCount > 0}
+          autoCropDone={
+            imageCount > 0 &&
+            (!frontImage || frontAutoCropped) &&
+            (!backImage || backAutoCropped)
+          }
           processingSide={processingSide}
           processingError={processingError ? t(processingError) : null}
           orientation={orientation}
@@ -3176,13 +3465,13 @@ export default function NidToPdf() {
         />
         </div>
 
-        <div className="nid-joiner-preview lg:col-span-8 bg-[#FBF6E8] p-5 rounded-2xl border border-[#E3D6B8] shadow-sm flex flex-col justify-between">
-          <div className="flex items-center justify-between border-b border-[#E3D6B8] pb-3">
+        <div className="nid-joiner-preview lg:col-span-8 bg-[color:var(--t-card)] p-5 rounded-2xl border border-[color:var(--t-line)] shadow-sm flex flex-col justify-between">
+          <div className="flex items-center justify-between border-b border-[color:var(--t-line)] pb-3">
             <div className="flex items-center gap-2">
-              <h2 className="text-[17px] font-bold text-[#3B2F1E]">
+              <h2 className="text-[17px] font-bold text-[color:var(--t-ink)]">
                 <NidT>{"Live preview"}</NidT>
               </h2>
-              <span className="text-[13px] text-[#6B5A40] font-medium">
+              <span className="text-[13px] text-[color:var(--t-ink-3)] font-medium">
                 <NidT>{"A4 \u2014 210 \u00D7 297 mm\n                "}</NidT>
                 {sheetLayout.pages.length > 1 ? (
                   <NidT>{` · ${sheetLayout.pages.length} pages`}</NidT>
@@ -3192,35 +3481,35 @@ export default function NidToPdf() {
               </span>
             </div>
 
-            <div className="flex items-center gap-3 text-[15px] text-[#7A6A50] font-bold">
+            <div className="flex items-center gap-3 text-[15px] text-[color:var(--t-muted)] font-bold">
               <span>
                 {zoom}
                 <NidT>{"%"}</NidT>
               </span>
               <button
                 onClick={() => setZoom((prev) => Math.min(prev + 10, 150))}
-                className="hover:text-[#3B2F1E] p-1 cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40"
+                className="hover:text-[color:var(--t-ink)] p-1 cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40"
                 title={t("Zoom In")}
               >
                 <ZoomIn size={14} />
               </button>
               <button
                 onClick={handleGlobalRotate}
-                className="hover:text-[#3B2F1E] p-1 cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40"
+                className="hover:text-[color:var(--t-ink)] p-1 cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40"
                 title={t("Rotate Canvas")}
               >
                 <RefreshCw size={13} />
               </button>
               <button
                 onClick={() => setZoom((prev) => Math.max(prev - 10, 50))}
-                className="hover:text-[#3B2F1E] p-1 cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40"
+                className="hover:text-[color:var(--t-ink)] p-1 cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40"
                 title={t("Zoom Out")}
               >
                 <ZoomOut size={14} />
               </button>
               <button
                 onClick={() => setZoom(100)}
-                className="hover:text-[#3B2F1E] p-1 cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40"
+                className="hover:text-[color:var(--t-ink)] p-1 cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40"
                 title={t("Reset Zoom")}
               >
                 <Maximize2 size={14} />
@@ -3231,28 +3520,37 @@ export default function NidToPdf() {
           {(processingSide || processingError) && (
             <div className="mt-3 space-y-2">
               {processingSide && (
-                <div className="flex items-center gap-2 rounded-xl border border-[#E3D6B8] bg-[#F6EEDB] px-3 py-2 text-[14px] font-semibold text-[#DC2626]">
+                <div className="flex items-center gap-2 rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card-2)] px-3 py-2 text-[14px] font-semibold text-[color:var(--t-accent)]">
                   <RefreshCw size={13} className="animate-spin shrink-0" />
                   <span>
                     <NidT>{"Auto cropping"}</NidT>
                     {<NidT> </NidT>}
-                    {processingBoth ? (
-                      <NidT>{"front and back"}</NidT>
-                    ) : (
-                      <NidT>
-                        {processingSide === "front" ? "front" : "back"}
-                      </NidT>
-                    )}
+                    <NidT>
+                      {processingSide === "front" ? "front" : "back"}
+                    </NidT>
                     {<NidT> </NidT>}
                     <NidT>{"NID photo\u2026\n                  "}</NidT>
+                    {aiFinish !== "crop" && (
+                      <>
+                        {<NidT> </NidT>}
+                        <NidT>{"AI may take up to a minute per photo."}</NidT>
+                      </>
+                    )}
                   </span>
+                  <button
+                    type="button"
+                    onClick={cancelAutoCropProcessing}
+                    className="ml-auto shrink-0 rounded-lg border border-[color:var(--t-line)] bg-[color:var(--t-card)] px-2.5 py-1 text-[13px] font-bold text-[color:var(--t-ink)] hover:bg-[color:var(--t-accent-soft)]"
+                  >
+                    <NidT>{"Cancel auto crop"}</NidT>
+                  </button>
                 </div>
               )}
 
               {processingError && !processingSide && (
                 <div
                   role="alert"
-                  className="rounded-xl border border-[#FBB6B6] bg-[#FEE9E9] px-3 py-2 text-[14px] font-semibold text-[#B91C1C]"
+                  className="rounded-xl border border-[color:var(--t-accent-border)] bg-[color:var(--t-accent-soft)] px-3 py-2 text-[14px] font-semibold text-[color:var(--t-accent-dark)]"
                 >
                   <NidT>{processingError}</NidT>
                 </div>
@@ -3260,7 +3558,7 @@ export default function NidToPdf() {
             </div>
           )}
 
-          <div ref={previewStageRef} className="nid-preview-stage relative bg-[#F3E9D2] border border-[#E3D6B8]/80 rounded-2xl p-8 my-4 flex-1 flex justify-center items-start min-h-0 overflow-auto scroll [background-image:radial-gradient(#B0A080_1.2px,transparent_1.2px)] [background-size:16px_16px]">
+          <div ref={previewStageRef} className="nid-preview-stage relative bg-[color:var(--t-card-3)] border border-[color:var(--t-line)]/80 rounded-2xl p-8 my-4 flex-1 flex justify-center items-start min-h-0 overflow-auto scroll [background-image:radial-gradient(var(--t-muted-2)_1.2px,transparent_1.2px)] [background-size:16px_16px]">
             <div
               className="nid-sheet-fit-wrap shrink-0"
               style={{
@@ -3270,7 +3568,7 @@ export default function NidToPdf() {
             >
             <div
               id="printable-sheet"
-              className="bg-white shadow-[0_10px_30px_rgba(59,47,30,0.12)] border border-[#E3D6B8]/60 transition-all duration-300 flex flex-col items-center shrink-0"
+              className="bg-white shadow-[0_10px_30px_color-mix(in_srgb,var(--t-ink)_12%,transparent)] border border-[color:var(--t-line)]/60 transition-all duration-300 flex flex-col items-center shrink-0"
               style={{
                 width: sheetPx.width,
                 minHeight: sheetPx.height,
@@ -3297,12 +3595,12 @@ export default function NidToPdf() {
                     style={{ gap: sheetPx.cardGap }}
                   >
                     {copyIndex === 0 && imageCount > 0 && (
-                      <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-[#3B2F1E]/90 text-white rounded-full p-1 flex items-center gap-1 shadow-xl border border-[#4A3B26]/50 z-20 backdrop-blur-xs print:hidden opacity-0 group-hover/row:opacity-100 focus-within:opacity-100 transition-opacity duration-200 [@media(hover:none)]:opacity-100">
+                      <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-[color:var(--t-ink)]/90 text-white rounded-full p-1 flex items-center gap-1 shadow-xl border border-[color:var(--t-ink-hover)]/50 z-20 backdrop-blur-xs print:hidden opacity-0 group-hover/row:opacity-100 focus-within:opacity-100 transition-opacity duration-200 [@media(hover:none)]:opacity-100">
                         {imageCount === 2 && (
                           <>
                             <button
                               onClick={handleSwap}
-                              className="w-6 h-6 rounded-full bg-[#DC2626] hover:bg-[#EF4444] text-white flex items-center justify-center transition-transform active:scale-95 cursor-pointer"
+                              className="w-6 h-6 rounded-full bg-[color:var(--t-accent)] hover:bg-[#EF4444] text-white flex items-center justify-center transition-transform active:scale-95 cursor-pointer"
                               title={t("Swap Front and Back")}
                             >
                               <ArrowLeftRight size={12} />
@@ -3311,7 +3609,7 @@ export default function NidToPdf() {
                               onClick={() =>
                                 setCopies((c) => Math.min(c + 1, 4))
                               }
-                              className="w-6 h-6 rounded-full bg-[#DC2626] hover:bg-[#EF4444] text-white flex items-center justify-center transition-transform active:scale-95 cursor-pointer"
+                              className="w-6 h-6 rounded-full bg-[color:var(--t-accent)] hover:bg-[#EF4444] text-white flex items-center justify-center transition-transform active:scale-95 cursor-pointer"
                               title={t("Add Copy")}
                             >
                               <Copy size={12} />
@@ -3321,7 +3619,7 @@ export default function NidToPdf() {
 
                         <button
                           onClick={handleGlobalRotate}
-                          className="w-6 h-6 rounded-full bg-[#DC2626] hover:bg-[#EF4444] text-white flex items-center justify-center transition-transform active:scale-95 cursor-pointer"
+                          className="w-6 h-6 rounded-full bg-[color:var(--t-accent)] hover:bg-[#EF4444] text-white flex items-center justify-center transition-transform active:scale-95 cursor-pointer"
                           title={t("Rotate All 90°")}
                         >
                           <RotateCw size={12} />
@@ -3338,18 +3636,21 @@ export default function NidToPdf() {
                       }}
                     >
                       <div
-                        className={`absolute overflow-hidden transition-all duration-300 ${roundedCorners ? "rounded-[8px]" : "rounded-none"}`}
+                        className="absolute overflow-hidden transition-all duration-300"
                         style={{
                           width: cardDim.width,
                           height: cardDim.height,
                           transform: `rotate(${frontRotation}deg)`,
+                          clipPath: roundedCorners
+                            ? cardClipCss(frontGeometry, cardDim.width)
+                            : undefined,
                         }}
                       >
                         {frontImageUrl ? (
                           <div
-                            className={`relative group w-full h-full overflow-hidden flex justify-center items-center bg-transparent border border-[#E3D6B8] ${
+                            className={`relative group w-full h-full overflow-hidden flex justify-center items-center bg-transparent border border-[color:var(--t-line)] ${
                               processingSide !== "front"
-                                ? "cursor-zoom-in hover:ring-2 hover:ring-[#DC2626]/40"
+                                ? "cursor-zoom-in hover:ring-2 hover:ring-[color:var(--t-accent)]/40"
                                 : ""
                             }`}
                             role="button"
@@ -3374,9 +3675,9 @@ export default function NidToPdf() {
                               }
                             }}
                           >
-                            {(processingSide === "front" || processingBoth) && (
-                              <div className="absolute inset-0 z-20 bg-[#FBF6E8]/70 backdrop-blur-[1px] flex items-center justify-center">
-                                <div className="flex items-center gap-2 rounded-full bg-[#3B2F1E] text-white px-3 py-1.5 text-[12px] font-bold shadow-lg">
+                            {processingSide === "front" && (
+                              <div className="absolute inset-0 z-20 bg-[color:var(--t-card)]/70 backdrop-blur-[1px] flex items-center justify-center">
+                                <div className="flex items-center gap-2 rounded-full bg-[color:var(--t-ink)] text-white px-3 py-1.5 text-[12px] font-bold shadow-lg">
                                   <RefreshCw
                                     size={12}
                                     className="animate-spin"
@@ -3421,13 +3722,13 @@ export default function NidToPdf() {
                             )}
 
                             <div
-                              className="absolute bottom-2 left-1/2 -translate-x-1/2 bg-[#3B2F1E]/90 text-white rounded-full px-2.5 py-1 flex items-center gap-2 shadow-xl border border-[#4A3B26]/50 z-30 backdrop-blur-xs opacity-0 group-hover:opacity-100 transition-all duration-200 print:hidden"
+                              className="absolute bottom-2 left-1/2 -translate-x-1/2 bg-[color:var(--t-ink)]/90 text-white rounded-full px-2.5 py-1 flex items-center gap-2 shadow-xl border border-[color:var(--t-ink-hover)]/50 z-30 backdrop-blur-xs opacity-0 group-hover:opacity-100 transition-all duration-200 print:hidden"
                               onClick={(event) => event.stopPropagation()}
                               onMouseDown={(event) => event.stopPropagation()}
                             >
                               <button
                                 onClick={() => setCroppingSide("front")}
-                                className="p-1 hover:text-[#F87171] transition-colors cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40"
+                                className="p-1 hover:text-[color:var(--t-accent-light)] transition-colors cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40"
                                 title={t("Crop")}
                               >
                                 <Crop size={13} />
@@ -3435,7 +3736,7 @@ export default function NidToPdf() {
                               <label
                                 htmlFor="front-change-input"
                                 onClick={(event) => event.stopPropagation()}
-                                className="p-1 hover:text-[#F87171] transition-colors cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40"
+                                className="p-1 hover:text-[color:var(--t-accent-light)] transition-colors cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40"
                                 title={t("Change Image")}
                               >
                                 <Upload size={13} />
@@ -3444,7 +3745,7 @@ export default function NidToPdf() {
                                 onClick={() =>
                                   setFrontRotation((prev) => (prev + 90) % 360)
                                 }
-                                className="p-1 hover:text-[#F87171] transition-colors cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40"
+                                className="p-1 hover:text-[color:var(--t-accent-light)] transition-colors cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40"
                                 title={t("Rotate 90°")}
                               >
                                 <RotateCw size={13} />
@@ -3453,13 +3754,14 @@ export default function NidToPdf() {
                                 onClick={() => {
                                   cancelAutoCropProcessing();
                                   setAutoCropChoiceOpen(false);
+                                  setProcessingError(null);
                                   setCropReviewSide(null);
                                   setFrontImage(null);
                                   setFrontCropSource(null);
                                   setFrontAutoCropped(false);
                                   setFrontCropReviewReady(false);
                                 }}
-                                className="p-1 text-red-400 hover:text-red-300 transition-colors cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40"
+                                className="p-1 text-red-400 hover:text-red-300 transition-colors cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40"
                                 title={t("Delete")}
                               >
                                 <Trash2 size={13} />
@@ -3475,25 +3777,25 @@ export default function NidToPdf() {
                             />
                           </div>
                         ) : (
-                          <label className="border-2 border-dashed border-[#B0A080] hover:border-[#DC2626]/50 bg-[#F6EEDB]/40 hover:bg-[#EFE3C8]/70 rounded-xl p-4 flex flex-col items-center justify-center text-center cursor-pointer w-full h-full transition-all">
-                            <div className="w-8 h-8 bg-[#FEE9E9]/80 text-[#DC2626] rounded-full flex items-center justify-center mb-2">
+                          <label className="border-2 border-dashed border-[color:var(--t-muted-2)] hover:border-[color:var(--t-accent)]/50 bg-[color:var(--t-card-2)]/40 hover:bg-[color:var(--t-hover)]/70 rounded-xl p-4 flex flex-col items-center justify-center text-center cursor-pointer w-full h-full transition-all">
+                            <div className="w-8 h-8 bg-[color:var(--t-accent-soft)]/80 text-[color:var(--t-accent)] rounded-full flex items-center justify-center mb-2">
                               <Upload size={16} />
                             </div>
-                            <span className="text-[15px] font-bold text-[#3B2F1E]">
+                            <span className="text-[15px] font-bold text-[color:var(--t-ink)]">
                               <NidT>
                                 {
                                   "Front of NID card\n                            "
                                 }
                               </NidT>
                             </span>
-                            <span className="text-[13px] text-[#6B5A40] mt-0.5">
+                            <span className="text-[13px] text-[color:var(--t-ink-3)] mt-0.5">
                               <NidT>
                                 {
                                   "Upload front side photo\n                            "
                                 }
                               </NidT>
                             </span>
-                            <span className="bg-[#FEE9E9]/60 text-[#DC2626] font-semibold text-[12px] px-2 py-0.5 rounded-full mt-2">
+                            <span className="bg-[color:var(--t-accent-soft)]/60 text-[color:var(--t-accent)] font-semibold text-[12px] px-2 py-0.5 rounded-full mt-2">
                               <NidT>
                                 {
                                   "JPG \u00B7 PNG \u00B7 HEIC\n                            "
@@ -3520,18 +3822,21 @@ export default function NidToPdf() {
                       }}
                     >
                       <div
-                        className={`absolute overflow-hidden transition-all duration-300 ${roundedCorners ? "rounded-[8px]" : "rounded-none"}`}
+                        className="absolute overflow-hidden transition-all duration-300"
                         style={{
                           width: cardDim.width,
                           height: cardDim.height,
                           transform: `rotate(${backRotation}deg)`,
+                          clipPath: roundedCorners
+                            ? cardClipCss(backGeometry, cardDim.width)
+                            : undefined,
                         }}
                       >
                         {backImageUrl ? (
                           <div
-                            className={`relative group w-full h-full overflow-hidden flex justify-center items-center bg-transparent border border-[#E3D6B8] ${
+                            className={`relative group w-full h-full overflow-hidden flex justify-center items-center bg-transparent border border-[color:var(--t-line)] ${
                               processingSide !== "back"
-                                ? "cursor-zoom-in hover:ring-2 hover:ring-[#DC2626]/40"
+                                ? "cursor-zoom-in hover:ring-2 hover:ring-[color:var(--t-accent)]/40"
                                 : ""
                             }`}
                             role="button"
@@ -3556,9 +3861,9 @@ export default function NidToPdf() {
                               }
                             }}
                           >
-                            {(processingSide === "back" || processingBoth) && (
-                              <div className="absolute inset-0 z-20 bg-[#FBF6E8]/70 backdrop-blur-[1px] flex items-center justify-center">
-                                <div className="flex items-center gap-2 rounded-full bg-[#3B2F1E] text-white px-3 py-1.5 text-[12px] font-bold shadow-lg">
+                            {processingSide === "back" && (
+                              <div className="absolute inset-0 z-20 bg-[color:var(--t-card)]/70 backdrop-blur-[1px] flex items-center justify-center">
+                                <div className="flex items-center gap-2 rounded-full bg-[color:var(--t-ink)] text-white px-3 py-1.5 text-[12px] font-bold shadow-lg">
                                   <RefreshCw
                                     size={12}
                                     className="animate-spin"
@@ -3603,13 +3908,13 @@ export default function NidToPdf() {
                             )}
 
                             <div
-                              className="absolute bottom-2 left-1/2 -translate-x-1/2 bg-[#3B2F1E]/90 text-white rounded-full px-2.5 py-1 flex items-center gap-2 shadow-xl border border-[#4A3B26]/50 z-30 backdrop-blur-xs opacity-0 group-hover:opacity-100 transition-all duration-200 print:hidden"
+                              className="absolute bottom-2 left-1/2 -translate-x-1/2 bg-[color:var(--t-ink)]/90 text-white rounded-full px-2.5 py-1 flex items-center gap-2 shadow-xl border border-[color:var(--t-ink-hover)]/50 z-30 backdrop-blur-xs opacity-0 group-hover:opacity-100 transition-all duration-200 print:hidden"
                               onClick={(event) => event.stopPropagation()}
                               onMouseDown={(event) => event.stopPropagation()}
                             >
                               <button
                                 onClick={() => setCroppingSide("back")}
-                                className="p-1 hover:text-[#F87171] transition-colors cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40"
+                                className="p-1 hover:text-[color:var(--t-accent-light)] transition-colors cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40"
                                 title={t("Crop")}
                               >
                                 <Crop size={13} />
@@ -3617,7 +3922,7 @@ export default function NidToPdf() {
                               <label
                                 htmlFor="back-change-input"
                                 onClick={(event) => event.stopPropagation()}
-                                className="p-1 hover:text-[#F87171] transition-colors cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40"
+                                className="p-1 hover:text-[color:var(--t-accent-light)] transition-colors cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40"
                                 title={t("Change Image")}
                               >
                                 <Upload size={13} />
@@ -3626,7 +3931,7 @@ export default function NidToPdf() {
                                 onClick={() =>
                                   setBackRotation((prev) => (prev + 90) % 360)
                                 }
-                                className="p-1 hover:text-[#F87171] transition-colors cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40"
+                                className="p-1 hover:text-[color:var(--t-accent-light)] transition-colors cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40"
                                 title={t("Rotate 90°")}
                               >
                                 <RotateCw size={13} />
@@ -3635,13 +3940,14 @@ export default function NidToPdf() {
                                 onClick={() => {
                                   cancelAutoCropProcessing();
                                   setAutoCropChoiceOpen(false);
+                                  setProcessingError(null);
                                   setCropReviewSide(null);
                                   setBackImage(null);
                                   setBackCropSource(null);
                                   setBackAutoCropped(false);
                                   setBackCropReviewReady(false);
                                 }}
-                                className="p-1 text-red-400 hover:text-red-300 transition-colors cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40"
+                                className="p-1 text-red-400 hover:text-red-300 transition-colors cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40"
                                 title={t("Delete")}
                               >
                                 <Trash2 size={13} />
@@ -3657,25 +3963,25 @@ export default function NidToPdf() {
                             />
                           </div>
                         ) : (
-                          <label className="border-2 border-dashed border-[#B0A080] hover:border-[#DC2626]/50 bg-[#F6EEDB]/40 hover:bg-[#EFE3C8]/70 rounded-xl p-4 flex flex-col items-center justify-center text-center cursor-pointer w-full h-full transition-all">
-                            <div className="w-8 h-8 bg-[#FEE9E9]/80 text-[#DC2626] rounded-full flex items-center justify-center mb-2">
+                          <label className="border-2 border-dashed border-[color:var(--t-muted-2)] hover:border-[color:var(--t-accent)]/50 bg-[color:var(--t-card-2)]/40 hover:bg-[color:var(--t-hover)]/70 rounded-xl p-4 flex flex-col items-center justify-center text-center cursor-pointer w-full h-full transition-all">
+                            <div className="w-8 h-8 bg-[color:var(--t-accent-soft)]/80 text-[color:var(--t-accent)] rounded-full flex items-center justify-center mb-2">
                               <Upload size={16} />
                             </div>
-                            <span className="text-[15px] font-bold text-[#3B2F1E]">
+                            <span className="text-[15px] font-bold text-[color:var(--t-ink)]">
                               <NidT>
                                 {
                                   "Back of NID card\n                            "
                                 }
                               </NidT>
                             </span>
-                            <span className="text-[13px] text-[#6B5A40] mt-0.5">
+                            <span className="text-[13px] text-[color:var(--t-ink-3)] mt-0.5">
                               <NidT>
                                 {
                                   "Upload back side photo\n                            "
                                 }
                               </NidT>
                             </span>
-                            <span className="bg-[#FEE9E9]/60 text-[#DC2626] font-semibold text-[12px] px-2 py-0.5 rounded-full mt-2">
+                            <span className="bg-[color:var(--t-accent-soft)]/60 text-[color:var(--t-accent)] font-semibold text-[12px] px-2 py-0.5 rounded-full mt-2">
                               <NidT>
                                 {
                                   "JPG \u00B7 PNG \u00B7 HEIC\n                            "
@@ -3701,8 +4007,8 @@ export default function NidToPdf() {
         </div>
       </div>
 
-      <div className="nid-joiner-status bg-[#FBF6E8] p-3.5 rounded-2xl border border-[#E3D6B8] shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-2 text-[15px] font-medium text-[#5A4A32]">
+      <div className="nid-joiner-status bg-[color:var(--t-card)] p-3.5 rounded-2xl border border-[color:var(--t-line)] shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-2 text-[15px] font-medium text-[color:var(--t-ink-2)]">
           <span
             className={`w-2 h-2 rounded-full shrink-0 ${frontImage && backImage ? "bg-emerald-600" : "bg-red-500"}`}
           />
@@ -3718,7 +4024,7 @@ export default function NidToPdf() {
         <div className="flex items-center gap-2">
           <button
             onClick={handleReset}
-            className="px-4 py-2 border border-[#E3D6B8] text-[#3B2F1E] text-[15px] font-bold rounded-xl hover:bg-[#EFE3C8] transition-all cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40"
+            className="px-4 py-2 border border-[color:var(--t-line)] text-[color:var(--t-ink)] text-[15px] font-bold rounded-xl hover:bg-[color:var(--t-hover)] transition-all cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40"
           >
             <NidT>{"Reset\n          "}</NidT>
           </button>
@@ -3731,10 +4037,10 @@ export default function NidToPdf() {
               isGeneratingPdf ||
               processingSide !== null
             }
-            className={`px-4 py-2 text-[15px] font-bold rounded-xl flex items-center gap-1.5 border transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 ${
+            className={`px-4 py-2 text-[15px] font-bold rounded-xl flex items-center gap-1.5 border transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40 ${
               frontImage || backImage
-                ? "border-[#DC2626] bg-[#FEF2F2] text-[#B91C1C] hover:bg-[#FEE2E2] cursor-pointer active:scale-[0.98]"
-                : "border-[#E3D6B8] bg-[#F6EEDB] text-[#9A8A6C] opacity-70 cursor-not-allowed"
+                ? "border-[color:var(--t-accent)] bg-[#FEF2F2] text-[color:var(--t-accent-dark)] hover:bg-[#FEE2E2] cursor-pointer active:scale-[0.98]"
+                : "border-[color:var(--t-line)] bg-[color:var(--t-card-2)] text-[#9A8A6C] opacity-70 cursor-not-allowed"
             } ${isPreparingPrint ? "opacity-75 !cursor-wait" : ""}`}
           >
             {isPreparingPrint ? (
@@ -3763,8 +4069,8 @@ export default function NidToPdf() {
             }
             className={`px-5 py-2 text-[15px] font-bold rounded-xl flex items-center gap-1.5 transition-all ${
               frontImage || backImage
-                ? "bg-[#DC2626] text-white shadow-sm hover:bg-[#DC2626] cursor-pointer"
-                : "bg-[#D42020] text-white opacity-70 cursor-not-allowed"
+                ? "bg-[color:var(--t-accent)] text-white shadow-sm hover:bg-[color:var(--t-accent)] cursor-pointer"
+                : "bg-[color:var(--t-accent)] text-white opacity-70 cursor-not-allowed"
             } ${isGeneratingPdf ? "opacity-75 !cursor-wait" : ""}`}
           >
             {isGeneratingPdf ? (

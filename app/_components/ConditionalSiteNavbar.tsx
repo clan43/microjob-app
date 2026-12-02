@@ -15,6 +15,8 @@ export default function ConditionalSiteNavbar({ children }: { children: ReactNod
     pathname === "/login" ||
     pathname === "/register" ||
     pathname === "/forgot-password";
+  // A shop's public page (/dokan/<link>) has its own clean header; the site menu and login button do not belong there.
+  const isPublicShop = pathname.startsWith("/dokan/");
   const isDashboardSubscription = pathname === "/subscription";
   // The tools page and every tool page render their own DashboardNavbar,
   // so the global marketing navbar must not stack on top of it.
@@ -29,6 +31,7 @@ export default function ConditionalSiteNavbar({ children }: { children: ReactNod
     isMobileQrUpload ||
     isAdminWorkspace ||
     isAuthPage ||
+    isPublicShop ||
     isDashboardSubscription ||
     isSebaLagbeTools ||
     isManualPaymentPage ||

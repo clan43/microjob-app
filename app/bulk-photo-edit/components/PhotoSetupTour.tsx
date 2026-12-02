@@ -166,27 +166,27 @@ export default function PhotoSetupTour({ photos, overrides, onOverrideChange, on
 
     const faceStyle = { backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" } as const;
 
-    return (<div role="dialog" aria-modal="true" aria-label={t("Choose clothes and size for each photo")} className="tour-backdrop fixed inset-0 z-[90] bg-[#2B2113]/70 backdrop-blur-sm">
+    return (<div role="dialog" aria-modal="true" aria-label={t("Choose clothes and size for each photo")} className="tour-backdrop fixed inset-0 z-[90] bg-[color:var(--k-2B2113)]/70 backdrop-blur-sm">
       <style>{TOUR_STYLES}</style>
 
       <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <div className="flex items-center gap-3">
-          <span className="rounded-full bg-[#FBF6E8] px-3.5 py-1.5 text-[14px] font-extrabold text-[#3B2F1E] shadow">{<BulkT>{`Photo ${index + 1}`}</BulkT>} / {total}</span>
+          <span className="rounded-full bg-[color:var(--t-card)] px-3.5 py-1.5 text-[14px] font-extrabold text-[color:var(--t-ink)] shadow">{<BulkT>{`Photo ${index + 1}`}</BulkT>} / {total}</span>
           <div className="flex items-center gap-1.5" aria-hidden="true">
-            {photos.map((item, position) => (<span key={item.id} className={`h-2.5 rounded-full transition-all duration-300 ${position === index ? "w-7 bg-[#DC2626]" : position < index ? "w-2.5 bg-[#16A34A]" : "w-2.5 bg-white/50"}`}/>))}
+            {photos.map((item, position) => (<span key={item.id} className={`h-2.5 rounded-full transition-all duration-300 ${position === index ? "w-7 bg-[color:var(--t-accent)]" : position < index ? "w-2.5 bg-[#16A34A]" : "w-2.5 bg-white/50"}`}/>))}
           </div>
         </div>
-        <button type="button" onClick={onCancel} aria-label={t("Close")} className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-[#FBF6E8] text-[#3B2F1E] shadow transition hover:bg-white active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"><X size={18}/></button>
+        <button type="button" onClick={onCancel} aria-label={t("Close")} className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-[color:var(--t-card)] text-[color:var(--t-ink)] shadow transition hover:bg-white active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"><X size={18}/></button>
       </div>
 
       {/* The card: front = the photo, back = the choices. */}
       <div key={photo.id} ref={cardRef} className="fixed" style={{ ...px(finalBox), perspective: "1600px" }}>
         <div className="relative h-full w-full" style={{ transformStyle: "preserve-3d", transition: "transform 0.85s cubic-bezier(0.4, 0.1, 0.2, 1)", transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)" }}>
-          <div className="absolute inset-0 overflow-hidden rounded-2xl border-[5px] border-[#FBF6E8] bg-[#E3D6B8] shadow-2xl" style={faceStyle}>
+          <div className="absolute inset-0 overflow-hidden rounded-2xl border-[5px] border-[color:var(--t-card)] bg-[color:var(--t-line)] shadow-2xl" style={faceStyle}>
             <img {...blockImageMenu} src={photo.preview} alt={`${index + 1}`} draggable={false} className="h-full w-full object-cover"/>
-            <span className="absolute left-3 top-3 rounded-full bg-[#3B2F1E]/85 px-3 py-1 text-[13px] font-bold text-white"><BulkT>{`Photo ${index + 1}`}</BulkT></span>
+            <span className="absolute left-3 top-3 rounded-full bg-[color:var(--t-ink)]/85 px-3 py-1 text-[13px] font-bold text-white"><BulkT>{`Photo ${index + 1}`}</BulkT></span>
           </div>
-          <div className="absolute inset-0 overflow-hidden rounded-2xl border-[5px] border-[#FBF6E8] bg-[#FBF6E8] shadow-2xl" style={{ ...faceStyle, transform: "rotateY(180deg)", pointerEvents: ready ? "auto" : "none" }}>
+          <div className="absolute inset-0 overflow-hidden rounded-2xl border-[5px] border-[color:var(--t-card)] bg-[color:var(--t-card)] shadow-2xl" style={{ ...faceStyle, transform: "rotateY(180deg)", pointerEvents: ready ? "auto" : "none" }}>
             <PhotoSettingsWizard key={photo.id} bare override={overrides[photo.id]} onChange={(next) => onOverrideChange(photo.id, next)} onDone={() => void leave()} onApplyToRemaining={applyToRemaining} remainingCount={total - index - 1}/>
           </div>
         </div>

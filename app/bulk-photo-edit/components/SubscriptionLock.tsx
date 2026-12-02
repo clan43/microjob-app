@@ -73,11 +73,11 @@ export default function SubscriptionLock() {
     <>
       <button
         type="button"
-        className="page-font fixed right-4 top-20 z-[1900] inline-flex items-center gap-2 rounded-full border border-[#E3D6B8] bg-[#FBF6E8]/95 p-1.5 pr-3.5 text-[15px] font-semibold text-[#5A4A32] shadow-[0_8px_24px_rgba(59,47,30,0.12)] backdrop-blur-md transition duration-200 ease-out hover:-translate-y-0.5 hover:border-[#D8C9A6] hover:bg-[#EFE3C8] hover:shadow-[0_12px_28px_rgba(59,47,30,0.18)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#E9DDC3] cursor-pointer"
+        className="page-font fixed right-4 top-20 z-[1900] inline-flex items-center gap-2 rounded-full border border-[color:var(--t-line)] bg-[color:var(--t-card)]/95 p-1.5 pr-3.5 text-[15px] font-semibold text-[color:var(--t-ink-2)] shadow-[0_8px_24px_color-mix(in_srgb,var(--t-ink)_12%,transparent)] backdrop-blur-md transition duration-200 ease-out hover:-translate-y-0.5 hover:border-[color:var(--t-line-2)] hover:bg-[color:var(--t-hover)] hover:shadow-[0_12px_28px_color-mix(in_srgb,var(--t-ink)_18%,transparent)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--t-bg)] cursor-pointer"
         onClick={openDialog}
         aria-label={t("Subscription required")}
       >
-        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[radial-gradient(circle_at_32%_25%,#FFFFFF_0%,#FFF6D6_55%,#F6D77A_100%)] ring-[1.5px] ring-amber-500/80 shadow-[0_2px_5px_rgba(88,50,0,0.3)]">
+        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[radial-gradient(circle_at_32%_25%,#FFFFFF_0%,var(--k-FFF6D6)_55%,var(--k-F6D77A)_100%)] ring-[1.5px] ring-amber-500/80 shadow-[0_2px_5px_rgba(88,50,0,0.3)]">
           <PremiumLockIcon size={18} />
         </span>
         <span>{status === "checking" ? t("Checking access...") : t("Locked")}</span>
@@ -86,24 +86,24 @@ export default function SubscriptionLock() {
 
       {showDialog && (
         <div
-          className="page-font fixed inset-0 z-[2000] flex items-center justify-center bg-[#2A2014]/90 p-4 backdrop-blur-xl cursor-pointer"
+          className="page-font fixed inset-0 z-[2000] flex items-center justify-center bg-[color:var(--k-2A2014)]/90 p-4 backdrop-blur-xl cursor-pointer"
           onClick={() => setShowDialog(false)}
         >
           <div
-            className="relative w-full max-w-[620px] overflow-hidden rounded-2xl border border-[#E3D6B8] bg-[#FBF6E8] shadow-xl ring-1 ring-[#3B2F1E]/5 cursor-default"
+            className="relative w-full max-w-[620px] overflow-hidden rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] shadow-xl ring-1 ring-[color:var(--t-ink)]/5 cursor-default"
             onClick={(event) => event.stopPropagation()}
             role="dialog"
             aria-modal="true"
             aria-label={t("Subscription Required")}
           >
-            <div aria-hidden="true" className="h-1.5 w-full bg-gradient-to-r from-[#B91C1C] via-[#DC2626] to-[#F87171]" />
-            <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 h-48 w-48 rounded-full bg-[#FBB6B6]/40 blur-3xl" />
-            <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 -left-14 h-44 w-44 rounded-full bg-[#F6D9A8]/60 blur-3xl" />
+            <div aria-hidden="true" className="h-1.5 w-full bg-gradient-to-r from-[color:var(--t-accent-dark)] via-[color:var(--t-accent)] to-[color:var(--t-accent-light)]" />
+            <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 h-48 w-48 rounded-full bg-[color:var(--t-accent-border)]/40 blur-3xl" />
+            <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 -left-14 h-44 w-44 rounded-full bg-[color:var(--t-highlight)]/60 blur-3xl" />
 
             <button
               type="button"
               onClick={() => setShowDialog(false)}
-              className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-[#E3D6B8] bg-[#FBF6E8]/90 text-[#6B5A40] shadow-sm transition duration-200 ease-out hover:border-[#D8C9A6] hover:bg-[#EFE3C8] hover:text-[#3B2F1E] active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 cursor-pointer"
+              className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-[color:var(--t-line)] bg-[color:var(--t-card)]/90 text-[color:var(--t-ink-3)] shadow-sm transition duration-200 ease-out hover:border-[color:var(--t-line-2)] hover:bg-[color:var(--t-hover)] hover:text-[color:var(--t-ink)] active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40 cursor-pointer"
               aria-label={t("Close")}
             >
               <X size={17} />
@@ -115,7 +115,7 @@ export default function SubscriptionLock() {
               <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
                 <Link
                   href="/subscription"
-                  className="group inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#D42020] px-5 py-3 text-center text-base font-bold text-white shadow-sm transition duration-200 ease-out hover:-translate-y-0.5 hover:bg-[#AE1717] hover:shadow-md active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FBF6E8] cursor-pointer"
+                  className="group inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[color:var(--k-D42020)] px-5 py-3 text-center text-base font-bold text-white shadow-sm transition duration-200 ease-out hover:-translate-y-0.5 hover:bg-[#AE1717] hover:shadow-md active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--t-card)] cursor-pointer"
                 >
                   {t("View Subscription Plans")}
                   <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
@@ -123,7 +123,7 @@ export default function SubscriptionLock() {
                 <button
                   type="button"
                   onClick={() => setShowDialog(false)}
-                  className="inline-flex min-h-12 items-center justify-center rounded-xl border border-[#FBB6B6] bg-[#FBF6E8] px-5 py-3 text-base font-semibold text-[#B91C1C] transition duration-200 ease-out hover:bg-[#FEE9E9] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FBF6E8] cursor-pointer"
+                  className="inline-flex min-h-12 items-center justify-center rounded-xl border border-[color:var(--t-accent-border)] bg-[color:var(--t-card)] px-5 py-3 text-base font-semibold text-[color:var(--t-accent-dark)] transition duration-200 ease-out hover:bg-[color:var(--t-accent-soft)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--t-card)] cursor-pointer"
                 >
                   {t("Close")}
                 </button>

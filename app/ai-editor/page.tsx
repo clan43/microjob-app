@@ -596,7 +596,7 @@ export default function PhotoEditorPage() {
         { type: "preset", className: "bg-gray-400", value: "#9CA3AF" },
         { type: "preset", className: "bg-blue-600", value: "#2563EB" },
         { type: "preset", className: "bg-teal-700", value: "#0F766E" },
-        { type: "preset", className: "bg-amber-100", value: "#FEF3C7" },
+        { type: "preset", className: "bg-amber-100", value: "var(--k-FEF3C7)" },
         {
             type: "transparent",
             className: "",
@@ -1368,7 +1368,7 @@ export default function PhotoEditorPage() {
         "#9CA3AF": "gray",
         "#2563EB": "royal blue",
         "#0F766E": "teal",
-        "#FEF3C7": "soft warm cream",
+        "var(--k-FEF3C7)": "soft warm cream",
     };
     const dataUrlToFile = async (dataUrl: string, filename: string): Promise<File> => {
         const response = await fetch(dataUrl);
@@ -2338,7 +2338,7 @@ export default function PhotoEditorPage() {
 
     // Not ready yet: draw nothing but the plain site background; the page loader handles the wait.
     if (!firstLoadDone) {
-        return (<div aria-busy="true" className="min-h-screen bg-gradient-to-b from-[#E9DDC3] to-[#EFE5CE]"/>);
+        return (<div aria-busy="true" className="min-h-screen bg-gradient-to-b from-[color:var(--t-bg)] to-[color:var(--t-bg-2)]"/>);
     }
     const openSetupWizardFromButton = () => {
         if (uploadedImage) {
@@ -2359,7 +2359,7 @@ export default function PhotoEditorPage() {
         setShowCropModal(false);
     };
     generatePhotoRef.current = handleGeneratePhoto;
-    return (<div className="ai-root min-h-[100dvh] w-full max-w-[100vw] overflow-x-hidden xl:h-[100dvh] xl:min-h-[640px] xl:overflow-hidden bg-gradient-to-b from-[#E9DDC3] to-[#EFE5CE] flex flex-col relative select-none ai-editor-font">
+    return (<div className="ai-root min-h-[100dvh] w-full max-w-[100vw] overflow-x-hidden xl:h-[100dvh] xl:min-h-[640px] xl:overflow-hidden bg-gradient-to-b from-[color:var(--t-bg)] to-[color:var(--t-bg-2)] flex flex-col relative select-none ai-editor-font">
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
         /* ONE place for the page-level sizes. Change a number here and every panel follows. */
@@ -2395,21 +2395,21 @@ export default function PhotoEditorPage() {
 
       <input type="file" ref={fileInputRef} onChange={handleImageChange} accept="image/*" className="hidden"/>
 
-      {errorMessage && (<div className="fixed left-1/2 top-20 z-[1100] -translate-x-1/2 max-w-[min(92vw,720px)] rounded-xl border border-red-200 bg-[#FBF6E8] px-4 py-3 text-base font-medium text-red-700 shadow-xl">
+      {errorMessage && (<div className="fixed left-1/2 top-20 z-[1100] -translate-x-1/2 max-w-[min(92vw,720px)] rounded-xl border border-red-200 bg-[color:var(--t-card)] px-4 py-3 text-base font-medium text-red-700 shadow-xl">
           <AiT>{errorMessage}</AiT>
         </div>)}
 
       {limitAlert && (<GenerationLimitAlert unlockAt={limitAlert.unlockAt} onClose={() => setLimitAlert(null)}/>)}
 
-      {showSlowNotice && isGenerating && !errorMessage && (<div role="status" className="fixed left-1/2 top-20 z-[1100] -translate-x-1/2 max-w-[min(92vw,720px)] rounded-xl border border-amber-300 bg-[#FBF6E8] px-4 py-3 text-base font-medium text-amber-800 shadow-xl">
+      {showSlowNotice && isGenerating && !errorMessage && (<div role="status" className="fixed left-1/2 top-20 z-[1100] -translate-x-1/2 max-w-[min(92vw,720px)] rounded-xl border border-amber-300 bg-[color:var(--t-card)] px-4 py-3 text-base font-medium text-amber-800 shadow-xl">
           <AiT>Heavy demand right now, so your photo is taking a little longer. Please wait and do not close this page.</AiT>
         </div>)}
 
-      {showCropModal && (<div className="fixed inset-0 z-[999] flex flex-col overflow-hidden bg-gradient-to-b from-[#E9DDC3] to-[#EFE5CE] ai-editor-font">
+      {showCropModal && (<div className="fixed inset-0 z-[999] flex flex-col overflow-hidden bg-gradient-to-b from-[color:var(--t-bg)] to-[color:var(--t-bg-2)] ai-editor-font">
           <style>{`
         .sebalagbe-crop-canvas .ReactCrop__crop-selection {
           border: 2px solid #ffffff !important;
-          box-shadow: 0 0 0 9999em rgba(59, 47, 30, 0.58), 0 0 0 1px rgba(220, 38, 38, 0.55) !important;
+          box-shadow: 0 0 0 9999em color-mix(in srgb, var(--t-ink) 58%, transparent), 0 0 0 1px color-mix(in srgb, var(--t-accent) 55%, transparent) !important;
           cursor: move;
           touch-action: none;
         }
@@ -2420,8 +2420,8 @@ export default function PhotoEditorPage() {
           height: 18px !important;
           border: 2px solid #ffffff !important;
           border-radius: 5px !important;
-          background: #DC2626 !important;
-          box-shadow: 0 2px 8px rgba(59, 47, 30, 0.45) !important;
+          background: var(--t-accent) !important;
+          box-shadow: 0 2px 8px color-mix(in srgb, var(--t-ink) 45%, transparent) !important;
           touch-action: none;
         }
         .sebalagbe-crop-canvas .ReactCrop__rule-of-thirds-vt::before,
@@ -2442,24 +2442,24 @@ export default function PhotoEditorPage() {
           -webkit-user-select: none;
           -webkit-user-drag: none;
         }
-        .sebalagbe-zoom-range { accent-color: #DC2626; }
+        .sebalagbe-zoom-range { accent-color: var(--t-accent); }
       `}</style>
-          {isCropping && (<div className="absolute inset-0 z-50 bg-[#3B2F1E]/55 backdrop-blur-sm flex items-center justify-center">
-              <div className="flex flex-col items-center gap-3 rounded-2xl border border-[#E3D6B8] bg-[#FBF6E8] px-10 py-7 shadow-2xl">
-                <Loader2 className="w-9 h-9 animate-spin text-[#DC2626]"/>
-                <p className="text-base font-semibold text-[#3B2F1E]"><AiT>{"Saving..."}</AiT></p>
+          {isCropping && (<div className="absolute inset-0 z-50 bg-[color:var(--t-ink)]/55 backdrop-blur-sm flex items-center justify-center">
+              <div className="flex flex-col items-center gap-3 rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] px-10 py-7 shadow-2xl">
+                <Loader2 className="w-9 h-9 animate-spin text-[color:var(--t-accent)]"/>
+                <p className="text-base font-semibold text-[color:var(--t-ink)]"><AiT>{"Saving..."}</AiT></p>
               </div>
             </div>)}
 
           {/* Header */}
-          <div className="shrink-0 border-b border-[#E3D6B8] bg-[#FBF6E8] shadow-sm">
+          <div className="shrink-0 border-b border-[color:var(--t-line)] bg-[color:var(--t-card)] shadow-sm">
             <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6">
               <div className="flex min-w-0 items-center gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#D42020] text-white shadow">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[color:var(--k-D42020)] text-white shadow">
                   <CropIcon size={19}/>
                 </span>
                 <div className="min-w-0">
-                  <h2 className="truncate text-base font-bold leading-tight text-[#3B2F1E] sm:text-lg"><AiT>{"Crop & Rotate Image"}</AiT></h2>
+                  <h2 className="truncate text-base font-bold leading-tight text-[color:var(--t-ink)] sm:text-lg"><AiT>{"Crop & Rotate Image"}</AiT></h2>
                   <p className="truncate text-[12px] leading-tight text-stone-500 sm:text-[13px]">
                     <AiT>{selectedSize
                 ? "Adjust the crop area to frame the subject for your selected photo size."
@@ -2468,11 +2468,11 @@ export default function PhotoEditorPage() {
                 </div>
               </div>
               <div className="flex shrink-0 items-center gap-3">
-                <span className="hidden items-center gap-1.5 rounded-full border border-[#E3D6B8] bg-[#F3E9D2] px-3 py-1.5 text-xs font-bold text-[#3B2F1E] sm:flex">
-                  <Ruler size={13} className="text-[#DC2626]"/>
+                <span className="hidden items-center gap-1.5 rounded-full border border-[color:var(--t-line)] bg-[color:var(--t-card-3)] px-3 py-1.5 text-xs font-bold text-[color:var(--t-ink)] sm:flex">
+                  <Ruler size={13} className="text-[color:var(--t-accent)]"/>
                   {selectedSize ? `${t(selectedSize)} · ${getCurrentSizeLabel()}` : "ফ্রি ক্রপ"}
                 </span>
-                <button onClick={closeCropModal} disabled={isCropping} aria-label="Close" className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#E3D6B8] bg-[#F3E9D2] text-[#5A4A32] transition hover:border-[#D42020] hover:bg-[#D42020] hover:text-white cursor-pointer disabled:opacity-50">
+                <button onClick={closeCropModal} disabled={isCropping} aria-label="Close" className="flex h-10 w-10 items-center justify-center rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card-3)] text-[color:var(--t-ink-2)] transition hover:border-[color:var(--k-D42020)] hover:bg-[color:var(--k-D42020)] hover:text-white cursor-pointer disabled:opacity-50">
                   <X size={18}/>
                 </button>
               </div>
@@ -2481,35 +2481,35 @@ export default function PhotoEditorPage() {
 
           {/* Crop stage */}
           <div className="flex min-h-0 flex-1 items-center justify-center p-3 sm:p-6">
-            <div className="flex h-full w-full max-w-[1100px] items-center justify-center overflow-auto rounded-2xl border border-[#E3D6B8] bg-[#F3E9D2]/70 p-3 shadow-inner sm:p-5">
+            <div className="flex h-full w-full max-w-[1100px] items-center justify-center overflow-auto rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--t-card-3)]/70 p-3 shadow-inner sm:p-5">
               <CropStage crop={crop} aspect={isDualMode ? dualPersonAspect : getSelectedTargetAspect()} imgRef={imgRef} src={tempImageForCrop || undefined} alt={t("Crop Preview")} zoom={zoom} rotate={rotate} onImageLoad={handleCropImageLoad} onCommit={setCompletedCrop}/>
             </div>
           </div>
 
           {/* Toolbar */}
-          <div className="shrink-0 border-t border-[#E3D6B8] bg-[#FBF6E8] px-3 py-3 shadow-[0_-4px_16px_rgba(59,47,30,0.06)] sm:px-6">
+          <div className="shrink-0 border-t border-[color:var(--t-line)] bg-[color:var(--t-card)] px-3 py-3 shadow-[0_-4px_16px_color-mix(in_srgb,var(--t-ink)_6%,transparent)] sm:px-6">
             <div className="mx-auto flex w-full max-w-[1100px] flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2 sm:gap-3">
-                <div className="flex items-center gap-1 rounded-xl border border-[#E3D6B8] bg-[#F3E9D2] p-1">
-                  <button onClick={() => setZoom((prev) => Math.max(prev - 10, 100))} disabled={isCropping || zoom <= 100} aria-label="Zoom out" className="flex h-9 w-9 items-center justify-center rounded-lg text-[#3B2F1E] transition hover:bg-[#FBF6E8] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                <div className="flex items-center gap-1 rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card-3)] p-1">
+                  <button onClick={() => setZoom((prev) => Math.max(prev - 10, 100))} disabled={isCropping || zoom <= 100} aria-label="Zoom out" className="flex h-9 w-9 items-center justify-center rounded-lg text-[color:var(--t-ink)] transition hover:bg-[color:var(--t-card)] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
                     <Minus size={16}/>
                   </button>
                   <input type="range" min={100} max={300} step={10} value={zoom} onChange={(e) => setZoom(Number(e.target.value))} disabled={isCropping} aria-label="Zoom" className="sebalagbe-zoom-range hidden w-28 cursor-pointer sm:block"/>
-                  <span className="w-12 text-center text-sm font-bold tabular-nums text-[#3B2F1E]">{zoom}%</span>
-                  <button onClick={() => setZoom((prev) => Math.min(prev + 10, 300))} disabled={isCropping || zoom >= 300} aria-label="Zoom in" className="flex h-9 w-9 items-center justify-center rounded-lg text-[#3B2F1E] transition hover:bg-[#FBF6E8] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                  <span className="w-12 text-center text-sm font-bold tabular-nums text-[color:var(--t-ink)]">{zoom}%</span>
+                  <button onClick={() => setZoom((prev) => Math.min(prev + 10, 300))} disabled={isCropping || zoom >= 300} aria-label="Zoom in" className="flex h-9 w-9 items-center justify-center rounded-lg text-[color:var(--t-ink)] transition hover:bg-[color:var(--t-card)] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
                     <Plus size={16}/>
                   </button>
                 </div>
-                <button onClick={() => { void rotateCropSource(); }} disabled={isCropping} className="flex h-11 items-center gap-2 rounded-xl border border-[#E3D6B8] bg-[#F3E9D2] px-4 text-sm font-semibold text-[#3B2F1E] transition hover:border-[#DC2626] hover:text-[#DC2626] cursor-pointer disabled:opacity-50">
+                <button onClick={() => { void rotateCropSource(); }} disabled={isCropping} className="flex h-11 items-center gap-2 rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card-3)] px-4 text-sm font-semibold text-[color:var(--t-ink)] transition hover:border-[color:var(--t-accent)] hover:text-[color:var(--t-accent)] cursor-pointer disabled:opacity-50">
                   <RotateCw size={15}/><AiT>{"Rotate"}</AiT>
                 </button>
               </div>
 
               <div className="flex items-center gap-2 sm:gap-3">
-                <button onClick={closeCropModal} disabled={isCropping} className="h-11 rounded-xl border border-[#E3D6B8] bg-[#FBF6E8] px-5 text-sm font-semibold text-[#5A4A32] transition hover:bg-[#F3E9D2] cursor-pointer disabled:opacity-50">
+                <button onClick={closeCropModal} disabled={isCropping} className="h-11 rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] px-5 text-sm font-semibold text-[color:var(--t-ink-2)] transition hover:bg-[color:var(--t-card-3)] cursor-pointer disabled:opacity-50">
                   <AiT>{"Cancel"}</AiT>
                 </button>
-                <button onClick={() => handleConfirmCrop(imgRef.current)} disabled={isCropping} className="flex h-11 items-center gap-2 rounded-xl bg-[#D42020] px-7 text-sm font-bold text-white shadow-lg transition hover:bg-[#AE1717] cursor-pointer disabled:opacity-60">
+                <button onClick={() => handleConfirmCrop(imgRef.current)} disabled={isCropping} className="flex h-11 items-center gap-2 rounded-xl bg-[color:var(--k-D42020)] px-7 text-sm font-bold text-white shadow-lg transition hover:bg-[#AE1717] cursor-pointer disabled:opacity-60">
                   {isCropping ? (<>
                       <Loader2 size={16} className="animate-spin"/><AiT>{"Saving..."}</AiT></>) : (<>
                       <Check size={16}/><AiT>{"Crop"}</AiT></>)}
@@ -2531,8 +2531,8 @@ export default function PhotoEditorPage() {
       <ImagePreviewModal image={previewModalImage} onClose={() => { setPreviewModalImage(null); setPreviewStartWithEdit(false); }} onDelete={handleDeleteImage} onRegenerate={handleRegenerateFromModal} onSaveImage={handleSaveEditedImage} startWithEdit={previewStartWithEdit}/>
 
       <div {...recentDropProps} className="ai-main relative flex-1 flex flex-col items-center p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:p-4 xl:min-h-0 xl:overflow-hidden xl:px-4 xl:py-3 min-w-0">
-        {isRecentDragOver && !isDualMode && (<div className="pointer-events-none absolute inset-2 z-50 flex items-center justify-center rounded-2xl border-4 border-dashed border-[#DC2626]/70 bg-[#F6D9A8]/70 backdrop-blur-[1px]">
-            <span className="rounded-xl bg-[#DC2626] px-5 py-2.5 text-base font-semibold text-white shadow-lg"><AiT>{"Drop the photo here to edit it"}</AiT></span>
+        {isRecentDragOver && !isDualMode && (<div className="pointer-events-none absolute inset-2 z-50 flex items-center justify-center rounded-2xl border-4 border-dashed border-[color:var(--t-accent)]/70 bg-[color:var(--t-highlight)]/70 backdrop-blur-[1px]">
+            <span className="rounded-xl bg-[color:var(--t-accent)] px-5 py-2.5 text-base font-semibold text-white shadow-lg"><AiT>{"Drop the photo here to edit it"}</AiT></span>
           </div>)}
         {/* xl: 3-column grid. Left = full-height settings panel (no inner scrollbar, the page itself scrolls).
             Middle + QR = row 1 (fixed viewport-based height). "Recent photos" = row 2, aligned under the upload box + QR. */}
@@ -2554,7 +2554,7 @@ export default function PhotoEditorPage() {
             </div>
           </div>
 
-          <button type="button" onClick={() => setShowQrPopup((v) => !v)} aria-expanded={showQrPopup} className="hidden xl:flex absolute xl:left-[calc(var(--ai-left-w)+1.75rem)] top-3 z-40 cursor-pointer items-center gap-2 rounded-xl border border-stone-200 bg-[#FBF6E8] px-3 py-2 text-[13px] font-semibold text-stone-800 shadow-[0_4px_14px_rgba(15,23,42,0.12)] transition hover:bg-[#F6EEDB]">
+          <button type="button" onClick={() => setShowQrPopup((v) => !v)} aria-expanded={showQrPopup} className="hidden xl:flex absolute xl:left-[calc(var(--ai-left-w)+1.75rem)] top-3 z-40 cursor-pointer items-center gap-2 rounded-xl border border-stone-200 bg-[color:var(--t-card)] px-3 py-2 text-[13px] font-semibold text-stone-800 shadow-[0_4px_14px_rgba(15,23,42,0.12)] transition hover:bg-[color:var(--t-card-2)]">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>
             <AiT>Upload from phone</AiT>
           </button>

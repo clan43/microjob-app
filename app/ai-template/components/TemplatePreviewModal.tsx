@@ -2,6 +2,8 @@
 import RetentionNotice from "@/app/_components/RetentionNotice";
 import { useAiTemplateText } from "./aiTemplateI18n";
 import React from "react";
+import { useActiveBrand } from "@/app/_components/useActiveBrand";
+import { brandFileSlug } from "@/app/_lib/userBrandText";
 import { X, ChevronLeft, ChevronRight, Download, Upload, Heart, Image as ImageIcon, Sparkles, QrCode } from "lucide-react";
 import GenerationQuotaNotice from "@/app/_components/GenerationQuotaNotice";
 import QrCodeSidebar from "@/app/ai-editor/_components/QrCodeSidebar";
@@ -36,6 +38,7 @@ type Props = {
     onToggleFavorite: (id: number) => void;
 };
 export function TemplatePreviewModal({ selectedTemplate, generatedImage, isGenerating, userPhoto, userPhotoPreview, userPhoto2, userPhotoPreview2, fileInputRef2, generationError, fileInputRef, isSelectedFavorite, onClose, onMove, onUserPhotoChange, onUserPhotoFile, onGeneratePhoto, onToggleFavorite, }: Props) {
+    const userBrand = useActiveBrand();
     const { t } = useAiTemplateText();
     // Which photo box (1 or 2) currently has its phone-upload QR open.
     const [phoneQrSlot, setPhoneQrSlot] = React.useState<1 | 2 | null>(null);
@@ -78,11 +81,11 @@ export function TemplatePreviewModal({ selectedTemplate, generatedImage, isGener
           <img {...blockImageMenu} src={generatedImage || selectedTemplate.image} alt={generatedImage ? t(`Generated result for ${selectedTemplate.title}`) : t(selectedTemplate.title)} decoding="async" fetchPriority="high"/>
 
           {/* Same generating animation as the AI Editor. The user's own photo(s) fall in (couple: both photos side by side), the new result rises out. */}
-          <GateOverlay active={isGenerating} image={generatedImage || (isGenerating ? (userPhotoPreview || selectedTemplate.image) : selectedTemplate.image)} splitImages={isCouple && !generatedImage && (userPhotoPreview || userPhotoPreview2) ? [userPhotoPreview, userPhotoPreview2] : null} background="#E3D6B8" t={t} stages={TEMPLATE_GATE_STAGES}/>
+          <GateOverlay active={isGenerating} image={generatedImage || (isGenerating ? (userPhotoPreview || selectedTemplate.image) : selectedTemplate.image)} splitImages={isCouple && !generatedImage && (userPhotoPreview || userPhotoPreview2) ? [userPhotoPreview, userPhotoPreview2] : null} background="var(--t-line)" t={t} stages={TEMPLATE_GATE_STAGES}/>
 
           {generatedImage && (<div className="generated-image-overlay">
               <span className="generated-image-badge">{t("Generated")}</span>
-              <a href={generatedImage} download={`sebalagbe-template-${selectedTemplate.id}.png`} className="generated-download-btn" aria-label={t("Download generated image")} title={t("Download generated image")}>
+              <a href={generatedImage} download={`${userBrand.on ? brandFileSlug(userBrand.name) : "sebalagbe"}-template-${selectedTemplate.id}.png`} className="generated-download-btn" aria-label={t("Download generated image")} title={t("Download generated image")}>
                 <Download size={17}/><span>{t("Download")}</span>
               </a>
             </div>)}

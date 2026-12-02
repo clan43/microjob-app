@@ -250,7 +250,7 @@ const RECOLOR_PALETTE: Record<number, string[]> = {
     "#A12E32",
     "#040403",
     "#A43639",
-    "#131211",
+    "var(--k-131211)",
     "#070706",
   ],
   6: ["#EAEAEA", "#D6D6D6"],
@@ -816,7 +816,7 @@ export default function GenerationSettings({
         setShowClothingColorPicker(false);
         setClothModal(side);
       }}
-      className="gs-cloth-more mt-2 w-full min-h-[36px] items-center justify-center gap-1.5 px-2 py-2 rounded-lg border border-[#FBB6B6] bg-[#FEE9E9] text-[#B91C1C] text-[13px] xl:text-[length:0.875rem] font-semibold transition-colors hover:bg-[#FDDADA] cursor-pointer"
+      className="gs-cloth-more mt-2 w-full min-h-[36px] items-center justify-center gap-1.5 px-2 py-2 rounded-lg border border-[color:var(--t-accent-border)] bg-[color:var(--t-accent-soft)] text-[color:var(--t-accent-dark)] text-[13px] xl:text-[length:0.875rem] font-semibold transition-colors hover:bg-[#FDDADA] cursor-pointer"
     >
       <Search size={16} aria-hidden="true" />
       <AiT>{"Browse all clothing"}</AiT>
@@ -911,18 +911,18 @@ export default function GenerationSettings({
     return () => { cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener("resize", schedule); };
   }, []);
   return (
-    <div ref={panelRootRef} onMouseDown={onPanelMouseDown} onDragStart={(e) => e.preventDefault()} className="gs-root ai-scroll w-full max-w-full lg:w-full xl:w-full bg-[#F2E8D2] rounded-2xl p-4 xl:p-[clamp(10px,1.5vh,16px)] shadow-sm overflow-visible xl:overflow-hidden xl:h-full xl:min-h-0 max-h-none flex flex-col justify-between relative shrink-0 text-[#3B2F1E]">
+    <div ref={panelRootRef} onMouseDown={onPanelMouseDown} onDragStart={(e) => e.preventDefault()} className="gs-root ai-scroll w-full max-w-full lg:w-full xl:w-full bg-[color:var(--t-bg-3)] rounded-2xl p-4 xl:p-[clamp(10px,1.5vh,16px)] shadow-sm overflow-visible xl:overflow-hidden xl:h-full xl:min-h-0 max-h-none flex flex-col justify-between relative shrink-0 text-[color:var(--t-ink)]">
       <style>{`
         .ai-scroll [data-grab], .ai-scroll [data-grab] * { cursor: grab; }
         .ai-scroll input, .ai-scroll textarea { cursor: text; }
         .ai-scroll [data-no-drag], .ai-scroll [data-no-drag] * { cursor: pointer; }
         .ai-scroll.ai-dragging, .ai-scroll.ai-dragging * { cursor: grabbing !important; user-select: none; }
-        .ai-scroll { scrollbar-width: thin; scrollbar-color: #F87171 transparent; }
+        .ai-scroll { scrollbar-width: thin; scrollbar-color: var(--t-accent-light) transparent; }
         .ai-scroll::-webkit-scrollbar { width: 12px; }
         .ai-scroll::-webkit-scrollbar-track { background: rgba(148,163,184,0.18); border-radius: 999px; margin: 10px 0; }
-        .ai-scroll::-webkit-scrollbar-thumb { background: linear-gradient(180deg,#F87171,#DC2626); border-radius: 999px; border: 3px solid #F2E8D2; min-height: 48px; }
-        .ai-scroll::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg,#EF4444,#B91C1C); }
-        .ai-scroll::-webkit-scrollbar-thumb:active { background: #991B1B; }
+        .ai-scroll::-webkit-scrollbar-thumb { background: linear-gradient(180deg,var(--t-accent-light),var(--t-accent)); border-radius: 999px; border: 3px solid var(--t-bg-3); min-height: 48px; }
+        .ai-scroll::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg,#EF4444,var(--t-accent-dark)); }
+        .ai-scroll::-webkit-scrollbar-thumb:active { background: var(--t-accent-darker); }
         /* clothing list is never an inner scroller: it shows a limited number of tiles + a "browse all" popup */
         .gs-wrap .gs-noscroll { overflow: visible; max-height: none; }
         .gs-wrap .gs-cloth-more { display: none; }
@@ -975,8 +975,8 @@ export default function GenerationSettings({
       <div ref={fitRef} className="gs-wrap flex flex-col shrink-0" data-cap="15" data-gcap="8">
       <div className="xl:flex-1 xl:min-h-0 xl:justify-between flex flex-col">
         <div className="gs-head flex items-center justify-between mb-4 xl:mb-[clamp(6px,1.2vh,16px)]">
-          <span className="font-semibold text-base xl:text-[length:1.25rem] text-[#3B2F1E] flex items-center gap-2">
-            <span className="w-1 h-4 bg-[#DC2626] rounded-full" />
+          <span className="font-semibold text-base xl:text-[length:1.25rem] text-[color:var(--t-ink)] flex items-center gap-2">
+            <span className="w-1 h-4 bg-[color:var(--t-accent)] rounded-full" />
             <AiT>{"Generation settings\n          "}</AiT>
           </span>
           <AiEditorVideoGuide />
@@ -987,7 +987,7 @@ export default function GenerationSettings({
           className="gs-sec mb-6 xl:mb-[clamp(6px,1.3vh,20px)] relative"
           ref={visaPopupRef}
         >
-          <div className="gs-label flex justify-between items-center text-sm text-stone-500 xl:text-[length:1.0625rem] xl:font-bold xl:text-[#3B2F1E] mb-2">
+          <div className="gs-label flex justify-between items-center text-sm text-stone-500 xl:text-[length:1.0625rem] xl:font-bold xl:text-[color:var(--t-ink)] mb-2">
             <span>
               <AiT>{"PHOTO SIZE"}</AiT>
             </span>
@@ -1000,7 +1000,7 @@ export default function GenerationSettings({
                 onResetSettings?.();
               }}
               title={t("Reset generation settings")}
-              className="text-[#DC2626] hover:rotate-180 transition-transform duration-300 cursor-pointer"
+              className="text-[color:var(--t-accent)] hover:rotate-180 transition-transform duration-300 cursor-pointer"
             >
               <RefreshCw size={14} />
             </button>
@@ -1020,15 +1020,15 @@ export default function GenerationSettings({
                   type="button"
                   className={`flex flex-col items-center justify-center p-2 xl:p-[clamp(2px,0.55vh,8px)] rounded-xl border text-[12px] xl:text-[length:0.875rem] xl:font-semibold relative transition-all cursor-pointer ${
                     isActive
-                      ? "border-[#DC2626] bg-[#DC2626]/10 text-[#DC2626] font-medium"
-                      : "border-[#E3D6B8] text-[#3B2F1E] hover:border-stone-300"
+                      ? "border-[color:var(--t-accent)] bg-[color:var(--t-accent)]/10 text-[color:var(--t-accent)] font-medium"
+                      : "border-[color:var(--t-line)] text-[color:var(--t-ink)] hover:border-stone-300"
                   }`}
                 >
                   <div
                     className={`gs-size-icon w-12 h-12 mb-1 rounded-xl flex items-center justify-center transition-colors ${
                       isActive
-                        ? "bg-[#DC2626]/10 text-[#DC2626]"
-                        : "bg-[#F5EDD8] text-[#5A4A32]"
+                        ? "bg-[color:var(--t-accent)]/10 text-[color:var(--t-accent)]"
+                        : "bg-[color:var(--k-F5EDD8)] text-[color:var(--t-ink-2)]"
                     }`}
                   >
                     <PhotoSizeIcon id={size.id} size={40} />
@@ -1039,7 +1039,7 @@ export default function GenerationSettings({
                   </span>
 
                   {isActive && (
-                    <span className="absolute -top-1 -right-1 bg-[#DC2626] text-white rounded-full p-0.5">
+                    <span className="absolute -top-1 -right-1 bg-[color:var(--t-accent)] text-white rounded-full p-0.5">
                       <Check size={8} />
                     </span>
                   )}
@@ -1049,8 +1049,8 @@ export default function GenerationSettings({
           </div>
 
           {isDualMode && (
-            <div className="gs-dual-size mt-2 rounded-xl border border-[#E3D6B8] bg-[#FBF6E8] p-2.5">
-              <label className="mb-1 block text-[12px] font-semibold text-[#3B2F1E] xl:text-sm">
+            <div className="gs-dual-size mt-2 rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] p-2.5">
+              <label className="mb-1 block text-[12px] font-semibold text-[color:var(--t-ink)] xl:text-sm">
                 <AiT>{"Dual photo size"}</AiT>
               </label>
               <select
@@ -1065,7 +1065,7 @@ export default function GenerationSettings({
                   setDualCustomOpen(false);
                   setDualSizeLabel(value);
                 }}
-                className="w-full cursor-pointer rounded-lg border border-[#E3D6B8] bg-white px-2 py-2 text-[13px] text-[#3B2F1E] outline-none focus:border-[#DC2626]"
+                className="w-full cursor-pointer rounded-lg border border-[color:var(--t-line)] bg-white px-2 py-2 text-[13px] text-[color:var(--t-ink)] outline-none focus:border-[color:var(--t-accent)]"
               >
                 {DUAL_SIZE_PRESETS.map((preset) => (
                   <option key={preset.id} value={preset.label}>
@@ -1084,8 +1084,8 @@ export default function GenerationSettings({
                         onClick={() => applyDualCustom(dualCustomW, dualCustomH, unit)}
                         className={`cursor-pointer rounded-md border px-2.5 py-1 text-[12px] ${
                           dualCustomUnit === unit
-                            ? "border-[#DC2626] bg-[#DC2626]/10 font-medium text-[#DC2626]"
-                            : "border-[#E3D6B8] text-[#3B2F1E] hover:bg-[#EFE3C8]"
+                            ? "border-[color:var(--t-accent)] bg-[color:var(--t-accent)]/10 font-medium text-[color:var(--t-accent)]"
+                            : "border-[color:var(--t-line)] text-[color:var(--t-ink)] hover:bg-[color:var(--t-hover)]"
                         }`}
                       >
                         {t(unit)}
@@ -1102,7 +1102,7 @@ export default function GenerationSettings({
                         step="any"
                         value={dualCustomW}
                         onChange={(event) => applyDualCustom(event.target.value, dualCustomH, dualCustomUnit)}
-                        className="mt-0.5 w-full rounded-lg border border-[#E3D6B8] bg-white px-2 py-1.5 text-[13px] text-[#3B2F1E] outline-none focus:border-[#DC2626]"
+                        className="mt-0.5 w-full rounded-lg border border-[color:var(--t-line)] bg-white px-2 py-1.5 text-[13px] text-[color:var(--t-ink)] outline-none focus:border-[color:var(--t-accent)]"
                       />
                     </label>
                     <label className="text-[11px] text-stone-500">
@@ -1114,12 +1114,12 @@ export default function GenerationSettings({
                         step="any"
                         value={dualCustomH}
                         onChange={(event) => applyDualCustom(dualCustomW, event.target.value, dualCustomUnit)}
-                        className="mt-0.5 w-full rounded-lg border border-[#E3D6B8] bg-white px-2 py-1.5 text-[13px] text-[#3B2F1E] outline-none focus:border-[#DC2626]"
+                        className="mt-0.5 w-full rounded-lg border border-[color:var(--t-line)] bg-white px-2 py-1.5 text-[13px] text-[color:var(--t-ink)] outline-none focus:border-[color:var(--t-accent)]"
                       />
                     </label>
                   </div>
                   {dualCustomInvalid && (
-                    <p className="text-[11px] leading-snug text-[#DC2626]">
+                    <p className="text-[11px] leading-snug text-[color:var(--t-accent)]">
                       <AiT>{"Dual size must be wider than tall, between 20 and 300 mm."}</AiT>
                     </p>
                   )}
@@ -1129,8 +1129,8 @@ export default function GenerationSettings({
           )}
 
           {!isDualMode && selectedSize === "Passport" && (
-            <div className="gs-passport-size mt-2 rounded-xl border border-[#E3D6B8] bg-[#FBF6E8] p-2.5">
-              <label className="mb-1 block text-[12px] font-semibold text-[#3B2F1E] xl:text-sm">
+            <div className="gs-passport-size mt-2 rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] p-2.5">
+              <label className="mb-1 block text-[12px] font-semibold text-[color:var(--t-ink)] xl:text-sm">
                 <AiT>{"Passport photo size"}</AiT>
               </label>
               <select
@@ -1145,7 +1145,7 @@ export default function GenerationSettings({
                   setPassportCustomOpen(false);
                   setSelectedPassportSize(value);
                 }}
-                className="w-full cursor-pointer rounded-lg border border-[#E3D6B8] bg-white px-2 py-2 text-[13px] text-[#3B2F1E] outline-none focus:border-[#DC2626]"
+                className="w-full cursor-pointer rounded-lg border border-[color:var(--t-line)] bg-white px-2 py-2 text-[13px] text-[color:var(--t-ink)] outline-none focus:border-[color:var(--t-accent)]"
               >
                 {PASSPORT_SIZE_PRESETS.map((preset) => (
                   <option key={preset.id} value={preset.label}>
@@ -1164,8 +1164,8 @@ export default function GenerationSettings({
                         onClick={() => applyPassportCustom(passportCustomW, passportCustomH, unit)}
                         className={`cursor-pointer rounded-md border px-2.5 py-1 text-[12px] ${
                           passportCustomUnit === unit
-                            ? "border-[#DC2626] bg-[#DC2626]/10 font-medium text-[#DC2626]"
-                            : "border-[#E3D6B8] text-[#3B2F1E] hover:bg-[#EFE3C8]"
+                            ? "border-[color:var(--t-accent)] bg-[color:var(--t-accent)]/10 font-medium text-[color:var(--t-accent)]"
+                            : "border-[color:var(--t-line)] text-[color:var(--t-ink)] hover:bg-[color:var(--t-hover)]"
                         }`}
                       >
                         {t(unit)}
@@ -1182,7 +1182,7 @@ export default function GenerationSettings({
                         step="any"
                         value={passportCustomW}
                         onChange={(event) => applyPassportCustom(event.target.value, passportCustomH, passportCustomUnit)}
-                        className="mt-0.5 w-full rounded-lg border border-[#E3D6B8] bg-white px-2 py-1.5 text-[13px] text-[#3B2F1E] outline-none focus:border-[#DC2626]"
+                        className="mt-0.5 w-full rounded-lg border border-[color:var(--t-line)] bg-white px-2 py-1.5 text-[13px] text-[color:var(--t-ink)] outline-none focus:border-[color:var(--t-accent)]"
                       />
                     </label>
                     <label className="text-[11px] text-stone-500">
@@ -1194,12 +1194,12 @@ export default function GenerationSettings({
                         step="any"
                         value={passportCustomH}
                         onChange={(event) => applyPassportCustom(passportCustomW, event.target.value, passportCustomUnit)}
-                        className="mt-0.5 w-full rounded-lg border border-[#E3D6B8] bg-white px-2 py-1.5 text-[13px] text-[#3B2F1E] outline-none focus:border-[#DC2626]"
+                        className="mt-0.5 w-full rounded-lg border border-[color:var(--t-line)] bg-white px-2 py-1.5 text-[13px] text-[color:var(--t-ink)] outline-none focus:border-[color:var(--t-accent)]"
                       />
                     </label>
                   </div>
                   {passportCustomInvalid && (
-                    <p className="text-[11px] leading-snug text-[#DC2626]">
+                    <p className="text-[11px] leading-snug text-[color:var(--t-accent)]">
                       <AiT>{"Passport size must be between 10 and 150 mm."}</AiT>
                     </p>
                   )}
@@ -1210,7 +1210,7 @@ export default function GenerationSettings({
 
           {showVisaPopup && (
             <div
-              className="gs-pop absolute bg-[#FBF6E8] border-2 border-[#DC2626] rounded-2xl shadow-xl p-4 z-50"
+              className="gs-pop absolute bg-[color:var(--t-card)] border-2 border-[color:var(--t-accent)] rounded-2xl shadow-xl p-4 z-50"
               style={(() => {
                 const pos = getSizePopupPos("Visa", 300);
                 return { left: pos.left, top: pos.top, width: pos.width };
@@ -1218,10 +1218,10 @@ export default function GenerationSettings({
             >
               <span
                 aria-hidden
-                className="absolute -top-[9px] h-4 w-4 rotate-45 border-l-2 border-t-2 border-[#DC2626] bg-[#FBF6E8]"
+                className="absolute -top-[9px] h-4 w-4 rotate-45 border-l-2 border-t-2 border-[color:var(--t-accent)] bg-[color:var(--t-card)]"
                 style={{ left: getSizePopupPos("Visa", 300).arrow - 8 }}
               />
-              <h4 className="text-sm font-semibold text-[#3B2F1E] mb-3">
+              <h4 className="text-sm font-semibold text-[color:var(--t-ink)] mb-3">
                 <AiT>{"Visa Photo Size\n              "}</AiT>
               </h4>
 
@@ -1241,8 +1241,8 @@ export default function GenerationSettings({
                     className={`py-2 px-1 text-[13px] rounded-lg border text-center transition-all cursor-pointer ${
                       selectedVisaSize === vItem.label &&
                       selectedSize === "Visa"
-                        ? "border-[#DC2626] bg-[#DC2626]/10 text-[#DC2626] font-medium"
-                        : "border-[#E3D6B8] text-[#3B2F1E] hover:bg-[#EFE3C8]"
+                        ? "border-[color:var(--t-accent)] bg-[color:var(--t-accent)]/10 text-[color:var(--t-accent)] font-medium"
+                        : "border-[color:var(--t-line)] text-[color:var(--t-ink)] hover:bg-[color:var(--t-hover)]"
                     }`}
                   >
                     {vItem.label}
@@ -1261,11 +1261,11 @@ export default function GenerationSettings({
             >
               <span
                 aria-hidden
-                className="absolute -top-[9px] z-10 h-4 w-4 rotate-45 border-l-2 border-t-2 border-[#DC2626] bg-[#FBF6E8]"
+                className="absolute -top-[9px] z-10 h-4 w-4 rotate-45 border-l-2 border-t-2 border-[color:var(--t-accent)] bg-[color:var(--t-card)]"
                 style={{ left: getSizePopupPos("Admission", 340).arrow - 8 }}
               />
-              <div className="relative max-h-[70vh] overflow-y-auto bg-[#FBF6E8] border-2 border-[#DC2626] rounded-2xl shadow-xl p-4">
-              <h4 className="text-sm font-semibold text-[#3B2F1E] mb-3">
+              <div className="relative max-h-[70vh] overflow-y-auto bg-[color:var(--t-card)] border-2 border-[color:var(--t-accent)] rounded-2xl shadow-xl p-4">
+              <h4 className="text-sm font-semibold text-[color:var(--t-ink)] mb-3">
                 <AiT>{"Admission Photo Size"}</AiT>
               </h4>
               <AdmissionPicker
@@ -1289,7 +1289,7 @@ export default function GenerationSettings({
           className="gs-sec gs-bg-sec mb-6 xl:mb-[clamp(6px,1.3vh,20px)] relative"
           ref={colorPickerRef}
         >
-          <div className="gs-label text-sm text-stone-500 xl:text-[length:1.0625rem] xl:font-bold xl:text-[#3B2F1E] mb-2">
+          <div className="gs-label text-sm text-stone-500 xl:text-[length:1.0625rem] xl:font-bold xl:text-[color:var(--t-ink)] mb-2">
             <AiT>{"BACKGROUND"}</AiT>
           </div>
 
@@ -1307,7 +1307,7 @@ export default function GenerationSettings({
                     }}
                     title={t("Transparent background")}
                     aria-label={t("Transparent background")}
-                    className={`w-full max-w-[40px] aspect-square rounded-full relative flex items-center justify-center overflow-hidden transition-transform hover:scale-110 cursor-pointer border border-stone-300 ${isSelected ? "ring-2 ring-[#DC2626] ring-offset-2 ring-offset-[#F2E8D2] shadow-md" : ""}`}
+                    className={`w-full max-w-[40px] aspect-square rounded-full relative flex items-center justify-center overflow-hidden transition-transform hover:scale-110 cursor-pointer border border-stone-300 ${isSelected ? "ring-2 ring-[color:var(--t-accent)] ring-offset-2 ring-offset-[color:var(--t-bg-3)] shadow-md" : ""}`}
                     style={{
                       backgroundImage:
                         "linear-gradient(45deg, #d1d5db 25%, transparent 25%), linear-gradient(-45deg, #d1d5db 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #d1d5db 75%), linear-gradient(-45deg, transparent 75%, #d1d5db 75%)",
@@ -1320,7 +1320,7 @@ export default function GenerationSettings({
                       <AiT>{"PNG\n                    "}</AiT>
                     </span>
                     {isSelected && (
-                      <span className="absolute -top-1 -right-1 bg-[#DC2626] text-white rounded-full p-0.5">
+                      <span className="absolute -top-1 -right-1 bg-[color:var(--t-accent)] text-white rounded-full p-0.5">
                         <Check size={8} />
                       </span>
                     )}
@@ -1345,7 +1345,7 @@ export default function GenerationSettings({
                     style={{ backgroundColor: customBgColor }}
                     className={`w-full max-w-[40px] aspect-square rounded-full relative flex items-center justify-center transition-transform hover:scale-110 shadow-[0_2px_6px_rgba(60,40,10,0.25)] cursor-pointer ${
                       isSelected
-                        ? "ring-2 ring-[#DC2626] ring-offset-2 ring-offset-[#F2E8D2] shadow-md"
+                        ? "ring-2 ring-[color:var(--t-accent)] ring-offset-2 ring-offset-[color:var(--t-bg-3)] shadow-md"
                         : "border border-stone-200"
                     }`}
                   >
@@ -1353,7 +1353,7 @@ export default function GenerationSettings({
                     <Palette size={16} className="relative text-white drop-shadow-md" />
 
                     {isSelected && (
-                      <span className="absolute -top-1 -right-1 bg-[#DC2626] text-white rounded-full p-0.5">
+                      <span className="absolute -top-1 -right-1 bg-[color:var(--t-accent)] text-white rounded-full p-0.5">
                         <Check size={8} />
                       </span>
                     )}
@@ -1368,11 +1368,11 @@ export default function GenerationSettings({
                     setSelectedBg(isSelected ? -1 : idx);
                     setShowColorPicker(false);
                   }}
-                  className={`w-full max-w-[40px] aspect-square rounded-full ${bg.className || ""} relative flex items-center justify-center transition-transform hover:scale-110 cursor-pointer shadow-[0_2px_6px_rgba(60,40,10,0.25)] ${isSelected ? "ring-2 ring-[#DC2626] ring-offset-2 ring-offset-[#F2E8D2]" : ""}`}
+                  className={`w-full max-w-[40px] aspect-square rounded-full ${bg.className || ""} relative flex items-center justify-center transition-transform hover:scale-110 cursor-pointer shadow-[0_2px_6px_rgba(60,40,10,0.25)] ${isSelected ? "ring-2 ring-[color:var(--t-accent)] ring-offset-2 ring-offset-[color:var(--t-bg-3)]" : ""}`}
                 >
                   <span aria-hidden className="pointer-events-none absolute inset-0 rounded-full bg-[radial-gradient(circle_at_30%_25%,rgba(255,255,255,0.14),transparent_50%)] shadow-[inset_0_0_0_1.5px_rgba(255,255,255,0.28)]" />
                   {isSelected && (
-                    <span className="absolute bg-[#DC2626] text-white rounded-full p-1 shadow">
+                    <span className="absolute bg-[color:var(--t-accent)] text-white rounded-full p-1 shadow">
                       <Check size={14} strokeWidth={3} />
                     </span>
                   )}
@@ -1382,9 +1382,9 @@ export default function GenerationSettings({
           </div>
 
           {showColorPicker && (
-            <div className="gs-pop absolute left-0 top-[90px] w-full max-w-[260px] bg-[#FBF6E8] border-2 border-[#DC2626] rounded-2xl shadow-xl p-4 z-50">
+            <div className="gs-pop absolute left-0 top-[90px] w-full max-w-[260px] bg-[color:var(--t-card)] border-2 border-[color:var(--t-accent)] rounded-2xl shadow-xl p-4 z-50">
               <div className="flex justify-between items-center mb-3">
-                <span className="text-sm font-semibold text-[#3B2F1E]">
+                <span className="text-sm font-semibold text-[color:var(--t-ink)]">
                   <AiT>{"Custom Background Color\n                "}</AiT>
                 </span>
 
@@ -1424,7 +1424,7 @@ export default function GenerationSettings({
                         setCustomBgColor("#8B1E1E");
                       }
                     }}
-                    className="flex-1 border border-stone-200 rounded-lg px-3 py-1.5 text-sm font-mono text-[#3B2F1E] uppercase focus:outline-none focus:border-[#DC2626]"
+                    className="flex-1 border border-stone-200 rounded-lg px-3 py-1.5 text-sm font-mono text-[color:var(--t-ink)] uppercase focus:outline-none focus:border-[color:var(--t-accent)]"
                     aria-label={t("Custom background hex color")}
                   />
                 </div>
@@ -1438,12 +1438,12 @@ export default function GenerationSettings({
           className="gs-sec mb-6 xl:mb-[clamp(6px,1.3vh,20px)] relative flex flex-col xl:flex-none"
           ref={clothingColorPopupRef}
         >
-          <div className="gs-label flex justify-between items-center text-sm text-stone-500 xl:text-[length:1.0625rem] xl:font-bold xl:text-[#3B2F1E] mb-2">
+          <div className="gs-label flex justify-between items-center text-sm text-stone-500 xl:text-[length:1.0625rem] xl:font-bold xl:text-[color:var(--t-ink)] mb-2">
             <span>
               <AiT>{"CLOTHING STYLE"}</AiT>
             </span>
 
-            <span className="text-[12px] xl:text-[length:0.875rem] bg-[#E3D6B8] text-[#3B2F1E] px-1.5 py-0.5 rounded font-semibold">
+            <span className="text-[12px] xl:text-[length:0.875rem] bg-[color:var(--t-line)] text-[color:var(--t-ink)] px-1.5 py-0.5 rounded font-semibold">
               {CLOTHING_NAMES.length}/{CLOTHING_NAMES.length}
             </span>
           </div>
@@ -1467,10 +1467,10 @@ export default function GenerationSettings({
                     setSelectedClothing(-1);
                     setShowClothingColorPicker(false);
                   }}
-                  className={`w-full rounded-xl border flex flex-col items-center justify-start gap-1 relative bg-[#FBF6E8] cursor-pointer transition-all hover:bg-[#EFE3C8] hover:shadow-sm hover:-translate-y-0.5 px-1 pt-1.5 pb-1 ${
+                  className={`w-full rounded-xl border flex flex-col items-center justify-start gap-1 relative bg-[color:var(--t-card)] cursor-pointer transition-all hover:bg-[color:var(--t-hover)] hover:shadow-sm hover:-translate-y-0.5 px-1 pt-1.5 pb-1 ${
                     selectedClothing === -1
-                      ? "border-[#DC2626] ring-2 ring-[#DC2626]/40 bg-[#F6D9A8]"
-                      : "border-[#E3D6B8]"
+                      ? "border-[color:var(--t-accent)] ring-2 ring-[color:var(--t-accent)]/40 bg-[color:var(--t-highlight)]"
+                      : "border-[color:var(--t-line)]"
                   }`}
                   aria-label={t("No clothing")}
                   title={t("No clothing")}
@@ -1486,10 +1486,10 @@ export default function GenerationSettings({
                       key={idx}
                       type="button"
                       onClick={(e) => handleClothingClick(idx, e.currentTarget)}
-                      className={`w-full rounded-xl border flex flex-col items-center justify-start gap-1 relative bg-[#FBF6E8] cursor-pointer transition-all hover:bg-[#EFE3C8] hover:shadow-sm hover:-translate-y-0.5 px-1 pt-1.5 pb-1 overflow-hidden ${
+                      className={`w-full rounded-xl border flex flex-col items-center justify-start gap-1 relative bg-[color:var(--t-card)] cursor-pointer transition-all hover:bg-[color:var(--t-hover)] hover:shadow-sm hover:-translate-y-0.5 px-1 pt-1.5 pb-1 overflow-hidden ${
                         isSelected
-                          ? "border-[#DC2626] ring-2 ring-[#DC2626]/40 bg-[#F6D9A8]"
-                          : "border-[#E3D6B8]"
+                          ? "border-[color:var(--t-accent)] ring-2 ring-[color:var(--t-accent)]/40 bg-[color:var(--t-highlight)]"
+                          : "border-[color:var(--t-line)]"
                       }`}
                       aria-label={t(name)}
                     >
@@ -1501,7 +1501,7 @@ export default function GenerationSettings({
                       /></span>
 
                       {isSelected && (
-                        <span className="gs-sel-badge absolute top-1 right-1 bg-[#DC2626] text-white rounded-full p-0.5 shadow-sm z-10">
+                        <span className="gs-sel-badge absolute top-1 right-1 bg-[color:var(--t-accent)] text-white rounded-full p-0.5 shadow-sm z-10">
                           <Check size={10} strokeWidth={3} />
                         </span>
                       )}
@@ -1525,10 +1525,10 @@ export default function GenerationSettings({
                         setLeftClothing(-1);
                         setShowClothingColorPicker(false);
                       }}
-                      className={`w-full rounded-xl border flex flex-col items-center justify-start gap-1 relative bg-[#FBF6E8] cursor-pointer transition-all hover:bg-[#EFE3C8] hover:shadow-sm hover:-translate-y-0.5 px-1 pt-1.5 pb-1 ${
+                      className={`w-full rounded-xl border flex flex-col items-center justify-start gap-1 relative bg-[color:var(--t-card)] cursor-pointer transition-all hover:bg-[color:var(--t-hover)] hover:shadow-sm hover:-translate-y-0.5 px-1 pt-1.5 pb-1 ${
                         leftClothing === -1
-                          ? "border-[#DC2626] ring-2 ring-[#DC2626]/40 bg-[#F6D9A8]"
-                          : "border-[#E3D6B8]"
+                          ? "border-[color:var(--t-accent)] ring-2 ring-[color:var(--t-accent)]/40 bg-[color:var(--t-highlight)]"
+                          : "border-[color:var(--t-line)]"
                       }`}
                       aria-label={t("No clothing")}
                   title={t("No clothing")}
@@ -1542,10 +1542,10 @@ export default function GenerationSettings({
                         key={`left-${idx}`}
                         type="button"
                         onClick={(e) => handleClothingClick(idx, e.currentTarget, "left")}
-                        className={`w-full rounded-xl border flex flex-col items-center justify-start gap-1 relative bg-[#FBF6E8] cursor-pointer transition-all hover:bg-[#EFE3C8] hover:shadow-sm hover:-translate-y-0.5 px-1 pt-1.5 pb-1 overflow-hidden ${
+                        className={`w-full rounded-xl border flex flex-col items-center justify-start gap-1 relative bg-[color:var(--t-card)] cursor-pointer transition-all hover:bg-[color:var(--t-hover)] hover:shadow-sm hover:-translate-y-0.5 px-1 pt-1.5 pb-1 overflow-hidden ${
                           leftClothing === idx
-                            ? "border-[#DC2626] ring-2 ring-[#DC2626]/40 bg-[#F6D9A8]"
-                            : "border-[#E3D6B8]"
+                            ? "border-[color:var(--t-accent)] ring-2 ring-[color:var(--t-accent)]/40 bg-[color:var(--t-highlight)]"
+                            : "border-[color:var(--t-line)]"
                         }`}
                       >
                         <span className="block w-full aspect-square"><RawSvgClothingPreview
@@ -1556,7 +1556,7 @@ export default function GenerationSettings({
                         /></span>
 
                         {leftClothing === idx && (
-                          <span className="gs-sel-badge absolute top-1 right-1 bg-[#DC2626] text-white rounded-full p-0.5 shadow-sm z-10">
+                          <span className="gs-sel-badge absolute top-1 right-1 bg-[color:var(--t-accent)] text-white rounded-full p-0.5 shadow-sm z-10">
                             <Check size={10} strokeWidth={3} />
                           </span>
                         )}
@@ -1578,10 +1578,10 @@ export default function GenerationSettings({
                         setRightClothing(-1);
                         setShowClothingColorPicker(false);
                       }}
-                      className={`w-full rounded-xl border flex flex-col items-center justify-start gap-1 relative bg-[#FBF6E8] cursor-pointer transition-all hover:bg-[#EFE3C8] hover:shadow-sm hover:-translate-y-0.5 px-1 pt-1.5 pb-1 ${
+                      className={`w-full rounded-xl border flex flex-col items-center justify-start gap-1 relative bg-[color:var(--t-card)] cursor-pointer transition-all hover:bg-[color:var(--t-hover)] hover:shadow-sm hover:-translate-y-0.5 px-1 pt-1.5 pb-1 ${
                         rightClothing === -1
-                          ? "border-[#DC2626] ring-2 ring-[#DC2626]/40 bg-[#F6D9A8]"
-                          : "border-[#E3D6B8]"
+                          ? "border-[color:var(--t-accent)] ring-2 ring-[color:var(--t-accent)]/40 bg-[color:var(--t-highlight)]"
+                          : "border-[color:var(--t-line)]"
                       }`}
                       aria-label={t("No clothing")}
                   title={t("No clothing")}
@@ -1595,10 +1595,10 @@ export default function GenerationSettings({
                         key={`right-${idx}`}
                         type="button"
                         onClick={(e) => handleClothingClick(idx, e.currentTarget, "right")}
-                        className={`w-full rounded-xl border flex flex-col items-center justify-start gap-1 relative bg-[#FBF6E8] cursor-pointer transition-all hover:bg-[#EFE3C8] hover:shadow-sm hover:-translate-y-0.5 px-1 pt-1.5 pb-1 overflow-hidden ${
+                        className={`w-full rounded-xl border flex flex-col items-center justify-start gap-1 relative bg-[color:var(--t-card)] cursor-pointer transition-all hover:bg-[color:var(--t-hover)] hover:shadow-sm hover:-translate-y-0.5 px-1 pt-1.5 pb-1 overflow-hidden ${
                           rightClothing === idx
-                            ? "border-[#DC2626] ring-2 ring-[#DC2626]/40 bg-[#F6D9A8]"
-                            : "border-[#E3D6B8]"
+                            ? "border-[color:var(--t-accent)] ring-2 ring-[color:var(--t-accent)]/40 bg-[color:var(--t-highlight)]"
+                            : "border-[color:var(--t-line)]"
                         }`}
                       >
                         <span className="block w-full aspect-square"><RawSvgClothingPreview
@@ -1609,7 +1609,7 @@ export default function GenerationSettings({
                         /></span>
 
                         {rightClothing === idx && (
-                          <span className="gs-sel-badge absolute top-1 right-1 bg-[#DC2626] text-white rounded-full p-0.5 shadow-sm z-10">
+                          <span className="gs-sel-badge absolute top-1 right-1 bg-[color:var(--t-accent)] text-white rounded-full p-0.5 shadow-sm z-10">
                             <Check size={10} strokeWidth={3} />
                           </span>
                         )}
@@ -1631,19 +1631,19 @@ export default function GenerationSettings({
                 top: clothingPopupPos.above ? undefined : clothingPopupPos.top,
                 bottom: clothingPopupPos.above ? clothingPopupPos.bottom : undefined,
               }}
-              className="absolute w-full max-w-[280px] bg-[#F0DDB5] border-2 border-[#DC2626] rounded-2xl shadow-xl p-4 z-[60] animate-in fade-in zoom-in-95 duration-150"
+              className="absolute w-full max-w-[280px] bg-[color:var(--t-pop)] border-2 border-[color:var(--t-accent)] rounded-2xl shadow-xl p-4 z-[60] animate-in fade-in zoom-in-95 duration-150"
             >
               <span
                 aria-hidden="true"
                 style={{ left: clothingPopupPos.caretX - 7 }}
-                className={`absolute h-3.5 w-3.5 rotate-45 bg-[#F0DDB5] border-[#DC2626] ${
+                className={`absolute h-3.5 w-3.5 rotate-45 bg-[color:var(--t-pop)] border-[color:var(--t-accent)] ${
                   clothingPopupPos.above
                     ? "-bottom-[9px] border-b-2 border-r-2"
                     : "-top-[9px] border-t-2 border-l-2"
                 }`}
               />
               <div className="flex justify-between items-center mb-3">
-                <span className="text-sm font-semibold text-[#3B2F1E]">
+                <span className="text-sm font-semibold text-[color:var(--t-ink)]">
                   <AiT>{CLOTHING_NAMES[activeClothingIndex] || "Clothing"}</AiT>
                   <AiT>
                     {"\u2014 Pick a\n                  Color\n                "}
@@ -1673,7 +1673,7 @@ export default function GenerationSettings({
                       style={{ backgroundColor: color.hex }}
                       className={`w-8 h-8 rounded-full border border-stone-400/40 shadow-sm flex items-center justify-center transition-transform hover:scale-110 cursor-pointer relative ${
                         isColorActive
-                          ? "ring-2 ring-[#DC2626] ring-offset-2 ring-offset-[#F0DDB5]"
+                          ? "ring-2 ring-[color:var(--t-accent)] ring-offset-2 ring-offset-[color:var(--t-pop)]"
                           : ""
                       }`}
                     >
@@ -1706,12 +1706,12 @@ export default function GenerationSettings({
 
         {/* EXTRA EDITING GUIDE */}
         <div className="gs-sec mb-4 xl:mb-[clamp(4px,0.8vh,12px)] relative shrink-0">
-          <div className="gs-label flex justify-between items-center text-sm text-stone-500 xl:text-[length:1.0625rem] xl:font-bold xl:text-[#3B2F1E] mb-2 pt-1">
+          <div className="gs-label flex justify-between items-center text-sm text-stone-500 xl:text-[length:1.0625rem] xl:font-bold xl:text-[color:var(--t-ink)] mb-2 pt-1">
             <span className="font-semibold">
               <AiT>{"EXTRA EDITING GUIDE"}</AiT>
             </span>
             <span
-              className="text-[12px] xl:text-[length:0.875rem] bg-[#E3D6B8] text-[#3B2F1E] px-1.5 py-0.5 rounded font-semibold tabular-nums"
+              className="text-[12px] xl:text-[length:0.875rem] bg-[color:var(--t-line)] text-[color:var(--t-ink)] px-1.5 py-0.5 rounded font-semibold tabular-nums"
               title={t("Editing presets plus custom instruction")}
             >
               {activeGuides.filter((g) => !isOptionEntry(g)).length}/{EDITING_GUIDES.length}
@@ -1731,10 +1731,10 @@ export default function GenerationSettings({
                     onClick={() => toggleGuide(item)}
                     title={t(item)}
                     data-prio={guideRank(item)}
-                    className={`gs-guide-tile xl:min-h-0 min-h-[50px] flex flex-col items-center justify-center p-2 xl:p-2 rounded-xl border text-[13px] xl:text-[length:0.8125rem] font-semibold text-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] ${
+                    className={`gs-guide-tile xl:min-h-0 min-h-[50px] flex flex-col items-center justify-center p-2 xl:p-2 rounded-xl border text-[13px] xl:text-[length:0.8125rem] font-semibold text-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)] ${
                       active
-                        ? "gs-guide-on border-[#DC2626] bg-[#DC2626]/10 text-[#DC2626]"
-                        : "border-[#E3D6B8] text-[#3B2F1E] hover:bg-[#EFE3C8]"
+                        ? "gs-guide-on border-[color:var(--t-accent)] bg-[color:var(--t-accent)]/10 text-[color:var(--t-accent)]"
+                        : "border-[color:var(--t-line)] text-[color:var(--t-ink)] hover:bg-[color:var(--t-hover)]"
                     }`}
                   >
                     <span
@@ -1756,7 +1756,7 @@ export default function GenerationSettings({
               <button
                 type="button"
                 onClick={() => setShowEditingGuideLibrary(true)}
-                className="min-h-[36px] flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg border border-[#FBB6B6] bg-[#FEE9E9] text-[#B91C1C] text-[13px] xl:text-[length:0.9375rem] font-semibold transition-colors hover:bg-[#F6D9A8] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]"
+                className="min-h-[36px] flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg border border-[color:var(--t-accent-border)] bg-[color:var(--t-accent-soft)] text-[color:var(--t-accent-dark)] text-[13px] xl:text-[length:0.9375rem] font-semibold transition-colors hover:bg-[color:var(--t-highlight)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]"
               >
                 <Search size={18} aria-hidden="true" />
                 <AiT>{"Browse all editing guides"}</AiT>
@@ -1778,13 +1778,13 @@ export default function GenerationSettings({
             type="button"
             onClick={onOpenSetupWizard}
             disabled={isGenerating}
-            className="mb-2 w-full rounded-xl border-2 border-[#DC2626]/70 bg-[#FBF6E8] px-3 py-2 xl:py-[clamp(5px,0.9vh,9px)] flex items-center justify-center gap-3 text-left transition-all hover:bg-[#F6D9A8] hover:shadow-md cursor-pointer active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed"
+            className="mb-2 w-full rounded-xl border-2 border-[color:var(--t-accent)]/70 bg-[color:var(--t-card)] px-3 py-2 xl:py-[clamp(5px,0.9vh,9px)] flex items-center justify-center gap-3 text-left transition-all hover:bg-[color:var(--t-highlight)] hover:shadow-md cursor-pointer active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#DC2626] text-white">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[color:var(--t-accent)] text-white">
               <ListChecks size={18} />
             </span>
             <span className="min-w-0">
-              <span className="block text-[15px] xl:text-[length:1rem] font-bold leading-tight text-[#3B2F1E]">ধাপে ধাপে গাইড নিন</span>
+              <span className="block text-[15px] xl:text-[length:1rem] font-bold leading-tight text-[color:var(--t-ink)]">ধাপে ধাপে গাইড নিন</span>
               <span className="block text-[12px] xl:text-[length:0.75rem] leading-tight text-stone-600">কী সিলেক্ট করবেন বুঝতে না পারলে ক্লিক করুন, আমি সাজিয়ে দিচ্ছি</span>
             </span>
           </button>
@@ -1795,8 +1795,8 @@ export default function GenerationSettings({
           disabled={isGenerating}
           className={`gs-gen w-full font-medium py-3 xl:py-[clamp(7px,1.2vh,12px)] rounded-xl shadow-md transition-all text-base xl:text-[length:1.125rem] flex items-center justify-center gap-2 ${
             isGenerating
-              ? "bg-[#D42020]/70 text-white cursor-not-allowed opacity-90"
-              : "bg-[#D42020] hover:bg-[#AE1717] text-white cursor-pointer active:scale-[0.98]"
+              ? "bg-[color:var(--k-D42020)]/70 text-white cursor-not-allowed opacity-90"
+              : "bg-[color:var(--k-D42020)] hover:bg-[#AE1717] text-white cursor-pointer active:scale-[0.98]"
           }`}
         >
           {isGenerating ? (
@@ -1828,14 +1828,14 @@ export default function GenerationSettings({
               role="dialog"
               aria-modal="true"
               aria-labelledby="clothing-library-title"
-              className="flex max-h-[92dvh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border border-stone-200 bg-[#FBF6E8] shadow-2xl animate-in zoom-in-95 slide-in-from-bottom-2 duration-200"
+              className="flex max-h-[92dvh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border border-stone-200 bg-[color:var(--t-card)] shadow-2xl animate-in zoom-in-95 slide-in-from-bottom-2 duration-200"
             >
               <div className="flex items-start gap-4 border-b border-stone-100 px-5 py-4 sm:px-7 sm:py-5">
                 <div className="min-w-0 flex-1">
                   <h2 id="clothing-library-title" className="text-lg sm:text-xl font-semibold tracking-tight text-stone-900">
                     <AiT>{"Clothing Library"}</AiT>
                     {isDualMode && (
-                      <span className="ml-2 text-base font-semibold text-[#DC2626]">
+                      <span className="ml-2 text-base font-semibold text-[color:var(--t-accent)]">
                         — <AiT>{clothModal === "left" ? "Left Person" : "Right Person"}</AiT>
                       </span>
                     )}
@@ -1861,8 +1861,8 @@ export default function GenerationSettings({
                     onClick={() => pickClothingInModal(-1)}
                     aria-label={t("No clothing")}
                     title={t("No clothing")}
-                    className={`flex w-full flex-col items-center justify-start gap-1 rounded-xl border px-1 pt-1.5 pb-1 transition-all cursor-pointer hover:bg-[#EFE3C8] ${
-                      modalSelected === -1 ? "border-[#DC2626] ring-2 ring-[#DC2626]/40 bg-[#F6D9A8]" : "border-[#E3D6B8] bg-[#FBF6E8]"
+                    className={`flex w-full flex-col items-center justify-start gap-1 rounded-xl border px-1 pt-1.5 pb-1 transition-all cursor-pointer hover:bg-[color:var(--t-hover)] ${
+                      modalSelected === -1 ? "border-[color:var(--t-accent)] ring-2 ring-[color:var(--t-accent)]/40 bg-[color:var(--t-highlight)]" : "border-[color:var(--t-line)] bg-[color:var(--t-card)]"
                     }`}
                   >
                     <span className="flex w-full aspect-square items-center justify-center"><Ban size={26} className="text-stone-400" /></span>
@@ -1877,15 +1877,15 @@ export default function GenerationSettings({
                         onClick={() => pickClothingInModal(idx)}
                         aria-label={t(name)}
                         title={t(name)}
-                        className={`relative flex w-full flex-col items-center justify-start gap-1 overflow-hidden rounded-xl border px-1 pt-1.5 pb-1 transition-all cursor-pointer hover:bg-[#EFE3C8] ${
-                          picked ? "border-[#DC2626] ring-2 ring-[#DC2626]/40 bg-[#F6D9A8]" : "border-[#E3D6B8] bg-[#FBF6E8]"
+                        className={`relative flex w-full flex-col items-center justify-start gap-1 overflow-hidden rounded-xl border px-1 pt-1.5 pb-1 transition-all cursor-pointer hover:bg-[color:var(--t-hover)] ${
+                          picked ? "border-[color:var(--t-accent)] ring-2 ring-[color:var(--t-accent)]/40 bg-[color:var(--t-highlight)]" : "border-[color:var(--t-line)] bg-[color:var(--t-card)]"
                         }`}
                       >
                         <span className="block w-full aspect-square">
                           <RawSvgClothingPreview index={idx} selected={picked} color={picked ? modalColor : undefined} alt={t(name)} />
                         </span>
                         {picked && (
-                          <span className="absolute top-1 right-1 z-10 rounded-full bg-[#DC2626] p-0.5 text-white shadow-sm">
+                          <span className="absolute top-1 right-1 z-10 rounded-full bg-[color:var(--t-accent)] p-0.5 text-white shadow-sm">
                             <Check size={10} strokeWidth={3} />
                           </span>
                         )}
@@ -1898,7 +1898,7 @@ export default function GenerationSettings({
               <div className="border-t border-stone-100 bg-stone-50/70 px-4 py-3 sm:px-6">
                 {modalSelected >= 0 && (
                   <div className="mb-3">
-                    <p className="mb-2 text-sm font-semibold text-[#3B2F1E]">
+                    <p className="mb-2 text-sm font-semibold text-[color:var(--t-ink)]">
                       <AiT>{CLOTHING_NAMES[modalSelected] || "Clothing"}</AiT> <AiT>{"— Pick a Color"}</AiT>
                     </p>
                     <div className="flex flex-wrap gap-2.5">
@@ -1913,7 +1913,7 @@ export default function GenerationSettings({
                             aria-label={t(color.name)}
                             style={{ backgroundColor: color.hex }}
                             className={`relative flex h-8 w-8 items-center justify-center rounded-full border border-stone-400/40 shadow-sm transition-transform hover:scale-110 cursor-pointer ${
-                              active ? "ring-2 ring-[#DC2626] ring-offset-2 ring-offset-[#FBF6E8]" : ""
+                              active ? "ring-2 ring-[color:var(--t-accent)] ring-offset-2 ring-offset-[color:var(--t-card)]" : ""
                             }`}
                           >
                             {active && (
@@ -1928,7 +1928,7 @@ export default function GenerationSettings({
                 <button
                   type="button"
                   onClick={() => setClothModal(null)}
-                  className="w-full cursor-pointer rounded-xl bg-[#DC2626] px-4 py-2.5 text-base font-bold text-white transition hover:bg-[#B91C1C]"
+                  className="w-full cursor-pointer rounded-xl bg-[color:var(--t-accent)] px-4 py-2.5 text-base font-bold text-white transition hover:bg-[color:var(--t-accent-dark)]"
                 >
                   <AiT>{"Done"}</AiT>
                 </button>
@@ -1953,7 +1953,7 @@ export default function GenerationSettings({
               aria-modal="true"
               aria-labelledby="editing-guide-library-title"
               aria-describedby="editing-guide-library-description"
-              className="flex max-h-[92dvh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border border-stone-200 bg-[#FBF6E8] shadow-2xl animate-in zoom-in-95 slide-in-from-bottom-2 duration-200"
+              className="flex max-h-[92dvh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border border-stone-200 bg-[color:var(--t-card)] shadow-2xl animate-in zoom-in-95 slide-in-from-bottom-2 duration-200"
             >
               <div className="flex items-start gap-4 border-b border-stone-100 px-5 py-4 sm:px-7 sm:py-5">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-red-50 text-red-600">
@@ -1997,14 +1997,14 @@ export default function GenerationSettings({
                     onChange={(event) => setGuideSearch(event.target.value)}
                     placeholder={t("Search editing guides...")}
                     aria-label={t("Search editing guides...")}
-                    className="w-full rounded-xl border border-stone-200 bg-[#FBF6E8] py-2.5 pl-9 pr-3 text-base text-stone-900 placeholder:text-stone-400 outline-none transition focus:border-red-600 focus:ring-2 focus:ring-red-600/10"
+                    className="w-full rounded-xl border border-stone-200 bg-[color:var(--t-card)] py-2.5 pl-9 pr-3 text-base text-stone-900 placeholder:text-stone-400 outline-none transition focus:border-red-600 focus:ring-2 focus:ring-red-600/10"
                   />
                 </div>
                 <select
                   value={guideCategory}
                   onChange={(event) => setGuideCategory(event.target.value)}
                   aria-label={t("Filter editing guides by category")}
-                  className="w-full rounded-xl border border-stone-200 bg-[#FBF6E8] px-3 py-2.5 text-base text-stone-800 outline-none transition focus:border-red-600 focus:ring-2 focus:ring-red-600/10 cursor-pointer"
+                  className="w-full rounded-xl border border-stone-200 bg-[color:var(--t-card)] px-3 py-2.5 text-base text-stone-800 outline-none transition focus:border-red-600 focus:ring-2 focus:ring-red-600/10 cursor-pointer"
                 >
                   {EDITING_GUIDE_CATEGORIES.map((category) => (
                     <option key={category.id} value={category.id}>
@@ -2027,10 +2027,10 @@ export default function GenerationSettings({
                   <div className="space-y-5">
                     {groupedEditingGuides.map((group) => (
                       <section key={group.id} aria-label={t(group.label)}>
-                        <h3 className="sticky top-0 z-[1] -mx-1 mb-2 flex items-center gap-2 bg-[#FBF6E8]/95 px-1 py-1.5 text-sm sm:text-base font-bold text-[#3B2F1E] backdrop-blur">
+                        <h3 className="sticky top-0 z-[1] -mx-1 mb-2 flex items-center gap-2 bg-[color:var(--t-card)]/95 px-1 py-1.5 text-sm sm:text-base font-bold text-[color:var(--t-ink)] backdrop-blur">
                           <span className="h-4 w-1 rounded-full bg-red-600" aria-hidden="true" />
                           <span>{t(group.label)}</span>
-                          <span className="rounded-full bg-[#E3D6B8] px-2 py-0.5 text-[12px] font-semibold tabular-nums text-[#3B2F1E]">
+                          <span className="rounded-full bg-[color:var(--t-line)] px-2 py-0.5 text-[12px] font-semibold tabular-nums text-[color:var(--t-ink)]">
                             {group.guides.length}
                           </span>
                         </h3>
@@ -2047,7 +2047,7 @@ export default function GenerationSettings({
                                 className={`flex min-h-[64px] items-start rounded-xl border p-3 text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 ${
                                   active
                                     ? "border-red-600 bg-red-50 ring-1 ring-red-100"
-                                    : "border-stone-200 bg-[#FBF6E8] hover:border-red-200 hover:bg-[#EFE3C8]"
+                                    : "border-stone-200 bg-[color:var(--t-card)] hover:border-red-200 hover:bg-[color:var(--t-hover)]"
                                 }`}
                               >
                                 <span className="flex w-full items-start justify-between gap-2">
@@ -2080,7 +2080,7 @@ export default function GenerationSettings({
                 )}
               </div>
 
-              <div className="flex flex-col-reverse gap-3 border-t border-stone-100 bg-[#FBF6E8] px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+              <div className="flex flex-col-reverse gap-3 border-t border-stone-100 bg-[color:var(--t-card)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
                 <p className="text-[13px] leading-5 text-stone-500">
                   <AiT>{"Choose a few compatible edits for the best result."}</AiT>
                 </p>

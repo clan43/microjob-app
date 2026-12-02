@@ -4,6 +4,8 @@ import { T } from "@/components/i18n/I18nProvider";
 import DashboardNavbar from "@/app/dashboard/_components/DashboardNavbar";
 import { getClientSession } from "@/lib/clientAuth";
 import { notifyMyFilesSaved } from "@/app/_lib/myFilesNotice";
+import { useActiveBrand } from "@/app/_components/useActiveBrand";
+import { applyBrandWatermarkToBlob, prepareOutputBranding } from "@/app/_lib/outputBranding";
 import {
   ArrowLeft,
   Check,
@@ -560,7 +562,7 @@ function FormTextField({ value, label, multiline, onFocusField, onCommit }: { va
   };
   const common = {
     value: draft,
-    className: "w-full rounded-lg border border-[#D9C7A5] bg-white px-3 py-2 text-[13px] text-[#332A1D] outline-none focus:border-[#DC2626] focus:ring-2 focus:ring-[#DC2626]/15",
+    className: "w-full rounded-lg border border-[#D9C7A5] bg-white px-3 py-2 text-[13px] text-[#332A1D] outline-none focus:border-[color:var(--t-accent)] focus:ring-2 focus:ring-[color:var(--t-accent)]/15",
     onFocus: () => {
       setFocused(true);
       onFocusField();
@@ -1072,6 +1074,7 @@ function safeFilename(value: string) {
 
 export default function PrintMediaEditor({ templateId }: { templateId: number }) {
   const router = useRouter();
+  const activeBrand = useActiveBrand();
   const svgContainerRef = useRef<HTMLDivElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
   const [template, setTemplate] = useState<PrintMediaTemplate | null>(null);
@@ -2552,7 +2555,9 @@ export default function PrintMediaEditor({ templateId }: { templateId: number })
   const exportPng = async () => {
     if (!svgMarkup || !template || !manifest) return;
     try {
-      const blob = await renderPngBlob(300 / 25.4, 12000);
+      const rawBlob = await renderPngBlob(300 / 25.4, 12000);
+      const outputBrand = await prepareOutputBranding(activeBrand);
+      const blob = await applyBrandWatermarkToBlob(rawBlob, outputBrand, "image/png");
       downloadBlob(blob, `${String(template.id).padStart(2, "0")}-${safeFilename(template.title)}.png`);
     } catch (exportError) {
       setError(exportError instanceof Error ? exportError.message : "PNG export failed. Please try again.");
@@ -2577,7 +2582,9 @@ export default function PrintMediaEditor({ templateId }: { templateId: number })
 
       // Print exactly what the PNG download shows: render once (fonts embedded) at 300 dpi and print that picture.
       // This removes every browser/font difference between the editor, the PNG and the printed PDF.
-      const printBlob = await renderPngBlob(300 / 25.4, 12000);
+      const rawPrintBlob = await renderPngBlob(300 / 25.4, 12000);
+      const outputBrand = await prepareOutputBranding(activeBrand);
+      const printBlob = await applyBrandWatermarkToBlob(rawPrintBlob, outputBrand, "image/png");
       const printImageUrl = URL.createObjectURL(printBlob);
 
       frame = document.createElement("iframe");
@@ -2695,29 +2702,29 @@ export default function PrintMediaEditor({ templateId }: { templateId: number })
         @page { size: ${pagePrintWidthMm}mm ${pagePrintHeightMm}mm; margin: 0; }
         @import url('https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Baloo+Da+2:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Noto+Serif+Bengali:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tiro+Bangla&display=swap');
         .editor-action { display:inline-flex; align-items:center; justify-content:center; gap:7px; border:1px solid #e2d4b9; background:#fffaf0; color:#5b4a31; border-radius:11px; padding:9px 12px; font-size:12px; font-weight:700; transition:all .15s ease; }
-        .editor-action:hover:not(:disabled) { border-color:#dc2626; color:#dc2626; background:#fff; }
+        .editor-action:hover:not(:disabled) { border-color:var(--t-accent); color:var(--t-accent); background:#fff; }
         .editor-action:disabled { opacity:.4; cursor:not-allowed; }
-        .editor-action-primary { display:inline-flex; align-items:center; justify-content:center; gap:7px; border:1px solid #dc2626; background:#dc2626; color:#fff; border-radius:11px; padding:9px 13px; font-size:12px; font-weight:800; transition:all .15s ease; }
-        .editor-action-primary:hover { background:#b91c1c; }
+        .editor-action-primary { display:inline-flex; align-items:center; justify-content:center; gap:7px; border:1px solid var(--t-accent); background:var(--t-accent); color:#fff; border-radius:11px; padding:9px 13px; font-size:12px; font-weight:800; transition:all .15s ease; }
+        .editor-action-primary:hover { background:var(--t-accent-dark); }
         .editor-tool { display:inline-flex; align-items:center; justify-content:center; gap:6px; border:1px solid #e2d4b9; background:#fffaf0; color:#6a5332; border-radius:9px; padding:8px 5px; font-size:11px; font-weight:700; }
-        .editor-tool:hover:not(:disabled) { border-color:#dc2626; color:#dc2626; }
+        .editor-tool:hover:not(:disabled) { border-color:var(--t-accent); color:var(--t-accent); }
         .editor-tool:disabled { opacity:.45; cursor:not-allowed; }
         .editor-zoom { width:28px; height:28px; border-radius:8px; border:1px solid #d7c7a7; background:#fffaf0; color:#6a5332; font-weight:800; }
         .pm-editor-font, .pm-editor-font *:not(svg):not(svg *) { font-family: "Plus Jakarta Sans", "Hind Siliguri", "Noto Sans Bengali", sans-serif; -webkit-font-smoothing: antialiased; }
         .pm-scan { position:absolute; inset:0; overflow:hidden; pointer-events:none; border-radius:inherit; }
-        .pm-scan-tint { position:absolute; inset:0; background:rgba(220,38,38,.10); }
+        .pm-scan-tint { position:absolute; inset:0; background:color-mix(in srgb, var(--t-accent) 10%, transparent); }
         @keyframes pm-scan-move { 0% { transform:translate3d(0,-100%,0); } 100% { transform:translate3d(0,400%,0); } }
-        .pm-scan-line { position:absolute; left:0; right:0; top:0; height:25%; will-change:transform; animation:pm-scan-move 1.6s ease-in-out infinite alternate; background:linear-gradient(to bottom,rgba(220,38,38,0),rgba(220,38,38,.28)); border-bottom:2px solid #DC2626; box-shadow:0 4px 16px rgba(220,38,38,.32); }
-        .pm-scan-pill { position:absolute; left:50%; bottom:10px; transform:translateX(-50%); max-width:92%; white-space:nowrap; border-radius:999px; padding:4px 11px; font-size:11px; font-weight:700; color:#fff; background:rgba(185,28,28,.88); box-shadow:0 2px 10px rgba(0,0,0,.25); }
+        .pm-scan-line { position:absolute; left:0; right:0; top:0; height:25%; will-change:transform; animation:pm-scan-move 1.6s ease-in-out infinite alternate; background:linear-gradient(to bottom,color-mix(in srgb, var(--t-accent) 0%, transparent),color-mix(in srgb, var(--t-accent) 28%, transparent)); border-bottom:2px solid var(--t-accent); box-shadow:0 4px 16px color-mix(in srgb, var(--t-accent) 32%, transparent); }
+        .pm-scan-pill { position:absolute; left:50%; bottom:10px; transform:translateX(-50%); max-width:92%; white-space:nowrap; border-radius:999px; padding:4px 11px; font-size:11px; font-weight:700; color:#fff; background:color-mix(in srgb, var(--t-accent-dark) 88%, transparent); box-shadow:0 2px 10px rgba(0,0,0,.25); }
         .pm-canvas svg { width: 100%; height: auto; max-height: 100%; display: block; }
         .pm-canvas svg text, .pm-canvas svg tspan { text-rendering: geometricPrecision; font-kerning: normal; font-variant-ligatures: normal; }
-        .pm-canvas svg [data-editor-selected="true"]:not(#bg_page):not(#background):not([data-layer-name="Page Background"]) { filter: drop-shadow(0 0 1px rgba(220,38,38,.95)) drop-shadow(0 0 1px rgba(220,38,38,.65)); }
+        .pm-canvas svg [data-editor-selected="true"]:not(#bg_page):not(#background):not([data-layer-name="Page Background"]) { filter: drop-shadow(0 0 1px color-mix(in srgb, var(--t-accent) 95%, transparent)) drop-shadow(0 0 1px color-mix(in srgb, var(--t-accent) 65%, transparent)); }
         .pm-canvas svg [data-editor-selected="true"]#bg_page, .pm-canvas svg [data-editor-selected="true"]#background { filter:none !important; }
         .pm-canvas svg [data-editable="true"] { cursor: move; touch-action: none; }
-        .pm-resize-handle { position: absolute; width: 14px; height: 14px; background: #fff; border: 2px solid #dc2626; border-radius: 4px; box-shadow: 0 1px 4px rgba(0,0,0,.35); touch-action: none; z-index: 30; }
+        .pm-resize-handle { position: absolute; width: 14px; height: 14px; background: #fff; border: 2px solid var(--t-accent); border-radius: 4px; box-shadow: 0 1px 4px rgba(0,0,0,.35); touch-action: none; z-index: 30; }
         .pm-canvas svg [data-editable="true"]:hover:not([data-editor-selected="true"]) { opacity: .92; }
         .pm-property-input { width: 100%; border: 1px solid #ded1b7; border-radius: 10px; background: #fffaf0; color: #332a1d; padding: 9px 10px; outline: none; font-size: 13px; }
-        .pm-property-input:focus { border-color: #dc2626; box-shadow: 0 0 0 3px rgba(220,38,38,.1); }
+        .pm-property-input:focus { border-color: var(--t-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--t-accent) 10%, transparent); }
         @media print {
           /* Fallback if the browser menu is used instead of the Print / PDF button: print only the artwork, on one page. */
           html, body { background:#fff !important; margin:0 !important; padding:0 !important; height:0 !important; min-height:0 !important; overflow:hidden !important; }
@@ -2731,7 +2738,7 @@ export default function PrintMediaEditor({ templateId }: { templateId: number })
 
       <div data-pm-keep-selection="true" className="sticky top-16 z-40 px-3 sm:px-5 py-3 border-b border-[#D9C9A9] bg-[#F7F0E2]/95 backdrop-blur-md shadow-sm flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <button type="button" onClick={goBackToTemplates} className="w-10 h-10 rounded-xl border border-[#E2D4B9] bg-white text-[#5B4A31] hover:text-[#DC2626] hover:border-[#DC2626] flex items-center justify-center shrink-0" aria-label="Back to templates">
+          <button type="button" onClick={goBackToTemplates} className="w-10 h-10 rounded-xl border border-[#E2D4B9] bg-white text-[#5B4A31] hover:text-[color:var(--t-accent)] hover:border-[color:var(--t-accent)] flex items-center justify-center shrink-0" aria-label="Back to templates">
             <ArrowLeft size={18} />
           </button>
           <div className="min-w-0">
@@ -2769,14 +2776,14 @@ export default function PrintMediaEditor({ templateId }: { templateId: number })
         ) : error && !svgMarkup ? (
           <div className="min-h-[50vh] flex flex-col items-center justify-center text-center gap-3">
             <p className="font-bold text-lg">{error}</p>
-            <button type="button" onClick={() => router.push("/print-media")} className="px-4 py-2 rounded-xl bg-[#DC2626] text-white font-bold"><T>Back to templates</T></button>
+            <button type="button" onClick={() => router.push("/print-media")} className="px-4 py-2 rounded-xl bg-[color:var(--t-accent)] text-white font-bold"><T>Back to templates</T></button>
           </div>
         ) : (
           <div className="grid grid-cols-1 xl:grid-cols-[250px_minmax(0,1fr)_290px] gap-4 items-start">
             <aside className="order-2 xl:order-1 bg-[#F8F1E4] border border-[#E2D4B9] rounded-2xl shadow-sm overflow-hidden">
               <div data-pm-keep-selection="true" className="grid grid-cols-2 border-b border-[#E2D4B9] bg-[#F3E8D3] p-1 gap-1">
-                <button type="button" onClick={() => setLeftTab("form")} className={`rounded-lg py-2 text-[12px] font-extrabold transition ${leftTab === "form" ? "bg-white text-[#DC2626] shadow-sm" : "text-[#7A6A4C] hover:text-[#DC2626]"}`}><T>সহজ ফর্ম</T></button>
-                <button type="button" onClick={() => setLeftTab("layers")} className={`rounded-lg py-2 text-[12px] font-extrabold transition ${leftTab === "layers" ? "bg-white text-[#DC2626] shadow-sm" : "text-[#7A6A4C] hover:text-[#DC2626]"}`}><T>বিস্তারিত এডিট</T></button>
+                <button type="button" onClick={() => setLeftTab("form")} className={`rounded-lg py-2 text-[12px] font-extrabold transition ${leftTab === "form" ? "bg-white text-[color:var(--t-accent)] shadow-sm" : "text-[#7A6A4C] hover:text-[color:var(--t-accent)]"}`}><T>সহজ ফর্ম</T></button>
+                <button type="button" onClick={() => setLeftTab("layers")} className={`rounded-lg py-2 text-[12px] font-extrabold transition ${leftTab === "layers" ? "bg-white text-[color:var(--t-accent)] shadow-sm" : "text-[#7A6A4C] hover:text-[color:var(--t-accent)]"}`}><T>বিস্তারিত এডিট</T></button>
               </div>
               {leftTab === "form" ? (
                 <div data-pm-keep-selection="true" className="p-3 space-y-4 max-h-[70vh] overflow-y-auto">
@@ -2806,7 +2813,7 @@ export default function PrintMediaEditor({ templateId }: { templateId: number })
                                     type="button"
                                     onClick={() => void removeBackgroundFor(photo.imageId || "")}
                                     disabled={!!cutoutBusy || photo.cutout}
-                                    className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#DC2626] px-2 py-2 text-[12px] font-extrabold text-white shadow-sm transition hover:bg-[#B91C1C] disabled:cursor-not-allowed disabled:opacity-60"
+                                    className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-[color:var(--t-accent)] px-2 py-2 text-[12px] font-extrabold text-white shadow-sm transition hover:bg-[color:var(--t-accent-dark)] disabled:cursor-not-allowed disabled:opacity-60"
                                   >
                                     {busy ? <LoaderCircle size={14} className="animate-spin" /> : photo.cutout ? <Check size={14} /> : <Scissors size={14} />}
                                     {photo.cutout ? <T>ব্যাকগ্রাউন্ড মুছে গেছে</T> : <T>ব্যাকগ্রাউন্ড মুছুন</T>}
@@ -2815,7 +2822,7 @@ export default function PrintMediaEditor({ templateId }: { templateId: number })
                                     type="button"
                                     onClick={() => openUploadFor(photo.frameId, photo.imageId || "")}
                                     disabled={!!cutoutBusy}
-                                    className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#D9C7A5] bg-[#FFFAF0] px-2 py-1.5 text-[11px] font-bold text-[#785B32] transition hover:border-[#DC2626] hover:text-[#DC2626] disabled:opacity-50"
+                                    className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#D9C7A5] bg-[#FFFAF0] px-2 py-1.5 text-[11px] font-bold text-[#785B32] transition hover:border-[color:var(--t-accent)] hover:text-[color:var(--t-accent)] disabled:opacity-50"
                                   >
                                     <Upload size={13} /> <T>ছবি বদলান</T>
                                   </button>
@@ -2838,7 +2845,7 @@ export default function PrintMediaEditor({ templateId }: { templateId: number })
                               type="button"
                               key={photo.frameId}
                               onClick={() => openUploadFor(photo.frameId)}
-                              className="flex w-full flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-[#D9B98A] bg-white py-5 text-[#A06A32] transition hover:border-[#DC2626] hover:text-[#DC2626]"
+                              className="flex w-full flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-[#D9B98A] bg-white py-5 text-[#A06A32] transition hover:border-[color:var(--t-accent)] hover:text-[color:var(--t-accent)]"
                             >
                               <Upload size={22} />
                               <span className="text-[12px] font-bold">{photo.label} · <T>ছবি দিন</T></span>
@@ -2864,7 +2871,7 @@ export default function PrintMediaEditor({ templateId }: { templateId: number })
                         />
                       ))}
                       {formFields.texts.length > 8 && (
-                        <button type="button" onClick={() => setShowAllTexts((value) => !value)} className="w-full rounded-xl border border-[#D9C7A5] bg-white py-2 text-xs font-bold text-[#785B32] hover:border-[#DC2626] hover:text-[#DC2626]">
+                        <button type="button" onClick={() => setShowAllTexts((value) => !value)} className="w-full rounded-xl border border-[#D9C7A5] bg-white py-2 text-xs font-bold text-[#785B32] hover:border-[color:var(--t-accent)] hover:text-[color:var(--t-accent)]">
                           {showAllTexts ? <T>কম দেখান</T> : <><T>আরও লেখা দেখান</T> ({formFields.texts.length - 8})</>}
                         </button>
                       )}
@@ -2876,7 +2883,7 @@ export default function PrintMediaEditor({ templateId }: { templateId: number })
               ) : (
               <>
               <button type="button" onClick={() => setShowLayers((value) => !value)} className="w-full flex items-center justify-between px-4 py-3 border-b border-[#E2D4B9] font-bold text-sm">
-                <span className="flex items-center gap-2"><Layers3 size={16} className="text-[#DC2626]" /><T>Layers</T> <span className="text-xs text-[#907B58]">({layers.length})</span></span>
+                <span className="flex items-center gap-2"><Layers3 size={16} className="text-[color:var(--t-accent)]" /><T>Layers</T> <span className="text-xs text-[#907B58]">({layers.length})</span></span>
                 <ChevronDown size={15} className={`transition-transform ${showLayers ? "rotate-180" : ""}`} />
               </button>
               {showLayers && (
@@ -2910,7 +2917,7 @@ export default function PrintMediaEditor({ templateId }: { templateId: number })
                   <p className="font-bold text-[#C2410C]"><T>আগের অসম্পূর্ণ কাজ পাওয়া গেছে</T></p>
                   <p className="mt-1"><T>এই ডিজাইনে আপনার আগের কাজ অটো-সেভ করা আছে। ফিরিয়ে আনবেন?</T></p>
                   <div className="mt-2 flex flex-wrap gap-2">
-                    <button type="button" onClick={restoreDraft} className="rounded-lg bg-[#DC2626] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#B91C1C]"><T>হ্যাঁ, ফিরিয়ে আনুন</T></button>
+                    <button type="button" onClick={restoreDraft} className="rounded-lg bg-[color:var(--t-accent)] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[color:var(--t-accent-dark)]"><T>হ্যাঁ, ফিরিয়ে আনুন</T></button>
                     <button type="button" onClick={discardDraft} className="rounded-lg border border-[#E2D4B9] bg-white px-3 py-1.5 text-[11px] font-bold text-[#5C4B32] hover:bg-[#F7DDB8]"><T>না, নতুন করে শুরু করব</T></button>
                   </div>
                 </div>
@@ -2960,7 +2967,7 @@ export default function PrintMediaEditor({ templateId }: { templateId: number })
                       <div
                         key={frame.id}
                         data-pm-keep-selection="true"
-                        className={`absolute pointer-events-none transition ${active ? "bg-[#DC2626]/15 outline outline-2 outline-dashed outline-[#DC2626]" : ""}`}
+                        className={`absolute pointer-events-none transition ${active ? "bg-[color:var(--t-accent)]/15 outline outline-2 outline-dashed outline-[color:var(--t-accent)]" : ""}`}
                         style={{ left: frame.left, top: frame.top, width: frame.width, height: frame.height }}
                       >
                         {iconOnly ? (
@@ -2970,7 +2977,7 @@ export default function PrintMediaEditor({ templateId }: { templateId: number })
                             title="ছবি আপলোড করুন"
                             aria-label="ছবি আপলোড করুন"
                             onClick={(event) => { event.stopPropagation(); openUploadFor(frame.id); }}
-                            className="pointer-events-auto absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#DC2626]/50 bg-white/95 text-[#DC2626] shadow hover:bg-[#FFF1F1] hover:border-[#DC2626]"
+                            className="pointer-events-auto absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[color:var(--t-accent)]/50 bg-white/95 text-[color:var(--t-accent)] shadow hover:bg-[#FFF1F1] hover:border-[color:var(--t-accent)]"
                             style={{ width: iconSize, height: iconSize }}
                           >
                             <Upload size={Math.max(8, Math.round(iconSize * 0.55))} />
@@ -2980,9 +2987,9 @@ export default function PrintMediaEditor({ templateId }: { templateId: number })
                             type="button"
                             data-pm-keep-selection="true"
                             onClick={(event) => { event.stopPropagation(); openUploadFor(frame.id); }}
-                            className="pointer-events-auto absolute left-1/2 top-[68%] -translate-x-1/2 -translate-y-1/2 flex max-w-[92%] flex-col items-center gap-0.5 rounded-xl border border-[#DC2626]/40 bg-white/95 px-3 py-2 text-center shadow-md hover:bg-[#FFF1F1] hover:border-[#DC2626]"
+                            className="pointer-events-auto absolute left-1/2 top-[68%] -translate-x-1/2 -translate-y-1/2 flex max-w-[92%] flex-col items-center gap-0.5 rounded-xl border border-[color:var(--t-accent)]/40 bg-white/95 px-3 py-2 text-center shadow-md hover:bg-[#FFF1F1] hover:border-[color:var(--t-accent)]"
                           >
-                            <span className="inline-flex items-center gap-1.5 text-[12px] font-bold text-[#DC2626]">
+                            <span className="inline-flex items-center gap-1.5 text-[12px] font-bold text-[color:var(--t-accent)]">
                               <Upload size={14} /> {active ? <T>এখানে ছেড়ে দিন</T> : <T>ছবি আপলোড করুন</T>}
                             </span>
                             {!compact && <span className="text-[10px] leading-4 text-[#7A6A4C]"><T>ক্লিক করুন অথবা ছবি টেনে এনে ছেড়ে দিন</T></span>}
@@ -3012,7 +3019,7 @@ export default function PrintMediaEditor({ templateId }: { templateId: number })
 
             <aside className="order-3 bg-[#F8F1E4] border border-[#E2D4B9] rounded-2xl shadow-sm overflow-hidden flex flex-col xl:sticky xl:top-[136px] xl:max-h-[calc(100vh-148px)]">
               <button type="button" onClick={() => setShowProperties((value) => !value)} className="w-full flex items-center justify-between px-4 py-3 border-b border-[#E2D4B9] font-bold text-sm">
-                <span className="inline-flex items-center"><SlidersHorizontal size={16} className="mr-2 text-[#DC2626]" /><T>Properties</T></span>
+                <span className="inline-flex items-center"><SlidersHorizontal size={16} className="mr-2 text-[color:var(--t-accent)]" /><T>Properties</T></span>
                 <ChevronDown size={15} className={`transition-transform ${showProperties ? "rotate-180" : ""}`} />
               </button>
               {showProperties && (
@@ -3021,7 +3028,7 @@ export default function PrintMediaEditor({ templateId }: { templateId: number })
                     <>
                       <div>
                         <p className="text-[11px] font-bold text-[#9A835D] uppercase tracking-wide mb-1"><T>Selected layer</T></p>
-                        <p className="text-sm font-bold text-[#3B2F1E] break-words">{selectedLayer.name}</p>
+                        <p className="text-sm font-bold text-[color:var(--t-ink)] break-words">{selectedLayer.name}</p>
                         <p className="text-[10px] text-[#917C59] mt-1">{selectedLayer.objectType.toUpperCase()} · {selectedLayer.id}</p>
                       </div>
                       <div>
@@ -3083,13 +3090,13 @@ export default function PrintMediaEditor({ templateId }: { templateId: number })
                         </label>
                       </div>
                       <div className="flex gap-2">
-                        <button type="button" onClick={() => updateSelected("fill", "none")} className="flex-1 rounded-lg border border-[#DED1B7] bg-white py-1.5 text-[11px] font-bold text-[#6F5B3C] hover:border-[#DC2626] hover:text-[#DC2626]"><T>No fill</T></button>
-                        <button type="button" onClick={() => updateSelected("stroke", "none")} className="flex-1 rounded-lg border border-[#DED1B7] bg-white py-1.5 text-[11px] font-bold text-[#6F5B3C] hover:border-[#DC2626] hover:text-[#DC2626]"><T>No stroke</T></button>
+                        <button type="button" onClick={() => updateSelected("fill", "none")} className="flex-1 rounded-lg border border-[#DED1B7] bg-white py-1.5 text-[11px] font-bold text-[#6F5B3C] hover:border-[color:var(--t-accent)] hover:text-[color:var(--t-accent)]"><T>No fill</T></button>
+                        <button type="button" onClick={() => updateSelected("stroke", "none")} className="flex-1 rounded-lg border border-[#DED1B7] bg-white py-1.5 text-[11px] font-bold text-[#6F5B3C] hover:border-[color:var(--t-accent)] hover:text-[color:var(--t-accent)]"><T>No stroke</T></button>
                       </div>
                       <div className="grid grid-cols-2 gap-3">
                         <label className="block space-y-1.5">
                           <span className="text-xs font-bold text-[#6F5B3C]"><T>Opacity</T> · {Math.round((parseFloat(selectedLayer.opacity) || 0) * 100)}%</span>
-                          <input type="range" min="0" max="100" step="5" value={Math.round((Number.isFinite(parseFloat(selectedLayer.opacity)) ? parseFloat(selectedLayer.opacity) : 1) * 100)} onChange={(event: ChangeEvent<HTMLInputElement>) => updateSelected("opacity", String(Number(event.target.value) / 100))} className="w-full accent-[#DC2626]" />
+                          <input type="range" min="0" max="100" step="5" value={Math.round((Number.isFinite(parseFloat(selectedLayer.opacity)) ? parseFloat(selectedLayer.opacity) : 1) * 100)} onChange={(event: ChangeEvent<HTMLInputElement>) => updateSelected("opacity", String(Number(event.target.value) / 100))} className="w-full accent-[color:var(--t-accent)]" />
                         </label>
                         {selectedLayer.tag !== "text" && selectedLayer.tag !== "tspan" && selectedLayer.tag !== "image" ? (
                           <label className="block space-y-1.5">
@@ -3114,7 +3121,7 @@ export default function PrintMediaEditor({ templateId }: { templateId: number })
                                 <>
                                   <div className="flex items-center justify-between gap-2 rounded-lg border border-[#E7C9C9] bg-[#FFF5F5] px-3 py-2">
                                     <span className="text-[10px] font-bold text-[#917C59]">এখন ব্যবহার হচ্ছে</span>
-                                    <span className="text-sm font-bold text-[#DC2626] truncate" style={{ fontFamily: rawFamily }}>{currentName}</span>
+                                    <span className="text-sm font-bold text-[color:var(--t-accent)] truncate" style={{ fontFamily: rawFamily }}>{currentName}</span>
                                   </div>
                                   <select value={current ? current.value : rawFamily} onChange={(event: ChangeEvent<HTMLSelectElement>) => updateSelected("font-family", event.target.value)} className="pm-property-input">
                                     {!current && <option value={rawFamily}>{currentName}</option>}
@@ -3174,17 +3181,17 @@ export default function PrintMediaEditor({ templateId }: { templateId: number })
                               onPointerUp={commitPhotoZoom}
                               onKeyUp={commitPhotoZoom}
                               onBlur={commitPhotoZoom}
-                              className="w-full accent-[#DC2626] disabled:opacity-50"
+                              className="w-full accent-[color:var(--t-accent)] disabled:opacity-50"
                             />
                           </label>
-                          <button type="button" onClick={resetPhotoView} disabled={!photoUi.ready} className="w-full rounded-xl border border-[#D9C7A5] bg-white py-2 text-xs font-bold text-[#785B32] hover:border-[#DC2626] hover:text-[#DC2626] disabled:opacity-50">
+                          <button type="button" onClick={resetPhotoView} disabled={!photoUi.ready} className="w-full rounded-xl border border-[#D9C7A5] bg-white py-2 text-xs font-bold text-[#785B32] hover:border-[color:var(--t-accent)] hover:text-[color:var(--t-accent)] disabled:opacity-50">
                             <T>ছবি আগের অবস্থায় আনুন</T>
                           </button>
                           <button
                             type="button"
                             onClick={() => void removeSelectedBackground()}
                             disabled={!!cutoutBusy || photoUi.cutout}
-                            className="w-full flex items-center justify-center gap-2 rounded-xl bg-[#DC2626] py-2.5 text-xs font-extrabold text-white hover:bg-[#B91C1C] disabled:cursor-not-allowed disabled:opacity-60"
+                            className="w-full flex items-center justify-center gap-2 rounded-xl bg-[color:var(--t-accent)] py-2.5 text-xs font-extrabold text-white hover:bg-[color:var(--t-accent-dark)] disabled:cursor-not-allowed disabled:opacity-60"
                           >
                             {cutoutBusy ? <LoaderCircle size={15} className="animate-spin" /> : photoUi.cutout ? <Check size={15} /> : <Scissors size={15} />}
                             {photoUi.cutout ? <T>ব্যাকগ্রাউন্ড মুছে গেছে</T> : <T>ব্যাকগ্রাউন্ড মুছুন</T>}
@@ -3204,7 +3211,7 @@ export default function PrintMediaEditor({ templateId }: { templateId: number })
                         </div>
                       )}
                       {selectedLayer.objectType === "image" && (
-                        <button type="button" onClick={() => imageInputRef.current?.click()} className="w-full flex items-center justify-center gap-2 rounded-xl border border-[#D9C7A5] bg-white py-2.5 text-xs font-bold text-[#785B32] hover:border-[#DC2626] hover:text-[#DC2626]">
+                        <button type="button" onClick={() => imageInputRef.current?.click()} className="w-full flex items-center justify-center gap-2 rounded-xl border border-[#D9C7A5] bg-white py-2.5 text-xs font-bold text-[#785B32] hover:border-[color:var(--t-accent)] hover:text-[color:var(--t-accent)]">
                           <Upload size={15} /> <T>Place photo in this frame</T>
                         </button>
                       )}
@@ -3247,22 +3254,22 @@ export default function PrintMediaEditor({ templateId }: { templateId: number })
           onClick={() => { if (!saving) setLeaveDialog(false); }}
         >
           <div onClick={(event) => event.stopPropagation()} className="w-full max-w-[420px] overflow-hidden rounded-3xl border border-[#E2D4B9] bg-[#FFFAF0] shadow-[0_24px_70px_rgba(60,40,10,.35)]">
-            <div className="h-1.5 bg-gradient-to-r from-[#DC2626] via-[#F59E0B] to-[#DC2626]" />
+            <div className="h-1.5 bg-gradient-to-r from-[color:var(--t-accent)] via-[#F59E0B] to-[color:var(--t-accent)]" />
             <div className="p-6">
-              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FDE8E8] text-[#DC2626]">
+              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FDE8E8] text-[color:var(--t-accent)]">
                 <Save size={26} />
               </div>
               <h2 id="pm-leave-title" className="text-center text-[18px] font-extrabold text-[#332A1D]"><T>আপনার কাজ এখনো সেভ হয়নি</T></h2>
               <p className="mt-2 text-center text-[13px] leading-5 text-[#7A6A4C]"><T>এখন বের হয়ে গেলে শেষ পরিবর্তনগুলো হারিয়ে যেতে পারে। আগে সেভ করে নিন, তাহলে “আমার ফাইল” থেকে যেকোনো সময় আবার খুলতে পারবেন।</T></p>
               <div className="mt-5 space-y-2.5">
-                <button type="button" onClick={() => void saveAndLeave()} disabled={saving} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#DC2626] py-3 text-[13px] font-extrabold text-white shadow-sm transition hover:bg-[#B91C1C] disabled:cursor-wait disabled:opacity-70">
+                <button type="button" onClick={() => void saveAndLeave()} disabled={saving} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[color:var(--t-accent)] py-3 text-[13px] font-extrabold text-white shadow-sm transition hover:bg-[color:var(--t-accent-dark)] disabled:cursor-wait disabled:opacity-70">
                   {saving ? <LoaderCircle size={16} className="animate-spin" /> : <Save size={16} />}
                   {saving ? <T>সেভ হচ্ছে…</T> : <T>সেভ করে বের হই</T>}
                 </button>
-                <button type="button" onClick={() => setLeaveDialog(false)} disabled={saving} className="w-full rounded-xl border border-[#D9C7A5] bg-white py-3 text-[13px] font-bold text-[#5B4A31] transition hover:border-[#DC2626] hover:text-[#DC2626] disabled:opacity-50">
+                <button type="button" onClick={() => setLeaveDialog(false)} disabled={saving} className="w-full rounded-xl border border-[#D9C7A5] bg-white py-3 text-[13px] font-bold text-[#5B4A31] transition hover:border-[color:var(--t-accent)] hover:text-[color:var(--t-accent)] disabled:opacity-50">
                   <T>কাজ চালিয়ে যাই</T>
                 </button>
-                <button type="button" onClick={() => router.push("/print-media")} disabled={saving} className="w-full rounded-xl py-2 text-[12px] font-bold text-[#A0522D] transition hover:text-[#DC2626] disabled:opacity-50">
+                <button type="button" onClick={() => router.push("/print-media")} disabled={saving} className="w-full rounded-xl py-2 text-[12px] font-bold text-[#A0522D] transition hover:text-[color:var(--t-accent)] disabled:opacity-50">
                   <T>সেভ ছাড়াই বের হই</T>
                 </button>
               </div>

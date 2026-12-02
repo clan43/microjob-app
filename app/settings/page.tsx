@@ -361,9 +361,9 @@ export default function SettingsPage() {
         }
     };
     if (loading && !user) {
-        return (<div className="min-h-screen flex items-center justify-center bg-[#F6EEDB]">
-        <div className="flex items-center gap-2 text-sm font-semibold text-[#5A4A32] bg-[#FBF6E8] px-5 py-3 rounded-2xl border border-[#E3D6B8] shadow-xs">
-          <RefreshCw size={16} className="animate-spin text-[#DC2626]"/><T>{"Loading settings...\n        "}</T></div>
+        return (<div className="min-h-screen flex items-center justify-center bg-[color:var(--t-card-2)]">
+        <div className="flex items-center gap-2 text-sm font-semibold text-[color:var(--t-ink-2)] bg-[color:var(--t-card)] px-5 py-3 rounded-2xl border border-[color:var(--t-line)] shadow-xs">
+          <RefreshCw size={16} className="animate-spin text-[color:var(--t-accent)]"/><T>{"Loading settings...\n        "}</T></div>
       </div>);
     }
     const sectionMeta = {
@@ -384,7 +384,7 @@ export default function SettingsPage() {
         description: string;
     }>;
     const ActiveIcon = sectionMeta[activeSection].icon;
-    return (<div className="page-font min-h-screen bg-gradient-to-b from-[#E9DDC3] to-[#EFE5CE] text-[#3B2F1E] font-sans pb-12">
+    return (<div className="page-font min-h-screen bg-gradient-to-b from-[color:var(--t-bg)] to-[color:var(--t-bg-2)] text-[color:var(--t-ink)] font-sans pb-12">
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
         .page-font.page-font, .page-font.page-font *:not(.font-mono):not(svg):not(svg *) {
@@ -400,40 +400,40 @@ export default function SettingsPage() {
 
       <main className="max-w-[1120px] mx-auto px-4 py-7 sm:py-9">
         <div className="mb-6">
-          <p className="text-[13px] font-bold uppercase tracking-[0.16em] text-[#DC2626]"><T>{"Account"}</T></p>
-          <h1 className="mt-1 text-3xl sm:text-3xl font-bold text-[#3B2F1E]"><T>{"Settings"}</T></h1>
-          <p className="mt-1 text-base text-[#6B5A40]"><T>{"Manage your personal information, password, and logged-in devices."}</T></p>
+          <p className="text-[13px] font-bold uppercase tracking-[0.16em] text-[color:var(--t-accent)]"><T>{"Account"}</T></p>
+          <h1 className="mt-1 text-3xl sm:text-3xl font-bold text-[color:var(--t-ink)]"><T>{"Settings"}</T></h1>
+          <p className="mt-1 text-base text-[color:var(--t-ink-3)]"><T>{"Manage your personal information, password, and logged-in devices."}</T></p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-[250px_minmax(0,1fr)] gap-5">
-          <aside className="h-fit rounded-2xl border border-[#E3D6B8] bg-[#FBF6E8] p-2.5 shadow-sm">
+          <aside className="h-fit rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] p-2.5 shadow-sm">
             {(["Personal Information", "Change Password", "Devices Login"] as SettingSection[]).map((item) => {
             const Icon = sectionMeta[item].icon;
             const active = activeSection === item;
-            return (<button key={item} type="button" onClick={() => setActiveSection(item)} className={`w-full flex items-center gap-3 rounded-xl px-3.5 py-3 text-left transition-colors ${active ? "bg-[#F6D9A8] text-[#3B2F1E] ring-2 ring-[#DC2626]/40" : "text-[#5A4A32] hover:bg-[#EFE3C8]"}`}>
-                  <span className={`flex h-9 w-9 items-center justify-center rounded-lg ${active ? "bg-[#FBF6E8] text-[#DC2626] ring-1 ring-inset ring-[#DC2626]/20" : "bg-[#F3E9D2] text-[#6B5A40]"}`}>
+            return (<button key={item} type="button" onClick={() => setActiveSection(item)} className={`w-full flex items-center gap-3 rounded-xl px-3.5 py-3 text-left transition-colors ${active ? "bg-[color:var(--t-highlight)] text-[color:var(--t-ink)] ring-2 ring-[color:var(--t-accent)]/40" : "text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-hover)]"}`}>
+                  <span className={`flex h-9 w-9 items-center justify-center rounded-lg ${active ? "bg-[color:var(--t-card)] text-[color:var(--t-accent)] ring-1 ring-inset ring-[color:var(--t-accent)]/20" : "bg-[color:var(--t-card-3)] text-[color:var(--t-ink-3)]"}`}>
                     <Icon size={17}/>
                   </span>
                   <span className="min-w-0">
                     <span className="block text-sm font-bold truncate"><T>{item}</T></span>
-                    <span className="mt-0.5 block text-[12px] text-[#7A6A50]">{item === "Devices Login" ? t("Sessions") : item === "Change Password" ? t("Security") : t("Account details")}</span>
+                    <span className="mt-0.5 block text-[12px] text-[color:var(--t-muted)]">{item === "Devices Login" ? t("Sessions") : item === "Change Password" ? t("Security") : t("Account details")}</span>
                   </span>
                 </button>);
         })}
           </aside>
 
-          <section className="min-w-0 rounded-2xl border border-[#E3D6B8] bg-[#FBF6E8] p-4 sm:p-5 shadow-sm">
-            <div className="flex items-start justify-between gap-3 border-b border-[#E3D6B8] pb-4 mb-5">
+          <section className="min-w-0 rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] p-4 sm:p-5 shadow-sm">
+            <div className="flex items-start justify-between gap-3 border-b border-[color:var(--t-line)] pb-4 mb-5">
               <div className="flex items-start gap-3 min-w-0">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FEE9E9] text-[#DC2626] ring-1 ring-inset ring-[#DC2626]/20">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[color:var(--t-accent-soft)] text-[color:var(--t-accent)] ring-1 ring-inset ring-[color:var(--t-accent)]/20">
                   <ActiveIcon size={18}/>
                 </div>
                 <div className="min-w-0">
-                  <h2 className="text-lg font-bold text-[#3B2F1E]"><T>{activeSection}</T></h2>
-                  <p className="mt-0.5 text-sm text-[#6B5A40]"><T>{sectionMeta[activeSection].description}</T></p>
+                  <h2 className="text-lg font-bold text-[color:var(--t-ink)]"><T>{activeSection}</T></h2>
+                  <p className="mt-0.5 text-sm text-[color:var(--t-ink-3)]"><T>{sectionMeta[activeSection].description}</T></p>
                 </div>
               </div>
-              <button type="button" onClick={() => void fetchProfile(false)} disabled={refreshing} className="shrink-0 inline-flex items-center gap-1.5 rounded-xl border border-[#E3D6B8] bg-[#FBF6E8] px-3 py-2 text-sm font-semibold text-[#5A4A32] hover:bg-[#F6EEDB] disabled:opacity-60">
+              <button type="button" onClick={() => void fetchProfile(false)} disabled={refreshing} className="shrink-0 inline-flex items-center gap-1.5 rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] px-3 py-2 text-sm font-semibold text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-card-2)] disabled:opacity-60">
                 <RefreshCw size={13} className={refreshing ? "animate-spin" : ""}/><T>{"Refresh\n              "}</T></button>
             </div>
 
@@ -453,7 +453,7 @@ export default function SettingsPage() {
       </main>
 
       {toast && (<div className="fixed right-4 bottom-4 z-[60] max-w-sm">
-          <div className={`rounded-xl border px-4 py-3 shadow-lg flex items-start gap-2.5 bg-[#FBF6E8] ${toast.type === "success" ? "border-emerald-100" : "border-[#FBB6B6]"}`}>
+          <div className={`rounded-xl border px-4 py-3 shadow-lg flex items-start gap-2.5 bg-[color:var(--t-card)] ${toast.type === "success" ? "border-emerald-100" : "border-[color:var(--t-accent-border)]"}`}>
             {toast.type === "success" ? (<CheckCircle2 size={17} className="text-emerald-500 shrink-0"/>) : (<AlertCircle size={17} className="text-red-500 shrink-0"/>)}
             <p className={`text-sm font-semibold ${toast.type === "success" ? "text-emerald-700" : "text-red-700"}`}>
               {t(toast.message)}

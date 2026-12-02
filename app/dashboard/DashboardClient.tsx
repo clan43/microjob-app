@@ -12,13 +12,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Heart } from "lucide-react";
 import LoginSuccessCard from "@/app/_components/LoginSuccessCard";
+import { useUserBrand } from "@/app/_components/UserBrandProvider";
+import { DASHBOARD_THEMES, resolveBannerButton } from "@/app/_lib/userBrandDashboard";
 import DashboardNavbar from "./_components/DashboardNavbar";
 import UserAdminChat from "./_components/UserAdminChat";
 import { getClientSession } from "@/lib/clientAuth";
-import { toolsData, ToolTile } from "@/app/_components/toolsData";
+import { getPersonalizedTools, ToolTile } from "@/app/_components/toolsData";
 import { prefetchMyFilesData } from "@/app/my-files/myFilesData";
 import { saveHomeLayout } from "@/app/_components/uiCache";
-// হোমে প্রথম কয়টা টুল দেখাবে (সব দেখাতে চাইলে toolsData.length দাও)
+// হোমে প্রথম কয়টা টুল দেখাবে (সব দেখাতে চাইলে বড় সংখ্যা দাও)
 const HOME_TOOLS_COUNT = 16;
 // রঙিন আইকন বক্স কত ছোট হবে (প্রতিটা ঘরের কত %); নামের লেখা আলাদা, পুরো ঘরের চওড়া পায়
 // ১০০ = আগের মতো বড়, ৭৫ = হালকা ছোট, ৬৫ = আরও ছোট
@@ -40,11 +42,11 @@ const PAGE_FONT_CSS = `
   text-rendering: optimizeLegibility;
 }
 .page-font h1, .page-font h2, .page-font h3, .page-font h4 { letter-spacing: -0.01em; }
-.scroll { scrollbar-width: thin; scrollbar-color: #F87171 transparent; }
+.scroll { scrollbar-width: thin; scrollbar-color: var(--t-accent-light) transparent; }
 .scroll::-webkit-scrollbar { width: 12px; }
 .scroll::-webkit-scrollbar-track { background: rgba(148,163,184,0.18); border-radius: 999px; margin: 10px 0; }
-.scroll::-webkit-scrollbar-thumb { background: linear-gradient(180deg,#F87171,#DC2626); border-radius: 999px; border: 3px solid #F2E8D2; min-height: 48px; }
-.scroll::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg,#EF4444,#B91C1C); }
+.scroll::-webkit-scrollbar-thumb { background: linear-gradient(180deg,var(--t-accent-light),var(--t-accent)); border-radius: 999px; border: 3px solid var(--t-bg-3); min-height: 48px; }
+.scroll::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg,#EF4444,var(--t-accent-dark)); }
 `;
 // useLayoutEffect on the client (runs before the browser paints), useEffect on the server.
 const useIsoLayoutEffect =
@@ -57,8 +59,11 @@ const useIsoLayoutEffect =
 /* ------------------------------------------------------------------ */
 /* Popular tools                                                       */
 /* ------------------------------------------------------------------ */
-function PopularToolsSection() {
-  const homeTools = toolsData.slice(0, HOME_TOOLS_COUNT);
+function PopularToolsSection({ showAll = false }: { showAll?: boolean }) {
+  const { active: brandActive, toolPreferences } = useUserBrand();
+  const visibleTools = getPersonalizedTools(brandActive, toolPreferences);
+  // ব্যানার সরিয়ে দিলে (showAll) সব টুল দেখাবে, নইলে প্রথম HOME_TOOLS_COUNT টা
+  const homeTools = showAll ? visibleTools : visibleTools.slice(0, HOME_TOOLS_COUNT);
   return (
     <section className="py-4">
       <div className="flex items-end justify-between gap-4">
@@ -66,18 +71,18 @@ function PopularToolsSection() {
           {/* ছোট নীল আকসেন্ট বার */}
           <span
             aria-hidden="true"
-            className="h-9 w-1 shrink-0 rounded-full bg-[#DC2626]"
+            className="h-9 w-1 shrink-0 rounded-full bg-[color:var(--t-accent)]"
           />
           <div>
             <h2
               style={HEADING_FONT}
-              className={`font-semibold leading-tight tracking-[-0.01em] text-[#3B2F1E] text-xl sm:text-2xl fit:text-2xl`}
+              className={`font-semibold leading-tight tracking-[-0.01em] text-[color:var(--t-ink)] text-xl sm:text-2xl fit:text-2xl`}
             >
               <DT>{"Popular Tools\n            "}</DT>
             </h2>
             <p
               style={HEADING_FONT}
-              className="mt-0.5 text-[15px] font-normal leading-snug text-[#7A6A50]"
+              className="mt-0.5 text-[15px] font-normal leading-snug text-[color:var(--t-muted)]"
             >
               <DT>{"Free tools to speed up your daily work.\n            "}</DT>
             </p>
@@ -87,17 +92,17 @@ function PopularToolsSection() {
         <Link
           href="/seba-lagbe-tools"
           style={HEADING_FONT}
-          className="group inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-[#E3D6B8] bg-[#FBF6E8] py-1 pl-3 pr-1 text-[14.5px] font-medium text-[#5A4A32] shadow-sm outline-none transition-all hover:border-[#DC2626] hover:text-[#DC2626] hover:shadow-md focus-visible:ring-2 focus-visible:ring-[#FBB6B6]"
+          className="group inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-[color:var(--t-line)] bg-[color:var(--t-card)] py-1 pl-3 pr-1 text-[14.5px] font-medium text-[color:var(--t-ink-2)] shadow-sm outline-none transition-all hover:border-[color:var(--t-accent)] hover:text-[color:var(--t-accent)] hover:shadow-md focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent-border)]"
         >
           <span>
             <DT>{"View all\n            "}</DT>
             <span className="hidden sm:inline fit:inline">
               {<DT> </DT>}
-              {toolsData.length}
+              {visibleTools.length}
               <DT>{"tools\n            "}</DT>
             </span>
           </span>
-          <span className="flex h-5 w-5 items-center justify-center rounded-md bg-[#DC2626] text-white transition-transform duration-200 group-hover:translate-x-0.5">
+          <span className="flex h-5 w-5 items-center justify-center rounded-md bg-[color:var(--t-accent)] text-white transition-transform duration-200 group-hover:translate-x-0.5">
             <ArrowRight size={12} />
           </span>
         </Link>
@@ -367,7 +372,14 @@ const AI_JOBS: { kind: AiKind; color: string; title: Bi; sub: Bi }[] = [
     },
   },
 ];
-function WelcomeBanner({ userName }: { userName: string | null }) {
+function WelcomeBanner({
+  userName,
+  below = false,
+}: {
+  userName: string | null;
+  /** true when the banner sits under the tools (spacing goes above it instead of below). */
+  below?: boolean;
+}) {
   // The greeting depends on the visitor's clock, so the head script sets html[data-greet] before
   // first paint and CSS shows the matching variant (no hydration mismatch, no flip, no flash).
   // userName === null means "not known yet" (cache/session not read): the cached first name is
@@ -376,28 +388,60 @@ function WelcomeBanner({ userName }: { userName: string | null }) {
   const firstName = (userName ?? "User").trim().split(" ")[0] || "there";
   const bn = useIsBn();
   const L = (b: Bi) => (bn ? b.bn : b.en);
+  const { active: brandActive, toolPreferences, brand, dashboardSettings } = useUserBrand();
+  const visibleToolCount = getPersonalizedTools(brandActive, toolPreferences).length;
+  const customWelcomeText = dashboardSettings.welcomeText.trim();
+  const customEyebrowText = dashboardSettings.eyebrowText.trim();
+  const customLeadText = dashboardSettings.leadText.trim();
+  const theme = DASHBOARD_THEMES[dashboardSettings.theme] ?? DASHBOARD_THEMES.brown;
+  const exploreLink = resolveBannerButton(dashboardSettings.button1Type, dashboardSettings.button1Value, "/seba-lagbe-tools");
+  const myFilesLink = resolveBannerButton(dashboardSettings.button2Type, dashboardSettings.button2Value, "/my-files");
+  const exploreLabel = dashboardSettings.button1Label.trim() || L(BANNER_COPY.explore);
+  const myFilesLabel = dashboardSettings.button2Label.trim() || L(BANNER_COPY.myFiles);
+  const isDefaultMyFiles = dashboardSettings.button2Type === "default";
+  const bannerImageUrl = dashboardSettings.bannerImageUrl;
+  const showFullBannerImage = dashboardSettings.bannerMode === "image-full" && Boolean(bannerImageUrl);
+  const showLogoCard = dashboardSettings.bannerMode === "logo" && Boolean(brand?.logoUrl);
+  const showHalfBannerImage = dashboardSettings.bannerMode === "image-half" && Boolean(bannerImageUrl);
+  const showDefaultFeatureCard =
+    dashboardSettings.bannerMode === "features" ||
+    (dashboardSettings.bannerMode === "logo" && !brand?.logoUrl) ||
+    (dashboardSettings.bannerMode === "image-half" && !bannerImageUrl) ||
+    (dashboardSettings.bannerMode === "image-full" && !bannerImageUrl);
   const toolCount = bn
-    ? toBnDigits(toolsData.length)
-    : String(toolsData.length);
+    ? toBnDigits(visibleToolCount)
+    : String(visibleToolCount);
   return (
     <section
-      style={BANNER_FONT}
-      className="relative mb-6 overflow-hidden rounded-xl border border-[#5A4A32] bg-[#3B2F1E] px-5 py-6 text-white shadow-[0_10px_30px_-12px_rgba(59,47,30,0.30)] sm:px-10 sm:py-8 fit:px-10 fit:py-7"
+      style={{ ...BANNER_FONT, backgroundColor: theme.bg, borderColor: theme.border }}
+      className={`relative ${below ? "mt-6" : "mb-6"} overflow-hidden rounded-xl border text-white shadow-[0_10px_30px_-12px_color-mix(in_srgb,var(--t-ink)_30%,transparent)] ${showFullBannerImage ? "p-0" : "px-5 py-6 sm:px-10 sm:py-8 fit:px-10 fit:py-7"}`}
     >
       <link rel="stylesheet" href={BANNER_FONT_URL} />
+      {showFullBannerImage ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={bannerImageUrl}
+          alt={brand?.brandName ? `${brand.brandName} banner` : "Dashboard banner"}
+          width={1800}
+          height={340}
+          decoding="async"
+          className="block h-auto max-h-[340px] w-full object-cover"
+        />
+      ) : (
       <div className="flex flex-col gap-7 md:flex-row md:items-stretch md:justify-between md:gap-10 fit:flex-row fit:items-stretch fit:justify-between fit:gap-10">
         {/* ---------- বাম পাশ ---------- */}
         <div className="flex max-w-[33rem] flex-col justify-center">
           <div className="flex items-center gap-3">
-            <span aria-hidden="true" className="h-[2px] w-8 bg-[#F2B93B]" />
+            <span aria-hidden="true" className="h-[2px] w-8" style={{ backgroundColor: theme.accent }} />
             <span
-              className={`text-[15px] font-medium text-[#F2B93B] ${bn ? "" : "uppercase tracking-[0.08em] text-[14px]"}`}
+              className={`text-[15px] font-medium ${bn ? "" : "uppercase tracking-[0.08em] text-[14px]"}`}
+              style={{ color: theme.accent }}
             >
-              {L(BANNER_COPY.eyebrow)}
+              {customEyebrowText || L(BANNER_COPY.eyebrow)}
             </span>
           </div>
 
-          <p className="mt-4 min-h-5 text-base text-[#D8C9A6]">
+          <p className="mt-4 min-h-5 text-base" style={{ color: theme.muted }}>
             <span className="greet-variant greet-morning">
               <DT>{"Good morning"}</DT>
             </span>
@@ -414,9 +458,10 @@ function WelcomeBanner({ userName }: { userName: string | null }) {
           <h2
             className={`mt-1 text-[28px] font-bold sm:text-[38px] fit:text-[38px] ${bn ? "leading-[1.4]" : "leading-[1.15] tracking-[-0.015em]"}`}
           >
-            {L(BANNER_COPY.welcome)}{" "}
+            {customWelcomeText || L(BANNER_COPY.welcome)}{" "}
             <span
-              className="first-name-pre text-[#F2B93B]"
+              className="first-name-pre"
+              style={{ color: theme.accent }}
               data-k={nameKnown ? 1 : 0}
             >
               {nameKnown ? firstName : null}
@@ -424,60 +469,110 @@ function WelcomeBanner({ userName }: { userName: string | null }) {
           </h2>
 
           <p
-            className={`mt-3 text-[17px] text-[#E9DDC3] ${bn ? "leading-[1.85]" : "leading-7"}`}
+            className={`mt-3 text-[17px] ${bn ? "leading-[1.85]" : "leading-7"}`}
+            style={{ color: theme.soft }}
           >
-            {L(BANNER_COPY.lead)}
+            {customLeadText || L(BANNER_COPY.lead)}
           </p>
 
+          {exploreLink.hidden && myFilesLink.hidden ? null : (
           <div className="mt-5 flex flex-wrap items-center gap-3">
-            <Link
-              href="/seba-lagbe-tools"
-              className="inline-flex cursor-pointer items-center gap-2 rounded-md bg-[#DC2626] px-5 py-2.5 text-base font-semibold text-white outline-none transition-all duration-150 hover:bg-[#B91C1C] active:scale-[0.98] active:bg-[#991B1B] focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#3B2F1E]"
-            >
-              {L(BANNER_COPY.explore)}
-              <ArrowRight size={14} />
-            </Link>
-            <Link
-              href="/my-files"
-              prefetch
-              onMouseEnter={() => prefetchMyFilesData()}
-              onFocus={() => prefetchMyFilesData()}
-              onTouchStart={() => prefetchMyFilesData(true)}
-              onMouseDown={() => prefetchMyFilesData(true)}
-              onClick={() => prefetchMyFilesData(true)}
-              className="inline-flex cursor-pointer items-center rounded-md border border-[#FBF6E8]/35 px-5 py-2.5 text-base font-medium text-white outline-none transition-colors hover:bg-[#FBF6E8]/10 focus-visible:ring-2 focus-visible:ring-[#FBF6E8]/50"
-            >
-              {L(BANNER_COPY.myFiles)}
-            </Link>
+            {exploreLink.hidden ? null : exploreLink.external ? (
+              <a
+                href={exploreLink.href}
+                target={exploreLink.href.startsWith("http") ? "_blank" : undefined}
+                rel="noopener noreferrer"
+                style={{ "--tw-ring-offset-color": theme.bg } as CSSProperties}
+                className="inline-flex cursor-pointer items-center gap-2 rounded-md bg-[color:var(--t-accent)] px-5 py-2.5 text-base font-semibold text-white outline-none transition-all duration-150 hover:bg-[color:var(--t-accent-dark)] active:scale-[0.98] active:bg-[color:var(--t-accent-darker)] focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40 focus-visible:ring-offset-2"
+              >
+                {exploreLabel}
+                <ArrowRight size={14} />
+              </a>
+            ) : (
+              <Link
+                href={exploreLink.href}
+                style={{ "--tw-ring-offset-color": theme.bg } as CSSProperties}
+                className="inline-flex cursor-pointer items-center gap-2 rounded-md bg-[color:var(--t-accent)] px-5 py-2.5 text-base font-semibold text-white outline-none transition-all duration-150 hover:bg-[color:var(--t-accent-dark)] active:scale-[0.98] active:bg-[color:var(--t-accent-darker)] focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40 focus-visible:ring-offset-2"
+              >
+                {exploreLabel}
+                <ArrowRight size={14} />
+              </Link>
+            )}
+            {myFilesLink.hidden ? null : myFilesLink.external ? (
+              <a
+                href={myFilesLink.href}
+                target={myFilesLink.href.startsWith("http") ? "_blank" : undefined}
+                rel="noopener noreferrer"
+                className="inline-flex cursor-pointer items-center rounded-md border border-[color:var(--t-card)]/35 px-5 py-2.5 text-base font-medium text-white outline-none transition-colors hover:bg-[color:var(--t-card)]/10 focus-visible:ring-2 focus-visible:ring-[color:var(--t-card)]/50"
+              >
+                {myFilesLabel}
+              </a>
+            ) : isDefaultMyFiles ? (
+              <Link
+                href="/my-files"
+                prefetch
+                onMouseEnter={() => prefetchMyFilesData()}
+                onFocus={() => prefetchMyFilesData()}
+                onTouchStart={() => prefetchMyFilesData(true)}
+                onMouseDown={() => prefetchMyFilesData(true)}
+                onClick={() => prefetchMyFilesData(true)}
+                className="inline-flex cursor-pointer items-center rounded-md border border-[color:var(--t-card)]/35 px-5 py-2.5 text-base font-medium text-white outline-none transition-colors hover:bg-[color:var(--t-card)]/10 focus-visible:ring-2 focus-visible:ring-[color:var(--t-card)]/50"
+              >
+                {myFilesLabel}
+              </Link>
+            ) : (
+              <Link
+                href={myFilesLink.href}
+                className="inline-flex cursor-pointer items-center rounded-md border border-[color:var(--t-card)]/35 px-5 py-2.5 text-base font-medium text-white outline-none transition-colors hover:bg-[color:var(--t-card)]/10 focus-visible:ring-2 focus-visible:ring-[color:var(--t-card)]/50"
+              >
+                {myFilesLabel}
+              </Link>
+            )}
           </div>
+          )}
 
-          <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] text-[#D8C9A6]">
+          <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px]" style={{ color: theme.muted }}>
             <span>
               {toolCount}
               {bn ? "" : " "}
               {L(BANNER_COPY.freeTools)}
             </span>
-            <span aria-hidden="true" className="h-3 w-px bg-[#FBF6E8]/25" />
+            <span aria-hidden="true" className="h-3 w-px bg-[color:var(--t-card)]/25" />
             <span>{L(BANNER_COPY.noInstall)}</span>
-            <span aria-hidden="true" className="h-3 w-px bg-[#FBF6E8]/25" />
+            <span aria-hidden="true" className="h-3 w-px bg-[color:var(--t-card)]/25" />
             <span>{L(BANNER_COPY.minutes)}</span>
           </p>
         </div>
 
         {/* ---------- মাঝখান: সরাসরি অ্যাডমিনের সঙ্গে যোগাযোগ ---------- */}
-        <UserAdminChat />
+        {dashboardSettings.showAdminMessage ? <UserAdminChat /> : null}
 
-        {/* ---------- ডান পাশ: এআই এডিটর কার্ড ---------- */}
+        {/* ---------- ডান পাশ: ডিফল্ট কার্ড, ব্র্যান্ড লোগো বা নিজস্ব ছবি ---------- */}
+        {showLogoCard ? (
+          <div className="flex min-h-[220px] w-full shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[color:var(--t-card)] p-6 text-center shadow-[0_8px_24px_-10px_color-mix(in_srgb,var(--t-ink)_45%,transparent)] md:w-[420px] fit:w-[440px]">
+            <div className="flex max-w-full flex-col items-center gap-4">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={brand!.logoUrl} alt={`${brand?.brandName || "Brand"} logo`} className="max-h-[190px] max-w-full object-contain" />
+              {brand?.brandName ? <p className="break-words text-xl font-bold" style={brand.primaryColor ? { color: brand.primaryColor } : { color: "var(--t-ink)" }}>{brand.brandName}</p> : null}
+              {brand?.tagline ? <p className="break-words text-sm text-[color:var(--t-muted)]">{brand.tagline}</p> : null}
+            </div>
+          </div>
+        ) : showHalfBannerImage ? (
+          <div className="w-full shrink-0 overflow-hidden rounded-lg bg-[color:var(--t-card)] shadow-[0_8px_24px_-10px_color-mix(in_srgb,var(--t-ink)_45%,transparent)] md:w-[46%] fit:w-[46%]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={bannerImageUrl} alt="Custom dashboard banner" className="block h-[220px] w-full object-cover sm:h-[280px] md:h-full md:min-h-[250px]" />
+          </div>
+        ) : showDefaultFeatureCard ? (
         <div
           aria-hidden="true"
-          className="w-full shrink-0 overflow-hidden rounded-lg bg-[#FBF6E8] text-[#3B2F1E] shadow-[0_8px_24px_-10px_rgba(59,47,30,0.45)] md:w-[460px] fit:w-[480px]"
+          className="w-full shrink-0 overflow-hidden rounded-lg bg-[color:var(--t-card)] text-[color:var(--t-ink)] shadow-[0_8px_24px_-10px_color-mix(in_srgb,var(--t-ink)_45%,transparent)] md:w-[460px] fit:w-[480px]"
         >
           <div className="px-5 pb-1 pt-4">
-            <p className="text-[14px] font-semibold text-[#DC2626]">
+            <p className="text-[14px] font-semibold text-[color:var(--t-accent)]">
               {L(BANNER_COPY.cardLabel)}
             </p>
             <p
-              className={`mt-0.5 text-[19px] font-bold text-[#3B2F1E] ${bn ? "leading-[1.5]" : "leading-snug"}`}
+              className={`mt-0.5 text-[19px] font-bold text-[color:var(--t-ink)] ${bn ? "leading-[1.5]" : "leading-snug"}`}
             >
               {L(BANNER_COPY.cardTitle)}
             </p>
@@ -486,7 +581,7 @@ function WelcomeBanner({ userName }: { userName: string | null }) {
             {AI_JOBS.map((job, i) => (
               <li
                 key={i}
-                className={`flex items-start gap-3 border-t border-[#E3D6B8] px-5 py-3 ${i % 2 === 0 ? "sm:border-r fit:border-r" : ""}`}
+                className={`flex items-start gap-3 border-t border-[color:var(--t-line)] px-5 py-3 ${i % 2 === 0 ? "sm:border-r fit:border-r" : ""}`}
               >
                 <span className="relative mt-0.5 shrink-0">
                   <span
@@ -495,16 +590,16 @@ function WelcomeBanner({ userName }: { userName: string | null }) {
                   >
                     <AiJobIcon kind={job.kind} color={job.color} />
                   </span>
-                  <span className="absolute -left-1.5 -top-1.5 rounded bg-[#F2B93B] px-1 py-[2px] text-[11px] font-bold leading-none text-[#3B2F1E] shadow-sm">
+                  <span className="absolute -left-1.5 -top-1.5 rounded bg-[#F2B93B] px-1 py-[2px] text-[11px] font-bold leading-none text-[color:var(--t-ink)] shadow-sm">
                     {bn ? "এআই" : "AI"}
                   </span>
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-[15.5px] font-semibold leading-snug text-[#3B2F1E]">
+                  <span className="block text-[15.5px] font-semibold leading-snug text-[color:var(--t-ink)]">
                     {L(job.title)}
                   </span>
                   <span
-                    className={`mt-0.5 block text-[14px] text-[#7A6A50] ${bn ? "leading-[1.6]" : "leading-snug"}`}
+                    className={`mt-0.5 block text-[14px] text-[color:var(--t-muted)] ${bn ? "leading-[1.6]" : "leading-snug"}`}
                   >
                     {L(job.sub)}
                   </span>
@@ -512,18 +607,20 @@ function WelcomeBanner({ userName }: { userName: string | null }) {
               </li>
             ))}
           </ul>
-          <div className="border-t border-[#E3D6B8] bg-[#F6EEDB] px-5 py-3">
-            <p className="text-[13.5px] font-semibold text-[#7A6A50]">
+          <div className="border-t border-[color:var(--t-line)] bg-[color:var(--t-card-2)] px-5 py-3">
+            <p className="text-[13.5px] font-semibold text-[color:var(--t-muted)]">
               {L(BANNER_COPY.alsoLabel)}
             </p>
             <p
-              className={`mt-0.5 text-[14.5px] text-[#5A4A32] ${bn ? "leading-[1.7]" : "leading-5"}`}
+              className={`mt-0.5 text-[14.5px] text-[color:var(--t-ink-2)] ${bn ? "leading-[1.7]" : "leading-5"}`}
             >
               {L(BANNER_COPY.also)}
             </p>
           </div>
         </div>
+        ) : null}
       </div>
+      )}
     </section>
   );
 }
@@ -537,7 +634,13 @@ const FIT_MAX_SCALE = 6; // জুম-আউটে/বড় স্ক্রি�
 const FIT_MIN_SCALE = 0.2; // অনেক জুমে সর্বনিম্ন কতটা ছোট হবে
 const FIT_PAD_Y = 24; // উপরে-নিচের ফাঁকা (px)
 const FIT_PAD_X = 24; // দুই পাশের ফাঁকা (px)
-function HomeScreen({ userName }: { userName: string | null }) {
+function FitHome({
+  userName,
+  bannerBelow,
+}: {
+  userName: string | null;
+  bannerBelow: boolean;
+}) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
   // Desktop "fit": measure the real layout and write it to CSS variables on <html>. The variables
@@ -656,12 +759,38 @@ function HomeScreen({ userName }: { userName: string | null }) {
     >
       <div className="home-fit-outer">
         <div ref={contentRef} className="home-fit-inner">
-          <WelcomeBanner userName={userName} />
-          <PopularToolsSection />
+          {bannerBelow ? (
+            <>
+              <PopularToolsSection />
+              <WelcomeBanner userName={userName} below />
+            </>
+          ) : (
+            <>
+              <WelcomeBanner userName={userName} />
+              <PopularToolsSection />
+            </>
+          )}
         </div>
       </div>
     </section>
   );
+}
+// ব্যানার পুরো সরিয়ে দিলে: স্ক্রিনে আঁটানোর স্কেল নেই, সব টুল স্বাভাবিক সাইজে দেখাবে (পেজ স্ক্রল হবে)
+function FullToolsHome() {
+  return (
+    <section
+      className="mx-auto max-w-[1800px] px-4 pb-8 pt-4 sm:px-6 sm:pt-6"
+      style={{ "--tile-box-fit": `${TOOL_TILE_SIZE_PERCENT}%` } as CSSProperties}
+    >
+      <PopularToolsSection showAll />
+    </section>
+  );
+}
+function HomeScreen({ userName }: { userName: string | null }) {
+  const { dashboardSettings } = useUserBrand();
+  const position = dashboardSettings.bannerPosition;
+  if (position === "hidden") return <FullToolsHome />;
+  return <FitHome userName={userName} bannerBelow={position === "bottom"} />;
 }
 /* ------------------------------------------------------------------ */
 /* Footer credit                                                       */
@@ -691,18 +820,18 @@ function PersonName({
 function CreditLine() {
   return (
     <footer
-      className="border-t border-[#E3D6B8] bg-[#F2E8D2]"
+      className="border-t border-[color:var(--t-line)] bg-[color:var(--t-bg-3)]"
       style={{
         fontFamily:
           '"Plus Jakarta Sans", "Hind Siliguri", "Noto Sans Bengali", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif',
       }}
     >
-      <div className="mx-auto flex max-w-7xl flex-col items-center gap-2 px-4 py-5 text-base text-[#7A6A50] sm:px-6 md:flex-row md:justify-between">
+      <div className="mx-auto flex max-w-7xl flex-col items-center gap-2 px-4 py-5 text-base text-[color:var(--t-muted)] sm:px-6 md:flex-row md:justify-between">
         <p>
-          <span className="font-semibold text-[#3B2F1E]">
+          <span className="font-semibold text-[color:var(--t-ink)]">
             <DT>{"srizon"}</DT>
           </span>
-          <span className="ml-2 text-[#7A6A50]">
+          <span className="ml-2 text-[color:var(--t-muted)]">
             <DT>{"\u00A9 "}</DT>
             {new Date().getFullYear()}
           </span>
@@ -724,19 +853,19 @@ function CreditLine() {
               <PersonName
                 name={CREATOR_NAME}
                 href={CREATOR_URL}
-                className="font-semibold text-[#DC2626]"
+                className="font-semibold text-[color:var(--t-accent)]"
               />
             </p>
             <a
               href="tel:01783666743"
-              className="text-sm text-[#7A6A50] hover:text-[#5A4A32] hover:underline"
+              className="text-sm text-[color:var(--t-muted)] hover:text-[color:var(--t-ink-2)] hover:underline"
             >
               <DT>{"01783666743\n            "}</DT>
             </a>
           </div>
           <span
             aria-hidden="true"
-            className="hidden h-4 w-px bg-[#D8C9A6] sm:block"
+            className="hidden h-4 w-px bg-[color:var(--t-line-2)] sm:block"
           />
           <p>
             <DT>{"Inspired by"}</DT>
@@ -744,7 +873,7 @@ function CreditLine() {
             <PersonName
               name={INSPIRED_BY_NAME}
               href={INSPIRED_BY_URL}
-              className="font-semibold text-[#3B2F1E]"
+              className="font-semibold text-[color:var(--t-ink)]"
             />
           </p>
         </div>
@@ -757,13 +886,13 @@ function CreditLine() {
 function ContactCard() {
   const [photoFailed, setPhotoFailed] = useState(false);
   return (
-    <section className="border-t border-[#E3D6B8] bg-[#F2E8D2]">
+    <section className="border-t border-[color:var(--t-line)] bg-[color:var(--t-bg-3)]">
       <div className="mx-auto flex max-w-7xl flex-col items-center gap-3 px-4 py-6 text-center sm:flex-row sm:gap-5 sm:px-6 sm:text-left">
         {photoFailed ? (
           <div
             role="img"
             aria-label={CONTACT_NAME}
-            className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-[#E3D6B8] bg-[#FEE9E9] text-xl font-semibold text-[#DC2626] shadow-sm"
+            className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-[color:var(--t-line)] bg-[color:var(--t-accent-soft)] text-xl font-semibold text-[color:var(--t-accent)] shadow-sm"
           >
             JS
           </div>
@@ -774,20 +903,20 @@ function ContactCard() {
             alt={CONTACT_NAME}
             referrerPolicy="no-referrer"
             onError={() => setPhotoFailed(true)}
-            className="h-16 w-16 shrink-0 rounded-full border border-[#E3D6B8] object-cover shadow-sm"
+            className="h-16 w-16 shrink-0 rounded-full border border-[color:var(--t-line)] object-cover shadow-sm"
           />
         )}
         <div>
-          <p className="text-sm text-[#7A6A50]">
+          <p className="text-sm text-[color:var(--t-muted)]">
             <DT>{"Contact"}</DT>
           </p>
           <PersonName
             name={CONTACT_NAME}
             href={CONTACT_FACEBOOK_URL}
-            className="text-lg font-semibold text-[#DC2626]"
+            className="text-lg font-semibold text-[color:var(--t-accent)]"
           />
           {CONTACT_FACEBOOK_URL && (
-            <p className="text-sm text-[#7A6A50]">
+            <p className="text-sm text-[color:var(--t-muted)]">
               <DT>{"Facebook"}</DT>
             </p>
           )}
@@ -826,6 +955,8 @@ export default function DashboardClient({
   // my-nafia:start
   const [shownA, setShownA] = useState<boolean>(false);
   const [shownB, setShownB] = useState<boolean>(false);
+  // Branding Unlock: the footer credit switch also hides the creator credit line on the user's own dashboard.
+  const { switches: brandSwitches } = useUserBrand();
   // my-nafia:end
   // my-nafia:start
   useEffect(() => {
@@ -904,11 +1035,11 @@ export default function DashboardClient({
   }, [router]);
   if (!isAuthenticated) {
     return (
-      <div className="page-font flex min-h-screen items-center justify-center bg-gradient-to-b from-[#E9DDC3] to-[#EFE5CE] font-sans text-[#3B2F1E]">
+      <div className="page-font flex min-h-screen items-center justify-center bg-gradient-to-b from-[color:var(--t-bg)] to-[color:var(--t-bg-2)] font-sans text-[color:var(--t-ink)]">
         <style>{PAGE_FONT_CSS}</style>
         <div className="flex flex-col items-center gap-3">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-[#DC2626] border-t-transparent"></div>
-          <p className="text-sm font-semibold text-[#5A4A32]">
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-[color:var(--t-accent)] border-t-transparent"></div>
+          <p className="text-sm font-semibold text-[color:var(--t-ink-2)]">
             <DT>{"Checking authentication...\n          "}</DT>
           </p>
         </div>
@@ -916,7 +1047,7 @@ export default function DashboardClient({
     );
   }
   return (
-    <div className="page-font relative flex min-h-svh flex-col justify-between bg-gradient-to-b from-[#E9DDC3] to-[#EFE5CE] font-sans antialiased text-[#3B2F1E]">
+    <div className="page-font relative flex min-h-svh flex-col justify-between bg-gradient-to-b from-[color:var(--t-bg)] to-[color:var(--t-bg-2)] font-sans antialiased text-[color:var(--t-ink)]">
       <style>{PAGE_FONT_CSS}</style>
       <div>
         <DashboardNavbar scaleWithZoom />
@@ -927,13 +1058,13 @@ export default function DashboardClient({
 
       <div>
         {/* my-nafia:start */}
-        {shownA && <CreditLine />}
+        {shownA && brandSwitches.showFooterCredit && <CreditLine />}
         {shownB && <ContactCard />}
         {/* my-nafia:end */}
       </div>
 
       {showLoginSuccess && (
-        <div className="fixed inset-0 z-[999] flex items-center justify-center bg-[#2A2118]/60 px-4 backdrop-blur-md animate-in fade-in duration-300">
+        <div className="fixed inset-0 z-[999] flex items-center justify-center bg-[color:var(--k-2A2118)]/60 px-4 backdrop-blur-md animate-in fade-in duration-300">
           <LoginSuccessCard
             go={loginBarGo}
             durationMs={1500}

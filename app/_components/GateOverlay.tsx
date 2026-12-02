@@ -168,10 +168,10 @@ export function GateOverlay({ active, image, background, splitImages = null, t, 
     const doorStyle = (side: "l" | "r"): React.CSSProperties => ({
         transform: doorTransform(side),
         animation: doorAnimation(side),
-        background: `linear-gradient(${side === "l" ? "90deg" : "270deg"}, rgba(255,255,255,0.45), transparent 5%, transparent 92%, rgba(59,47,30,0.18)), repeating-linear-gradient(0deg, rgba(255,255,255,0.18) 0 1px, rgba(59,47,30,0.03) 1px 3px), linear-gradient(180deg, #F8F1DF 0%, #EADFC4 52%, #DACBA4 100%)`,
+        background: `linear-gradient(${side === "l" ? "90deg" : "270deg"}, rgba(255,255,255,0.45), transparent 5%, transparent 92%, color-mix(in srgb, var(--t-ink) 18%, transparent)), repeating-linear-gradient(0deg, rgba(255,255,255,0.18) 0 1px, color-mix(in srgb, var(--t-ink) 3%, transparent) 1px 3px), linear-gradient(180deg, var(--k-F8F1DF) 0%, var(--k-EADFC4) 52%, var(--k-DACBA4) 100%)`,
         boxShadow: side === "l"
-            ? "inset -1px 0 0 rgba(255,255,255,0.7), 10px 0 28px rgba(59,47,30,0.28)"
-            : "inset 1px 0 0 rgba(255,255,255,0.7), -10px 0 28px rgba(59,47,30,0.28)",
+            ? "inset -1px 0 0 rgba(255,255,255,0.7), 10px 0 28px color-mix(in srgb, var(--t-ink) 28%, transparent)"
+            : "inset 1px 0 0 rgba(255,255,255,0.7), -10px 0 28px color-mix(in srgb, var(--t-ink) 28%, transparent)",
     });
     const showHud = phase === "closing" || phase === "waiting" || phase === "revealing";
     const hudAnimation = phase === "closing"
@@ -180,8 +180,8 @@ export function GateOverlay({ active, image, background, splitImages = null, t, 
             ? "pp-gate-fade-out 350ms ease-out forwards"
             : undefined;
     const bolt = (pos: React.CSSProperties) => (<span className="absolute h-[7px] w-[7px] rounded-full" style={{
-            background: "radial-gradient(circle at 35% 30%, #FFFFFF 0%, #CDBB92 55%, #8A7650 100%)",
-            boxShadow: "0 1px 1px rgba(59,47,30,0.35), inset 0 0 0 0.5px rgba(255,255,255,0.5)",
+            background: "radial-gradient(circle at 35% 30%, #FFFFFF 0%, var(--k-CDBB92) 55%, var(--k-8A7650) 100%)",
+            boxShadow: "0 1px 1px color-mix(in srgb, var(--t-ink) 35%, transparent), inset 0 0 0 0.5px rgba(255,255,255,0.5)",
             ...pos,
         }}/>);
     const doorDetails = (side: "l" | "r") => {
@@ -189,12 +189,12 @@ export function GateOverlay({ active, image, background, splitImages = null, t, 
         return (<>
         {/* recessed panel */}
         <div className="absolute inset-[7%] rounded-[3px]" style={{
-                border: "1px solid rgba(122,106,80,0.22)",
-                boxShadow: "inset 0 2px 8px rgba(59,47,30,0.16), 0 1px 0 rgba(255,255,255,0.7)",
-                background: "linear-gradient(180deg, rgba(255,255,255,0.35), rgba(122,106,80,0.08))",
+                border: "1px solid color-mix(in srgb, var(--t-muted) 22%, transparent)",
+                boxShadow: "inset 0 2px 8px color-mix(in srgb, var(--t-ink) 16%, transparent), 0 1px 0 rgba(255,255,255,0.7)",
+                background: "linear-gradient(180deg, rgba(255,255,255,0.35), color-mix(in srgb, var(--t-muted) 8%, transparent))",
             }}/>
         {/* horizontal groove */}
-        <div className="absolute inset-x-[7%] top-1/2 h-px bg-[#8A7650]/35" style={{ boxShadow: "0 1px 0 rgba(255,255,255,0.7)" }}/>
+        <div className="absolute inset-x-[7%] top-1/2 h-px bg-[color:var(--k-8A7650)]/35" style={{ boxShadow: "0 1px 0 rgba(255,255,255,0.7)" }}/>
         {/* bolts */}
         {bolt({ top: "3%", [side === "l" ? "left" : "right"]: "10%" })}
         {bolt({ top: "3%", [inner]: "10%" })}
@@ -203,8 +203,8 @@ export function GateOverlay({ active, image, background, splitImages = null, t, 
         {/* LED strip on the meeting edge */}
         <div className="pp-gate-loop absolute inset-y-[6%] w-[2px] rounded-full" style={{
                 [inner]: 0,
-                background: "linear-gradient(180deg, transparent, #F87171 15%, #DC2626 85%, transparent)",
-                boxShadow: "0 0 8px 1px rgba(220,38,38,0.45)",
+                background: "linear-gradient(180deg, transparent, var(--t-accent-light) 15%, var(--t-accent) 85%, transparent)",
+                boxShadow: "0 0 8px 1px color-mix(in srgb, var(--t-accent) 45%, transparent)",
                 animation: phase === "waiting" ? "pp-gate-led 2s ease-in-out infinite" : undefined,
                 opacity: phase === "opening" ? 0.5 : 0.9,
             }}/>
@@ -221,7 +221,7 @@ export function GateOverlay({ active, image, background, splitImages = null, t, 
       <style>{GATE_STYLES}</style>
 
       {/* The shaft behind the doors: receding frames give real depth */}
-      <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, #E6D9BA 0%, #F3EAD3 100%)" }}>
+      <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, var(--k-E6D9BA) 0%, var(--k-F3EAD3) 100%)" }}>
         {GATE_SHAFT_RINGS.map((size, i) => (<div key={size} className="absolute rounded-[4px]" style={{
                 width: `${size}%`,
                 height: `${size}%`,
@@ -229,17 +229,17 @@ export function GateOverlay({ active, image, background, splitImages = null, t, 
                 top: `${(100 - size) / 2 + 6 * (1 - size / 100)}%`,
                 border: `1px solid rgba(122,106,80,${0.34 - i * 0.03})`,
                 background: `rgba(227,214,184,${0.15 + i * 0.05})`,
-                boxShadow: "inset 0 0 18px rgba(122,106,80,0.22)",
+                boxShadow: "inset 0 0 18px color-mix(in srgb, var(--t-muted) 22%, transparent)",
             }}/>))}
         <div className="pp-gate-loop absolute rounded-full" style={{
             left: "38%",
             top: "42%",
             width: "24%",
             height: "24%",
-            background: "radial-gradient(circle, rgba(220,38,38,0.28), rgba(220,38,38,0.08) 50%, transparent 72%)",
+            background: "radial-gradient(circle, color-mix(in srgb, var(--t-accent) 28%, transparent), color-mix(in srgb, var(--t-accent) 8%, transparent) 50%, transparent 72%)",
             animation: "pp-gate-pulse 3s ease-in-out infinite",
         }}/>
-        <div className="absolute inset-0" style={{ background: "radial-gradient(ellipse at 50% 50%, transparent 40%, rgba(122,106,80,0.38) 100%)" }}/>
+        <div className="absolute inset-0" style={{ background: "radial-gradient(ellipse at 50% 50%, transparent 40%, color-mix(in srgb, var(--t-muted) 38%, transparent) 100%)" }}/>
       </div>
 
       {/* Photo falling into the shaft / rising out of it */}
@@ -247,7 +247,7 @@ export function GateOverlay({ active, image, background, splitImages = null, t, 
           {[0, 1].map((index) => (<div key={index} className={`absolute inset-y-0 w-1/2 ${index === 0 ? "left-0" : "right-0"}`} style={{
                     ...getBackgroundStyle(background),
                     transformOrigin: "50% 55%",
-                    boxShadow: "0 10px 40px rgba(59,47,30,0.35)",
+                    boxShadow: "0 10px 40px color-mix(in srgb, var(--t-ink) 35%, transparent)",
                     animation: `pp-gate-fall-d${index === 0 ? "l" : "r"} 1250ms cubic-bezier(0.55, 0.05, 0.85, 0.45) 200ms both`,
                 }}>
               {splitImages[index] && (<img src={splitImages[index] as string} alt="" className="h-full w-full object-contain" style={{ objectFit: "contain", maxHeight: "none" }}/>)}
@@ -256,7 +256,7 @@ export function GateOverlay({ active, image, background, splitImages = null, t, 
       {cloneSrc && !dualFall && (<div className="absolute inset-0" style={{
                 ...getBackgroundStyle(background),
                 transformOrigin: "50% 55%",
-                boxShadow: "0 10px 40px rgba(59,47,30,0.35)",
+                boxShadow: "0 10px 40px color-mix(in srgb, var(--t-ink) 35%, transparent)",
                 animation: phase === "opening"
                     ? `pp-gate-fall 1100ms cubic-bezier(0.55, 0.05, 0.85, 0.45) 200ms both`
                     : "pp-gate-rise 1050ms cubic-bezier(0.2, 0.7, 0.25, 1) 380ms both",
@@ -270,17 +270,17 @@ export function GateOverlay({ active, image, background, splitImages = null, t, 
 
       {/* Impact flash when the doors seal */}
       {phase === "closing" && (<div className="absolute inset-y-0 left-1/2 w-24 -translate-x-1/2" style={{
-                background: "radial-gradient(ellipse at center, rgba(220,38,38,0.35), transparent 70%)",
+                background: "radial-gradient(ellipse at center, color-mix(in srgb, var(--t-accent) 35%, transparent), transparent 70%)",
                 animation: `pp-gate-flash 600ms ease-out ${GATE_CLOSE_MS - 150}ms both`,
             }}/>)}
 
       {/* Slow scanning beam and rising dust while the doors are sealed */}
       {(phase === "closing" || phase === "waiting") && (<div className="absolute inset-0 overflow-hidden">
           <div className="pp-gate-loop absolute inset-x-[6%] top-0 h-[6%]" style={{
-                background: "linear-gradient(180deg, transparent, rgba(220,38,38,0.14), transparent)",
+                background: "linear-gradient(180deg, transparent, color-mix(in srgb, var(--t-accent) 14%, transparent), transparent)",
                 animation: "pp-gate-beam 5.5s ease-in-out infinite",
             }}/>
-          {[12, 27, 42, 58, 73, 88].map((left, i) => (<span key={left} className="pp-gate-loop absolute bottom-10 h-[3px] w-[3px] rounded-full bg-[#DC2626]/50" style={{
+          {[12, 27, 42, 58, 73, 88].map((left, i) => (<span key={left} className="pp-gate-loop absolute bottom-10 h-[3px] w-[3px] rounded-full bg-[color:var(--t-accent)]/50" style={{
                     left: `${left}%`,
                     animation: `pp-gate-dust ${3.4 + (i % 3) * 0.7}s ease-out ${i * 0.55}s infinite`,
                 }}/>))}
@@ -289,10 +289,10 @@ export function GateOverlay({ active, image, background, splitImages = null, t, 
       {/* Processing HUD */}
       {showHud && (<div className="absolute inset-0 flex flex-col items-center justify-between px-3 pb-3 pt-3" style={{ animation: hudAnimation }}>
           {/* Title */}
-          <div className="flex max-w-full items-center gap-1.5 rounded-full border border-[#E3D6B8] bg-[#FBF6E8]/95 px-3.5 py-1.5 shadow-md backdrop-blur-sm">
-            <span className="pp-gate-loop h-1.5 w-1.5 shrink-0 rounded-full bg-[#DC2626]" style={{ animation: "pp-gate-pulse 1.4s ease-in-out infinite", boxShadow: "0 0 6px #DC2626" }}/>
+          <div className="flex max-w-full items-center gap-1.5 rounded-full border border-[color:var(--t-line)] bg-[color:var(--t-card)]/95 px-3.5 py-1.5 shadow-md backdrop-blur-sm">
+            <span className="pp-gate-loop h-1.5 w-1.5 shrink-0 rounded-full bg-[color:var(--t-accent)]" style={{ animation: "pp-gate-pulse 1.4s ease-in-out infinite", boxShadow: "0 0 6px var(--t-accent)" }}/>
             <span className="pp-gate-loop text-center text-[12px] font-semibold leading-tight sm:text-[13px]" style={{
-                backgroundImage: "linear-gradient(90deg, #5A4A32, #3B2F1E, #DC2626, #3B2F1E, #5A4A32)",
+                backgroundImage: "linear-gradient(90deg, var(--t-ink-2), var(--t-ink), var(--t-accent), var(--t-ink), var(--t-ink-2))",
                 backgroundSize: "200% 100%",
                 WebkitBackgroundClip: "text",
                 backgroundClip: "text",
@@ -308,53 +308,53 @@ export function GateOverlay({ active, image, background, splitImages = null, t, 
             <div className="relative" style={{ width: "min(44cqw, 34cqh, 150px)", aspectRatio: "1" }}>
               {/* tick ring */}
               <div className="pp-gate-loop absolute inset-0 rounded-full" style={{
-                background: "repeating-conic-gradient(from 0deg, rgba(122,106,80,0.55) 0 0.8deg, transparent 0.8deg 6deg)",
+                background: "repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--t-muted) 55%, transparent) 0 0.8deg, transparent 0.8deg 6deg)",
                 WebkitMask: "radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 6px))",
                 mask: "radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 6px))",
                 animation: "pp-gate-spin 26s linear infinite",
             }}/>
               {/* ripples radiating from the core */}
-              {[0, 1.2].map((delay) => (<span key={delay} className="pp-gate-loop absolute inset-[30%] rounded-full" style={{ border: "1px solid rgba(220,38,38,0.4)", animation: `pp-gate-ripple 3s ease-out ${delay}s infinite` }}/>))}
+              {[0, 1.2].map((delay) => (<span key={delay} className="pp-gate-loop absolute inset-[30%] rounded-full" style={{ border: "1px solid color-mix(in srgb, var(--t-accent) 40%, transparent)", animation: `pp-gate-ripple 3s ease-out ${delay}s infinite` }}/>))}
               {/* orbiting dots */}
               <div className="pp-gate-loop absolute inset-[5%]" style={{ animation: "pp-gate-spin 7s linear infinite" }}>
-                <span className="absolute left-1/2 top-0 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-[#DC2626]" style={{ boxShadow: "0 0 8px 1px rgba(220,38,38,0.6)" }}/>
-                <span className="absolute bottom-0 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-[#8A7650]"/>
+                <span className="absolute left-1/2 top-0 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-[color:var(--t-accent)]" style={{ boxShadow: "0 0 8px 1px color-mix(in srgb, var(--t-accent) 60%, transparent)" }}/>
+                <span className="absolute bottom-0 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-[color:var(--k-8A7650)]"/>
               </div>
               {/* dashed counter-rotating ring */}
-              <div className="pp-gate-loop absolute inset-[11%] rounded-full" style={{ border: "1px dashed rgba(220,38,38,0.35)", animation: "pp-gate-spin 16s linear infinite reverse" }}/>
+              <div className="pp-gate-loop absolute inset-[11%] rounded-full" style={{ border: "1px dashed color-mix(in srgb, var(--t-accent) 35%, transparent)", animation: "pp-gate-spin 16s linear infinite reverse" }}/>
               {/* sweeping arc */}
               <div className="pp-gate-loop absolute inset-[19%] rounded-full" style={{
-                background: "conic-gradient(from 0deg, rgba(220,38,38,0) 0%, rgba(220,38,38,0.9) 70%, rgba(248,113,113,1) 100%)",
+                background: "conic-gradient(from 0deg, color-mix(in srgb, var(--t-accent) 0%, transparent) 0%, color-mix(in srgb, var(--t-accent) 90%, transparent) 70%, color-mix(in srgb, var(--t-accent-light) 100%, transparent) 100%)",
                 WebkitMask: "radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px))",
                 mask: "radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px))",
                 animation: "pp-gate-spin 1.5s linear infinite",
             }}/>
               {/* measuring brackets */}
-              <div className="pp-gate-loop absolute inset-[34%] text-[#B91C1C]" style={{ animation: "pp-gate-bracket 2.2s ease-in-out infinite" }}>
+              <div className="pp-gate-loop absolute inset-[34%] text-[color:var(--t-accent-dark)]" style={{ animation: "pp-gate-bracket 2.2s ease-in-out infinite" }}>
                 {bracketCorners.map((c, i) => (<span key={i} className="absolute h-[28%] w-[28%]" style={c}/>))}
               </div>
               {/* core */}
               <div className="pp-gate-loop absolute inset-[44%] rounded-full" style={{
-                background: "radial-gradient(circle, #ffffff, rgba(220,38,38,0.6) 55%, transparent 75%)",
+                background: "radial-gradient(circle, #ffffff, color-mix(in srgb, var(--t-accent) 60%, transparent) 55%, transparent 75%)",
                 animation: "pp-gate-pulse 1.6s ease-in-out infinite",
             }}/>
             </div>
 
             {/* Compact current stage (shown when the frame is small) */}
-            <span key={stage} className="pp-gate-line max-w-full px-2 text-center text-[12px] leading-tight text-[#5A4A32]" style={{ animation: "pp-gate-line 500ms ease-out both" }}>
+            <span key={stage} className="pp-gate-line max-w-full px-2 text-center text-[12px] leading-tight text-[color:var(--t-ink-2)]" style={{ animation: "pp-gate-line 500ms ease-out both" }}>
               {t(stages[stage])}...
             </span>
           </div>
 
           {/* Stage checklist + progress */}
           <div className="flex w-full flex-col items-center gap-2">
-            <div className="pp-gate-list w-[86%] max-w-[260px] flex-col gap-1 rounded-lg border border-[#E3D6B8] bg-[#FBF6E8]/95 px-3 py-2 shadow-md backdrop-blur-sm">
+            <div className="pp-gate-list w-[86%] max-w-[260px] flex-col gap-1 rounded-lg border border-[color:var(--t-line)] bg-[color:var(--t-card)]/95 px-3 py-2 shadow-md backdrop-blur-sm">
               {stages.map((label, i) => {
                 const done = i < stage;
                 const current = i === stage;
-                return (<div key={label} className="flex items-center gap-2 text-[12px] leading-tight" style={{ color: current ? "#3B2F1E" : done ? "#7A6A50" : "#B0A080", fontWeight: current ? 600 : 400 }}>
+                return (<div key={label} className="flex items-center gap-2 text-[12px] leading-tight" style={{ color: current ? "var(--t-ink)" : done ? "var(--t-muted)" : "var(--t-muted-2)", fontWeight: current ? 600 : 400 }}>
                     <span className="flex h-3 w-3 shrink-0 items-center justify-center">
-                      {done ? (<svg viewBox="0 0 12 12" className="h-3 w-3" fill="none" stroke="#059669" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><circle cx="6" cy="6" r="5" strokeOpacity="0.5"/><path d="M3.6 6.2l1.7 1.7 3.1-3.4"/></svg>) : current ? (<span className="pp-gate-loop block h-3 w-3 rounded-full border-[1.5px] border-[#DC2626]/25 border-t-[#DC2626]" style={{ animation: "pp-gate-spin 0.9s linear infinite" }}/>) : (<span className="block h-1.5 w-1.5 rounded-full bg-[#D8C9A6]"/>)}
+                      {done ? (<svg viewBox="0 0 12 12" className="h-3 w-3" fill="none" stroke="#059669" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><circle cx="6" cy="6" r="5" strokeOpacity="0.5"/><path d="M3.6 6.2l1.7 1.7 3.1-3.4"/></svg>) : current ? (<span className="pp-gate-loop block h-3 w-3 rounded-full border-[1.5px] border-[color:var(--t-accent)]/25 border-t-[color:var(--t-accent)]" style={{ animation: "pp-gate-spin 0.9s linear infinite" }}/>) : (<span className="block h-1.5 w-1.5 rounded-full bg-[color:var(--t-line-2)]"/>)}
                     </span>
                     <span>{t(label)}</span>
                   </div>);
@@ -362,14 +362,14 @@ export function GateOverlay({ active, image, background, splitImages = null, t, 
             </div>
 
             <div className="flex w-[70%] max-w-[260px] items-center gap-2">
-              <div className="h-[3px] flex-1 overflow-hidden rounded-full bg-[#D8C9A6]/60">
+              <div className="h-[3px] flex-1 overflow-hidden rounded-full bg-[color:var(--t-line-2)]/60">
                 <div className="h-full rounded-full" style={{
                 width: `${pct}%`,
-                background: "linear-gradient(90deg, #DC2626, #F87171)",
+                background: "linear-gradient(90deg, var(--t-accent), var(--t-accent-light))",
                 transition: "width 150ms linear",
             }}/>
               </div>
-              <span className="w-7 text-right text-[11px] tabular-nums text-[#B91C1C]">{Math.round(pct)}%</span>
+              <span className="w-7 text-right text-[11px] tabular-nums text-[color:var(--t-accent-dark)]">{Math.round(pct)}%</span>
             </div>
           </div>
         </div>)}

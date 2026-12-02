@@ -43,32 +43,32 @@ export default function ExportFormatPanel() {
     : "";
   const options = admission ? OPTIONS.filter((o) => o.id === "png" || o.id === "jpeg") : OPTIONS;
 
-  return (<div className="rounded-2xl border border-[#E3D6B8] bg-[#FBF6E8] p-3">
-      <p className="mb-2 flex items-center gap-1.5 text-[14px] font-extrabold text-[#3B2F1E]"><FileImage size={15}/>{tx("ফাইলের ধরন (কোন ফরম্যাটে নেবেন?)", "File type (which format do you need?)")}</p>
+  return (<div className="rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] p-3">
+      <p className="mb-2 flex items-center gap-1.5 text-[14px] font-extrabold text-[color:var(--t-ink)]"><FileImage size={15}/>{tx("ফাইলের ধরন (কোন ফরম্যাটে নেবেন?)", "File type (which format do you need?)")}</p>
 
       <div className="grid grid-cols-2 gap-2">
         {options.map((option) => {
             const on = format === option.id;
             const disabled = Boolean(locked) && option.id !== locked;
-            return (<button key={option.id} type="button" disabled={disabled} onClick={() => setExportFormat(option.id)} className={`relative rounded-xl border px-2.5 py-2 text-left transition ${on ? "border-[#DC2626] bg-[#F6D9A8]" : "border-[#E3D6B8] bg-[#F7EFD9] hover:border-[#DC2626]/40"} disabled:cursor-not-allowed disabled:opacity-40`}>
-              {on && (<span className="absolute right-2 top-2 rounded-full bg-[#DC2626] p-0.5 text-white"><Check size={9}/></span>)}
-              <span className={`flex items-center gap-1 text-[15px] font-extrabold ${on ? "text-[#DC2626]" : "text-[#3B2F1E]"}`}>{option.id === "pdf" && <FileText size={14}/>}{option.label}</span>
-              <span className="mt-0.5 block text-[12px] font-semibold leading-snug text-[#6B5A40]">{tx(option.bn, option.en)}</span>
+            return (<button key={option.id} type="button" disabled={disabled} onClick={() => setExportFormat(option.id)} className={`relative rounded-xl border px-2.5 py-2 text-left transition ${on ? "border-[color:var(--t-accent)] bg-[color:var(--t-highlight)]" : "border-[color:var(--t-line)] bg-[#F7EFD9] hover:border-[color:var(--t-accent)]/40"} disabled:cursor-not-allowed disabled:opacity-40`}>
+              {on && (<span className="absolute right-2 top-2 rounded-full bg-[color:var(--t-accent)] p-0.5 text-white"><Check size={9}/></span>)}
+              <span className={`flex items-center gap-1 text-[15px] font-extrabold ${on ? "text-[color:var(--t-accent)]" : "text-[color:var(--t-ink)]"}`}>{option.id === "pdf" && <FileText size={14}/>}{option.label}</span>
+              <span className="mt-0.5 block text-[12px] font-semibold leading-snug text-[color:var(--t-ink-3)]">{tx(option.bn, option.en)}</span>
             </button>);
         })}
       </div>
 
-      {admission && (<p className="mt-2 rounded-lg bg-[#DC2626]/10 px-2.5 py-1.5 text-[12.5px] font-bold leading-snug text-[#B91C1C]">
+      {admission && (<p className="mt-2 rounded-lg bg-[color:var(--t-accent)]/10 px-2.5 py-1.5 text-[12.5px] font-bold leading-snug text-[color:var(--t-accent-dark)]">
           {locked
             ? tx(`এই আবেদনে শুধু ${FORMAT_LABEL[locked]} চলে, তাই ফরম্যাট নিজে ঠিক হয়েছে। ফাইলের সাইজ ${kbText}-এর মধ্যে নিজে থেকেই মিলবে।`, `This application accepts only ${FORMAT_LABEL[locked]}, so the format is set for you. File size will fit ${kbText} automatically.`)
             : tx(`ফাইলের সাইজ নিজে থেকেই ${kbText}-এর মধ্যে মিলবে।`, `File size will fit ${kbText} automatically.`)}
         </p>)}
 
       {!admission && (format === "jpeg" || format === "webp") && (<div className="mt-2">
-          <label htmlFor="manual-export-quality" className="mb-1 flex items-center justify-between text-[13px] font-extrabold text-[#5A4A32]">{tx("কোয়ালিটি", "Quality")} <span className="text-[#DC2626]">{quality}%</span></label>
-          <input id="manual-export-quality" type="range" min={40} max={100} value={quality} onChange={(event) => setExportQuality(Number(event.target.value))} className="h-5 w-full accent-[#DC2626]"/>
-          {format === "jpeg" && <p className="text-[12px] font-semibold text-[#6B5A40]">{tx("JPG-তে স্বচ্ছ অংশ সাদা হয়ে যায়।", "In JPG, transparent areas turn white.")}</p>}
+          <label htmlFor="manual-export-quality" className="mb-1 flex items-center justify-between text-[13px] font-extrabold text-[color:var(--t-ink-2)]">{tx("কোয়ালিটি", "Quality")} <span className="text-[color:var(--t-accent)]">{quality}%</span></label>
+          <input id="manual-export-quality" type="range" min={40} max={100} value={quality} onChange={(event) => setExportQuality(Number(event.target.value))} className="h-5 w-full accent-[color:var(--t-accent)]"/>
+          {format === "jpeg" && <p className="text-[12px] font-semibold text-[color:var(--t-ink-3)]">{tx("JPG-তে স্বচ্ছ অংশ সাদা হয়ে যায়।", "In JPG, transparent areas turn white.")}</p>}
         </div>)}
-      {format === "png" && !admission && <p className="mt-2 text-[12px] font-semibold text-[#6B5A40]">{tx("PNG স্বচ্ছ ব্যাকগ্রাউন্ড ধরে রাখে।", "PNG keeps a transparent background.")}</p>}
+      {format === "png" && !admission && <p className="mt-2 text-[12px] font-semibold text-[color:var(--t-ink-3)]">{tx("PNG স্বচ্ছ ব্যাকগ্রাউন্ড ধরে রাখে।", "PNG keeps a transparent background.")}</p>}
     </div>);
 }

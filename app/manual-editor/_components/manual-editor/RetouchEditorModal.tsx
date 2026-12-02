@@ -475,18 +475,18 @@ export default function RetouchEditorModal({ sourcePhoto, onClose }: Props) {
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#211a13]/70 p-3 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="retouch-editor-title">
-      <div className="flex max-h-[94vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-[#E3D6B8] bg-[#F7EEDB] shadow-2xl">
-        <header className="flex items-center justify-between gap-3 border-b border-[#E3D6B8] px-4 py-3 sm:px-5">
+      <div className="flex max-h-[94vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-[color:var(--t-line)] bg-[#F7EEDB] shadow-2xl">
+        <header className="flex items-center justify-between gap-3 border-b border-[color:var(--t-line)] px-4 py-3 sm:px-5">
           <div>
-            <h2 id="retouch-editor-title" className="text-base font-extrabold text-[#3B2F1E] sm:text-lg">Retouch &amp; Remove</h2>
-            <p className="mt-0.5 text-xs text-[#6B5A40]">Fix spots, remove small objects, hide private details. Edits happen in your browser at full photo resolution.</p>
+            <h2 id="retouch-editor-title" className="text-base font-extrabold text-[color:var(--t-ink)] sm:text-lg">Retouch &amp; Remove</h2>
+            <p className="mt-0.5 text-xs text-[color:var(--t-ink-3)]">Fix spots, remove small objects, hide private details. Edits happen in your browser at full photo resolution.</p>
           </div>
-          <button type="button" onClick={close} disabled={busy} className="rounded-xl border border-[#E3D6B8] bg-[#FBF6E8] p-2 text-[#3B2F1E] hover:bg-[#EFE3C8] disabled:opacity-50" aria-label="Close retouch editor"><X size={18} /></button>
+          <button type="button" onClick={close} disabled={busy} className="rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] p-2 text-[color:var(--t-ink)] hover:bg-[color:var(--t-hover)] disabled:opacity-50" aria-label="Close retouch editor"><X size={18} /></button>
         </header>
 
         <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto md:grid-cols-[minmax(0,1fr)_260px]">
           <div className="relative flex min-h-[320px] flex-col gap-2 p-3 sm:p-4">
-            <div ref={viewportRef} className="relative h-[60vh] overflow-auto rounded-xl border border-[#D8C9A6] bg-[#EFE5CE]">
+            <div ref={viewportRef} className="relative h-[60vh] overflow-auto rounded-xl border border-[color:var(--t-line-2)] bg-[color:var(--t-bg-2)]">
               <div className={`relative m-auto ${loading ? "invisible" : "visible"}`} style={{ width: displayWidth || undefined, height: displayHeight || undefined, backgroundColor: "#fff", backgroundImage: "linear-gradient(45deg,#e7e0d2 25%,transparent 25%),linear-gradient(-45deg,#e7e0d2 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#e7e0d2 75%),linear-gradient(-45deg,transparent 75%,#e7e0d2 75%)", backgroundSize: "20px 20px", backgroundPosition: "0 0,0 10px,10px -10px,-10px 0" }}>
                 <canvas ref={canvasRef} className="absolute inset-0 block h-full w-full" aria-label="Photo being retouched" />
                 <canvas ref={overlayRef} onPointerDown={handlePointerDown} onPointerMove={handlePointerMove} onPointerUp={finishStroke} onPointerCancel={finishStroke} className={`absolute inset-0 block h-full w-full touch-none ${pickingSource ? "cursor-copy" : "cursor-crosshair"}`} aria-label="Paint selection here" />
@@ -494,56 +494,56 @@ export default function RetouchEditorModal({ sourcePhoto, onClose }: Props) {
                   <div className="pointer-events-none absolute h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#10B981] bg-white/40 shadow" style={{ left: `${(cloneSource.x / imageSize.width) * 100}%`, top: `${(cloneSource.y / imageSize.height) * 100}%` }} />
                 )}
               </div>
-              {loading && <div className="absolute inset-0 flex items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-[#DC2626]" /></div>}
+              {loading && <div className="absolute inset-0 flex items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-[color:var(--t-accent)]" /></div>}
             </div>
-            <div className="flex items-center gap-3 text-xs font-bold text-[#5A4A32]">
+            <div className="flex items-center gap-3 text-xs font-bold text-[color:var(--t-ink-2)]">
               <label htmlFor="retouch-zoom" className="whitespace-nowrap">Zoom {zoom}%</label>
-              <input id="retouch-zoom" type="range" min={100} max={600} step={25} value={zoom} onChange={(event) => setZoom(Number(event.target.value))} disabled={disabled} className="w-full accent-[#DC2626]" />
-              <button type="button" onClick={() => setZoom(100)} disabled={disabled || zoom === 100} className="whitespace-nowrap rounded-lg border border-[#E3D6B8] bg-[#FBF6E8] px-2 py-1 disabled:opacity-40">Fit</button>
+              <input id="retouch-zoom" type="range" min={100} max={600} step={25} value={zoom} onChange={(event) => setZoom(Number(event.target.value))} disabled={disabled} className="w-full accent-[color:var(--t-accent)]" />
+              <button type="button" onClick={() => setZoom(100)} disabled={disabled || zoom === 100} className="whitespace-nowrap rounded-lg border border-[color:var(--t-line)] bg-[color:var(--t-card)] px-2 py-1 disabled:opacity-40">Fit</button>
             </div>
           </div>
 
-          <aside className="flex flex-col gap-3 border-t border-[#E3D6B8] bg-[#F2E8D2] p-4 md:border-l md:border-t-0">
+          <aside className="flex flex-col gap-3 border-t border-[color:var(--t-line)] bg-[color:var(--t-bg-3)] p-4 md:border-l md:border-t-0">
             <div className="grid grid-cols-3 gap-2">
               {TOOLS.map((item) => {
                 const Icon = item.icon;
                 const active = tool === item.id;
                 return (
-                  <button key={item.id} type="button" disabled={disabled} onClick={() => { setTool(item.id); clearMask(); setPickingSource(false); }} title={item.label} className={`flex flex-col items-center gap-1 rounded-xl border px-1 py-2 text-[10px] font-extrabold leading-tight ${active ? "border-[#DC2626] bg-[#F6D9A8] text-[#B91C1C]" : "border-[#E3D6B8] bg-[#FBF6E8] text-[#5A4A32]"} disabled:opacity-50`}>
+                  <button key={item.id} type="button" disabled={disabled} onClick={() => { setTool(item.id); clearMask(); setPickingSource(false); }} title={item.label} className={`flex flex-col items-center gap-1 rounded-xl border px-1 py-2 text-[10px] font-extrabold leading-tight ${active ? "border-[color:var(--t-accent)] bg-[color:var(--t-highlight)] text-[color:var(--t-accent-dark)]" : "border-[color:var(--t-line)] bg-[color:var(--t-card)] text-[color:var(--t-ink-2)]"} disabled:opacity-50`}>
                     <Icon size={15} />{item.label}
                   </button>
                 );
               })}
             </div>
-            <p className="rounded-xl border border-[#E3D6B8] bg-[#FBF6E8] p-2 text-[11px] leading-5 text-[#6B5A40]">{activeTool.hint}</p>
+            <p className="rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] p-2 text-[11px] leading-5 text-[color:var(--t-ink-3)]">{activeTool.hint}</p>
 
             <div>
-              <div className="mb-1 flex items-center justify-between text-xs font-bold text-[#5A4A32]"><label htmlFor="retouch-brush">Brush size</label><span className="text-[#DC2626]">{brushSize}px</span></div>
-              <input id="retouch-brush" type="range" min={4} max={Math.max(60, Math.round(Math.min(imageSize.width, imageSize.height) / 4))} step={1} value={brushSize} onChange={(event) => setBrushSize(Number(event.target.value))} disabled={disabled} className="w-full accent-[#DC2626]" />
+              <div className="mb-1 flex items-center justify-between text-xs font-bold text-[color:var(--t-ink-2)]"><label htmlFor="retouch-brush">Brush size</label><span className="text-[color:var(--t-accent)]">{brushSize}px</span></div>
+              <input id="retouch-brush" type="range" min={4} max={Math.max(60, Math.round(Math.min(imageSize.width, imageSize.height) / 4))} step={1} value={brushSize} onChange={(event) => setBrushSize(Number(event.target.value))} disabled={disabled} className="w-full accent-[color:var(--t-accent)]" />
             </div>
 
             {tool === "clone" && (
-              <button type="button" disabled={disabled} onClick={() => setPickingSource((value) => !value)} className={`rounded-xl border px-3 py-2 text-xs font-extrabold ${pickingSource ? "border-[#10B981] bg-emerald-50 text-emerald-700" : "border-[#E3D6B8] bg-[#FBF6E8] text-[#5A4A32]"}`}>
+              <button type="button" disabled={disabled} onClick={() => setPickingSource((value) => !value)} className={`rounded-xl border px-3 py-2 text-xs font-extrabold ${pickingSource ? "border-[#10B981] bg-emerald-50 text-emerald-700" : "border-[color:var(--t-line)] bg-[color:var(--t-card)] text-[color:var(--t-ink-2)]"}`}>
                 {pickingSource ? "Click a clean area now…" : cloneSource ? "Change source" : "Pick source"}
               </button>
             )}
             {tool === "smooth" && (
               <div>
-                <div className="mb-1 flex items-center justify-between text-xs font-bold text-[#5A4A32]"><label htmlFor="retouch-strength">Strength</label><span className="text-[#DC2626]">{strength}%</span></div>
-                <input id="retouch-strength" type="range" min={10} max={100} value={strength} onChange={(event) => setStrength(Number(event.target.value))} disabled={disabled} className="w-full accent-[#DC2626]" />
-                <p className="mt-1 text-[10px] text-[#6B5A40]">Lower values look more natural.</p>
+                <div className="mb-1 flex items-center justify-between text-xs font-bold text-[color:var(--t-ink-2)]"><label htmlFor="retouch-strength">Strength</label><span className="text-[color:var(--t-accent)]">{strength}%</span></div>
+                <input id="retouch-strength" type="range" min={10} max={100} value={strength} onChange={(event) => setStrength(Number(event.target.value))} disabled={disabled} className="w-full accent-[color:var(--t-accent)]" />
+                <p className="mt-1 text-[10px] text-[color:var(--t-ink-3)]">Lower values look more natural.</p>
               </div>
             )}
             {tool === "blur" && (
               <div>
-                <div className="mb-1 flex items-center justify-between text-xs font-bold text-[#5A4A32]"><label htmlFor="retouch-blur">Blur amount</label><span className="text-[#DC2626]">{blurAmount}px</span></div>
-                <input id="retouch-blur" type="range" min={2} max={80} value={blurAmount} onChange={(event) => setBlurAmount(Number(event.target.value))} disabled={disabled} className="w-full accent-[#DC2626]" />
+                <div className="mb-1 flex items-center justify-between text-xs font-bold text-[color:var(--t-ink-2)]"><label htmlFor="retouch-blur">Blur amount</label><span className="text-[color:var(--t-accent)]">{blurAmount}px</span></div>
+                <input id="retouch-blur" type="range" min={2} max={80} value={blurAmount} onChange={(event) => setBlurAmount(Number(event.target.value))} disabled={disabled} className="w-full accent-[color:var(--t-accent)]" />
               </div>
             )}
             {tool === "pixelate" && (
               <div>
-                <div className="mb-1 flex items-center justify-between text-xs font-bold text-[#5A4A32]"><label htmlFor="retouch-block">Block size</label><span className="text-[#DC2626]">{blockSize}px</span></div>
-                <input id="retouch-block" type="range" min={4} max={120} value={blockSize} onChange={(event) => setBlockSize(Number(event.target.value))} disabled={disabled} className="w-full accent-[#DC2626]" />
+                <div className="mb-1 flex items-center justify-between text-xs font-bold text-[color:var(--t-ink-2)]"><label htmlFor="retouch-block">Block size</label><span className="text-[color:var(--t-accent)]">{blockSize}px</span></div>
+                <input id="retouch-block" type="range" min={4} max={120} value={blockSize} onChange={(event) => setBlockSize(Number(event.target.value))} disabled={disabled} className="w-full accent-[color:var(--t-accent)]" />
               </div>
             )}
 
@@ -552,25 +552,25 @@ export default function RetouchEditorModal({ sourcePhoto, onClose }: Props) {
             )}
 
             {needsApplyButton && (
-              <button type="button" onClick={applySelection} disabled={disabled || !hasSelection} className="flex items-center justify-center gap-2 rounded-xl bg-[#DC2626] px-3 py-2.5 text-xs font-extrabold text-white hover:bg-[#B91C1C] disabled:cursor-not-allowed disabled:opacity-50">
+              <button type="button" onClick={applySelection} disabled={disabled || !hasSelection} className="flex items-center justify-center gap-2 rounded-xl bg-[color:var(--t-accent)] px-3 py-2.5 text-xs font-extrabold text-white hover:bg-[color:var(--t-accent-dark)] disabled:cursor-not-allowed disabled:opacity-50">
                 {busy ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />} Apply to selection
               </button>
             )}
             {needsApplyButton && hasSelection && (
-              <button type="button" onClick={clearMask} disabled={disabled} className="rounded-xl border border-[#E3D6B8] bg-[#FBF6E8] px-3 py-2 text-xs font-extrabold text-[#5A4A32] disabled:opacity-50">Clear selection</button>
+              <button type="button" onClick={clearMask} disabled={disabled} className="rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] px-3 py-2 text-xs font-extrabold text-[color:var(--t-ink-2)] disabled:opacity-50">Clear selection</button>
             )}
 
             <div className="grid grid-cols-3 gap-2">
-              <button type="button" title="Undo (Ctrl+Z)" disabled={historyIndex <= 0 || disabled} onClick={undo} className="flex items-center justify-center rounded-lg border border-[#E3D6B8] bg-[#FBF6E8] p-2 text-[#5A4A32] disabled:opacity-40"><Undo2 size={16} /></button>
-              <button type="button" title="Redo (Ctrl+Shift+Z)" disabled={historyIndex >= historyLength || disabled} onClick={redo} className="flex items-center justify-center rounded-lg border border-[#E3D6B8] bg-[#FBF6E8] p-2 text-[#5A4A32] disabled:opacity-40"><Redo2 size={16} /></button>
-              <button type="button" title="Undo everything" disabled={historyIndex <= 0 || disabled} onClick={resetAll} className="flex items-center justify-center rounded-lg border border-[#E3D6B8] bg-[#FBF6E8] p-2 text-[#5A4A32] disabled:opacity-40"><RotateCcw size={16} /></button>
+              <button type="button" title="Undo (Ctrl+Z)" disabled={historyIndex <= 0 || disabled} onClick={undo} className="flex items-center justify-center rounded-lg border border-[color:var(--t-line)] bg-[color:var(--t-card)] p-2 text-[color:var(--t-ink-2)] disabled:opacity-40"><Undo2 size={16} /></button>
+              <button type="button" title="Redo (Ctrl+Shift+Z)" disabled={historyIndex >= historyLength || disabled} onClick={redo} className="flex items-center justify-center rounded-lg border border-[color:var(--t-line)] bg-[color:var(--t-card)] p-2 text-[color:var(--t-ink-2)] disabled:opacity-40"><Redo2 size={16} /></button>
+              <button type="button" title="Undo everything" disabled={historyIndex <= 0 || disabled} onClick={resetAll} className="flex items-center justify-center rounded-lg border border-[color:var(--t-line)] bg-[color:var(--t-card)] p-2 text-[color:var(--t-ink-2)] disabled:opacity-40"><RotateCcw size={16} /></button>
             </div>
 
-            <div className="rounded-xl border border-[#E3D6B8] bg-[#FBF6E8] p-3 text-[11px] leading-5 text-[#6B5A40]" aria-live="polite">{status}</div>
+            <div className="rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] p-3 text-[11px] leading-5 text-[color:var(--t-ink-3)]" aria-live="polite">{status}</div>
             {error && <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs leading-5 text-red-700" role="alert">{error}</div>}
 
             <div className="mt-auto grid grid-cols-2 gap-2 pt-1">
-              <button type="button" onClick={close} disabled={busy} className="rounded-xl border border-[#D8C9A6] bg-[#FBF6E8] px-3 py-2.5 text-xs font-extrabold text-[#5A4A32] disabled:opacity-50">Cancel</button>
+              <button type="button" onClick={close} disabled={busy} className="rounded-xl border border-[color:var(--t-line-2)] bg-[color:var(--t-card)] px-3 py-2.5 text-xs font-extrabold text-[color:var(--t-ink-2)] disabled:opacity-50">Cancel</button>
               <button type="button" onClick={() => void save()} disabled={disabled} className="flex items-center justify-center gap-2 rounded-xl bg-[#10B981] px-3 py-2.5 text-xs font-extrabold text-white hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-50">
                 <Check size={14} /> Save to photo
               </button>

@@ -6,6 +6,7 @@ import ReactCrop, { type Crop, type PixelCrop, centerCrop, } from "react-image-c
 import "react-image-crop/dist/ReactCrop.css";
 import { Check, Crop as CropIcon, FlipHorizontal2, Minus, Plus, RotateCcw, ScanLine, X, } from "lucide-react";
 import { useManualEditor } from "./EditorProvider";
+import { useActiveBrand } from "@/app/_components/useActiveBrand";
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 function centerFreeCrop(mediaWidth: number, mediaHeight: number) {
     // Whole photo selected from the start: nothing is dimmed or cut until the person drags a handle.
@@ -18,6 +19,8 @@ function centerFreeCrop(mediaWidth: number, mediaHeight: number) {
     }, mediaWidth, mediaHeight);
 }
 export default function CropEditor() {
+  const userBrand = useActiveBrand();
+  const brandSite = userBrand.brand?.website.trim().replace(/^https?:\/\//i, "").replace(/\/$/, "") || "";
     const { t } = useManualEditorText();
     const { activePhoto, rotation, flipX, applyCroppedDataUrl, cropAvailable, consumeCrop, cropRequestId, } = useManualEditor();
     const [open, setOpen] = useState(false);
@@ -207,28 +210,28 @@ export default function CropEditor() {
           -webkit-user-drag: none;
         }
       `}</style>
-      <div className="h-[56px] shrink-0 bg-[#F2E8D2] text-[#3B2F1E] border-b border-[#E3D6B8] flex items-center justify-between">
+      <div className="h-[56px] shrink-0 bg-[color:var(--t-bg-3)] text-[color:var(--t-ink)] border-b border-[color:var(--t-line)] flex items-center justify-between">
         <div className="h-full flex items-center">
           <div className="pl-5 pr-4 flex items-center gap-2">
-            <div className="h-[30px] w-[30px] rounded-full bg-[#DC2626] text-white flex items-center justify-center font-extrabold text-base leading-none"><T>{"X\r\n            "}</T></div>
+            <div className="h-[30px] w-[30px] rounded-full bg-[color:var(--t-accent)] text-white flex items-center justify-center font-extrabold text-base leading-none"><T>{"X\r\n            "}</T></div>
             <div className="leading-none">
-              <div className="text-[16px] font-extrabold tracking-tight text-[#3B2F1E]"><T>{"সেবা লাগবে\r\n              "}</T></div>
-              <div className="text-[11px] uppercase tracking-[0.16em] text-[#6B5A40] mt-[2px]"><T>{"WWW.SEBALAGBE.COM\r\n              "}</T></div>
+              <div className="text-[16px] font-extrabold tracking-tight text-[color:var(--t-ink)]">{userBrand.on && userBrand.name ? userBrand.name : <T>{"সেবা লাগবে\r\n              "}</T>}</div>
+              <div className="text-[11px] uppercase tracking-[0.16em] text-[color:var(--t-ink-3)] mt-[2px]">{userBrand.on && userBrand.name ? brandSite : <T>{"WWW.SEBALAGBE.COM\r\n              "}</T>}</div>
             </div>
           </div>
-          <div className="h-7 w-px bg-[#D8C9A6]"/>
+          <div className="h-7 w-px bg-[color:var(--t-line-2)]"/>
           <div className="ml-3 flex items-center gap-3">
-            <div className="h-[34px] w-[34px] rounded-xl bg-[#FEE9E9] text-[#DC2626] flex items-center justify-center">
+            <div className="h-[34px] w-[34px] rounded-xl bg-[color:var(--t-accent-soft)] text-[color:var(--t-accent)] flex items-center justify-center">
               <CropIcon size={16} strokeWidth={2.3}/>
             </div>
             <div className="flex flex-col">
-              <div className="text-[16px] font-extrabold tracking-tight text-[#3B2F1E]"><T>{"Crop &amp; Rotate Image\r\n              "}</T></div>
-              <div className="text-[11px] text-[#6B5A40] font-bold"><T>{"Independent photo crop \u2022 canvas fit after crop\r\n              "}</T></div>
+              <div className="text-[16px] font-extrabold tracking-tight text-[color:var(--t-ink)]"><T>{"Crop &amp; Rotate Image\r\n              "}</T></div>
+              <div className="text-[11px] text-[color:var(--t-ink-3)] font-bold"><T>{"Independent photo crop \u2022 canvas fit after crop\r\n              "}</T></div>
             </div>
           </div>
         </div>
 
-        <button type="button" aria-label={t("Close crop editor")} onClick={closeCrop} className="h-[56px] w-[60px] bg-[#D42020] hover:bg-[#AE1717] text-white flex items-center justify-center transition-colors cursor-pointer">
+        <button type="button" aria-label={t("Close crop editor")} onClick={closeCrop} className="h-[56px] w-[60px] bg-[color:var(--k-D42020)] hover:bg-[#AE1717] text-white flex items-center justify-center transition-colors cursor-pointer">
           <X size={22} strokeWidth={2.2}/>
         </button>
       </div>
@@ -242,26 +245,26 @@ export default function CropEditor() {
         </div>
       </div>
 
-      <div className="h-[56px] shrink-0 bg-[#F2E8D2] text-[#3B2F1E] border-t border-[#E3D6B8] flex items-stretch justify-between">
+      <div className="h-[56px] shrink-0 bg-[color:var(--t-bg-3)] text-[color:var(--t-ink)] border-t border-[color:var(--t-line)] flex items-stretch justify-between">
         <div className="flex items-stretch">
-          <button type="button" aria-label={t("Zoom out")} onClick={() => setZoom((value) => clamp(value - 10, 100, 300))} className="w-[55px] bg-[#DC2626] text-white flex items-center justify-center hover:bg-[#B91C1C] transition-colors cursor-pointer">
+          <button type="button" aria-label={t("Zoom out")} onClick={() => setZoom((value) => clamp(value - 10, 100, 300))} className="w-[55px] bg-[color:var(--t-accent)] text-white flex items-center justify-center hover:bg-[color:var(--t-accent-dark)] transition-colors cursor-pointer">
             <Minus size={17} strokeWidth={2.2}/>
           </button>
-          <div className="w-[56px] bg-[#F6EEDB] flex items-center justify-center text-[14px] font-extrabold border-r border-[#E3D6B8] text-[#3B2F1E]">
+          <div className="w-[56px] bg-[color:var(--t-card-2)] flex items-center justify-center text-[14px] font-extrabold border-r border-[color:var(--t-line)] text-[color:var(--t-ink)]">
             {zoom}<T>{"%\r\n          "}</T></div>
-          <button type="button" aria-label={t("Zoom in")} onClick={() => setZoom((value) => clamp(value + 10, 100, 300))} className="w-[55px] bg-[#DC2626] text-white flex items-center justify-center hover:bg-[#B91C1C] transition-colors cursor-pointer">
+          <button type="button" aria-label={t("Zoom in")} onClick={() => setZoom((value) => clamp(value + 10, 100, 300))} className="w-[55px] bg-[color:var(--t-accent)] text-white flex items-center justify-center hover:bg-[color:var(--t-accent-dark)] transition-colors cursor-pointer">
             <Plus size={17} strokeWidth={2.2}/>
           </button>
-          <button type="button" aria-label={t("Rotate image")} onClick={handleRotate} className="w-[116px] bg-[#DC2626] text-white flex items-center justify-center gap-2 text-[14px] font-extrabold hover:bg-[#B91C1C] transition-colors cursor-pointer">
+          <button type="button" aria-label={t("Rotate image")} onClick={handleRotate} className="w-[116px] bg-[color:var(--t-accent)] text-white flex items-center justify-center gap-2 text-[14px] font-extrabold hover:bg-[color:var(--t-accent-dark)] transition-colors cursor-pointer">
             <RotateCcw size={15} strokeWidth={2}/><T>{"Rotate\r\n          "}</T></button>
-          <button type="button" aria-label={t("Mirror image")} onClick={handleMirror} className="w-[116px] bg-[#DC2626] text-white flex items-center justify-center gap-2 text-[14px] font-extrabold hover:bg-[#B91C1C] transition-colors cursor-pointer">
+          <button type="button" aria-label={t("Mirror image")} onClick={handleMirror} className="w-[116px] bg-[color:var(--t-accent)] text-white flex items-center justify-center gap-2 text-[14px] font-extrabold hover:bg-[color:var(--t-accent-dark)] transition-colors cursor-pointer">
             <FlipHorizontal2 size={15} strokeWidth={2}/><T>{"Mirror\r\n          "}</T></button>
         </div>
 
         <div className="flex items-stretch ml-auto">
-          <button type="button" onClick={closeCrop} className="w-[176px] px-4 bg-[#FBF6E8] text-[#3B2F1E] flex items-center justify-center gap-2 text-[14px] font-extrabold border-l border-[#E3D6B8] hover:bg-[#EFE3C8] transition-colors cursor-pointer">
-            <ScanLine size={15} strokeWidth={2} className="text-[#5A4A32]"/><T>{"No Crop Needed\r\n          "}</T></button>
-          <button type="button" disabled={busy || !completedCrop} onClick={() => void applyCrop()} className="w-[196px] bg-[#D42020] hover:bg-[#AE1717] active:scale-[0.98] disabled:opacity-60 text-white flex items-center justify-center gap-2 text-[14px] font-extrabold transition-colors cursor-pointer disabled:cursor-not-allowed">
+          <button type="button" onClick={closeCrop} className="w-[176px] px-4 bg-[color:var(--t-card)] text-[color:var(--t-ink)] flex items-center justify-center gap-2 text-[14px] font-extrabold border-l border-[color:var(--t-line)] hover:bg-[color:var(--t-hover)] transition-colors cursor-pointer">
+            <ScanLine size={15} strokeWidth={2} className="text-[color:var(--t-ink-2)]"/><T>{"No Crop Needed\r\n          "}</T></button>
+          <button type="button" disabled={busy || !completedCrop} onClick={() => void applyCrop()} className="w-[196px] bg-[color:var(--k-D42020)] hover:bg-[#AE1717] active:scale-[0.98] disabled:opacity-60 text-white flex items-center justify-center gap-2 text-[14px] font-extrabold transition-colors cursor-pointer disabled:cursor-not-allowed">
             <Check size={14} strokeWidth={2.4}/>
             {busy ? <T>{"Cropping…"}</T> : <T>{"Crop"}</T>}
           </button>

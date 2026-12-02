@@ -144,7 +144,7 @@ export default function ImageEditSidebar({
         onReset();
     };
     if (inline) {
-        return (<div className="rounded-xl bg-[#3B2F1E] text-white px-3.5 py-3 shadow-inner" role="group" aria-label={t("Image editing tools")}>
+        return (<div className="rounded-xl bg-[color:var(--t-ink)] text-white px-3.5 py-3 shadow-inner" role="group" aria-label={t("Image editing tools")}>
         <span className="text-[13px] font-medium text-stone-300 block mb-2"><AiT>{"Manual Controls"}</AiT></span>
         <div className="space-y-2">
           {CONTROLS.map((control) => (<label key={control.key} className="block">
@@ -155,7 +155,7 @@ export default function ImageEditSidebar({
                   {control.unit}
                 </span>
               </div>
-              <input type="range" min={control.min} max={control.max} step={control.key === "blur" ? 0.5 : 1} value={filters[control.key]} onChange={(event) => handleChange(control.key, Number(event.target.value))} className="block w-full h-1.5 bg-stone-700 rounded-lg appearance-none cursor-pointer accent-[#DC2626]"/>
+              <input type="range" min={control.min} max={control.max} step={control.key === "blur" ? 0.5 : 1} value={filters[control.key]} onChange={(event) => handleChange(control.key, Number(event.target.value))} className="block w-full h-1.5 bg-stone-700 rounded-lg appearance-none cursor-pointer accent-[color:var(--t-accent)]"/>
             </label>))}
         </div>
         <button type="button" onClick={handleReset} className="mt-3 w-full bg-white/10 hover:bg-white/20 text-[13px] py-1.5 rounded-lg flex items-center justify-center gap-1.5 transition cursor-pointer">
@@ -163,16 +163,16 @@ export default function ImageEditSidebar({
         </button>
       </div>);
     }
-    return (<aside className="absolute right-0 top-0 bottom-0 w-[min(320px,88vw)] bg-[#3B2F1E]/95 backdrop-blur-md border-l border-stone-700 text-white p-5 flex flex-col z-20 shadow-2xl" aria-label={t("Image editing tools")}>
+    return (<aside className="absolute right-0 top-0 bottom-0 w-[min(320px,88vw)] bg-[color:var(--t-ink)]/95 backdrop-blur-md border-l border-stone-700 text-white p-5 flex flex-col z-20 shadow-2xl" aria-label={t("Image editing tools")}>
       <div className="overflow-y-auto pr-1">
         <div className="flex items-center justify-between border-b border-stone-700 pb-3 mb-4">
           <div className="flex gap-2 bg-stone-800/80 p-1 rounded-lg">
             <button type="button" onClick={() => setActiveTab("adjust")} className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-sm font-medium transition cursor-pointer ${activeTab === "adjust"
-            ? "bg-[#DC2626] text-white"
+            ? "bg-[color:var(--t-accent)] text-white"
             : "text-stone-400 hover:text-white"}`}>
               <Sliders size={14}/><AiT>{"Adjustments\r\n            "}</AiT></button>
             <button type="button" onClick={() => setActiveTab("crop")} className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-sm font-medium transition cursor-pointer ${activeTab === "crop"
-            ? "bg-[#DC2626] text-white"
+            ? "bg-[color:var(--t-accent)] text-white"
             : "text-stone-400 hover:text-white"}`}>
               <Crop size={14}/><AiT>{"Aspect Ratio\r\n            "}</AiT></button>
           </div>
@@ -191,7 +191,7 @@ export default function ImageEditSidebar({
                 {PRESETS.map((preset) => {
                 const active = activePreset === preset.name;
                 return (<button key={preset.name} type="button" onClick={() => setFilters(preset.filters)} className={`text-sm py-2 px-1 rounded-lg border transition cursor-pointer font-medium text-center truncate ${active
-                        ? "bg-[#DC2626]/20 border-[#DC2626] text-[#DC2626]"
+                        ? "bg-[color:var(--t-accent)]/20 border-[color:var(--t-accent)] text-[color:var(--t-accent)]"
                         : "bg-white/5 border-stone-700 text-stone-300 hover:bg-white/10 hover:border-stone-600"}`}>
                       {preset.name}
                     </button>);
@@ -210,7 +210,7 @@ export default function ImageEditSidebar({
                         {control.unit}
                       </span>
                     </div>
-                    <input type="range" min={control.min} max={control.max} step={control.key === "blur" ? 0.5 : 1} value={filters[control.key]} onChange={(event) => handleChange(control.key, Number(event.target.value))} className="w-full h-1.5 bg-stone-700 rounded-lg appearance-none cursor-pointer accent-[#DC2626]"/>
+                    <input type="range" min={control.min} max={control.max} step={control.key === "blur" ? 0.5 : 1} value={filters[control.key]} onChange={(event) => handleChange(control.key, Number(event.target.value))} className="w-full h-1.5 bg-stone-700 rounded-lg appearance-none cursor-pointer accent-[color:var(--t-accent)]"/>
                   </label>))}
               </div>
             </div>
@@ -220,9 +220,9 @@ export default function ImageEditSidebar({
               {ASPECT_RATIOS.map((item) => {
                 const selected = selectedAspect === item.value;
                 return (<button key={item.value} type="button" onClick={() => setSelectedAspect?.(item.value)} className={`p-3 rounded-xl border text-sm font-medium flex flex-col items-center justify-center gap-1.5 transition cursor-pointer ${selected
-                        ? "bg-[#DC2626]/20 border-[#DC2626] text-[#DC2626]"
+                        ? "bg-[color:var(--t-accent)]/20 border-[color:var(--t-accent)] text-[color:var(--t-accent)]"
                         : "bg-white/5 border-stone-700 text-stone-300 hover:bg-white/10 hover:border-stone-600"}`}>
-                    <Crop size={16} className={selected ? "text-[#DC2626]" : "text-stone-400"}/>
+                    <Crop size={16} className={selected ? "text-[color:var(--t-accent)]" : "text-stone-400"}/>
                     <span><AiT>{item.label}</AiT></span>
                   </button>);
             })}

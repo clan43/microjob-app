@@ -45,7 +45,7 @@ export default function RetentionNotice({
     return (
       <p
         role="note"
-        className={`flex items-start gap-1.5 rounded-lg border border-[#F0D9A8] bg-[#FFF6E3] px-2.5 py-1.5 text-[12px] font-medium leading-[1.5] text-[#7A4B00] ${className}`}
+        className={`flex items-start gap-1.5 rounded-lg border border-[color:var(--k-F0D9A8)] bg-[color:var(--k-FFF6E3)] px-2.5 py-1.5 text-[12px] font-medium leading-[1.5] text-[#7A4B00] ${className}`}
       >
         <Clock size={13} className="mt-[3px] shrink-0 text-[#B7791F]" aria-hidden="true" />
         <span className="min-w-0">{copy.compact}</span>
@@ -56,33 +56,33 @@ export default function RetentionNotice({
   return (
     <div
       role="alert"
-      className={`relative flex items-start gap-3 overflow-hidden rounded-2xl border border-[#F5B5B5] bg-gradient-to-r from-[#FEE2E2] via-[#FEECEC] to-[#FFF5F5] py-3 pl-5 pr-4 text-[#7F1D1D] shadow-[0_2px_10px_rgba(220,38,38,0.15)] sm:items-center sm:gap-4 sm:py-3.5 ${className}`}
+      className={`relative flex items-start gap-3 overflow-hidden rounded-2xl border border-[#F5B5B5] bg-gradient-to-r from-[#FEE2E2] via-[#FEECEC] to-[#FFF5F5] py-3 pl-5 pr-4 text-[#7F1D1D] shadow-[0_2px_10px_color-mix(in_srgb,var(--t-accent)_15%,transparent)] sm:items-center sm:gap-4 sm:py-3.5 ${className}`}
     >
       {/* red accent bar */}
       <span
         aria-hidden="true"
-        className="absolute inset-y-0 left-0 w-1.5 bg-[#DC2626]"
+        className="absolute inset-y-0 left-0 w-1.5 bg-[color:var(--t-accent)]"
       />
       {/* pulsing alert icon */}
       <span className="relative mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center sm:mt-0 sm:h-11 sm:w-11">
         <span
           aria-hidden="true"
-          className="absolute inset-0 animate-ping rounded-full bg-[#DC2626]/30 [animation-duration:2s] motion-reduce:animate-none"
+          className="absolute inset-0 animate-ping rounded-full bg-[color:var(--t-accent)]/30 [animation-duration:2s] motion-reduce:animate-none"
         />
-        <span className="relative flex h-full w-full items-center justify-center rounded-full bg-[#DC2626] text-white shadow-md ring-4 ring-[#DC2626]/15">
+        <span className="relative flex h-full w-full items-center justify-center rounded-full bg-[color:var(--t-accent)] text-white shadow-md ring-4 ring-[color:var(--t-accent)]/15">
           <AlertTriangle size={20} strokeWidth={2.2} aria-hidden="true" />
         </span>
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-[15px] font-extrabold leading-[1.5] text-[#991B1B] sm:text-base">
+        <p className="text-[15px] font-extrabold leading-[1.5] text-[color:var(--t-accent-darker)] sm:text-base">
           {copy.title}
-          <span className="mx-0.5 inline-block rounded-md bg-[#DC2626] px-2 py-0.5 text-[13px] font-bold leading-[1.4] text-white sm:text-sm">
+          <span className="mx-0.5 inline-block rounded-md bg-[color:var(--t-accent)] px-2 py-0.5 text-[13px] font-bold leading-[1.4] text-white sm:text-sm">
             {copy.highlight}
           </span>
           {copy.titleEnd}
         </p>
         <p className="mt-1 flex items-start gap-1.5 text-[13px] font-medium leading-[1.6] text-[#8B2A2A]">
-          <Download size={14} className="mt-[4px] shrink-0 text-[#DC2626]" aria-hidden="true" />
+          <Download size={14} className="mt-[4px] shrink-0 text-[color:var(--t-accent)]" aria-hidden="true" />
           <span className="min-w-0">{copy.body}</span>
         </p>
       </div>

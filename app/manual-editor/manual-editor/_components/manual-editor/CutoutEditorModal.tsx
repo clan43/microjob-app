@@ -378,78 +378,78 @@ export default function CutoutEditorModal({ sourcePhoto, onClose }: Props) {
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#211a13]/70 p-3 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="cutout-editor-title">
-      <div className="flex max-h-[94vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[#E3D6B8] bg-[#F7EEDB] shadow-2xl">
-        <header className="flex items-center justify-between gap-3 border-b border-[#E3D6B8] px-4 py-3 sm:px-5">
+      <div className="flex max-h-[94vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[color:var(--t-line)] bg-[#F7EEDB] shadow-2xl">
+        <header className="flex items-center justify-between gap-3 border-b border-[color:var(--t-line)] px-4 py-3 sm:px-5">
           <div>
-            <h2 id="cutout-editor-title" className="text-base font-extrabold text-[#3B2F1E] sm:text-lg">Cutout Editor</h2>
-            <p className="mt-0.5 text-xs text-[#6B5A40]">AI কাটআউট ঠিক করতে Erase বা Restore ব্রাশ ব্যবহার করুন।</p>
+            <h2 id="cutout-editor-title" className="text-base font-extrabold text-[color:var(--t-ink)] sm:text-lg">Cutout Editor</h2>
+            <p className="mt-0.5 text-xs text-[color:var(--t-ink-3)]">AI কাটআউট ঠিক করতে Erase বা Restore ব্রাশ ব্যবহার করুন।</p>
           </div>
-          <button type="button" onClick={close} disabled={applying} className="rounded-xl border border-[#E3D6B8] bg-[#FBF6E8] p-2 text-[#3B2F1E] hover:bg-[#EFE3C8] disabled:opacity-50" aria-label="Close cutout editor"><X size={18}/></button>
+          <button type="button" onClick={close} disabled={applying} className="rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] p-2 text-[color:var(--t-ink)] hover:bg-[color:var(--t-hover)] disabled:opacity-50" aria-label="Close cutout editor"><X size={18}/></button>
         </header>
 
         <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto md:grid-cols-[minmax(0,1fr)_230px]">
           <div className="relative flex min-h-[320px] items-center justify-center p-3 sm:p-5">
-            <div ref={viewportRef} className={`h-[60vh] w-full overflow-auto rounded-xl border border-[#D8C9A6] shadow-inner ${loading ? "invisible" : "visible"}`}>
+            <div ref={viewportRef} className={`h-[60vh] w-full overflow-auto rounded-xl border border-[color:var(--t-line-2)] shadow-inner ${loading ? "invisible" : "visible"}`}>
               <div className="relative m-auto" style={{ width: displayWidth || undefined, height: displayHeight || undefined, backgroundColor: backdropColor ?? "#fff", backgroundImage: backdropColor ? undefined : "linear-gradient(45deg,#e7e0d2 25%,transparent 25%),linear-gradient(-45deg,#e7e0d2 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#e7e0d2 75%),linear-gradient(-45deg,transparent 75%,#e7e0d2 75%)", backgroundSize: "20px 20px", backgroundPosition: "0 0,0 10px,10px -10px,-10px 0" }}>
                 <canvas ref={canvasRef} onPointerDown={handlePointerDown} onPointerMove={handlePointerMove} onPointerUp={finishStroke} onPointerCancel={finishStroke} className="block h-full w-full touch-none cursor-crosshair" aria-label="Cutout brush editing canvas" />
               </div>
             </div>
             {loading && <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-2xl px-6 py-8 text-center">
-              <Loader2 className="h-8 w-8 animate-spin text-[#DC2626]"/>
-              <p className="text-sm font-bold text-[#3B2F1E]">ব্যাকগ্রাউন্ড সরানো হচ্ছে…</p>
-              <p className="max-w-xs text-xs text-[#6B5A40]">প্রথমবার মডেল লোড হতে কিছুটা সময় লাগতে পারে।</p>
+              <Loader2 className="h-8 w-8 animate-spin text-[color:var(--t-accent)]"/>
+              <p className="text-sm font-bold text-[color:var(--t-ink)]">ব্যাকগ্রাউন্ড সরানো হচ্ছে…</p>
+              <p className="max-w-xs text-xs text-[color:var(--t-ink-3)]">প্রথমবার মডেল লোড হতে কিছুটা সময় লাগতে পারে।</p>
             </div>}
           </div>
 
-          <aside className="flex flex-col gap-4 border-t border-[#E3D6B8] bg-[#F2E8D2] p-4 md:border-l md:border-t-0">
+          <aside className="flex flex-col gap-4 border-t border-[color:var(--t-line)] bg-[color:var(--t-bg-3)] p-4 md:border-l md:border-t-0">
             <div>
-              <p className="mb-2 text-xs font-extrabold uppercase tracking-wide text-[#6B5A40]">Brush tool</p>
+              <p className="mb-2 text-xs font-extrabold uppercase tracking-wide text-[color:var(--t-ink-3)]">Brush tool</p>
               <div className="grid grid-cols-2 gap-2">
-                <button type="button" disabled={loading || applying || Boolean(error)} onClick={() => setBrushMode("erase")} className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-extrabold ${brushMode === "erase" ? "border-[#DC2626] bg-[#F6D9A8] text-[#B91C1C]" : "border-[#E3D6B8] bg-[#FBF6E8] text-[#5A4A32]"}`}><Eraser size={15}/> Erase</button>
-                <button type="button" disabled={loading || applying || Boolean(error)} onClick={() => setBrushMode("restore")} className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-extrabold ${brushMode === "restore" ? "border-[#DC2626] bg-[#F6D9A8] text-[#B91C1C]" : "border-[#E3D6B8] bg-[#FBF6E8] text-[#5A4A32]"}`}><Check size={15}/> Restore</button>
+                <button type="button" disabled={loading || applying || Boolean(error)} onClick={() => setBrushMode("erase")} className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-extrabold ${brushMode === "erase" ? "border-[color:var(--t-accent)] bg-[color:var(--t-highlight)] text-[color:var(--t-accent-dark)]" : "border-[color:var(--t-line)] bg-[color:var(--t-card)] text-[color:var(--t-ink-2)]"}`}><Eraser size={15}/> Erase</button>
+                <button type="button" disabled={loading || applying || Boolean(error)} onClick={() => setBrushMode("restore")} className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-extrabold ${brushMode === "restore" ? "border-[color:var(--t-accent)] bg-[color:var(--t-highlight)] text-[color:var(--t-accent-dark)]" : "border-[color:var(--t-line)] bg-[color:var(--t-card)] text-[color:var(--t-ink-2)]"}`}><Check size={15}/> Restore</button>
               </div>
-              <p className="mt-2 text-[11px] leading-5 text-[#6B5A40]">Erase অংশ স্বচ্ছ করবে। Restore মূল আপলোড করা ছবি থেকে ওই অংশ ফিরিয়ে আনবে।</p>
+              <p className="mt-2 text-[11px] leading-5 text-[color:var(--t-ink-3)]">Erase অংশ স্বচ্ছ করবে। Restore মূল আপলোড করা ছবি থেকে ওই অংশ ফিরিয়ে আনবে।</p>
             </div>
 
             <div>
-              <div className="mb-1 flex items-center justify-between text-xs font-bold text-[#5A4A32]"><label htmlFor="cutout-brush-size">Brush size</label><span className="text-[#DC2626]">{brushSize}px</span></div>
-              <input id="cutout-brush-size" type="range" min={8} max={180} step={2} value={brushSize} onChange={(event) => setBrushSize(Number(event.target.value))} disabled={loading || applying || Boolean(error)} className="w-full accent-[#DC2626]"/>
+              <div className="mb-1 flex items-center justify-between text-xs font-bold text-[color:var(--t-ink-2)]"><label htmlFor="cutout-brush-size">Brush size</label><span className="text-[color:var(--t-accent)]">{brushSize}px</span></div>
+              <input id="cutout-brush-size" type="range" min={8} max={180} step={2} value={brushSize} onChange={(event) => setBrushSize(Number(event.target.value))} disabled={loading || applying || Boolean(error)} className="w-full accent-[color:var(--t-accent)]"/>
             </div>
 
             <div>
-              <div className="mb-1 flex items-center justify-between text-xs font-bold text-[#5A4A32]"><label htmlFor="cutout-zoom">Zoom</label><span className="text-[#DC2626]">{zoom}%</span></div>
-              <input id="cutout-zoom" type="range" min={100} max={600} step={25} value={zoom} onChange={(event) => setZoom(Number(event.target.value))} disabled={loading || applying || Boolean(error)} className="w-full accent-[#DC2626]"/>
+              <div className="mb-1 flex items-center justify-between text-xs font-bold text-[color:var(--t-ink-2)]"><label htmlFor="cutout-zoom">Zoom</label><span className="text-[color:var(--t-accent)]">{zoom}%</span></div>
+              <input id="cutout-zoom" type="range" min={100} max={600} step={25} value={zoom} onChange={(event) => setZoom(Number(event.target.value))} disabled={loading || applying || Boolean(error)} className="w-full accent-[color:var(--t-accent)]"/>
             </div>
 
             <div>
-              <div className="mb-1 flex items-center justify-between text-xs font-bold text-[#5A4A32]"><label htmlFor="cutout-soft">Edge softness</label><span className="text-[#DC2626]">{edgeSoftness === 0 ? "Off" : `${edgeSoftness}px`}</span></div>
-              <input id="cutout-soft" type="range" min={0} max={6} step={1} value={edgeSoftness} onChange={(event) => setEdgeSoftness(Number(event.target.value))} disabled={loading || applying || Boolean(error)} className="w-full accent-[#DC2626]"/>
-              <p className="mt-1 text-[10px] leading-4 text-[#6B5A40]">Smooths jagged edges. Keep Off unless the edge looks rough.</p>
+              <div className="mb-1 flex items-center justify-between text-xs font-bold text-[color:var(--t-ink-2)]"><label htmlFor="cutout-soft">Edge softness</label><span className="text-[color:var(--t-accent)]">{edgeSoftness === 0 ? "Off" : `${edgeSoftness}px`}</span></div>
+              <input id="cutout-soft" type="range" min={0} max={6} step={1} value={edgeSoftness} onChange={(event) => setEdgeSoftness(Number(event.target.value))} disabled={loading || applying || Boolean(error)} className="w-full accent-[color:var(--t-accent)]"/>
+              <p className="mt-1 text-[10px] leading-4 text-[color:var(--t-ink-3)]">Smooths jagged edges. Keep Off unless the edge looks rough.</p>
             </div>
 
             <div>
-              <p className="mb-1 text-xs font-bold text-[#5A4A32]">Preview background</p>
+              <p className="mb-1 text-xs font-bold text-[color:var(--t-ink-2)]">Preview background</p>
               <div className="flex flex-wrap items-center gap-1.5">
-                {PREVIEW_BACKDROPS.map((item) => (<button key={item.id} type="button" onClick={() => setBackdropId(item.id)} title={item.label} aria-label={`Preview on ${item.label}`} className={`h-6 w-6 rounded-full border ${backdropId === item.id ? "ring-2 ring-[#DC2626] ring-offset-1" : "border-[#D8C9A6]"}`} style={{ backgroundColor: item.color ?? "#fff", backgroundImage: item.color ? undefined : "linear-gradient(45deg,#ccc 25%,transparent 25%,transparent 75%,#ccc 75%),linear-gradient(45deg,#ccc 25%,transparent 25%,transparent 75%,#ccc 75%)", backgroundSize: "8px 8px", backgroundPosition: "0 0,4px 4px" }}/>))}
-                <label className={`h-6 w-6 cursor-pointer overflow-hidden rounded-full border ${backdropId === "custom" ? "ring-2 ring-[#DC2626] ring-offset-1" : "border-[#D8C9A6]"}`} title="Custom colour" style={{ backgroundColor: customBackdrop }}>
+                {PREVIEW_BACKDROPS.map((item) => (<button key={item.id} type="button" onClick={() => setBackdropId(item.id)} title={item.label} aria-label={`Preview on ${item.label}`} className={`h-6 w-6 rounded-full border ${backdropId === item.id ? "ring-2 ring-[color:var(--t-accent)] ring-offset-1" : "border-[color:var(--t-line-2)]"}`} style={{ backgroundColor: item.color ?? "#fff", backgroundImage: item.color ? undefined : "linear-gradient(45deg,#ccc 25%,transparent 25%,transparent 75%,#ccc 75%),linear-gradient(45deg,#ccc 25%,transparent 25%,transparent 75%,#ccc 75%)", backgroundSize: "8px 8px", backgroundPosition: "0 0,4px 4px" }}/>))}
+                <label className={`h-6 w-6 cursor-pointer overflow-hidden rounded-full border ${backdropId === "custom" ? "ring-2 ring-[color:var(--t-accent)] ring-offset-1" : "border-[color:var(--t-line-2)]"}`} title="Custom colour" style={{ backgroundColor: customBackdrop }}>
                   <input type="color" value={customBackdrop} onChange={(event) => { setCustomBackdrop(event.target.value); setBackdropId("custom"); }} className="h-full w-full cursor-pointer opacity-0"/>
                 </label>
               </div>
-              <p className="mt-1 text-[10px] leading-4 text-[#6B5A40]">Preview only. The result stays transparent; choose the final background colour in the Background panel.</p>
+              <p className="mt-1 text-[10px] leading-4 text-[color:var(--t-ink-3)]">Preview only. The result stays transparent; choose the final background colour in the Background panel.</p>
             </div>
 
             <div className="grid grid-cols-3 gap-2">
-              <button type="button" title="Undo (Ctrl+Z)" disabled={historyIndex <= 0 || loading || applying} onClick={undo} className="flex items-center justify-center rounded-lg border border-[#E3D6B8] bg-[#FBF6E8] p-2 text-[#5A4A32] disabled:opacity-40"><Undo2 size={16}/></button>
-              <button type="button" title="Redo (Ctrl+Shift+Z)" disabled={historyIndex >= historyLength || loading || applying} onClick={redo} className="flex items-center justify-center rounded-lg border border-[#E3D6B8] bg-[#FBF6E8] p-2 text-[#5A4A32] disabled:opacity-40"><Redo2 size={16}/></button>
-              <button type="button" title="Reset brush changes" disabled={historyLength === 0 || loading || applying} onClick={reset} className="flex items-center justify-center rounded-lg border border-[#E3D6B8] bg-[#FBF6E8] p-2 text-[#5A4A32] disabled:opacity-40"><RotateCcw size={16}/></button>
+              <button type="button" title="Undo (Ctrl+Z)" disabled={historyIndex <= 0 || loading || applying} onClick={undo} className="flex items-center justify-center rounded-lg border border-[color:var(--t-line)] bg-[color:var(--t-card)] p-2 text-[color:var(--t-ink-2)] disabled:opacity-40"><Undo2 size={16}/></button>
+              <button type="button" title="Redo (Ctrl+Shift+Z)" disabled={historyIndex >= historyLength || loading || applying} onClick={redo} className="flex items-center justify-center rounded-lg border border-[color:var(--t-line)] bg-[color:var(--t-card)] p-2 text-[color:var(--t-ink-2)] disabled:opacity-40"><Redo2 size={16}/></button>
+              <button type="button" title="Reset brush changes" disabled={historyLength === 0 || loading || applying} onClick={reset} className="flex items-center justify-center rounded-lg border border-[color:var(--t-line)] bg-[color:var(--t-card)] p-2 text-[color:var(--t-ink-2)] disabled:opacity-40"><RotateCcw size={16}/></button>
             </div>
 
-            <div className="rounded-xl border border-[#E3D6B8] bg-[#FBF6E8] p-3 text-[11px] leading-5 text-[#6B5A40]" aria-live="polite">{status}</div>
+            <div className="rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] p-3 text-[11px] leading-5 text-[color:var(--t-ink-3)]" aria-live="polite">{status}</div>
             {error && <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs leading-5 text-red-700" role="alert">{error}</div>}
 
             <div className="mt-auto grid grid-cols-2 gap-2 pt-2">
-              <button type="button" onClick={close} disabled={applying} className="rounded-xl border border-[#D8C9A6] bg-[#FBF6E8] px-3 py-2.5 text-xs font-extrabold text-[#5A4A32] disabled:opacity-50">Cancel</button>
-              <button type="button" onClick={() => void applyCutout()} disabled={loading || applying || Boolean(error)} className="flex items-center justify-center gap-2 rounded-xl bg-[#DC2626] px-3 py-2.5 text-xs font-extrabold text-white hover:bg-[#B91C1C] disabled:cursor-not-allowed disabled:opacity-50">{applying ? <Loader2 size={14} className="animate-spin"/> : <Check size={14}/>} {applying ? "Applying…" : "Apply cutout"}</button>
+              <button type="button" onClick={close} disabled={applying} className="rounded-xl border border-[color:var(--t-line-2)] bg-[color:var(--t-card)] px-3 py-2.5 text-xs font-extrabold text-[color:var(--t-ink-2)] disabled:opacity-50">Cancel</button>
+              <button type="button" onClick={() => void applyCutout()} disabled={loading || applying || Boolean(error)} className="flex items-center justify-center gap-2 rounded-xl bg-[color:var(--t-accent)] px-3 py-2.5 text-xs font-extrabold text-white hover:bg-[color:var(--t-accent-dark)] disabled:cursor-not-allowed disabled:opacity-50">{applying ? <Loader2 size={14} className="animate-spin"/> : <Check size={14}/>} {applying ? "Applying…" : "Apply cutout"}</button>
             </div>
           </aside>
         </div>

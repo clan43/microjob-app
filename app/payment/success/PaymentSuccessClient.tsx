@@ -122,7 +122,7 @@ export default function PaymentSuccessClient({ ppId, invoiceId, subscriptionId, 
     : status;
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F0E6CF] text-[#2B2116]">
+    <div className="flex min-h-screen flex-col bg-[color:var(--k-F0E6CF)] text-[color:var(--k-2B2116)]">
       <style>{`
         @keyframes pay-card-in { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
         @keyframes pay-pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.08); } 100% { transform: scale(1); opacity: 1; } }
@@ -133,7 +133,7 @@ export default function PaymentSuccessClient({ ppId, invoiceId, subscriptionId, 
       <DashboardNavbar />
       <main data-nav-content className="relative flex flex-1 items-center justify-center overflow-hidden px-4 py-10 sm:py-14">
         <div aria-hidden className={`pointer-events-none absolute left-1/2 top-1/3 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl ${tone.glow}`} />
-        <div className="pay-card-in relative w-full max-w-xl overflow-hidden rounded-[28px] border border-[#E3D6B8] bg-[#FBF6E8] shadow-[0_24px_60px_-28px_rgba(59,47,30,0.45)]">
+        <div className="pay-card-in relative w-full max-w-xl overflow-hidden rounded-[28px] border border-[color:var(--t-line)] bg-[color:var(--t-card)] shadow-[0_24px_60px_-28px_color-mix(in_srgb,var(--t-ink)_45%,transparent)]">
           <div className={`h-1.5 w-full bg-gradient-to-r ${tone.bar}`} />
           <div className="px-6 pb-7 pt-8 text-center sm:px-10 sm:pb-9">
             <div className={`pay-pop mx-auto flex h-20 w-20 items-center justify-center rounded-full ring-8 ${tone.ring}`} key={`${phase}-${isCancelled}`}>
@@ -145,16 +145,16 @@ export default function PaymentSuccessClient({ ppId, invoiceId, subscriptionId, 
             </span>
 
             <h1 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h1>
-            <p role="status" aria-live="polite" className="mx-auto mt-3 max-w-md text-[15px] leading-7 text-[#5A4A32]">{message}</p>
+            <p role="status" aria-live="polite" className="mx-auto mt-3 max-w-md text-[15px] leading-7 text-[color:var(--t-ink-2)]">{message}</p>
 
             {reference ? (
-              <p className="mx-auto mt-5 max-w-full break-all rounded-xl border border-[#E3D6B8] bg-[#F2E8D2] px-3 py-2 text-xs text-[#6B5A40]">
+              <p className="mx-auto mt-5 max-w-full break-all rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-bg-3)] px-3 py-2 text-xs text-[color:var(--t-ink-3)]">
                 {providerName} reference: <span className="font-semibold">{reference}</span>
               </p>
             ) : null}
 
             {isCancelled ? (
-              <ul className="mx-auto mt-6 max-w-md space-y-2.5 rounded-2xl border border-[#E8DCC0] bg-white/55 p-4 text-left text-sm text-[#4A3B26]">
+              <ul className="mx-auto mt-6 max-w-md space-y-2.5 rounded-2xl border border-[color:var(--k-E8DCC0)] bg-white/55 p-4 text-left text-sm text-[color:var(--t-ink-hover)]">
                 <li className="flex items-start gap-2.5"><ShieldCheck size={18} className="mt-0.5 shrink-0 text-emerald-600" /><span>আপনার অ্যাকাউন্ট ও আগের অ্যাক্সেস সম্পূর্ণ নিরাপদ আছে।</span></li>
                 <li className="flex items-start gap-2.5"><CreditCard size={18} className="mt-0.5 shrink-0 text-amber-600" /><span>অনলাইন পেমেন্টে সমস্যা হলে সাবস্ক্রিপশন পেজ থেকে Manual Payment (bKash / Nagad) ব্যবহার করতে পারেন।</span></li>
                 <li className="flex items-start gap-2.5"><LifeBuoy size={18} className="mt-0.5 shrink-0 text-red-600" /><span>টাকা কেটে থাকলে সাপোর্টে যোগাযোগ করুন, আমরা দ্রুত দেখে দেব।</span></li>
@@ -164,20 +164,20 @@ export default function PaymentSuccessClient({ ppId, invoiceId, subscriptionId, 
             <div className="mt-7 flex flex-col-reverse items-stretch justify-center gap-3 sm:flex-row sm:items-center">
               {isCancelled ? (
                 <>
-                  <Link href="/seba-lagbe-tools" className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#D8C9A6] bg-white/60 px-5 py-3 font-bold text-[#5A4A32] transition hover:bg-[#F2E8D2]">টুলসে ফিরে যান</Link>
-                  <Link href="/subscription" className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#E02B2B] to-[#C01818] px-6 py-3 font-bold text-white shadow-[0_10px_22px_-10px_rgba(212,32,32,0.7)] transition hover:from-[#D42020] hover:to-[#AE1717]">
+                  <Link href="/seba-lagbe-tools" className="inline-flex items-center justify-center gap-2 rounded-xl border border-[color:var(--t-line-2)] bg-white/60 px-5 py-3 font-bold text-[color:var(--t-ink-2)] transition hover:bg-[color:var(--t-bg-3)]">টুলসে ফিরে যান</Link>
+                  <Link href="/subscription" className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#E02B2B] to-[#C01818] px-6 py-3 font-bold text-white shadow-[0_10px_22px_-10px_rgba(212,32,32,0.7)] transition hover:from-[color:var(--k-D42020)] hover:to-[#AE1717]">
                     আবার পেমেন্ট করুন <ArrowRight size={17} />
                   </Link>
                 </>
               ) : (
                 <>
                   {phase !== "success" ? (
-                    <button type="button" onClick={() => { setPhase("loading"); setRetryKey((value) => value + 1); }} className="inline-flex items-center justify-center rounded-xl border border-[#D8C9A6] bg-white/60 px-5 py-3 font-bold text-[#5A4A32] transition hover:bg-[#F2E8D2]">আবার যাচাই করুন</button>
+                    <button type="button" onClick={() => { setPhase("loading"); setRetryKey((value) => value + 1); }} className="inline-flex items-center justify-center rounded-xl border border-[color:var(--t-line-2)] bg-white/60 px-5 py-3 font-bold text-[color:var(--t-ink-2)] transition hover:bg-[color:var(--t-bg-3)]">আবার যাচাই করুন</button>
                   ) : null}
-                  <Link href={phase === "success" ? "/seba-lagbe-tools" : "/subscription"} className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#E02B2B] to-[#C01818] px-6 py-3 font-bold text-white shadow-[0_10px_22px_-10px_rgba(212,32,32,0.7)] transition hover:from-[#D42020] hover:to-[#AE1717]">
+                  <Link href={phase === "success" ? "/seba-lagbe-tools" : "/subscription"} className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#E02B2B] to-[#C01818] px-6 py-3 font-bold text-white shadow-[0_10px_22px_-10px_rgba(212,32,32,0.7)] transition hover:from-[color:var(--k-D42020)] hover:to-[#AE1717]">
                     {phase === "success" ? "টুলস ব্যবহার শুরু করুন" : "সাবস্ক্রিপশন দেখুন"} <ArrowRight size={17} />
                   </Link>
-                  {phase === "success" ? <Link href="/subscription" className="inline-flex items-center justify-center rounded-xl border border-[#D8C9A6] bg-white/60 px-5 py-3 font-bold text-[#5A4A32] transition hover:bg-[#F2E8D2]">সাবস্ক্রিপশন দেখুন</Link> : null}
+                  {phase === "success" ? <Link href="/subscription" className="inline-flex items-center justify-center rounded-xl border border-[color:var(--t-line-2)] bg-white/60 px-5 py-3 font-bold text-[color:var(--t-ink-2)] transition hover:bg-[color:var(--t-bg-3)]">সাবস্ক্রিপশন দেখুন</Link> : null}
                 </>
               )}
             </div>

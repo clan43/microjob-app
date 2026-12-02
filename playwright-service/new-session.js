@@ -4,7 +4,7 @@ const { spawn } = require("child_process");
 const readline = require("readline");
 const os = require("os");
 const path = require("path");
-
+clear;
 const n = process.argv[2];
 if (!n) {
   console.log("Use: node new-session.js <number>");

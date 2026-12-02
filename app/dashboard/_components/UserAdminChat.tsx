@@ -319,7 +319,7 @@ function PointingHand({
   if (gone) return null;
 
   const labelClass =
-    "absolute whitespace-nowrap rounded-full bg-[#F2B93B] px-2.5 py-1 text-[13px] font-bold leading-none text-[#3B2F1E] opacity-0 shadow-sm";
+    "absolute whitespace-nowrap rounded-full bg-[#F2B93B] px-2.5 py-1 text-[13px] font-bold leading-none text-[color:var(--t-ink)] opacity-0 shadow-sm";
 
   return (
     <div
@@ -369,7 +369,7 @@ function PointingHand({
           viewBox="0 0 100 66"
           width={104}
           height={69}
-          className="drop-shadow-[0_3px_4px_rgba(59,47,30,0.35)]"
+          className="drop-shadow-[0_3px_4px_color-mix(in_srgb,var(--t-ink)_35%,transparent)]"
           fill="none"
         >
           <g fill="#FFCB8E" stroke="#D99A5E" strokeWidth="1.4">
@@ -712,7 +712,7 @@ export default function UserAdminChat() {
           <span className="block text-[13px] font-bold leading-snug text-white sm:text-sm">
             যেকোনো সমস্যায় অ্যাডমিনের সাথে কথা বলুন
           </span>
-          <span className="mt-0.5 block text-[12px] leading-snug text-[#D8C9A6]">
+          <span className="mt-0.5 block text-[12px] leading-snug text-[color:var(--t-line-2)]">
             Need help? Chat with our admin anytime.
           </span>
         </span>
@@ -729,27 +729,27 @@ export default function UserAdminChat() {
         onPointerDown={() => setChatTouched(true)}
         {...dropBind}
         aria-labelledby="user-admin-chat-title"
-        className="relative flex h-[324px] w-full min-w-0 flex-col overflow-hidden rounded-xl border border-[#FBF6E8]/25 bg-[#FBF6E8] shadow-[0_8px_24px_-10px_rgba(59,47,30,0.35)] sm:h-[338px] fit:h-[345px]"
+        className="relative flex h-[324px] w-full min-w-0 flex-col overflow-hidden rounded-xl border border-[color:var(--t-card)]/25 bg-[color:var(--t-card)] shadow-[0_8px_24px_-10px_color-mix(in_srgb,var(--t-ink)_35%,transparent)] sm:h-[338px] fit:h-[345px]"
       >
-        <header className="flex shrink-0 items-center gap-2.5 border-b border-[#E3D6B8] bg-[#FBF6E8] px-3 py-2.5">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#FEE9E9] ring-1 ring-inset ring-[#FBB6B6]">
+        <header className="flex shrink-0 items-center gap-2.5 border-b border-[color:var(--t-line)] bg-[color:var(--t-card)] px-3 py-2.5">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[color:var(--t-accent-soft)] ring-1 ring-inset ring-[color:var(--t-accent-border)]">
             <AdminAvatarImage alt="Admin profile" className="h-full w-full object-cover object-[center_24%]" />
           </span>
           <div className="min-w-0 flex-1">
             <h2
               id="user-admin-chat-title"
-              className="text-sm font-bold text-[#3B2F1E] sm:text-base"
+              className="text-sm font-bold text-[color:var(--t-ink)] sm:text-base"
             >
               অ্যাডমিন সাপোর্ট · Chat with Admin
             </h2>
-            <p className="mt-0.5 flex items-center gap-1.5 text-[12px] text-[#7A6A50] sm:text-[13px]">
+            <p className="mt-0.5 flex items-center gap-1.5 text-[12px] text-[color:var(--t-muted)] sm:text-[13px]">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
               আপনার মেসেজ এখানেই পাঠান
             </p>
           </div>
           {unreadCount > 0 && (
             <span
-              className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-[#DC2626] px-1.5 text-[12px] font-bold text-white"
+              className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-[color:var(--t-accent)] px-1.5 text-[12px] font-bold text-white"
               aria-label={`${unreadCount} unread messages`}
             >
               {unreadCount > 9 ? "9+" : unreadCount}
@@ -761,7 +761,7 @@ export default function UserAdminChat() {
             disabled={clearingChat || sending}
             aria-label="চ্যাট হিস্ট্রি ডিলিট করুন"
             title="Delete chat history"
-            className="inline-flex h-8 shrink-0 items-center justify-center gap-1 rounded-lg border border-[#FBB6B6] bg-[#FEE9E9] px-2 text-[12px] font-semibold text-[#B91C1C] transition hover:bg-[#FDD5D5] disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex h-8 shrink-0 items-center justify-center gap-1 rounded-lg border border-[color:var(--t-accent-border)] bg-[color:var(--t-accent-soft)] px-2 text-[12px] font-semibold text-[color:var(--t-accent-dark)] transition hover:bg-[#FDD5D5] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {clearingChat ? <LoaderCircle size={14} className="animate-spin" /> : <Trash2 size={14} />}
             <span>{clearingChat ? "মুছছে…" : "চ্যাট মুছুন"}</span>
@@ -775,7 +775,7 @@ export default function UserAdminChat() {
 
         <div
           ref={messagesViewportRef}
-          className="scroll min-h-0 flex-1 space-y-2 overflow-y-auto bg-[#F6EEDB] px-3 py-2.5"
+          className="scroll min-h-0 flex-1 space-y-2 overflow-y-auto bg-[color:var(--t-card-2)] px-3 py-2.5"
           aria-live="polite"
           aria-relevant="additions text"
         >
@@ -787,7 +787,7 @@ export default function UserAdminChat() {
                 onClick={() =>
                   void loadMessages({ before: messages[0]?.createdAt })
                 }
-                className="inline-flex items-center gap-1 rounded-full border border-[#E3D6B8] bg-[#FBF6E8] px-2.5 py-1 text-[12px] font-medium text-[#5A4A32] hover:bg-[#EFE3C8] disabled:opacity-50"
+                className="inline-flex items-center gap-1 rounded-full border border-[color:var(--t-line)] bg-[color:var(--t-card)] px-2.5 py-1 text-[12px] font-medium text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-hover)] disabled:opacity-50"
               >
                 {olderLoading ? (
                   <LoaderCircle size={11} className="animate-spin" />
@@ -800,7 +800,7 @@ export default function UserAdminChat() {
           )}
 
           {loading && messages.length === 0 ? (
-            <div className="flex h-full min-h-[120px] items-center justify-center gap-2 text-sm text-[#7A6A50]">
+            <div className="flex h-full min-h-[120px] items-center justify-center gap-2 text-sm text-[color:var(--t-muted)]">
               <LoaderCircle size={15} className="animate-spin" /> Chat লোড
               হচ্ছে…
             </div>
@@ -813,7 +813,7 @@ export default function UserAdminChat() {
                   className={`flex ${mine ? "justify-end" : "justify-start"}`}
                 >
                   <div
-                    className={`max-w-[88%] rounded-xl px-2.5 py-1.5 shadow-sm ${mine ? "rounded-br-sm bg-[#DC2626] text-white" : "rounded-bl-sm border border-[#E3D6B8] bg-[#FBF6E8] text-[#3B2F1E]"}`}
+                    className={`max-w-[88%] rounded-xl px-2.5 py-1.5 shadow-sm ${mine ? "rounded-br-sm bg-[color:var(--t-accent)] text-white" : "rounded-bl-sm border border-[color:var(--t-line)] bg-[color:var(--t-card)] text-[color:var(--t-ink)]"}`}
                   >
                     {message.image ? (
                       <ChatImageBubble image={message.image} tone={mine ? "dark" : "light"} />
@@ -823,7 +823,7 @@ export default function UserAdminChat() {
                       </p>
                     )}
                     <div
-                      className={`mt-1 flex items-center justify-end gap-1.5 text-[11px] ${mine ? "text-[#FEE9E9]" : "text-[#7A6A50]"}`}
+                      className={`mt-1 flex items-center justify-end gap-1.5 text-[11px] ${mine ? "text-[color:var(--t-accent-soft)]" : "text-[color:var(--t-muted)]"}`}
                     >
                       <span>{timeLabel(message.createdAt)}</span>
                       {mine && (
@@ -838,13 +838,13 @@ export default function UserAdminChat() {
             })
           ) : (
             <div className="flex h-full min-h-[120px] flex-col items-center justify-center px-2 text-center">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#FBF6E8] text-[#DC2626] shadow-sm ring-1 ring-[#E3D6B8]">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[color:var(--t-card)] text-[color:var(--t-accent)] shadow-sm ring-1 ring-[color:var(--t-line)]">
                 <MessageCircle size={17} />
               </span>
-              <p className="mt-2 text-[13px] font-semibold text-[#3B2F1E] sm:text-sm">
+              <p className="mt-2 text-[13px] font-semibold text-[color:var(--t-ink)] sm:text-sm">
                 কীভাবে সাহায্য করতে পারি?
               </p>
-              <p className="mt-1 max-w-[250px] text-[12px] leading-relaxed text-[#7A6A50] sm:text-[13px]">
+              <p className="mt-1 max-w-[250px] text-[12px] leading-relaxed text-[color:var(--t-muted)] sm:text-[13px]">
                 আপনার সমস্যা বা প্রশ্ন নিচে লিখে সরাসরি অ্যাডমিনকে পাঠান।
               </p>
             </div>
@@ -855,7 +855,7 @@ export default function UserAdminChat() {
         {error && (
           <p
             role="alert"
-            className="shrink-0 border-t border-[#FBB6B6] bg-[#FEE9E9] px-3 py-1.5 text-[12px] text-[#B91C1C]"
+            className="shrink-0 border-t border-[color:var(--t-accent-border)] bg-[color:var(--t-accent-soft)] px-3 py-1.5 text-[12px] text-[color:var(--t-accent-dark)]"
           >
             {error}
           </p>
@@ -863,11 +863,11 @@ export default function UserAdminChat() {
 
         <form
           onSubmit={sendMessage}
-          className="shrink-0 border-t border-[#E3D6B8] bg-[#FBF6E8] p-2"
+          className="shrink-0 border-t border-[color:var(--t-line)] bg-[color:var(--t-card)] p-2"
         >
           <div
             ref={chatInputWrapRef}
-            className="flex items-end gap-1.5 rounded-lg border border-[#E3D6B8] bg-[#F6EEDB] p-1.5 focus-within:border-[#DC2626] focus-within:ring-2 focus-within:ring-[#DC2626]/10"
+            className="flex items-end gap-1.5 rounded-lg border border-[color:var(--t-line)] bg-[color:var(--t-card-2)] p-1.5 focus-within:border-[color:var(--t-accent)] focus-within:ring-2 focus-within:ring-[color:var(--t-accent)]/10"
           >
             <textarea
               value={draft}
@@ -882,7 +882,7 @@ export default function UserAdminChat() {
               rows={1}
               placeholder="এখানে মেসেজ লিখুন…"
               aria-label="Message to admin"
-              className="max-h-20 min-h-[38px] flex-1 resize-y bg-transparent px-1.5 py-1.5 text-sm text-[#3B2F1E] outline-none placeholder:text-[#7A6A50]"
+              className="max-h-20 min-h-[38px] flex-1 resize-y bg-transparent px-1.5 py-1.5 text-sm text-[color:var(--t-ink)] outline-none placeholder:text-[color:var(--t-muted)]"
               onKeyDown={(event) => {
                 if (event.key === "Enter" && !event.shiftKey) {
                   event.preventDefault();
@@ -895,13 +895,13 @@ export default function UserAdminChat() {
               uploading={uploading}
               disabled={sending || clearingChat}
               iconSize={15}
-              className="flex h-8 w-9 shrink-0 items-center justify-center rounded-md border border-[#E3D6B8] bg-[#FBF6E8] text-[#5A4A32] transition hover:bg-[#EFE3C8] disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex h-8 w-9 shrink-0 items-center justify-center rounded-md border border-[color:var(--t-line)] bg-[color:var(--t-card)] text-[color:var(--t-ink-2)] transition hover:bg-[color:var(--t-hover)] disabled:cursor-not-allowed disabled:opacity-50"
             />
             <button
               type="submit"
               disabled={!draft.trim() || sending}
               aria-label="Send message"
-              className="flex h-8 w-9 shrink-0 items-center justify-center rounded-md bg-[#DC2626] text-white transition hover:bg-[#B91C1C] disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex h-8 w-9 shrink-0 items-center justify-center rounded-md bg-[color:var(--t-accent)] text-white transition hover:bg-[color:var(--t-accent-dark)] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {sending ? (
                 <LoaderCircle size={14} className="animate-spin" />
@@ -910,11 +910,11 @@ export default function UserAdminChat() {
               )}
             </button>
           </div>
-          <div className="mt-1 flex items-center justify-between px-1 text-[11px] text-[#7A6A50]">
+          <div className="mt-1 flex items-center justify-between px-1 text-[11px] text-[color:var(--t-muted)]">
             <span>Enter = পাঠান · ছবি ড্রপ/পেস্ট করুন (২ মিনিট থাকবে)</span>
             <span>{draft.length}/2000</span>
           </div>
-          <p className="mt-1 px-1 text-[11px] leading-4 text-[#7A6A50]">
+          <p className="mt-1 px-1 text-[11px] leading-4 text-[color:var(--t-muted)]">
             আপনার মেসেজ সরাসরি অ্যাডমিন দেখবেন। শেষ মেসেজের ৩ দিন পর চ্যাট স্বয়ংক্রিয়ভাবে মুছে যায়।
           </p>
         </form>

@@ -36,6 +36,7 @@ const IMAGE_CATEGORIES = new Set([
   "ai-photo-edit",
   "manually-edited",
   "ai-template-generated",
+  "ai-design-generated",
   "bulk-photo-edit",
   "print-media",
 ]);

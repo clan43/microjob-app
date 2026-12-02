@@ -25,16 +25,16 @@ export default function PaperSideTools({ manager }: { manager: QuestionManager }
 
   return (
     <div className="screen-only page-font flex min-w-0 flex-col gap-3">
-      <section className="rounded-xl border border-[#E7DCC7] bg-[#FCF8EF] p-3.5 shadow-sm">
+      <section className="rounded-xl border border-[color:var(--k-E7DCC7)] bg-[color:var(--k-FCF8EF)] p-3.5 shadow-sm">
         <div className="flex items-start gap-2.5">
           <span
             className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
-              regionSelectMode ? "bg-[#FCE9E6] text-[#DC2626]" : "bg-[#F1E9DA] text-[#6B5A40]"
+              regionSelectMode ? "bg-[color:var(--k-FCE9E6)] text-[color:var(--t-accent)]" : "bg-[color:var(--k-F1E9DA)] text-[color:var(--t-ink-3)]"
             }`}
           >
             <SquareDashedMousePointer size={16} />
           </span>
-          <p className="min-w-0 flex-1 text-[12px] font-semibold leading-5 text-[#3B2F1E]">
+          <p className="min-w-0 flex-1 text-[12px] font-semibold leading-5 text-[color:var(--t-ink)]">
             {regionSelectMode ? (
               <T>{"Drag anywhere on the paper to mark a custom text region"}</T>
             ) : (
@@ -45,17 +45,17 @@ export default function PaperSideTools({ manager }: { manager: QuestionManager }
         <button
           type="button"
           onClick={() => setRegionSelectMode(!regionSelectMode)}
-          className={`mt-3 w-full rounded-lg border px-3 py-2 text-[12px] font-bold transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/30 active:scale-[0.98] ${
+          className={`mt-3 w-full rounded-lg border px-3 py-2 text-[12px] font-bold transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/30 active:scale-[0.98] ${
             regionSelectMode
-              ? "border-[#D42020] bg-[#FFF1EF] text-[#B91C1C]"
-              : "border-[#E7DCC7] bg-white text-[#51442F] hover:bg-[#F8F0E1]"
+              ? "border-[color:var(--k-D42020)] bg-[color:var(--k-FFF1EF)] text-[color:var(--t-accent-dark)]"
+              : "border-[color:var(--k-E7DCC7)] bg-white text-[color:var(--k-51442F)] hover:bg-[color:var(--k-F8F0E1)]"
           }`}
         >
           {regionSelectMode ? <T>{"Cancel area"}</T> : <T>{"Select area"}</T>}
         </button>
 
         {selectedQuestions.length ? (
-          <div className="mt-3 flex items-start gap-2 border-t border-[#E9DFCE] pt-3 text-[11px] font-medium leading-4 text-[#6B5A40]">
+          <div className="mt-3 flex items-start gap-2 border-t border-[color:var(--k-E9DFCE)] pt-3 text-[11px] font-medium leading-4 text-[color:var(--t-ink-3)]">
             <GripVertical size={14} className="mt-0.5 shrink-0" />
             <span className="min-w-0">
               {regionSelectMode ? (
@@ -69,10 +69,10 @@ export default function PaperSideTools({ manager }: { manager: QuestionManager }
       </section>
 
       {pageSize === "Joint" ? (
-        <section className="rounded-xl border border-[#E7DCC7] bg-[#FCF8EF] p-3.5 shadow-sm">
+        <section className="rounded-xl border border-[color:var(--k-E7DCC7)] bg-[color:var(--k-FCF8EF)] p-3.5 shadow-sm">
           <div className="flex flex-wrap items-center gap-2">
-            <Move size={16} className="text-[#DC2626]" />
-            <span className="text-[13px] font-semibold text-[#3B2F1E]">
+            <Move size={16} className="text-[color:var(--t-accent)]" />
+            <span className="text-[13px] font-semibold text-[color:var(--t-ink)]">
               {jointLayoutMode === "manual" ? (
                 <T>{"Manual page distribution"}</T>
               ) : (
@@ -91,14 +91,14 @@ export default function PaperSideTools({ manager }: { manager: QuestionManager }
             <button
               type="button"
               onClick={handleAutoBalanceJoint}
-              className="rounded-lg border border-[#E3D6B8] bg-[#FBF6E8] px-3 py-1.5 text-[13px] font-bold text-[#3B2F1E] transition duration-150 hover:border-[#DC2626] hover:text-[#DC2626] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 active:scale-[0.98]"
+              className="rounded-lg border border-[color:var(--t-line)] bg-[color:var(--t-card)] px-3 py-1.5 text-[13px] font-bold text-[color:var(--t-ink)] transition duration-150 hover:border-[color:var(--t-accent)] hover:text-[color:var(--t-accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40 active:scale-[0.98]"
             >
               <T>{"Auto balance"}</T>
             </button>
             <button
               type="button"
               onClick={addJointPage}
-              className="rounded-lg border border-[#E3D6B8] bg-[#FBF6E8] px-3 py-1.5 text-[13px] font-bold text-[#3B2F1E] transition duration-150 hover:bg-[#EFE3C8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 active:scale-[0.98]"
+              className="rounded-lg border border-[color:var(--t-line)] bg-[color:var(--t-card)] px-3 py-1.5 text-[13px] font-bold text-[color:var(--t-ink)] transition duration-150 hover:bg-[color:var(--t-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40 active:scale-[0.98]"
             >
               <T>{"+ Page"}</T>
             </button>
@@ -106,7 +106,7 @@ export default function PaperSideTools({ manager }: { manager: QuestionManager }
               type="button"
               onClick={removeLastJointPage}
               disabled={jointPageCount <= 2}
-              className="rounded-lg border border-[#E3D6B8] bg-[#FBF6E8] px-3 py-1.5 text-[13px] font-bold text-[#3B2F1E] transition duration-150 hover:bg-[#EFE3C8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-70"
+              className="rounded-lg border border-[color:var(--t-line)] bg-[color:var(--t-card)] px-3 py-1.5 text-[13px] font-bold text-[color:var(--t-ink)] transition duration-150 hover:bg-[color:var(--t-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-70"
             >
               <T>{"\u2212 Page"}</T>
             </button>

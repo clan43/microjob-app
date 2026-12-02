@@ -1,5 +1,8 @@
 "use client";
 import { useI18n } from "@/components/i18n/I18nProvider";
+import { useActiveBrand } from "@/app/_components/useActiveBrand";
+import { useUserBrand } from "@/app/_components/UserBrandProvider";
+import { replaceUserBrandInText } from "@/app/_lib/userBrandText";
 import { translateText } from "@/lib/i18n";
 import { useState, useEffect, useMemo } from "react";
 import usePageLoaderHold from "@/app/_components/usePageLoaderHold";
@@ -12,6 +15,7 @@ import {
   Sparkles,
   SlidersHorizontal,
   LayoutTemplate,
+  Palette,
   Layers,
   LayoutGrid,
   Search,
@@ -70,6 +74,10 @@ const PAGE_BN: Record<string, string> = {
   "Images made from AI templates will appear here once you create them.":
     "এআই টেমপ্লেট থেকে তৈরি করা ছবিগুলো তৈরি করার পর এখানে দেখা যাবে।",
   "Browse AI Templates": "এআই টেমপ্লেট দেখুন",
+  "AI Design Generated": "এআই ডিজাইন থেকে তৈরি",
+  "Logos, banners and other designs made with AI Design will appear here once you create them.":
+    "এআই ডিজাইন দিয়ে বানানো লোগো, ব্যানার ও অন্যান্য ডিজাইন তৈরি করার পর এখানে দেখা যাবে।",
+  "Open AI Design": "এআই ডিজাইন খুলুন",
   "Bulk Photo Edit": "একসঙ্গে অনেক ছবি সম্পাদনা",
   "Images from Bulk Photo Edit will appear here once you create them.":
     "একসঙ্গে অনেক ছবি সম্পাদনা করে তৈরি করা ছবিগুলো এখানে দেখা যাবে।",
@@ -202,8 +210,11 @@ function translatePageText(value: unknown, locale: "en" | "bn"): string {
 
 function T({ children }: { children: React.ReactNode }) {
   const { locale } = useI18n();
+  const userBrand = useActiveBrand();
   if (typeof children === "string" || typeof children === "number") {
-    return <>{translatePageText(children, locale)}</>;
+    const text = translatePageText(children, locale);
+    // Branding Unlock: show the user's own brand name instead of the platform name.
+    return <>{userBrand.on && userBrand.name ? replaceUserBrandInText(text, userBrand.name, userBrand.brand?.website || "") : text}</>;
   }
   return <>{children}</>;
 }
@@ -215,6 +226,7 @@ type CategoryId =
   | "ai-photo-edit"
   | "manually-edited"
   | "ai-template-generated"
+  | "ai-design-generated"
   | "bulk-photo-edit"
   | "print-media"
   | "question-papers";
@@ -268,6 +280,16 @@ interface CategoryTab {
   ctaLabel?: string;
   ctaHref?: string;
 }
+// Branding Unlock: ট্যাবগুলো উপরের মেনুর যে আইটেমের, সেই আইটেমের নিজস্ব নাম এখানেও দেখাবে
+const TAB_NAV_ID: Partial<Record<CategoryId, string>> = {
+  "ai-photo-edit": "ai-editor",
+  "manually-edited": "manual-editor",
+  "ai-template-generated": "ai-template",
+  "ai-design-generated": "ai-design",
+  "bulk-photo-edit": "bulk-photo-edit",
+  "print-media": "print-media",
+  "question-papers": "question-papers",
+};
 const CATEGORY_TABS: CategoryTab[] = [
   {
     id: "generated-images",
@@ -311,6 +333,17 @@ const CATEGORY_TABS: CategoryTab[] = [
     ctaHref: "/ai-template",
   },
   {
+    id: "ai-design-generated",
+    label: "AI Design Generated",
+    icon: Palette,
+    searchPlaceholder: "Search images by filename",
+    emptyTitle: "No images yet",
+    emptyText:
+      "Logos, banners and other designs made with AI Design will appear here once you create them.",
+    ctaLabel: "Open AI Design",
+    ctaHref: "/ai-design",
+  },
+  {
     id: "bulk-photo-edit",
     label: "Bulk Photo Edit",
     icon: Layers,
@@ -346,6 +379,7 @@ const IMAGE_CATEGORY_IDS: CategoryId[] = [
   "ai-photo-edit",
   "manually-edited",
   "ai-template-generated",
+  "ai-design-generated",
   "bulk-photo-edit",
 ];
 // সেভ করা প্রিন্ট ডিজাইন আবার এডিটরে খোলার লিংক
@@ -392,11 +426,11 @@ function sortByDate<
 /* Shared styles & small pieces                                        */
 /* ------------------------------------------------------------------ */
 const fieldBase =
-  "h-10 rounded-xl border border-[#E3D6B8] bg-[#FBF6E8] text-base text-[#3B2F1E] outline-none transition-colors duration-150 hover:border-[#B0A080] focus:border-[#DC2626] focus:ring-2 focus:ring-[#DC2626]/20";
+  "h-10 rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] text-base text-[color:var(--t-ink)] outline-none transition-colors duration-150 hover:border-[color:var(--t-muted-2)] focus:border-[color:var(--t-accent)] focus:ring-2 focus:ring-[color:var(--t-accent)]/20";
 const primaryBtn =
-  "inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl bg-[#DC2626] px-4 text-base font-semibold text-white transition-all duration-150 hover:bg-[#B91C1C] active:bg-[#991B1B] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40";
+  "inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl bg-[color:var(--t-accent)] px-4 text-base font-semibold text-white transition-all duration-150 hover:bg-[color:var(--t-accent-dark)] active:bg-[color:var(--t-accent-darker)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40";
 const secondaryBtn =
-  "inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-[#FBB6B6] bg-[#FBF6E8] px-4 text-base font-semibold text-[#B91C1C] transition-all duration-150 hover:bg-[#FEE9E9] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40";
+  "inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-[color:var(--t-accent-border)] bg-[color:var(--t-card)] px-4 text-base font-semibold text-[color:var(--t-accent-dark)] transition-all duration-150 hover:bg-[color:var(--t-accent-soft)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40";
 function SearchBox({
   value,
   onChange,
@@ -414,7 +448,7 @@ function SearchBox({
     <div className="relative min-w-0 flex-1">
       <Search
         size={15}
-        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#7A6A50]"
+        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[color:var(--t-muted)]"
       />
       <input
         type="text"
@@ -422,14 +456,14 @@ function SearchBox({
         placeholder={placeholder}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className={`${fieldBase} w-full pl-9 pr-8 placeholder:text-[#B0A080]`}
+        className={`${fieldBase} w-full pl-9 pr-8 placeholder:text-[color:var(--t-muted-2)]`}
       />
       {value && (
         <button
           type="button"
           onClick={onClear}
           aria-label="সার্চ পরিষ্কার করুন"
-          className="absolute right-2 top-1/2 flex h-5 w-5 -translate-y-1/2 cursor-pointer items-center justify-center rounded text-[#7A6A50] hover:text-[#3B2F1E]"
+          className="absolute right-2 top-1/2 flex h-5 w-5 -translate-y-1/2 cursor-pointer items-center justify-center rounded text-[color:var(--t-muted)] hover:text-[color:var(--t-ink)]"
         >
           <X size={14} />
         </button>
@@ -476,7 +510,7 @@ function ToolFilePreviewModal({
   const previewable = ["image", "pdf", "video", "text"].includes(kind);
   return (
     <div
-      className="fixed inset-0 z-[80] flex items-center justify-center bg-[#2A2117]/75 p-2 sm:p-6"
+      className="fixed inset-0 z-[80] flex items-center justify-center bg-[color:var(--k-2A2117)]/75 p-2 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-label={translatePageText(`Preview ${file.name}`, locale)}
@@ -484,16 +518,16 @@ function ToolFilePreviewModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="flex max-h-[92dvh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl bg-[#F2E8D2] shadow-xl">
-        <div className="flex shrink-0 items-center gap-2 border-b border-[#E3D6B8] px-3 py-3 sm:gap-3 sm:px-5">
+      <div className="flex max-h-[92dvh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl bg-[color:var(--t-bg-3)] shadow-xl">
+        <div className="flex shrink-0 items-center gap-2 border-b border-[color:var(--t-line)] px-3 py-3 sm:gap-3 sm:px-5">
           <div className="min-w-0 flex-1">
             <p
-              className="truncate text-base font-semibold text-[#3B2F1E]"
+              className="truncate text-base font-semibold text-[color:var(--t-ink)]"
               title={file.name}
             >
               {file.name}
             </p>
-            <p className="truncate text-sm text-[#7A6A50]">
+            <p className="truncate text-sm text-[color:var(--t-muted)]">
               <T>{file.toolName}</T>
               <T>{"\u00B7 "}</T>
               {formatDate(file.createdAt, locale)}
@@ -518,7 +552,7 @@ function ToolFilePreviewModal({
           <button
             type="button"
             onClick={onClose}
-            className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl text-[#7A6A50] hover:bg-[#EFE3C8] hover:text-[#3B2F1E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40"
+            className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl text-[color:var(--t-muted)] hover:bg-[color:var(--t-hover)] hover:text-[color:var(--t-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40"
             aria-label={translatePageText("Close preview", locale)}
             title={translatePageText("Close", locale)}
           >
@@ -526,7 +560,7 @@ function ToolFilePreviewModal({
           </button>
         </div>
 
-        <div className="scroll flex min-h-0 flex-1 items-center justify-center overflow-auto bg-[#F3E9D2] p-3 sm:p-6">
+        <div className="scroll flex min-h-0 flex-1 items-center justify-center overflow-auto bg-[color:var(--t-card-3)] p-3 sm:p-6">
           {kind === "image" && (
             /* eslint-disable-next-line @next/next/no-img-element */
             <ProtectedImage
@@ -540,7 +574,7 @@ function ToolFilePreviewModal({
             <iframe
               src={file.url}
               title={file.name}
-              className="h-[calc(92dvh-110px)] w-full rounded-xl border border-[#E3D6B8] bg-[#FBF6E8]"
+              className="h-[calc(92dvh-110px)] w-full rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card)]"
             />
           )}
 
@@ -557,21 +591,21 @@ function ToolFilePreviewModal({
             <iframe
               src={file.url}
               title={file.name}
-              className="h-[calc(92dvh-110px)] w-full rounded-xl border border-[#E3D6B8] bg-[#FBF6E8]"
+              className="h-[calc(92dvh-110px)] w-full rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card)]"
             />
           )}
 
           {!previewable && (
-            <div className="w-full max-w-md rounded-lg border border-dashed border-[#B0A080] bg-[#FBF6E8] px-6 py-10 text-center">
+            <div className="w-full max-w-md rounded-lg border border-dashed border-[color:var(--t-muted-2)] bg-[color:var(--t-card)] px-6 py-10 text-center">
               <FileText
                 size={28}
                 strokeWidth={1.5}
-                className="mx-auto text-[#7A6A50]"
+                className="mx-auto text-[color:var(--t-muted)]"
               />
-              <h3 className="mt-3 text-base font-semibold text-[#3B2F1E]">
+              <h3 className="mt-3 text-base font-semibold text-[color:var(--t-ink)]">
                 <T>{"Preview not available\n              "}</T>
               </h3>
-              <p className="mt-1 text-base text-[#7A6A50]">
+              <p className="mt-1 text-base text-[color:var(--t-muted)]">
                 <T>
                   {
                     "This file type cannot be displayed directly in the browser.\n              "
@@ -633,11 +667,11 @@ const SCAN_CSS = `
   text-rendering: optimizeLegibility;
 }
 .page-font h1, .page-font h2, .page-font h3, .page-font h4 { letter-spacing: -0.01em; }
-.scroll { scrollbar-width: thin; scrollbar-color: #F87171 transparent; }
+.scroll { scrollbar-width: thin; scrollbar-color: var(--t-accent-light) transparent; }
 .scroll::-webkit-scrollbar { width: 12px; }
 .scroll::-webkit-scrollbar-track { background: rgba(148,163,184,0.18); border-radius: 999px; margin: 10px 0; }
-.scroll::-webkit-scrollbar-thumb { background: linear-gradient(180deg,#F87171,#DC2626); border-radius: 999px; border: 3px solid #F2E8D2; min-height: 48px; }
-.scroll::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg,#EF4444,#B91C1C); }
+.scroll::-webkit-scrollbar-thumb { background: linear-gradient(180deg,var(--t-accent-light),var(--t-accent)); border-radius: 999px; border: 3px solid var(--t-bg-3); min-height: 48px; }
+.scroll::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg,#EF4444,var(--t-accent-dark)); }
 @keyframes mf-scan { 0% { left: -200px; } 100% { left: 100%; } }
 @keyframes mf-wipe {
   from { clip-path: inset(0 100% 0 0); opacity: 0.35; }
@@ -660,9 +694,9 @@ function ScanOverlay() {
         style={{
           left: -200,
           background:
-            "linear-gradient(to right, rgba(220,38,38,0) 0%, rgba(220,38,38,0.08) 65%, rgba(220,38,38,0.22) 100%)",
-          borderRight: "2px solid rgba(220,38,38,0.8)",
-          boxShadow: "6px 0 20px rgba(220,38,38,0.25)",
+            "linear-gradient(to right, color-mix(in srgb, var(--t-accent) 0%, transparent) 0%, color-mix(in srgb, var(--t-accent) 8%, transparent) 65%, color-mix(in srgb, var(--t-accent) 22%, transparent) 100%)",
+          borderRight: "2px solid color-mix(in srgb, var(--t-accent) 80%, transparent)",
+          boxShadow: "6px 0 20px color-mix(in srgb, var(--t-accent) 25%, transparent)",
           animation: "mf-scan 1.6s cubic-bezier(0.45, 0, 0.25, 1) infinite",
         }}
       />
@@ -681,21 +715,21 @@ function ScanSkeletonGrid({ count = 12 }: { count?: number }) {
         {Array.from({ length: count }).map((_, i) => (
           <div
             key={i}
-            className="overflow-hidden rounded-2xl border border-[#E3D6B8] bg-[#FBF6E8]"
+            className="overflow-hidden rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--t-card)]"
           >
             <div
-              className="flex aspect-[4/3] items-center justify-center bg-[#F3E9D2]"
+              className="flex aspect-[4/3] items-center justify-center bg-[color:var(--t-card-3)]"
               style={{ animation: "mf-pulse 1.8s ease-in-out infinite" }}
             >
               <ImageIcon
                 size={26}
                 strokeWidth={1.4}
-                className="text-[#D8C9A6]"
+                className="text-[color:var(--t-line-2)]"
               />
             </div>
             <div className="space-y-1.5 px-3 py-3">
-              <div className="h-3 w-3/4 rounded bg-[#F3E9D2]" />
-              <div className="h-2.5 w-1/3 rounded bg-[#F3E9D2]" />
+              <div className="h-3 w-3/4 rounded bg-[color:var(--t-card-3)]" />
+              <div className="h-2.5 w-1/3 rounded bg-[color:var(--t-card-3)]" />
             </div>
           </div>
         ))}
@@ -712,15 +746,15 @@ function ScanSkeletonList({ count = 6 }: { count?: number }) {
       aria-label={translatePageText("Loading tool files", locale)}
       className="relative"
     >
-      <ul className="divide-y divide-[#E3D6B8]">
+      <ul className="divide-y divide-[color:var(--t-line)]">
         {Array.from({ length: count }).map((_, i) => (
           <li key={i} className="flex items-center gap-3 px-4 py-3">
-            <span className="h-9 w-9 shrink-0 rounded-xl bg-[#F3E9D2]" />
+            <span className="h-9 w-9 shrink-0 rounded-xl bg-[color:var(--t-card-3)]" />
             <div className="min-w-0 flex-1 space-y-1.5">
-              <div className="h-3 w-2/3 rounded bg-[#F3E9D2]" />
-              <div className="h-2.5 w-1/2 rounded bg-[#F3E9D2]" />
+              <div className="h-3 w-2/3 rounded bg-[color:var(--t-card-3)]" />
+              <div className="h-2.5 w-1/2 rounded bg-[color:var(--t-card-3)]" />
             </div>
-            <span className="h-6 w-6 shrink-0 rounded bg-[#F3E9D2]" />
+            <span className="h-6 w-6 shrink-0 rounded bg-[color:var(--t-card-3)]" />
           </li>
         ))}
       </ul>
@@ -736,6 +770,13 @@ function ScanSkeletonList({ count = 6 }: { count?: number }) {
 /* ------------------------------------------------------------------ */
 export default function MyFilesPage() {
   const { locale } = useI18n();
+  const { active: navBrandActive, navLabels } = useUserBrand();
+  // ইউজারের দেওয়া নাম (শুধু ব্র্যান্ডিং চালু থাকলে); না থাকলে খালি, তখন আগের নামই দেখায়
+  const customNavName = (navId: string | undefined): string => {
+    if (!navBrandActive || !navId) return "";
+    return navLabels.find((entry) => entry.navId === navId)?.customName ?? "";
+  };
+  const customTabName = (id: string): string => customNavName(TAB_NAV_ID[id as CategoryId]);
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(true);
   const [loading, setLoading] = useState<boolean>(false);
   // মাঝখান: My Files
@@ -1125,15 +1166,15 @@ export default function MyFilesPage() {
   }
   if (!isAuthenticated) {
     return (
-      <div className="page-font flex min-h-screen items-center justify-center bg-gradient-to-b from-[#E9DDC3] to-[#EFE5CE] text-[#3B2F1E]">
+      <div className="page-font flex min-h-screen items-center justify-center bg-gradient-to-b from-[color:var(--t-bg)] to-[color:var(--t-bg-2)] text-[color:var(--t-ink)]">
         <style>{SCAN_CSS}</style>
         <main className="flex items-center justify-center px-4">
           <div
             role="status"
             aria-live="polite"
-            className="flex items-center gap-3 rounded-2xl border border-[#E3D6B8] bg-[#FBF6E8] px-5 py-4 text-base font-medium text-[#5A4A32] shadow-sm"
+            className="flex items-center gap-3 rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] px-5 py-4 text-base font-medium text-[color:var(--t-ink-2)] shadow-sm"
           >
-            <Loader2 size={18} className="animate-spin text-[#DC2626]" />
+            <Loader2 size={18} className="animate-spin text-[color:var(--t-accent)]" />
             <T>{"Verifying your login..."}</T>
           </div>
         </main>
@@ -1142,7 +1183,7 @@ export default function MyFilesPage() {
   }
 
   return (
-    <div className="page-font flex min-h-screen flex-col bg-gradient-to-b from-[#E9DDC3] to-[#EFE5CE] text-[#3B2F1E] leading-[1.45] lg:h-dvh">
+    <div className="page-font flex min-h-screen flex-col bg-gradient-to-b from-[color:var(--t-bg)] to-[color:var(--t-bg-2)] text-[color:var(--t-ink)] leading-[1.45] lg:h-dvh">
       <style>{SCAN_CSS}</style>
       <DashboardNavbar scaleWithZoom />
 
@@ -1150,10 +1191,10 @@ export default function MyFilesPage() {
         {/* Page header */}
         <header className="mb-4 flex shrink-0 flex-wrap items-start justify-between gap-3 sm:mb-6 sm:gap-4">
           <div className="min-w-0">
-            <h1 className="text-2xl font-semibold text-[#3B2F1E] sm:text-3xl">
-              <T>{"My Files\n            "}</T>
+            <h1 className="text-2xl font-semibold text-[color:var(--t-ink)] sm:text-3xl">
+              {customNavName("my-files") || <T>{"My Files\n            "}</T>}
             </h1>
-            <p className="mt-1 text-[15px] leading-6 text-[#5A4A32] sm:text-base">
+            <p className="mt-1 text-[15px] leading-6 text-[color:var(--t-ink-2)] sm:text-base">
               <T>
                 {
                   "Everything you make with Seba Lagbe \u2014 edited photos, templates,\n              print designs and question papers \u2014 is saved here.\n            "
@@ -1170,13 +1211,13 @@ export default function MyFilesPage() {
           {/* ======================= My Files ======================= */}
           <section
             aria-label={translatePageText("My files", locale)}
-            className="flex min-h-[360px] min-w-0 flex-col rounded-2xl border border-[#E3D6B8] bg-[#F2E8D2] sm:min-h-[560px] lg:min-h-0 lg:overflow-hidden"
+            className="flex min-h-[360px] min-w-0 flex-col rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--t-bg-3)] sm:min-h-[560px] lg:min-h-0 lg:overflow-hidden"
           >
             {/* Tabs */}
             <div
               role="tablist"
               aria-label={translatePageText("File categories", locale)}
-              className="flex shrink-0 gap-5 overflow-x-auto border-b border-[#E3D6B8] px-4 [scrollbar-width:none] sm:gap-6 sm:px-5 [&::-webkit-scrollbar]:hidden"
+              className="flex shrink-0 gap-5 overflow-x-auto border-b border-[color:var(--t-line)] px-4 [scrollbar-width:none] sm:gap-6 sm:px-5 [&::-webkit-scrollbar]:hidden"
             >
               {CATEGORY_TABS.map((tab) => {
                 const active = !toolsTab && tab.id === activeTab;
@@ -1195,15 +1236,15 @@ export default function MyFilesPage() {
                         behavior: "smooth",
                       });
                     }}
-                    className={`-mb-px shrink-0 cursor-pointer whitespace-nowrap border-b-2 py-3 text-base font-medium outline-none transition-colors focus-visible:text-[#B91C1C] ${
+                    className={`-mb-px shrink-0 cursor-pointer whitespace-nowrap border-b-2 py-3 text-base font-medium outline-none transition-colors focus-visible:text-[color:var(--t-accent-dark)] ${
                       active
-                        ? "border-[#DC2626] text-[#DC2626]"
-                        : "border-transparent text-[#5A4A32] hover:border-[#D8C9A6] hover:text-[#3B2F1E]"
+                        ? "border-[color:var(--t-accent)] text-[color:var(--t-accent)]"
+                        : "border-transparent text-[color:var(--t-ink-2)] hover:border-[color:var(--t-line-2)] hover:text-[color:var(--t-ink)]"
                     }`}
                   >
-                    {<T>{tab.label}</T>}
+                    {customTabName(tab.id) || <T>{tab.label}</T>}
                     {count > 0 && (
-                      <span className="ml-1.5 rounded-lg bg-[#F3E9D2] px-1.5 py-0.5 text-sm text-[#5A4A32]">
+                      <span className="ml-1.5 rounded-lg bg-[color:var(--t-card-3)] px-1.5 py-0.5 text-sm text-[color:var(--t-ink-2)]">
                         {count}
                       </span>
                     )}
@@ -1222,15 +1263,15 @@ export default function MyFilesPage() {
                     behavior: "smooth",
                   });
                 }}
-                className={`-mb-px shrink-0 cursor-pointer whitespace-nowrap border-b-2 py-3 text-base font-medium outline-none transition-colors focus-visible:text-[#B91C1C] ${
+                className={`-mb-px shrink-0 cursor-pointer whitespace-nowrap border-b-2 py-3 text-base font-medium outline-none transition-colors focus-visible:text-[color:var(--t-accent-dark)] ${
                   toolsTab
-                    ? "border-[#DC2626] text-[#DC2626]"
-                    : "border-transparent text-[#5A4A32] hover:border-[#D8C9A6] hover:text-[#3B2F1E]"
+                    ? "border-[color:var(--t-accent)] text-[color:var(--t-accent)]"
+                    : "border-transparent text-[color:var(--t-ink-2)] hover:border-[color:var(--t-line-2)] hover:text-[color:var(--t-ink)]"
                 }`}
               >
                 <T>{"Seba Lagbe Tools Files"}</T>
                 {toolFiles.length > 0 && (
-                  <span className="ml-1.5 rounded-lg bg-[#F3E9D2] px-1.5 py-0.5 text-sm text-[#5A4A32]">
+                  <span className="ml-1.5 rounded-lg bg-[color:var(--t-card-3)] px-1.5 py-0.5 text-sm text-[color:var(--t-ink-2)]">
                     {toolFiles.length}
                   </span>
                 )}
@@ -1288,7 +1329,7 @@ export default function MyFilesPage() {
                         return (
                           <article
                             key={file.id}
-                            className="overflow-hidden rounded-2xl border border-[#E3D6B8] bg-[#FBF6E8] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#B0A080] hover:bg-[#EFE3C8]"
+                            className="overflow-hidden rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[color:var(--t-muted-2)] hover:bg-[color:var(--t-hover)]"
                           >
                             <button
                               type="button"
@@ -1304,9 +1345,9 @@ export default function MyFilesPage() {
                                   ? translatePageText("View", locale)
                                   : undefined
                               }
-                              className={`group relative flex aspect-[4/3] w-full items-center justify-center bg-[#F3E9D2] ${
+                              className={`group relative flex aspect-[4/3] w-full items-center justify-center bg-[color:var(--t-card-3)] ${
                                 file.url
-                                  ? "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#DC2626]"
+                                  ? "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[color:var(--t-accent)]"
                                   : "cursor-default"
                               }`}
                             >
@@ -1323,12 +1364,12 @@ export default function MyFilesPage() {
                                 <GroupIcon
                                   size={30}
                                   strokeWidth={1.5}
-                                  className="text-[#7A6A50]"
+                                  className="text-[color:var(--t-muted)]"
                                 />
                               )}
                               {file.url && (
-                                <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-[#3B2F1E]/0 transition-colors duration-200 group-hover:bg-[#3B2F1E]/20">
-                                  <span className="flex h-10 w-10 scale-95 items-center justify-center rounded-full bg-[#FBF6E8]/95 text-[#5A4A32] opacity-0 shadow-md transition-all duration-200 group-hover:scale-100 group-hover:opacity-100">
+                                <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-[color:var(--t-ink)]/0 transition-colors duration-200 group-hover:bg-[color:var(--t-ink)]/20">
+                                  <span className="flex h-10 w-10 scale-95 items-center justify-center rounded-full bg-[color:var(--t-card)]/95 text-[color:var(--t-ink-2)] opacity-0 shadow-md transition-all duration-200 group-hover:scale-100 group-hover:opacity-100">
                                     <Eye size={18} />
                                   </span>
                                 </span>
@@ -1344,12 +1385,12 @@ export default function MyFilesPage() {
                                 }`}
                               >
                                 <p
-                                  className="truncate text-[15px] font-medium text-[#3B2F1E] sm:text-base"
+                                  className="truncate text-[15px] font-medium text-[color:var(--t-ink)] sm:text-base"
                                   title={file.name}
                                 >
                                   {file.name}
                                 </p>
-                                <p className="truncate text-sm text-[#7A6A50]">
+                                <p className="truncate text-sm text-[color:var(--t-muted)]">
                                   <T>{file.toolName}</T>
                                   <T>{"\u00B7 "}</T>
                                   {formatDate(file.createdAt, locale)}
@@ -1369,7 +1410,7 @@ export default function MyFilesPage() {
                                     e.preventDefault();
                                     void downloadFile(file.url, file.name);
                                   }}
-                                  className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl text-[#7A6A50] hover:bg-[#EFE3C8] hover:text-[#DC2626] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 sm:h-8 sm:w-8"
+                                  className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl text-[color:var(--t-muted)] hover:bg-[color:var(--t-hover)] hover:text-[color:var(--t-accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40 sm:h-8 sm:w-8"
                                 >
                                   <Download size={16} />
                                 </a>
@@ -1384,16 +1425,16 @@ export default function MyFilesPage() {
                       aria-live="polite"
                       className="flex flex-1 items-center justify-center py-6"
                     >
-                      <div className="w-full max-w-md rounded-lg border border-dashed border-[#B0A080] px-6 py-12 text-center">
+                      <div className="w-full max-w-md rounded-lg border border-dashed border-[color:var(--t-muted-2)] px-6 py-12 text-center">
                         <ToolEmptyIcon
                           size={28}
                           strokeWidth={1.5}
-                          className="mx-auto text-[#7A6A50]"
+                          className="mx-auto text-[color:var(--t-muted)]"
                         />
-                        <h3 className="mt-3 text-base font-semibold text-[#3B2F1E]">
+                        <h3 className="mt-3 text-base font-semibold text-[color:var(--t-ink)]">
                           <T>{toolEmptyTitle}</T>
                         </h3>
-                        <p className="mx-auto mt-1 max-w-xs text-base text-[#7A6A50]">
+                        <p className="mx-auto mt-1 max-w-xs text-base text-[color:var(--t-muted)]">
                           <T>{toolEmptyText}</T>
                         </p>
                         {hasToolSearch ? (
@@ -1464,26 +1505,26 @@ export default function MyFilesPage() {
             </div>
 
             {selectMode && !filesLoading && (
-              <div className="mx-4 mb-3 flex shrink-0 flex-wrap items-center gap-2 rounded-xl border border-[#E3D6B8] bg-[#FBF6E8] px-3 py-2 sm:mx-5">
+              <div className="mx-4 mb-3 flex shrink-0 flex-wrap items-center gap-2 rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] px-3 py-2 sm:mx-5">
                 <button
                   type="button"
                   onClick={toggleSelectAll}
                   disabled={visibleFiles.length === 0}
-                  className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg px-2 text-base font-medium text-[#3B2F1E] hover:bg-[#EFE3C8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 disabled:opacity-50"
+                  className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg px-2 text-base font-medium text-[color:var(--t-ink)] hover:bg-[color:var(--t-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40 disabled:opacity-50"
                 >
                   <span
                     aria-hidden="true"
                     className={`flex h-5 w-5 items-center justify-center rounded-md border-2 ${
                       allVisibleSelected
-                        ? "border-[#DC2626] bg-[#DC2626] text-white"
-                        : "border-[#B0A080] bg-white text-transparent"
+                        ? "border-[color:var(--t-accent)] bg-[color:var(--t-accent)] text-white"
+                        : "border-[color:var(--t-muted-2)] bg-white text-transparent"
                     }`}
                   >
                     <Check size={13} strokeWidth={3} />
                   </span>
                   <T>{allVisibleSelected ? "Deselect all" : "Select all"}</T>
                 </button>
-                <span className="text-base text-[#7A6A50]" aria-live="polite">
+                <span className="text-base text-[color:var(--t-muted)]" aria-live="polite">
                   <T>{`${selectedVisibleFiles.length} selected`}</T>
                 </span>
                 <button
@@ -1504,8 +1545,8 @@ export default function MyFilesPage() {
             {/* Results */}
             <div className="scroll flex flex-1 flex-col px-4 pb-4 sm:px-5 sm:pb-5 lg:min-h-0 lg:overflow-y-auto">
               {!filesLoading && switchNotice && (
-                <p role="status" className="mb-3 text-base text-[#B91C1C]">
-                  <T>{`Showing results from ${CATEGORY_TABS.find((t) => t.id === switchNotice)?.label ?? ""}`}</T>
+                <p role="status" className="mb-3 text-base text-[color:var(--t-accent-dark)]">
+                  <T>{`Showing results from ${customTabName(switchNotice) || (CATEGORY_TABS.find((t) => t.id === switchNotice)?.label ?? "")}`}</T>
                 </p>
               )}
 
@@ -1525,10 +1566,10 @@ export default function MyFilesPage() {
                     return (
                       <article
                         key={file.id}
-                        className={`relative overflow-hidden rounded-2xl border bg-[#FBF6E8] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#B0A080] hover:bg-[#EFE3C8] ${
+                        className={`relative overflow-hidden rounded-2xl border bg-[color:var(--t-card)] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[color:var(--t-muted-2)] hover:bg-[color:var(--t-hover)] ${
                           selectMode && selectedIds.has(file.id)
-                            ? "border-[#DC2626] ring-2 ring-[#DC2626]/40"
-                            : "border-[#E3D6B8]"
+                            ? "border-[color:var(--t-accent)] ring-2 ring-[color:var(--t-accent)]/40"
+                            : "border-[color:var(--t-line)]"
                         }`}
                       >
                         {selectMode && (
@@ -1537,14 +1578,14 @@ export default function MyFilesPage() {
                             onClick={() => toggleSelected(file.id)}
                             aria-pressed={selectedIds.has(file.id)}
                             aria-label={file.name}
-                            className="absolute inset-x-0 top-0 z-10 aspect-[4/3] w-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#DC2626]"
+                            className="absolute inset-x-0 top-0 z-10 aspect-[4/3] w-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[color:var(--t-accent)]"
                           >
                             <span
                               aria-hidden="true"
                               className={`absolute left-2 top-2 flex h-6 w-6 items-center justify-center rounded-md border-2 shadow ${
                                 selectedIds.has(file.id)
-                                  ? "border-[#DC2626] bg-[#DC2626] text-white"
-                                  : "border-[#B0A080] bg-white/95 text-transparent"
+                                  ? "border-[color:var(--t-accent)] bg-[color:var(--t-accent)] text-white"
+                                  : "border-[color:var(--t-muted-2)] bg-white/95 text-transparent"
                               }`}
                             >
                               <Check size={15} strokeWidth={3} />
@@ -1565,9 +1606,9 @@ export default function MyFilesPage() {
                               ? translatePageText("View", locale)
                               : undefined
                           }
-                          className={`group relative flex aspect-[4/3] w-full items-center justify-center bg-[#F3E9D2] ${
+                          className={`group relative flex aspect-[4/3] w-full items-center justify-center bg-[color:var(--t-card-3)] ${
                             isImage
-                              ? "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#DC2626]"
+                              ? "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[color:var(--t-accent)]"
                               : "cursor-default"
                           }`}
                         >
@@ -1580,8 +1621,8 @@ export default function MyFilesPage() {
                                 className="h-full w-full object-contain transition-transform duration-200 group-hover:scale-[1.02]"
                                 loading={index < 8 ? "eager" : "lazy"}
                               />
-                              <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-[#3B2F1E]/0 transition-colors duration-200 group-hover:bg-[#3B2F1E]/20">
-                                <span className="flex h-10 w-10 scale-95 items-center justify-center rounded-full bg-[#FBF6E8]/95 text-[#5A4A32] opacity-0 shadow-md transition-all duration-200 group-hover:scale-100 group-hover:opacity-100">
+                              <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-[color:var(--t-ink)]/0 transition-colors duration-200 group-hover:bg-[color:var(--t-ink)]/20">
+                                <span className="flex h-10 w-10 scale-95 items-center justify-center rounded-full bg-[color:var(--t-card)]/95 text-[color:var(--t-ink-2)] opacity-0 shadow-md transition-all duration-200 group-hover:scale-100 group-hover:opacity-100">
                                   <Eye size={18} />
                                 </span>
                               </span>
@@ -1590,7 +1631,7 @@ export default function MyFilesPage() {
                             <PlaceholderIcon
                               size={28}
                               strokeWidth={1.5}
-                              className="text-[#7A6A50]"
+                              className="text-[color:var(--t-muted)]"
                             />
                           )}
                         </button>
@@ -1616,12 +1657,12 @@ export default function MyFilesPage() {
                             }`}
                           >
                             <p
-                              className="truncate text-[15px] font-medium text-[#3B2F1E] sm:text-base"
+                              className="truncate text-[15px] font-medium text-[color:var(--t-ink)] sm:text-base"
                               title={file.name}
                             >
                               {file.name}
                             </p>
-                            <p className="text-sm text-[#7A6A50]">
+                            <p className="text-sm text-[color:var(--t-muted)]">
                               {formatDate(file.createdAt, locale)}
                             </p>
                           </button>
@@ -1631,7 +1672,7 @@ export default function MyFilesPage() {
                               href={continueHref}
                               aria-label={translatePageText("Continue editing", locale)}
                               title={translatePageText("Continue editing", locale)}
-                              className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl sm:h-8 sm:w-8 text-[#7A6A50] hover:bg-[#EFE3C8] hover:text-[#DC2626] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40"
+                              className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl sm:h-8 sm:w-8 text-[color:var(--t-muted)] hover:bg-[color:var(--t-hover)] hover:text-[color:var(--t-accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40"
                             >
                               <Pencil size={16} />
                             </Link>
@@ -1649,7 +1690,7 @@ export default function MyFilesPage() {
                                 locale,
                               )}
                               title={translatePageText("Download", locale)}
-                              className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl sm:h-8 sm:w-8 text-[#7A6A50] hover:bg-[#EFE3C8] hover:text-[#DC2626] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40"
+                              className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl sm:h-8 sm:w-8 text-[color:var(--t-muted)] hover:bg-[color:var(--t-hover)] hover:text-[color:var(--t-accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40"
                             >
                               <Download size={16} />
                             </a>
@@ -1663,7 +1704,7 @@ export default function MyFilesPage() {
                               locale,
                             )}
                             title={translatePageText("Delete", locale)}
-                            className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl sm:h-8 sm:w-8 text-[#7A6A50] hover:bg-[#FEE9E9] hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600/30 disabled:cursor-wait disabled:opacity-60"
+                            className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl sm:h-8 sm:w-8 text-[color:var(--t-muted)] hover:bg-[color:var(--t-accent-soft)] hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600/30 disabled:cursor-wait disabled:opacity-60"
                           >
                             {deletingFileId === file.id ? (
                               <Loader2 size={16} className="animate-spin" />
@@ -1682,17 +1723,23 @@ export default function MyFilesPage() {
                   aria-live="polite"
                   className="flex flex-1 items-center justify-center py-6"
                 >
-                  <div className="w-full max-w-md rounded-lg border border-dashed border-[#B0A080] px-6 py-12 text-center">
+                  <div className="w-full max-w-md rounded-lg border border-dashed border-[color:var(--t-muted-2)] px-6 py-12 text-center">
                     <EmptyIcon
                       size={28}
                       strokeWidth={1.5}
-                      className="mx-auto text-[#7A6A50]"
+                      className="mx-auto text-[color:var(--t-muted)]"
                     />
-                    <h3 className="mt-3 text-base font-semibold text-[#3B2F1E]">
+                    <h3 className="mt-3 text-base font-semibold text-[color:var(--t-ink)]">
                       <T>{emptyTitle}</T>
                     </h3>
-                    <p className="mx-auto mt-1 max-w-xs text-base text-[#7A6A50]">
-                      <T>{emptyText}</T>
+                    <p className="mx-auto mt-1 max-w-xs text-base text-[color:var(--t-muted)]">
+                      {!hasSearch && customTabName(currentTab.id) ? (
+                        locale === "bn"
+                          ? `${customTabName(currentTab.id)} দিয়ে যা তৈরি করবেন, তা এখানে দেখা যাবে।`
+                          : `What you create with ${customTabName(currentTab.id)} will appear here.`
+                      ) : (
+                        <T>{emptyText}</T>
+                      )}
                     </p>
 
                     {hasSearch ? (
@@ -1710,7 +1757,11 @@ export default function MyFilesPage() {
                           href={currentTab.ctaHref}
                           className={`${primaryBtn} mt-5`}
                         >
-                          <T>{currentTab.ctaLabel}</T>
+                          {customTabName(currentTab.id)
+                            ? locale === "bn"
+                              ? `${customTabName(currentTab.id)} খুলুন`
+                              : `Open ${customTabName(currentTab.id)}`
+                            : <T>{currentTab.ctaLabel}</T>}
                           <ArrowRight size={14} />
                         </Link>
                       )
@@ -1728,7 +1779,7 @@ export default function MyFilesPage() {
       {/* ===================== Image preview ===================== */}
       {previewFile?.url && (
         <div
-          className="fixed inset-0 z-[80] flex items-center justify-center bg-[#2A2117]/75 p-2 sm:p-6"
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-[color:var(--k-2A2117)]/75 p-2 sm:p-6"
           role="dialog"
           aria-modal="true"
           aria-label={translatePageText(`Preview ${previewFile.name}`, locale)}
@@ -1736,16 +1787,16 @@ export default function MyFilesPage() {
             if (e.target === e.currentTarget) setPreviewFile(null);
           }}
         >
-          <div className="flex max-h-[92dvh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl bg-[#F2E8D2] shadow-xl">
-            <div className="flex shrink-0 items-center gap-2 border-b border-[#E3D6B8] px-3 py-3 sm:gap-3 sm:px-5">
+          <div className="flex max-h-[92dvh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl bg-[color:var(--t-bg-3)] shadow-xl">
+            <div className="flex shrink-0 items-center gap-2 border-b border-[color:var(--t-line)] px-3 py-3 sm:gap-3 sm:px-5">
               <div className="min-w-0 flex-1">
                 <p
-                  className="truncate text-base font-semibold text-[#3B2F1E]"
+                  className="truncate text-base font-semibold text-[color:var(--t-ink)]"
                   title={previewFile.name}
                 >
                   {previewFile.name}
                 </p>
-                <p className="text-sm text-[#7A6A50]">
+                <p className="text-sm text-[color:var(--t-muted)]">
                   {formatDate(previewFile.createdAt, locale)}
                 </p>
               </div>
@@ -1783,7 +1834,7 @@ export default function MyFilesPage() {
                   setPreviewFile(null);
                   openDeleteConfirm(previewFile);
                 }}
-                className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl text-[#7A6A50] hover:bg-[#FEE9E9] hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600/30"
+                className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl text-[color:var(--t-muted)] hover:bg-[color:var(--t-accent-soft)] hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600/30"
                 aria-label={translatePageText(
                   `Delete ${previewFile.name}`,
                   locale,
@@ -1796,7 +1847,7 @@ export default function MyFilesPage() {
               <button
                 type="button"
                 onClick={() => setPreviewFile(null)}
-                className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl text-[#7A6A50] hover:bg-[#EFE3C8] hover:text-[#3B2F1E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40"
+                className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl text-[color:var(--t-muted)] hover:bg-[color:var(--t-hover)] hover:text-[color:var(--t-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40"
                 aria-label={translatePageText("Close preview", locale)}
                 title={translatePageText("Close", locale)}
               >
@@ -1804,7 +1855,7 @@ export default function MyFilesPage() {
               </button>
             </div>
 
-            <div className="scroll flex min-h-0 flex-1 items-center justify-center overflow-auto bg-[#F3E9D2] p-3 sm:p-6">
+            <div className="scroll flex min-h-0 flex-1 items-center justify-center overflow-auto bg-[color:var(--t-card-3)] p-3 sm:p-6">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <ProtectedImage
                 src={previewFile.url}
@@ -1827,25 +1878,25 @@ export default function MyFilesPage() {
       {/* ===================== Delete confirmation ===================== */}
       {deleteTarget && (
         <div
-          className="fixed inset-0 z-[90] flex items-center justify-center bg-[#2A2117]/45 p-4"
+          className="fixed inset-0 z-[90] flex items-center justify-center bg-[color:var(--k-2A2117)]/45 p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="delete-file-title"
         >
-          <div className="w-full max-h-[90dvh] max-w-md overflow-y-auto rounded-2xl border border-[#E3D6B8] bg-[#FBF6E8] p-4 shadow-xl sm:p-6">
+          <div className="w-full max-h-[90dvh] max-w-md overflow-y-auto rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] p-4 shadow-xl sm:p-6">
             <div className="flex items-start gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FEE9E9] text-red-600">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[color:var(--t-accent-soft)] text-red-600">
                 <Trash2 size={19} />
               </div>
               <div className="min-w-0">
                 <h2
                   id="delete-file-title"
-                  className="text-lg font-semibold text-[#3B2F1E]"
+                  className="text-lg font-semibold text-[color:var(--t-ink)]"
                 >
                   <T>{"Delete this file?\n                "}</T>
                 </h2>
-                <p className="mt-1 break-words text-base leading-6 text-[#5A4A32]">
-                  <span className="font-medium text-[#3B2F1E]">
+                <p className="mt-1 break-words text-base leading-6 text-[color:var(--t-ink-2)]">
+                  <span className="font-medium text-[color:var(--t-ink)]">
                     {deleteTarget.name}
                   </span>
                   <br />
@@ -1861,7 +1912,7 @@ export default function MyFilesPage() {
             {deleteError && (
               <p
                 role="alert"
-                className="mt-4 rounded-xl border border-[#FBB6B6] bg-[#FEE9E9] px-3 py-2 text-base text-red-700"
+                className="mt-4 rounded-xl border border-[color:var(--t-accent-border)] bg-[color:var(--t-accent-soft)] px-3 py-2 text-base text-red-700"
               >
                 {deleteError}
               </p>
@@ -1902,24 +1953,24 @@ export default function MyFilesPage() {
       {/* ===================== Bulk delete confirmation ===================== */}
       {bulkConfirmOpen && (
         <div
-          className="fixed inset-0 z-[90] flex items-center justify-center bg-[#2A2117]/45 p-4"
+          className="fixed inset-0 z-[90] flex items-center justify-center bg-[color:var(--k-2A2117)]/45 p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="bulk-delete-title"
         >
-          <div className="w-full max-h-[90dvh] max-w-md overflow-y-auto rounded-2xl border border-[#E3D6B8] bg-[#FBF6E8] p-4 shadow-xl sm:p-6">
+          <div className="w-full max-h-[90dvh] max-w-md overflow-y-auto rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] p-4 shadow-xl sm:p-6">
             <div className="flex items-start gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FEE9E9] text-red-600">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[color:var(--t-accent-soft)] text-red-600">
                 <Trash2 size={19} />
               </div>
               <div className="min-w-0">
                 <h2
                   id="bulk-delete-title"
-                  className="text-lg font-semibold text-[#3B2F1E]"
+                  className="text-lg font-semibold text-[color:var(--t-ink)]"
                 >
                   <T>{"Delete selected files?"}</T>
                 </h2>
-                <p className="mt-1 break-words text-base leading-6 text-[#5A4A32]">
+                <p className="mt-1 break-words text-base leading-6 text-[color:var(--t-ink-2)]">
                   <T>{`${selectedVisibleFiles.length} files will be permanently removed.`}</T>
                 </p>
               </div>
@@ -1928,7 +1979,7 @@ export default function MyFilesPage() {
             {bulkError && (
               <p
                 role="alert"
-                className="mt-4 rounded-xl border border-[#FBB6B6] bg-[#FEE9E9] px-3 py-2 text-base text-red-700"
+                className="mt-4 rounded-xl border border-[color:var(--t-accent-border)] bg-[color:var(--t-accent-soft)] px-3 py-2 text-base text-red-700"
               >
                 <T>{bulkError}</T>
               </p>

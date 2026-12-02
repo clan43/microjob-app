@@ -196,11 +196,11 @@ export function ChatDropOverlay({ show, rounded = "rounded-xl" }: { show: boolea
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center gap-1 border-2 border-dashed border-[#DC2626] bg-[#FBF6E8]/90 text-center ${rounded}`}
+      className={`pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center gap-1 border-2 border-dashed border-[color:var(--t-accent)] bg-[color:var(--t-card)]/90 text-center ${rounded}`}
     >
-      <ImagePlus size={28} className="text-[#DC2626]" />
-      <span className="text-sm font-bold text-[#3B2F1E]">ছবিটি এখানে ছেড়ে দিন</span>
-      <span className="text-[11px] text-[#7A6A50]">২ মিনিট পর অটো ডিলিট হয়ে যাবে</span>
+      <ImagePlus size={28} className="text-[color:var(--t-accent)]" />
+      <span className="text-sm font-bold text-[color:var(--t-ink)]">ছবিটি এখানে ছেড়ে দিন</span>
+      <span className="text-[11px] text-[color:var(--t-muted)]">২ মিনিট পর অটো ডিলিট হয়ে যাবে</span>
     </div>
   );
 }

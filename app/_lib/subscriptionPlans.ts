@@ -18,26 +18,42 @@ export type SubscriptionPlan = {
   badge: string;
   active: boolean;
   sortOrder: number;
+  /**
+   * When true, a customer whose active subscription was bought on this plan may
+   * apply their own brand on their own logged-in screens and outputs. Verified
+   * on the server (see app/api/_lib/brandingAccess.ts). Older plans saved before
+   * this field existed are treated as false.
+   */
+  brandingUnlocked: boolean;
 };
+
+/** Plan id of the ৳2599 "Branding Unlock" package. */
+export const BRANDING_PLAN_ID = "1-year-branding";
 
 export const SUBSCRIPTION_PLAN_BY_ID: Record<string, SubscriptionPlan> = {
   "1-month": {
     id: "1-month", name: "1 Month", duration: "30 Days", durationValue: 1,
     durationUnit: "month", months: 1, days: 30, price: 99, regularPrice: 350,
     note: "Full access to all paid tools for 1 month", badge: "Monthly plan",
-    active: true, sortOrder: 0,
+    active: true, sortOrder: 0, brandingUnlocked: false,
   },
   "6-month": {
     id: "6-month", name: "6 Months", duration: "180 Days", durationValue: 6,
     durationUnit: "month", months: 6, days: 180, price: 499, regularPrice: 2100,
     note: "Full access to all paid tools for 6 months", badge: "Most popular",
-    active: true, sortOrder: 1,
+    active: true, sortOrder: 1, brandingUnlocked: false,
   },
   "1-year": {
     id: "1-year", name: "1 Year", duration: "365 Days", durationValue: 1,
     durationUnit: "year", months: 12, days: 365, price: 899, regularPrice: 4200,
     note: "Full access to all paid tools for 1 year", badge: "Best value",
-    active: true, sortOrder: 2,
+    active: true, sortOrder: 2, brandingUnlocked: false,
+  },
+  [BRANDING_PLAN_ID]: {
+    id: BRANDING_PLAN_ID, name: "1 Year + Branding", duration: "365 Days", durationValue: 1,
+    durationUnit: "year", months: 12, days: 365, price: 2599, regularPrice: 2599,
+    note: "All paid tools for 1 year + your own brand on your screens and outputs",
+    badge: "Branding Unlock", active: true, sortOrder: 3, brandingUnlocked: true,
   },
 };
 

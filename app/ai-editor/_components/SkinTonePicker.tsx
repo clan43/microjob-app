@@ -36,10 +36,10 @@ export default function SkinTonePicker({ value, onChange, compact = false, class
   // Short names under the swatches (full names show in the header when selected).
   const shortName = (name: string, bn: string) => ({ "Rosy Fair": "গোলাপি ফর্সা", "Deep Dark": "ঘন কালো" } as Record<string, string>)[name] || bn;
   return (
-    <div className={`rounded-xl border border-[#E3D6B8] bg-[#FBF6E8] ${compact ? "p-2.5" : "p-3"} ${className}`}>
+    <div className={`rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] ${compact ? "p-2.5" : "p-3"} ${className}`}>
       <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <p className={`${compact ? "text-[14px]" : "text-[15px]"} font-bold text-[#3B2F1E]`}>গায়ের রং</p>
-        <p className={`${compact ? "text-[12.5px]" : "text-[14px]"} font-bold text-[#B91C1C]`}>
+        <p className={`${compact ? "text-[14px]" : "text-[15px]"} font-bold text-[color:var(--t-ink)]`}>গায়ের রং</p>
+        <p className={`${compact ? "text-[12.5px]" : "text-[14px]"} font-bold text-[color:var(--t-accent-dark)]`}>
           {selected ? selected.bn : "মূল রং একই থাকবে"}
         </p>
       </div>
@@ -53,13 +53,13 @@ export default function SkinTonePicker({ value, onChange, compact = false, class
           className="group flex flex-col items-center gap-1 cursor-pointer focus-visible:outline-none"
         >
           <span
-            className={`flex ${size} items-center justify-center rounded-full border-[3px] transition group-focus-visible:ring-2 group-focus-visible:ring-[#DC2626] ${
-              !selected ? "border-[#DC2626] bg-[#DC2626]/10 text-[#DC2626] scale-105" : "border-[#E3D6B8] bg-white text-stone-500 group-hover:bg-[#EFE3C8]"
+            className={`flex ${size} items-center justify-center rounded-full border-[3px] transition group-focus-visible:ring-2 group-focus-visible:ring-[color:var(--t-accent)] ${
+              !selected ? "border-[color:var(--t-accent)] bg-[color:var(--t-accent)]/10 text-[color:var(--t-accent)] scale-105" : "border-[color:var(--t-line)] bg-white text-stone-500 group-hover:bg-[color:var(--t-hover)]"
             }`}
           >
             <Ban size={compact ? 18 : 24} aria-hidden="true" />
           </span>
-          <span className={`${labelCls} text-center font-semibold leading-tight ${!selected ? "text-[#B91C1C]" : "text-stone-700"}`}>মূল রং</span>
+          <span className={`${labelCls} text-center font-semibold leading-tight ${!selected ? "text-[color:var(--t-accent-dark)]" : "text-stone-700"}`}>মূল রং</span>
         </button>
         {SKIN_TONES.map((tone) => {
           const on = tone.name === value;
@@ -74,14 +74,14 @@ export default function SkinTonePicker({ value, onChange, compact = false, class
               className="group flex flex-col items-center gap-1 cursor-pointer focus-visible:outline-none"
             >
               <span
-                className={`relative flex ${size} items-center justify-center rounded-full border-[3px] transition group-focus-visible:ring-2 group-focus-visible:ring-[#DC2626] ${
-                  on ? "border-[#DC2626] ring-[3px] ring-[#DC2626]/25 scale-105" : "border-white shadow-md group-hover:scale-105"
+                className={`relative flex ${size} items-center justify-center rounded-full border-[3px] transition group-focus-visible:ring-2 group-focus-visible:ring-[color:var(--t-accent)] ${
+                  on ? "border-[color:var(--t-accent)] ring-[3px] ring-[color:var(--t-accent)]/25 scale-105" : "border-white shadow-md group-hover:scale-105"
                 }`}
                 style={{ backgroundColor: tone.hex }}
               >
                 {on && <Check size={compact ? 18 : 24} className="text-white drop-shadow" strokeWidth={3.5} aria-hidden="true" />}
               </span>
-              <span className={`${labelCls} text-center font-semibold leading-tight ${on ? "text-[#B91C1C]" : "text-stone-700"}`}>{shortName(tone.name, tone.bn)}</span>
+              <span className={`${labelCls} text-center font-semibold leading-tight ${on ? "text-[color:var(--t-accent-dark)]" : "text-stone-700"}`}>{shortName(tone.name, tone.bn)}</span>
             </button>
           );
         })}

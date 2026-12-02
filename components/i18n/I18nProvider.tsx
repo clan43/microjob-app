@@ -3,7 +3,10 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { translateComponentText } from "@/components/i18n/componentTranslations";
 import { useSiteSettings } from "@/app/_components/SiteSettingsProvider";
+import { usePathname } from "next/navigation";
 import { replaceSiteNameInText } from "@/lib/siteSettings";
+import { useActiveBrand } from "@/app/_components/useActiveBrand";
+import { keepsPlatformName, replaceUserBrandInText } from "@/app/_lib/userBrandText";
 import {
   DEFAULT_LOCALE,
   persistLocale,
@@ -75,8 +78,14 @@ export function useI18n() {
 export function T({ children }: { children: React.ReactNode }) {
   const { t } = useI18n();
   const { settings } = useSiteSettings();
+  const userBrand = useActiveBrand();
+  const pathname = usePathname();
   if (typeof children === "string" || typeof children === "number") {
     const translated = t(children);
+    // Branding Unlock: the user's own brand name, except on legal/company/pricing pages.
+    if (userBrand.on && userBrand.name && !keepsPlatformName(pathname)) {
+      return <>{replaceUserBrandInText(translated, userBrand.name, userBrand.brand?.website || "")}</>;
+    }
     return <>{replaceSiteNameInText(translated, settings.branding.siteName)}</>;
   }
   return <>{children}</>;

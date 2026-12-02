@@ -194,7 +194,7 @@ export default function CropImage() {
             fileInputRef.current.value = "";
         }
     };
-    return (<div id="crop-image-tool" className="page-font relative isolate min-h-[100dvh] w-full space-y-5 text-[#3B2F1E] font-sans">
+    return (<div id="crop-image-tool" className="page-font relative isolate min-h-[100dvh] w-full space-y-5 text-[color:var(--t-ink)] font-sans">
       {/* Pointer cursor on every clickable element of this tool */}
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
@@ -202,7 +202,7 @@ export default function CropImage() {
         :root:has(#crop-image-tool),
         body:has(#crop-image-tool) {
           min-height: 100%;
-          background: linear-gradient(180deg, #E9DDC3 0%, #EFE5CE 100%) !important;
+          background: linear-gradient(180deg, var(--t-bg) 0%, var(--t-bg-2) 100%) !important;
         }
         body:has(#crop-image-tool) { min-height: 100vh; }
         #crop-image-tool {
@@ -218,7 +218,7 @@ export default function CropImage() {
           inset: 0;
           z-index: -1;
           pointer-events: none;
-          background: linear-gradient(180deg, #E9DDC3 0%, #EFE5CE 100%);
+          background: linear-gradient(180deg, var(--t-bg) 0%, var(--t-bg-2) 100%);
         }
         #crop-image-tool h1, #crop-image-tool h2, #crop-image-tool h3, #crop-image-tool h4 {
           letter-spacing: -0.01em;
@@ -231,23 +231,23 @@ export default function CropImage() {
         #crop-image-tool button:disabled { opacity: 0.7; cursor: not-allowed; }
         #crop-image-tool button:focus-visible, #crop-image-tool a[href]:focus-visible,
         #crop-image-tool input:focus-visible, #crop-image-tool select:focus-visible {
-          outline: 2px solid rgba(220, 38, 38, 0.5);
+          outline: 2px solid color-mix(in srgb, var(--t-accent) 50%, transparent);
           outline-offset: 2px;
         }
         #crop-image-tool .scroll {
           scrollbar-width: thin;
-          scrollbar-color: #F87171 transparent;
+          scrollbar-color: var(--t-accent-light) transparent;
         }
         #crop-image-tool .scroll::-webkit-scrollbar { width: 12px; }
         #crop-image-tool .scroll::-webkit-scrollbar-track {
           background: rgba(148, 113, 67, 0.12); border-radius: 999px; margin: 10px 0;
         }
         #crop-image-tool .scroll::-webkit-scrollbar-thumb {
-          background: linear-gradient(180deg, #F87171, #DC2626); border-radius: 999px;
-          border: 3px solid #F2E8D2; min-height: 48px;
+          background: linear-gradient(180deg, var(--t-accent-light), var(--t-accent)); border-radius: 999px;
+          border: 3px solid var(--t-bg-3); min-height: 48px;
         }
         #crop-image-tool .scroll::-webkit-scrollbar-thumb:hover {
-          background: linear-gradient(180deg, #EF4444, #B91C1C);
+          background: linear-gradient(180deg, #EF4444, var(--t-accent-dark));
         }
 
         :where(#crop-image-tool) a[href],
@@ -271,37 +271,37 @@ export default function CropImage() {
       <input type="file" ref={fileInputRef} accept="image/*" aria-label={L("Select an image to crop")} className="hidden" onChange={onSelectFile}/>
 
       {/* Breadcrumb Navigation */}
-      <div className="flex items-center gap-2 text-sm text-[#5A4A32]">
-        <Link href="/seba-lagbe-tools" className="flex items-center gap-1 hover:text-[#3B2F1E] transition-colors">
+      <div className="flex items-center gap-2 text-sm text-[color:var(--t-ink-2)]">
+        <Link href="/seba-lagbe-tools" className="flex items-center gap-1 hover:text-[color:var(--t-ink)] transition-colors">
           <ArrowLeft size={14}/>
           <span><CropText>{"Seba Lagbe Tools"}</CropText></span>
         </Link>
         <span><CropText>{"/"}</CropText></span>
         <span><CropText>{"Image Tools"}</CropText></span>
         <span><CropText>{"/"}</CropText></span>
-        <span className="font-semibold text-[#3B2F1E]"><CropText>{"Crop Image"}</CropText></span>
+        <span className="font-semibold text-[color:var(--t-ink)]"><CropText>{"Crop Image"}</CropText></span>
       </div>
 
       {/* Header Card */}
-      <div className="bg-[#FBF6E8] p-5 rounded-2xl border border-[#E3D6B8] shadow-xs flex items-center justify-between">
+      <div className="bg-[color:var(--t-card)] p-5 rounded-2xl border border-[color:var(--t-line)] shadow-xs flex items-center justify-between">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 bg-[#FEE9E9] text-[#DC2626] rounded-xl flex items-center justify-center shrink-0 border border-[#FBB6B6]">
+          <div className="w-12 h-12 bg-[color:var(--t-accent-soft)] text-[color:var(--t-accent)] rounded-xl flex items-center justify-center shrink-0 border border-[color:var(--t-accent-border)]">
             <CropIcon size={24}/>
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold text-[#3B2F1E]"><CropText>{"Crop Image"}</CropText></h1>
+              <h1 className="text-xl font-bold text-[color:var(--t-ink)]"><CropText>{"Crop Image"}</CropText></h1>
               <span className="bg-emerald-100 text-emerald-700 text-[12px] font-bold px-2 py-0.5 rounded-full"><CropText>{"Free\n              "}</CropText></span>
             </div>
-            <p className="text-sm text-[#5A4A32] font-medium mt-0.5"><CropText>{"Trim images to the area you need \u2014 free or fixed aspect ratios,\n              all in your browser.\n            "}</CropText></p>
+            <p className="text-sm text-[color:var(--t-ink-2)] font-medium mt-0.5"><CropText>{"Trim images to the area you need \u2014 free or fixed aspect ratios,\n              all in your browser.\n            "}</CropText></p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          <button aria-label={L("Add to favorites")} title={L("Add to favorites")} className="p-2 text-[#7A6A50] hover:text-[#5A4A32] bg-[#F6EEDB] hover:bg-[#F3E9D2] rounded-xl transition-all border border-[#E3D6B8]">
+          <button aria-label={L("Add to favorites")} title={L("Add to favorites")} className="p-2 text-[color:var(--t-muted)] hover:text-[color:var(--t-ink-2)] bg-[color:var(--t-card-2)] hover:bg-[color:var(--t-card-3)] rounded-xl transition-all border border-[color:var(--t-line)]">
             <Star size={16}/>
           </button>
-          <button aria-label={L("Share this tool")} title={L("Share this tool")} className="p-2 text-[#7A6A50] hover:text-[#5A4A32] bg-[#F6EEDB] hover:bg-[#F3E9D2] rounded-xl transition-all border border-[#E3D6B8]">
+          <button aria-label={L("Share this tool")} title={L("Share this tool")} className="p-2 text-[color:var(--t-muted)] hover:text-[color:var(--t-ink-2)] bg-[color:var(--t-card-2)] hover:bg-[color:var(--t-card-3)] rounded-xl transition-all border border-[color:var(--t-line)]">
             <Share2 size={16}/>
           </button>
         </div>
@@ -312,8 +312,8 @@ export default function CropImage() {
         {/* Left Side Controls Panel (Sticky) */}
         <div className="lg:col-span-4 space-y-4 lg:sticky lg:top-5 self-start">
           {/* Aspect Ratio Card */}
-          <div className="bg-[#FBF6E8] p-5 rounded-2xl border border-[#E3D6B8] shadow-xs space-y-3">
-            <h2 className="text-sm font-bold text-[#3B2F1E]"><CropText>{"Aspect ratio"}</CropText></h2>
+          <div className="bg-[color:var(--t-card)] p-5 rounded-2xl border border-[color:var(--t-line)] shadow-xs space-y-3">
+            <h2 className="text-sm font-bold text-[color:var(--t-ink)]"><CropText>{"Aspect ratio"}</CropText></h2>
             <div className="grid grid-cols-5 gap-2">
               {[
             { label: "Free", value: "free" },
@@ -322,8 +322,8 @@ export default function CropImage() {
             { label: "16:9", value: "16:9" },
             { label: "3:2", value: "3:2" },
         ].map((ratio) => (<button key={ratio.value} onClick={() => handleAspectRatioChange(ratio.value)} className={`py-2.5 px-1 rounded-xl border flex flex-col items-center justify-center gap-1 transition-all ${aspectRatio === ratio.value
-                ? "border-[#DC2626] bg-[#F6D9A8] text-[#B91C1C] font-bold ring-2 ring-[#DC2626]/40 shadow-sm"
-                : "border-[#E3D6B8] bg-[#FBF6E8] text-[#5A4A32] hover:border-[#D8C9A6]"}`}>
+                ? "border-[color:var(--t-accent)] bg-[color:var(--t-highlight)] text-[color:var(--t-accent-dark)] font-bold ring-2 ring-[color:var(--t-accent)]/40 shadow-sm"
+                : "border-[color:var(--t-line)] bg-[color:var(--t-card)] text-[color:var(--t-ink-2)] hover:border-[color:var(--t-line-2)]"}`}>
                   <div className="w-4 h-4 border border-current rounded-xs flex items-center justify-center text-[10px]">
                     {ratio.value === "free" ? <CropText>{"..."}</CropText> : ratio.label.charAt(0)}
                   </div>
@@ -333,12 +333,12 @@ export default function CropImage() {
           </div>
 
           {/* Output Format Card */}
-          <div className="bg-[#FBF6E8] p-5 rounded-2xl border border-[#E3D6B8] shadow-xs space-y-3">
-            <h2 className="text-sm font-bold text-[#3B2F1E]"><CropText>{"Output format"}</CropText></h2>
+          <div className="bg-[color:var(--t-card)] p-5 rounded-2xl border border-[color:var(--t-line)] shadow-xs space-y-3">
+            <h2 className="text-sm font-bold text-[color:var(--t-ink)]"><CropText>{"Output format"}</CropText></h2>
             <div className="grid grid-cols-4 gap-2">
               {["JPG", "PNG", "WebP", "AVIF"].map((format) => (<button key={format} onClick={() => setOutputFormat(format)} className={`py-2 rounded-xl border flex flex-col items-center justify-center gap-1 transition-all ${outputFormat === format
-                ? "border-[#DC2626] bg-[#F6D9A8] text-[#B91C1C] font-bold ring-2 ring-[#DC2626]/40 shadow-sm"
-                : "border-[#E3D6B8] bg-[#FBF6E8] text-[#5A4A32] hover:border-[#D8C9A6]"}`}>
+                ? "border-[color:var(--t-accent)] bg-[color:var(--t-highlight)] text-[color:var(--t-accent-dark)] font-bold ring-2 ring-[color:var(--t-accent)]/40 shadow-sm"
+                : "border-[color:var(--t-line)] bg-[color:var(--t-card)] text-[color:var(--t-ink-2)] hover:border-[color:var(--t-line-2)]"}`}>
                   <span className="text-[12px] font-bold">{format}</span>
                 </button>))}
             </div>
@@ -346,26 +346,26 @@ export default function CropImage() {
 
           {/* Action Buttons */}
           <div className="flex items-center gap-2 pt-1">
-            <button onClick={handleReset} className="px-4 py-2.5 border border-[#E3D6B8] text-[#5A4A32] hover:text-[#3B2F1E] text-sm font-bold rounded-xl hover:bg-[#F6EEDB] transition-all flex items-center gap-1.5">
+            <button onClick={handleReset} className="px-4 py-2.5 border border-[color:var(--t-line)] text-[color:var(--t-ink-2)] hover:text-[color:var(--t-ink)] text-sm font-bold rounded-xl hover:bg-[color:var(--t-card-2)] transition-all flex items-center gap-1.5">
               <RotateCcw size={13}/><CropText>{"Reset\n            "}</CropText></button>
             <button onClick={handleDownload} disabled={!imgSrc || !completedCrop?.width} className={`flex-1 py-2.5 text-sm font-bold rounded-xl text-center transition-all flex items-center justify-center gap-1.5 ${imgSrc && completedCrop?.width
-            ? "bg-[#DC2626] text-white hover:bg-[#B91C1C] cursor-pointer shadow-xs"
-            : "bg-[#F3E9D2] text-[#7A6A50] cursor-not-allowed"}`}>
+            ? "bg-[color:var(--t-accent)] text-white hover:bg-[color:var(--t-accent-dark)] cursor-pointer shadow-xs"
+            : "bg-[color:var(--t-card-3)] text-[color:var(--t-muted)] cursor-not-allowed"}`}>
               <Download size={14}/><CropText>{"Crop & Download\n            "}</CropText></button>
           </div>
         </div>
 
         {/* Right Side Crop Preview Panel */}
         <div className="lg:col-span-8">
-          <div className="bg-[#FBF6E8] p-5 rounded-2xl border border-[#E3D6B8] shadow-xs space-y-4 flex flex-col justify-between">
+          <div className="bg-[color:var(--t-card)] p-5 rounded-2xl border border-[color:var(--t-line)] shadow-xs space-y-4 flex flex-col justify-between">
             <div className="flex justify-between items-center">
-              <h2 className="text-sm font-bold text-[#3B2F1E]"><CropText>{"Crop preview"}</CropText></h2>
+              <h2 className="text-sm font-bold text-[color:var(--t-ink)]"><CropText>{"Crop preview"}</CropText></h2>
               <div className="flex items-center gap-2">
-                {imgSrc && (<button onClick={() => fileInputRef.current?.click()} className="text-[12px] bg-[#FEE9E9] text-[#DC2626] hover:bg-[#FEE9E9] px-2.5 py-1 rounded-lg font-bold flex items-center gap-1 transition-all">
+                {imgSrc && (<button onClick={() => fileInputRef.current?.click()} className="text-[12px] bg-[color:var(--t-accent-soft)] text-[color:var(--t-accent)] hover:bg-[color:var(--t-accent-soft)] px-2.5 py-1 rounded-lg font-bold flex items-center gap-1 transition-all">
                     <Upload size={12}/><CropText>{"Change Image\n                  "}</CropText></button>)}
                 <span className={`text-[12px] px-2 py-0.5 rounded-full font-medium ${imgSrc
             ? "bg-emerald-50 text-emerald-600 font-semibold"
-            : "bg-[#F3E9D2] text-[#7A6A50]"}`}>
+            : "bg-[color:var(--t-card-3)] text-[color:var(--t-muted)]"}`}>
                   {imgSrc ? <CropText>{"Ready"}</CropText> : <CropText>{"Empty"}</CropText>}
                 </span>
               </div>
@@ -373,15 +373,15 @@ export default function CropImage() {
 
             {/* Dropzone or Crop Area */}
             {!imgSrc ? (<div onClick={() => fileInputRef.current?.click()} onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop} className={`border border-dashed rounded-2xl p-10 min-h-[360px] flex flex-col items-center justify-center flex-1 text-center my-1 cursor-pointer transition-all ${isDragging
-                ? "bg-[#FEE9E9]/80 border-[#DC2626]/50 scale-[0.99]"
-                : "bg-[#F3E9D2] border-[#E3D6B8] hover:border-[#DC2626]/50 hover:bg-[#FEE9E9]/40"}`}>
-                <div className="w-14 h-14 bg-[#FEE9E9] text-[#DC2626] rounded-2xl flex items-center justify-center mb-3">
+                ? "bg-[color:var(--t-accent-soft)]/80 border-[color:var(--t-accent)]/50 scale-[0.99]"
+                : "bg-[color:var(--t-card-3)] border-[color:var(--t-line)] hover:border-[color:var(--t-accent)]/50 hover:bg-[color:var(--t-accent-soft)]/40"}`}>
+                <div className="w-14 h-14 bg-[color:var(--t-accent-soft)] text-[color:var(--t-accent)] rounded-2xl flex items-center justify-center mb-3">
                   <ImageIcon size={28}/>
                 </div>
-                <span className="text-sm font-bold text-[#3B2F1E] block"><CropText>{"Click or drag an image here\n                "}</CropText></span>
-                <span className="text-[12px] text-[#7A6A50] mt-1"><CropText>{"Drag the crop handles to select the area you want to keep.\n                "}</CropText></span>
-                <span className="text-[12px] text-[#7A6A50] mt-4 font-medium"><CropText>{"Or press Ctrl+V to paste a copied image\n                "}</CropText></span>
-              </div>) : (<div className="flex-1 bg-[#F3E9D2] border border-[#E3D6B8] rounded-2xl p-3 flex items-center justify-center min-h-[360px]">
+                <span className="text-sm font-bold text-[color:var(--t-ink)] block"><CropText>{"Click or drag an image here\n                "}</CropText></span>
+                <span className="text-[12px] text-[color:var(--t-muted)] mt-1"><CropText>{"Drag the crop handles to select the area you want to keep.\n                "}</CropText></span>
+                <span className="text-[12px] text-[color:var(--t-muted)] mt-4 font-medium"><CropText>{"Or press Ctrl+V to paste a copied image\n                "}</CropText></span>
+              </div>) : (<div className="flex-1 bg-[color:var(--t-card-3)] border border-[color:var(--t-line)] rounded-2xl p-3 flex items-center justify-center min-h-[360px]">
                 <ReactCrop crop={crop} onChange={(c) => setCrop(c)} onComplete={(c) => setCompletedCrop(c)} aspect={getNumericAspectRatio(aspectRatio)} className="max-w-full max-h-[360px]">
                   <img ref={imgRef} src={imgSrc} alt={L("Source")} onLoad={onImageLoad} className="max-h-[360px] w-auto max-w-full object-contain rounded-lg block mx-auto"/>
                 </ReactCrop>
@@ -392,33 +392,33 @@ export default function CropImage() {
 
       {/* Tools in the same category */}
       <div className="space-y-3 pt-2">
-        <h3 className="text-sm font-bold text-[#3B2F1E]"><CropText>{"Tools in the same category\n        "}</CropText></h3>
+        <h3 className="text-sm font-bold text-[color:var(--t-ink)]"><CropText>{"Tools in the same category\n        "}</CropText></h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Link href="/seba-lagbe-tools/image-size-reducer" className="bg-[#FBF6E8] p-4 rounded-2xl border border-[#E3D6B8] shadow-xs hover:border-[#FBB6B6] transition-all flex items-start gap-3 group">
-            <div className="w-8 h-8 bg-[#FEE9E9] text-[#DC2626] rounded-lg flex items-center justify-center shrink-0">
+          <Link href="/seba-lagbe-tools/image-size-reducer" className="bg-[color:var(--t-card)] p-4 rounded-2xl border border-[color:var(--t-line)] shadow-xs hover:border-[color:var(--t-accent-border)] transition-all flex items-start gap-3 group">
+            <div className="w-8 h-8 bg-[color:var(--t-accent-soft)] text-[color:var(--t-accent)] rounded-lg flex items-center justify-center shrink-0">
               <ImageIcon size={16}/>
             </div>
             <div>
-              <h4 className="text-sm font-bold text-[#3B2F1E] group-hover:text-[#DC2626] transition-colors"><CropText>{"Image Size Reducer\n              "}</CropText></h4>
-              <p className="text-[12px] text-[#7A6A50] mt-0.5 line-clamp-2"><CropText>{"Shrink JPG, PNG, and WebP photos in your browser \u2014 quality stays\n                sharp.\n              "}</CropText></p>
+              <h4 className="text-sm font-bold text-[color:var(--t-ink)] group-hover:text-[color:var(--t-accent)] transition-colors"><CropText>{"Image Size Reducer\n              "}</CropText></h4>
+              <p className="text-[12px] text-[color:var(--t-muted)] mt-0.5 line-clamp-2"><CropText>{"Shrink JPG, PNG, and WebP photos in your browser \u2014 quality stays\n                sharp.\n              "}</CropText></p>
             </div>
           </Link>
 
-          <Link href="/seba-lagbe-tools/nid-joiner" className="bg-[#FBF6E8] p-4 rounded-2xl border border-[#E3D6B8] shadow-xs hover:border-[#FBB6B6] transition-all flex items-start gap-3 group">
-            <div className="w-8 h-8 bg-[#FEE9E9] text-[#DC2626] rounded-lg flex items-center justify-center shrink-0">
+          <Link href="/seba-lagbe-tools/nid-joiner" className="bg-[color:var(--t-card)] p-4 rounded-2xl border border-[color:var(--t-line)] shadow-xs hover:border-[color:var(--t-accent-border)] transition-all flex items-start gap-3 group">
+            <div className="w-8 h-8 bg-[color:var(--t-accent-soft)] text-[color:var(--t-accent)] rounded-lg flex items-center justify-center shrink-0">
               <CreditCard size={16}/>
             </div>
             <div>
-              <h4 className="text-sm font-bold text-[#3B2F1E] group-hover:text-[#DC2626] transition-colors"><CropText>{"NID Joiner\n              "}</CropText></h4>
-              <p className="text-[12px] text-[#7A6A50] mt-0.5 line-clamp-2"><CropText>{"Turn NID card front and back photos into a clean A4 PDF \u2014 all in\n                your browser.\n              "}</CropText></p>
+              <h4 className="text-sm font-bold text-[color:var(--t-ink)] group-hover:text-[color:var(--t-accent)] transition-colors"><CropText>{"NID Joiner\n              "}</CropText></h4>
+              <p className="text-[12px] text-[color:var(--t-muted)] mt-0.5 line-clamp-2"><CropText>{"Turn NID card front and back photos into a clean A4 PDF \u2014 all in\n                your browser.\n              "}</CropText></p>
             </div>
           </Link>
 
-          <Link href="/seba-lagbe-tools/remove-background" className="bg-[#FBF6E8] p-4 rounded-2xl border border-[#E3D6B8] shadow-xs hover:border-[#FBB6B6] transition-all flex items-start gap-3 group">
-            <div className="w-8 h-8 bg-[#FEE9E9] text-[#DC2626] rounded-lg flex items-center justify-center shrink-0"></div>
+          <Link href="/seba-lagbe-tools/remove-background" className="bg-[color:var(--t-card)] p-4 rounded-2xl border border-[color:var(--t-line)] shadow-xs hover:border-[color:var(--t-accent-border)] transition-all flex items-start gap-3 group">
+            <div className="w-8 h-8 bg-[color:var(--t-accent-soft)] text-[color:var(--t-accent)] rounded-lg flex items-center justify-center shrink-0"></div>
             <div>
-              <h4 className="text-sm font-bold text-[#3B2F1E] group-hover:text-[#DC2626] transition-colors"><CropText>{"Remove Background\n              "}</CropText></h4>
-              <p className="text-[12px] text-[#7A6A50] mt-0.5 line-clamp-2"><CropText>{"Erase portrait, product, or logo backgrounds in your browser \u2014\n                download a transparent PNG.\n              "}</CropText></p>
+              <h4 className="text-sm font-bold text-[color:var(--t-ink)] group-hover:text-[color:var(--t-accent)] transition-colors"><CropText>{"Remove Background\n              "}</CropText></h4>
+              <p className="text-[12px] text-[color:var(--t-muted)] mt-0.5 line-clamp-2"><CropText>{"Erase portrait, product, or logo backgrounds in your browser \u2014\n                download a transparent PNG.\n              "}</CropText></p>
             </div>
           </Link>
         </div>

@@ -132,15 +132,15 @@ function ScanProcessingOverlay({ mode, progress, style, onCancel, firstRunMessag
         }
       `}</style>
 
-      {onCancel && (<button type="button" onClick={onCancel} className="absolute right-3 top-3 z-20 flex h-7 w-7 items-center justify-center rounded-full border border-white/20 bg-[#2A2117]/60 text-white shadow-lg backdrop-blur-md transition hover:bg-[#2A2117]/80 hover:text-[#FEE9E9] focus:outline-none focus:ring-2 focus:ring-[#FCA5A5]/70" title={t("Cancel processing")} aria-label={t("Cancel processing")}>
+      {onCancel && (<button type="button" onClick={onCancel} className="absolute right-3 top-3 z-20 flex h-7 w-7 items-center justify-center rounded-full border border-white/20 bg-[#2A2117]/60 text-white shadow-lg backdrop-blur-md transition hover:bg-[#2A2117]/80 hover:text-[color:var(--t-accent-soft)] focus:outline-none focus:ring-2 focus:ring-[#FCA5A5]/70" title={t("Cancel processing")} aria-label={t("Cancel processing")}>
           <X className="h-3.5 w-3.5" strokeWidth={2.2}/>
         </button>)}
 
-      <div className="absolute inset-0 bg-gradient-to-b from-[#F87171]/5 via-[#FCA5A5]/10 to-[#DC2626]/5"/>
+      <div className="absolute inset-0 bg-gradient-to-b from-[color:var(--t-accent-light)]/5 via-[#FCA5A5]/10 to-[color:var(--t-accent)]/5"/>
 
       <div className="absolute inset-x-0 top-0 h-[14%] bg-gradient-to-b from-transparent via-[#FCA5A5]/85 to-transparent" style={{
             animation: "manual-editor-photo-scan-sweep 1.55s cubic-bezier(.4,0,.2,1) infinite alternate",
-            boxShadow: "0 0 18px rgba(248,113,113,0.65), 0 0 42px rgba(220,38,38,0.28)",
+            boxShadow: "0 0 18px color-mix(in srgb, var(--t-accent-light) 65%, transparent), 0 0 42px color-mix(in srgb, var(--t-accent) 28%, transparent)",
             willChange: "transform",
         }}/>
 
@@ -162,7 +162,7 @@ function ScanProcessingOverlay({ mode, progress, style, onCancel, firstRunMessag
             {label}
           </span>
         </div>
-        <span className="mt-0.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#FEE9E9]/70"><T>{"AI scan in progress\n        "}</T></span>
+        <span className="mt-0.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[color:var(--t-accent-soft)]/70"><T>{"AI scan in progress\n        "}</T></span>
 
         {firstRunMessage && (<span className="mt-1.5 max-w-[230px] text-center text-[11px] font-semibold leading-tight text-white/85">
             <T>{firstRunMessage}</T>
@@ -171,11 +171,11 @@ function ScanProcessingOverlay({ mode, progress, style, onCancel, firstRunMessag
 
       {mode === "background" ? (<div className="absolute bottom-3 left-3 right-3 h-1 overflow-hidden rounded-full bg-white/15
           ">
-          <div className="h-full w-2/5 rounded-full bg-gradient-to-r from-[#FCA5A5] via-[#EF4444] to-[#DC2626]" style={{
+          <div className="h-full w-2/5 rounded-full bg-gradient-to-r from-[#FCA5A5] via-[#EF4444] to-[color:var(--t-accent)]" style={{
                 animation: "manual-editor-photo-scan-sweep 1.35s cubic-bezier(.4,0,.2,1) infinite alternate",
             }}/>
         </div>) : (<div className="absolute bottom-3 left-3 right-3 h-1 overflow-hidden rounded-full bg-white/15">
-          <div className="h-full rounded-full bg-gradient-to-r from-[#FCA5A5] via-[#EF4444] to-[#DC2626] transition-[width] duration-300 ease-out" style={{ width: `${progressPercent}%` }}/>
+          <div className="h-full rounded-full bg-gradient-to-r from-[#FCA5A5] via-[#EF4444] to-[color:var(--t-accent)] transition-[width] duration-300 ease-out" style={{ width: `${progressPercent}%` }}/>
         </div>)}
     </div>);
 }
@@ -494,31 +494,31 @@ export default function PhotoWorkspace() {
         : 1;
     const presetSizeText = `${currentPreset.widthMm} × ${currentPreset.heightMm} mm`;
     return (<>
-      <main className="lg:col-span-6 bg-[#F2E8D2] border border-[#E3D6B8] rounded-3xl p-5 md:p-6 lg:p-4 flex flex-col items-center justify-center relative min-h-[520px] lg:min-h-0 lg:h-full lg:overflow-y-auto [--canvas-max:400px] lg:[--canvas-max:min(440px,46vh)] shadow-lg text-[#3B2F1E]">
+      <main className="lg:col-span-6 bg-[color:var(--t-bg-3)] border border-[color:var(--t-line)] rounded-3xl p-5 md:p-6 lg:p-4 flex flex-col items-center justify-center relative min-h-[520px] lg:min-h-0 lg:h-full lg:overflow-y-auto [--canvas-max:400px] lg:[--canvas-max:min(440px,46vh)] shadow-lg text-[color:var(--t-ink)]">
         <input ref={fileInputRef} type="file" accept="image/jpeg,image/jpg,image/png,image/webp" onChange={handleFileInput} className="hidden"/>
 
-        {!activePhoto && photoMode !== "dual" ? (<div className={`border-2 border-dashed rounded-2xl p-8 flex flex-col items-center justify-center text-center gap-4 bg-[#F6EEDB] cursor-pointer transition ${isDragging
-                ? "border-[#DC2626] ring-2 ring-[#DC2626]/40"
-                : "border-[#D8C9A6] hover:border-[#DC2626]"}`} style={getResponsiveCanvasStyle(presetRatio)} onClick={openFilePicker} onDragEnter={(event) => {
+        {!activePhoto && photoMode !== "dual" ? (<div className={`border-2 border-dashed rounded-2xl p-8 flex flex-col items-center justify-center text-center gap-4 bg-[color:var(--t-card-2)] cursor-pointer transition ${isDragging
+                ? "border-[color:var(--t-accent)] ring-2 ring-[color:var(--t-accent)]/40"
+                : "border-[color:var(--t-line-2)] hover:border-[color:var(--t-accent)]"}`} style={getResponsiveCanvasStyle(presetRatio)} onClick={openFilePicker} onDragEnter={(event) => {
                 event.preventDefault();
                 setIsDragging(true);
             }} onDragOver={(event) => event.preventDefault()} onDragLeave={(event) => {
                 event.preventDefault();
                 setIsDragging(false);
             }} onDrop={handleDrop}>
-            <div className="w-12 h-12 rounded-full bg-[#FBF6E8] flex items-center justify-center text-[#3B2F1E] border border-[#E3D6B8] shadow-sm">
+            <div className="w-12 h-12 rounded-full bg-[color:var(--t-card)] flex items-center justify-center text-[color:var(--t-ink)] border border-[color:var(--t-line)] shadow-sm">
               <ImageIcon size={22}/>
             </div>
 
             <div>
-              <h3 className="text-[#3B2F1E] text-lg font-bold">
+              <h3 className="text-[color:var(--t-ink)] text-lg font-bold">
                 {isDragging ? <T>{"Drop your photo here"}</T> : <T>{"Upload a Photo"}</T>}
               </h3>
-              <p className="text-[#6B5A40] text-sm mt-1"><T>{"Click or drag &amp; drop to upload\n              "}</T></p>
-              <div className="mt-2 inline-flex px-3 py-1 rounded-full bg-[#FBF6E8] border border-[#E3D6B8] text-[13px] font-semibold text-[#3B2F1E] shadow-sm">
+              <p className="text-[color:var(--t-ink-3)] text-sm mt-1"><T>{"Click or drag &amp; drop to upload\n              "}</T></p>
+              <div className="mt-2 inline-flex px-3 py-1 rounded-full bg-[color:var(--t-card)] border border-[color:var(--t-line)] text-[13px] font-semibold text-[color:var(--t-ink)] shadow-sm">
                 {currentPreset.label}
               </div>
-              <div className="mt-1 text-[11px] text-[#6B5A40] font-semibold">
+              <div className="mt-1 text-[11px] text-[color:var(--t-ink-3)] font-semibold">
                 {presetSizeText}
               </div>
             </div>
@@ -526,19 +526,19 @@ export default function PhotoWorkspace() {
             <button type="button" onClick={(event) => {
                 event.stopPropagation();
                 openFilePicker();
-            }} className="bg-[#DC2626] hover:bg-[#B91C1C] text-white font-extrabold text-sm px-6 py-2.5 rounded-xl shadow-md flex items-center gap-2 transition">
+            }} className="bg-[color:var(--t-accent)] hover:bg-[color:var(--t-accent-dark)] text-white font-extrabold text-sm px-6 py-2.5 rounded-xl shadow-md flex items-center gap-2 transition">
               <Upload size={14}/><T>{"Upload Photo\n            "}</T></button>
 
-            <div className="border border-[#E3D6B8] bg-[#FBF6E8] px-2.5 py-0.5 rounded-md text-[12px] font-mono text-[#5A4A32] shadow-sm"><T>{"Ctrl+U\n            "}</T></div>
-            <p className="text-[11px] text-[#6B5A40]"><T>{"JPG, PNG, WEBP \u2022 Max 10 MB\n            "}</T></p>
+            <div className="border border-[color:var(--t-line)] bg-[color:var(--t-card)] px-2.5 py-0.5 rounded-md text-[12px] font-mono text-[color:var(--t-ink-2)] shadow-sm"><T>{"Ctrl+U\n            "}</T></div>
+            <p className="text-[11px] text-[color:var(--t-ink-3)]"><T>{"JPG, PNG, WEBP \u2022 Max 10 MB\n            "}</T></p>
           </div>) : (<div className="relative flex h-full w-full flex-col items-center justify-center gap-4">
             {photoMode === "dual" ? (<>
-                <div className="w-full max-w-[760px] rounded-2xl border border-[#E3D6B8] bg-[#F6EEDB] p-4">
+                <div className="w-full max-w-[760px] rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--t-card-2)] p-4">
                   <div className="text-center mb-3">
-                    <div className="text-[13px] font-extrabold text-[#3B2F1E]">
+                    <div className="text-[13px] font-extrabold text-[color:var(--t-ink)]">
                       {currentPreset.label}
                     </div>
-                    <div className="text-[11px] text-[#6B5A40] mt-0.5">
+                    <div className="text-[11px] text-[color:var(--t-ink-3)] mt-0.5">
                       {presetSizeText}
                     </div>
                   </div>
@@ -547,15 +547,15 @@ export default function PhotoWorkspace() {
                     {[0, 1].map((index) => {
                     const photo = dualPhotos[index as 0 | 1];
                     return (<div key={index} onClick={() => setActiveDualSlot(index as 0 | 1)} className={`relative w-full overflow-hidden rounded-xl border-2 ${activeDualSlot === index
-                            ? "border-[#DC2626]"
-                            : "border-[#E3D6B8]"} bg-[#FBF6E8] flex items-center justify-center cursor-pointer transition shadow-sm`} style={{
+                            ? "border-[color:var(--t-accent)]"
+                            : "border-[color:var(--t-line)]"} bg-[color:var(--t-card)] flex items-center justify-center cursor-pointer transition shadow-sm`} style={{
                             aspectRatio: presetRatio,
                             boxSizing: "border-box",
                             transition: "aspect-ratio 180ms ease",
                         }}>
-                          {photo ? (<img src={photo.url} alt={`Photo ${index + 1}`} className="block w-full h-full object-contain"/>) : (<div className="text-sm text-[#7A6A50] text-center">
-                              <div className="font-bold text-[#5A4A32]"><T>{"Empty "}</T>{index === 0 ? <T>{"Left"}</T> : <T>{"Right"}</T>}<T>{"Slot\n                              "}</T></div>
-                              <div className="text-[11px] text-[#7A6A50] mt-1">
+                          {photo ? (<img src={photo.url} alt={`Photo ${index + 1}`} className="block w-full h-full object-contain"/>) : (<div className="text-sm text-[color:var(--t-muted)] text-center">
+                              <div className="font-bold text-[color:var(--t-ink-2)]"><T>{"Empty "}</T>{index === 0 ? <T>{"Left"}</T> : <T>{"Right"}</T>}<T>{"Slot\n                              "}</T></div>
+                              <div className="text-[11px] text-[color:var(--t-muted)] mt-1">
                                 {presetSizeText}
                               </div>
                             </div>)}
@@ -568,27 +568,27 @@ export default function PhotoWorkspace() {
 
                 <div className="flex gap-2 flex-wrap justify-center">
                   <button type="button" onClick={() => setActiveDualSlot(0)} className={`px-4 py-2 rounded-xl text-sm font-extrabold transition ${activeDualSlot === 0
-                    ? "bg-[#DC2626] text-white shadow-md"
-                    : "bg-[#FBF6E8] text-[#3B2F1E] hover:bg-[#EFE3C8]"}`}><T>{"Left\n                  "}</T></button>
+                    ? "bg-[color:var(--t-accent)] text-white shadow-md"
+                    : "bg-[color:var(--t-card)] text-[color:var(--t-ink)] hover:bg-[color:var(--t-hover)]"}`}><T>{"Left\n                  "}</T></button>
                   <button type="button" onClick={() => setActiveDualSlot(1)} className={`px-4 py-2 rounded-xl text-sm font-extrabold transition ${activeDualSlot === 1
-                    ? "bg-[#DC2626] text-white shadow-md"
-                    : "bg-[#FBF6E8] text-[#3B2F1E] hover:bg-[#EFE3C8]"}`}><T>{"Right\n                  "}</T></button>
-                  <button type="button" onClick={swapDualPhotos} className="px-4 py-2 rounded-xl bg-[#FBF6E8] text-[#3B2F1E] hover:bg-[#EFE3C8] text-sm font-extrabold flex gap-2 items-center transition">
+                    ? "bg-[color:var(--t-accent)] text-white shadow-md"
+                    : "bg-[color:var(--t-card)] text-[color:var(--t-ink)] hover:bg-[color:var(--t-hover)]"}`}><T>{"Right\n                  "}</T></button>
+                  <button type="button" onClick={swapDualPhotos} className="px-4 py-2 rounded-xl bg-[color:var(--t-card)] text-[color:var(--t-ink)] hover:bg-[color:var(--t-hover)] text-sm font-extrabold flex gap-2 items-center transition">
                     <ArrowLeftRight size={14}/><T>{"Swap\n                  "}</T></button>
-                  <button type="button" onClick={openFilePicker} className="px-4 py-2 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] text-white text-sm font-extrabold transition shadow-sm">
+                  <button type="button" onClick={openFilePicker} className="px-4 py-2 rounded-xl bg-[color:var(--t-accent)] hover:bg-[color:var(--t-accent-dark)] text-white text-sm font-extrabold transition shadow-sm">
                     <Upload size={14} className="inline mr-1"/><T>{"Upload slot\n                  "}</T></button>
                 </div>
               </>) : (<>
                 <div className="flex flex-col items-center gap-2">
-                  <div className="text-[13px] font-extrabold text-[#3B2F1E]">
+                  <div className="text-[13px] font-extrabold text-[color:var(--t-ink)]">
                     <T>{currentPreset.label}</T>
                   </div>
-                  <div className="text-[11px] text-[#6B5A40]">
+                  <div className="text-[11px] text-[color:var(--t-ink-3)]">
                     {presetSizeText}
                   </div>
                 </div>
 
-                <div ref={previewHostRef} className={`relative overflow-hidden rounded-2xl border border-[#E3D6B8] shadow-xl flex items-center justify-center ${canPan ? (isPanning ? "cursor-grabbing" : "cursor-grab") : ""}`} onPointerDown={handlePanPointerDown} onPointerMove={handlePanPointerMove} onPointerUp={finishPan} onPointerCancel={finishPan} style={{
+                <div ref={previewHostRef} className={`relative overflow-hidden rounded-2xl border border-[color:var(--t-line)] shadow-xl flex items-center justify-center ${canPan ? (isPanning ? "cursor-grabbing" : "cursor-grab") : ""}`} onPointerDown={handlePanPointerDown} onPointerMove={handlePanPointerMove} onPointerUp={finishPan} onPointerCancel={finishPan} style={{
                     ...getResponsiveCanvasStyle(presetRatio),
                     backgroundColor: activeBackground,
                     touchAction: canPan ? "none" : undefined,
@@ -618,7 +618,7 @@ export default function PhotoWorkspace() {
                     }} draggable={false}/>
                         </div>
 
-                        <div className="pointer-events-none absolute inset-y-0 w-[2px] bg-white shadow-[0_0_0_1px_rgba(59,47,30,0.18),0_0_18px_rgba(248,113,113,0.65)]" style={{ left: `calc(${comparePosition}% - 1px)` }}>
+                        <div className="pointer-events-none absolute inset-y-0 w-[2px] bg-white shadow-[0_0_0_1px_color-mix(in_srgb,var(--t-ink)_18%,transparent),0_0_18px_color-mix(in_srgb,var(--t-accent-light)_65%,transparent)]" style={{ left: `calc(${comparePosition}% - 1px)` }}>
                           <div className="absolute left-1/2 top-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-[#2A2117]/80 text-white shadow-xl backdrop-blur-sm">
                             <ArrowLeftRight className="h-4 w-4" strokeWidth={2.4}/>
                           </div>
@@ -645,37 +645,37 @@ export default function PhotoWorkspace() {
                   {!compareOpen && activeAiTool === "object" && objectMaskDataUrl && (<ObjectMaskCanvas />)}
 
 
-                  {!aiProcessing && !compareOpen && (<button type="button" onPointerDown={(event) => event.stopPropagation()} onClick={removeActivePhoto} className="absolute right-3 top-3 h-8 w-8 rounded-full bg-[#3B2F1E]/60 hover:bg-[#3B2F1E]/80 text-white flex items-center justify-center z-40 transition" title={t("Remove photo")}>
+                  {!aiProcessing && !compareOpen && (<button type="button" onPointerDown={(event) => event.stopPropagation()} onClick={removeActivePhoto} className="absolute right-3 top-3 h-8 w-8 rounded-full bg-[color:var(--t-ink)]/60 hover:bg-[color:var(--t-ink)]/80 text-white flex items-center justify-center z-40 transition" title={t("Remove photo")}>
                       <X size={14}/>
                     </button>)}
                 </div>
 
                 <div className="flex items-center gap-2 flex-wrap justify-center">
-                  <button type="button" onClick={() => setZoom(Math.max(25, zoom - 10))} className="h-9 w-9 rounded-lg bg-[#FBF6E8] text-[#3B2F1E] hover:bg-[#EFE3C8] flex items-center justify-center transition" title={t("Zoom out")}>
+                  <button type="button" onClick={() => setZoom(Math.max(25, zoom - 10))} className="h-9 w-9 rounded-lg bg-[color:var(--t-card)] text-[color:var(--t-ink)] hover:bg-[color:var(--t-hover)] flex items-center justify-center transition" title={t("Zoom out")}>
                     <ZoomOut size={14}/>
                   </button>
-                  <span className="h-9 px-3 rounded-lg bg-[#FBF6E8] text-[#3B2F1E] flex items-center text-sm font-extrabold">
+                  <span className="h-9 px-3 rounded-lg bg-[color:var(--t-card)] text-[color:var(--t-ink)] flex items-center text-sm font-extrabold">
                     {zoom}<T>{"%\n                  "}</T></span>
-                  <button type="button" onClick={() => setZoom(Math.min(300, zoom + 10))} className="h-9 w-9 rounded-lg bg-[#FBF6E8] text-[#3B2F1E] hover:bg-[#EFE3C8] flex items-center justify-center transition" title={t("Zoom in")}>
+                  <button type="button" onClick={() => setZoom(Math.min(300, zoom + 10))} className="h-9 w-9 rounded-lg bg-[color:var(--t-card)] text-[color:var(--t-ink)] hover:bg-[color:var(--t-hover)] flex items-center justify-center transition" title={t("Zoom in")}>
                     <ZoomIn size={14}/>
                   </button>
-                  <button type="button" onClick={() => setRotation((rotation - 90 + 360) % 360)} className="h-9 px-3 rounded-lg bg-[#FBF6E8] text-[#3B2F1E] hover:bg-[#EFE3C8] text-sm font-extrabold flex items-center gap-1 transition">
+                  <button type="button" onClick={() => setRotation((rotation - 90 + 360) % 360)} className="h-9 px-3 rounded-lg bg-[color:var(--t-card)] text-[color:var(--t-ink)] hover:bg-[color:var(--t-hover)] text-sm font-extrabold flex items-center gap-1 transition">
                     <RotateCcw size={13}/><T>{"Rotate\n                  "}</T></button>
-                  <button type="button" onClick={() => setRotation((rotation + 90) % 360)} className="h-9 px-3 rounded-lg bg-[#FBF6E8] text-[#3B2F1E] hover:bg-[#EFE3C8] text-sm font-extrabold flex items-center gap-1 transition">
+                  <button type="button" onClick={() => setRotation((rotation + 90) % 360)} className="h-9 px-3 rounded-lg bg-[color:var(--t-card)] text-[color:var(--t-ink)] hover:bg-[color:var(--t-hover)] text-sm font-extrabold flex items-center gap-1 transition">
                     <RotateCw size={13}/><T>{"Rotate\n                  "}</T></button>
                   <button type="button" onClick={() => setFlipX(!flipX)} className={`h-9 px-3 rounded-lg text-sm font-extrabold flex items-center gap-1 transition ${flipX
-                    ? "bg-[#DC2626] text-white shadow-md"
-                    : "bg-[#FBF6E8] text-[#3B2F1E] hover:bg-[#EFE3C8]"}`}>
+                    ? "bg-[color:var(--t-accent)] text-white shadow-md"
+                    : "bg-[color:var(--t-card)] text-[color:var(--t-ink)] hover:bg-[color:var(--t-hover)]"}`}>
                     <FlipHorizontal2 size={13}/><T>{"Mirror\n                  "}</T></button>
                   {hasComparison && (<button type="button" disabled={Boolean(aiProcessing)} onClick={() => setCompareOpen((current) => !current)} className={`h-9 px-3 rounded-lg text-sm font-extrabold flex items-center gap-1 transition ${compareOpen
-                        ? "bg-[#DC2626] text-white shadow-md"
-                        : "bg-[#FBF6E8] text-[#3B2F1E] hover:bg-[#EFE3C8]"} disabled:cursor-not-allowed disabled:opacity-50`} title={t("Compare edited and original")} aria-pressed={compareOpen}>
+                        ? "bg-[color:var(--t-accent)] text-white shadow-md"
+                        : "bg-[color:var(--t-card)] text-[color:var(--t-ink)] hover:bg-[color:var(--t-hover)]"} disabled:cursor-not-allowed disabled:opacity-50`} title={t("Compare edited and original")} aria-pressed={compareOpen}>
                       <ArrowLeftRight size={13}/><T>{"Compare\n                    "}</T></button>)}
                   <button type="button" onClick={() => {
                     setZoom(100);
                     setRotation(0);
                     setFlipX(false);
-                }} className="h-9 px-3 rounded-lg bg-[#FBF6E8] text-[#3B2F1E] hover:bg-[#EFE3C8] text-sm font-extrabold flex items-center gap-1 transition">
+                }} className="h-9 px-3 rounded-lg bg-[color:var(--t-card)] text-[color:var(--t-ink)] hover:bg-[color:var(--t-hover)] text-sm font-extrabold flex items-center gap-1 transition">
                     <Maximize2 size={13}/><T>{"Reset\n                  "}</T></button>
                 </div>
               </>)}

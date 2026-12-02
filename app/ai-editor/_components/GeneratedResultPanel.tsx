@@ -4,6 +4,8 @@ import React, { useEffect, useRef, useState } from "react";
 import { ArrowRight, Check, CheckCircle2, ChevronDown, Download, Edit3, FileImage, Grid, Info, Loader2, Printer, Save, Trash2, X, } from "lucide-react";
 import { CLOTHING_NAMES } from "./clothingStyles";
 import { applyFiltersToExportable, buildPrintStudioPayload, downloadPhotoFormat, downloadPhotoPrintSheet, } from "./photoExport";
+import { useActiveBrand } from "@/app/_components/useActiveBrand";
+import { prepareOutputBranding } from "@/app/_lib/outputBranding";
 import ImageEditSidebar, { FilterState, RESULT_DEFAULT_FILTERS, filterString, isNeutralFilters, } from "./ImageEditSidebar";
 
 export interface GeneratedResultItem {
@@ -46,6 +48,7 @@ interface GeneratedResultPanelProps {
  */
 export default function GeneratedResultPanel({ item, onDelete, onPrint, onSave, onClose, filters, onFiltersChange, autoOpenToken = 0, }: GeneratedResultPanelProps) {
     const { t } = useAiEditorText();
+    const activeBrand = useActiveBrand();
     const [showDownloadMenu, setShowDownloadMenu] = useState(false);
     const [isDownloading, setIsDownloading] = useState(false);
     const [isPreparingPrint, setIsPreparingPrint] = useState(false);
@@ -147,13 +150,13 @@ export default function GeneratedResultPanel({ item, onDelete, onPrint, onSave, 
     }, [savedFlash]);
 
     return (<aside className="w-full xl:w-[var(--ai-right-w)] max-w-[320px] xl:max-w-[var(--ai-right-w)] xl:h-full xl:flex xl:flex-col" aria-label={t("Photo actions")}>
-      <div className="rounded-2xl border border-stone-200 bg-[#FBF6E8] p-3.5 shadow-[0_8px_24px_rgba(15,23,42,0.06)] xl:flex-1 xl:min-h-0 xl:flex xl:flex-col xl:overflow-y-auto xl:[scrollbar-gutter:stable]">
+      <div className="rounded-2xl border border-stone-200 bg-[color:var(--t-card)] p-3.5 shadow-[0_8px_24px_rgba(15,23,42,0.06)] xl:flex-1 xl:min-h-0 xl:flex xl:flex-col xl:overflow-y-auto xl:[scrollbar-gutter:stable]">
         <div className="flex items-start justify-between gap-2 mb-2.5">
           <div className="flex items-center gap-2 min-w-0">
             <CheckCircle2 size={18} className="text-[#10B981] shrink-0"/>
-            <h3 className="text-sm font-semibold text-[#3B2F1E] leading-snug"><AiT>{"Photo ready"}</AiT></h3>
+            <h3 className="text-sm font-semibold text-[color:var(--t-ink)] leading-snug"><AiT>{"Photo ready"}</AiT></h3>
           </div>
-          <button type="button" onClick={onClose} aria-label={t("Close actions")} title={t("Close actions")} className="text-stone-500 hover:text-[#3B2F1E] p-1 rounded-md hover:bg-stone-200/70 transition cursor-pointer shrink-0">
+          <button type="button" onClick={onClose} aria-label={t("Close actions")} title={t("Close actions")} className="text-stone-500 hover:text-[color:var(--t-ink)] p-1 rounded-md hover:bg-stone-200/70 transition cursor-pointer shrink-0">
             <X size={16}/>
           </button>
         </div>
@@ -161,7 +164,7 @@ export default function GeneratedResultPanel({ item, onDelete, onPrint, onSave, 
         <div className="flex flex-col gap-1.5 xl:flex-1">
           {/* Edit: opens a dropdown right here under the button */}
           <div>
-            <button type="button" onClick={() => setIsEditOpen((previous) => !previous)} aria-expanded={isEditOpen} className={`w-full px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition cursor-pointer ${isEditOpen ? "bg-[#3B2F1E] text-white" : "bg-stone-200 hover:bg-stone-300 text-[#3B2F1E]"}`}>
+            <button type="button" onClick={() => setIsEditOpen((previous) => !previous)} aria-expanded={isEditOpen} className={`w-full px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition cursor-pointer ${isEditOpen ? "bg-[color:var(--t-ink)] text-white" : "bg-stone-200 hover:bg-stone-300 text-[color:var(--t-ink)]"}`}>
               <Edit3 size={15}/><span className="flex-1 text-left"><AiT>{"Edit"}</AiT></span>
               <ChevronDown size={15} className={`transition-transform duration-300 ${isEditOpen ? "rotate-180" : ""}`}/>
             </button>
@@ -207,17 +210,17 @@ export default function GeneratedResultPanel({ item, onDelete, onPrint, onSave, 
               <ChevronDown size={15} className={`transition-transform ${showDownloadMenu ? "rotate-180" : ""}`}/>
             </button>
 
-            {showDownloadMenu && (<div className="mt-2 w-full bg-[#F2E8D2] text-[#3B2F1E] rounded-xl shadow-lg border border-stone-300 py-2 text-sm">
+            {showDownloadMenu && (<div className="mt-2 w-full bg-[color:var(--t-bg-3)] text-[color:var(--t-ink)] rounded-xl shadow-lg border border-stone-300 py-2 text-sm">
                 <div className="px-3 py-1.5 border-b border-stone-200 font-semibold text-stone-500 text-[12px] uppercase"><AiT>{"Select Format"}</AiT></div>
-                <button type="button" onClick={() => runDownload(async () => downloadPhotoFormat(await getEditedItem(), "jpg"))} className="w-full text-left px-3 py-2.5 hover:bg-stone-100 flex items-center gap-2.5 transition cursor-pointer">
+                <button type="button" onClick={() => runDownload(async () => downloadPhotoFormat(await getEditedItem(), "jpg", await prepareOutputBranding(activeBrand)))} className="w-full text-left px-3 py-2.5 hover:bg-stone-100 flex items-center gap-2.5 transition cursor-pointer">
                   <div className="p-1.5 bg-[#10B981]/20 text-[#10B981] rounded-lg shrink-0"><FileImage size={16}/></div>
                   <div>
                     <div className="font-semibold"><AiT>{"Standard JPG"}</AiT></div>
                     <div className="text-[12px] text-stone-500"><AiT>{"Recommended for Passport & Visa"}</AiT></div>
                   </div>
                 </button>
-                <button type="button" onClick={() => runDownload(async () => downloadPhotoFormat(await getEditedItem(), "png"))} className="w-full text-left px-3 py-2.5 hover:bg-stone-100 flex items-center gap-2.5 transition cursor-pointer">
-                  <div className="p-1.5 bg-[#DC2626]/20 text-[#DC2626] rounded-lg shrink-0"><FileImage size={16}/></div>
+                <button type="button" onClick={() => runDownload(async () => downloadPhotoFormat(await getEditedItem(), "png", await prepareOutputBranding(activeBrand)))} className="w-full text-left px-3 py-2.5 hover:bg-stone-100 flex items-center gap-2.5 transition cursor-pointer">
+                  <div className="p-1.5 bg-[color:var(--t-accent)]/20 text-[color:var(--t-accent)] rounded-lg shrink-0"><FileImage size={16}/></div>
                   <div>
                     <div className="font-semibold"><AiT>{"HD PNG Image"}</AiT></div>
                     <div className="text-[12px] text-stone-500">
@@ -226,8 +229,8 @@ export default function GeneratedResultPanel({ item, onDelete, onPrint, onSave, 
                   </div>
                 </button>
                 <div className="my-1 border-t border-stone-200"/>
-                <button type="button" onClick={() => runDownload(async () => downloadPhotoPrintSheet(await getEditedItem()))} className="w-full text-left px-3 py-2.5 hover:bg-stone-100 flex items-center gap-2.5 transition cursor-pointer">
-                  <div className="p-1.5 bg-[#DC2626]/20 text-[#DC2626] rounded-lg shrink-0"><Grid size={16}/></div>
+                <button type="button" onClick={() => runDownload(async () => downloadPhotoPrintSheet(await getEditedItem(), await prepareOutputBranding(activeBrand)))} className="w-full text-left px-3 py-2.5 hover:bg-stone-100 flex items-center gap-2.5 transition cursor-pointer">
+                  <div className="p-1.5 bg-[color:var(--t-accent)]/20 text-[color:var(--t-accent)] rounded-lg shrink-0"><Grid size={16}/></div>
                   <div>
                     <div className="font-semibold"><AiT>{"Print Sheet (4×6\")"}</AiT></div>
                     <div className="text-[12px] text-stone-500"><AiT>{"8-copy grid layout"}</AiT></div>

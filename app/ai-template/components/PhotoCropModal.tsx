@@ -185,21 +185,21 @@ export const PhotoCropModal = React.memo(function PhotoCropModal({
     <div className="fixed inset-0 z-[1200] flex flex-col overflow-hidden bg-black text-white" role="dialog" aria-modal="true" aria-label={t("Crop & Rotate Image")}>
       {isCropping && (
         <div className="absolute inset-0 z-[1300] flex flex-col items-center justify-center gap-3 bg-black/70 text-white backdrop-blur-sm">
-          <LoaderCircle className="h-10 w-10 animate-spin text-[#F87171]" />
+          <LoaderCircle className="h-10 w-10 animate-spin text-[color:var(--t-accent-light)]" />
           <p className="text-base font-medium tracking-wide">{t("Preparing...")}</p>
         </div>
       )}
 
-      <header className="flex h-[56px] shrink-0 items-center justify-between border-b border-[#E3D6B8] bg-[#F2E8D2] text-[#3B2F1E]">
+      <header className="flex h-[56px] shrink-0 items-center justify-between border-b border-[color:var(--t-line)] bg-[color:var(--t-bg-3)] text-[color:var(--t-ink)]">
         <div className="flex h-full min-w-0 items-center gap-3 px-3 sm:px-5">
           <SiteBrandLogo width={140} height={45} className="h-[34px] w-auto shrink-0" />
-          <div className="mx-1 hidden h-7 w-px bg-[#E3D6B8] sm:block" />
-          <div className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-xl bg-[#F3E9D2] text-[#DC2626]">
+          <div className="mx-1 hidden h-7 w-px bg-[color:var(--t-line)] sm:block" />
+          <div className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-xl bg-[color:var(--t-card-3)] text-[color:var(--t-accent)]">
             <CropIcon size={16} strokeWidth={2.3} />
           </div>
           <div className="flex min-w-0 flex-col">
-            <div className="truncate text-[16px] font-bold tracking-tight text-[#3B2F1E] sm:text-[17px]">{t("Crop & Rotate Image")}</div>
-            <div className="hidden text-[13px] font-medium text-[#6B5A40] sm:block">{t("Independent photo crop • canvas fit after crop")}</div>
+            <div className="truncate text-[16px] font-bold tracking-tight text-[color:var(--t-ink)] sm:text-[17px]">{t("Crop & Rotate Image")}</div>
+            <div className="hidden text-[13px] font-medium text-[color:var(--t-ink-3)] sm:block">{t("Independent photo crop • canvas fit after crop")}</div>
           </div>
         </div>
         <button
@@ -207,7 +207,7 @@ export const PhotoCropModal = React.memo(function PhotoCropModal({
           aria-label={t("Close crop editor")}
           onClick={handleCancel}
           disabled={isCropping}
-          className="flex h-[56px] w-[56px] shrink-0 cursor-pointer items-center justify-center bg-[#DC2626] text-white transition-colors duration-200 hover:bg-[#B91C1C] active:bg-[#991B1B] disabled:cursor-not-allowed disabled:opacity-70 sm:w-[60px]"
+          className="flex h-[56px] w-[56px] shrink-0 cursor-pointer items-center justify-center bg-[color:var(--t-accent)] text-white transition-colors duration-200 hover:bg-[color:var(--t-accent-dark)] active:bg-[color:var(--t-accent-darker)] disabled:cursor-not-allowed disabled:opacity-70 sm:w-[60px]"
         >
           <X size={22} strokeWidth={2.2} />
         </button>
@@ -247,28 +247,28 @@ export const PhotoCropModal = React.memo(function PhotoCropModal({
         </p>
       )}
 
-      <footer className="flex shrink-0 flex-col justify-between border-t border-[#E3D6B8] bg-[#F2E8D2] text-[#3B2F1E] shadow-lg sm:h-[56px] sm:flex-row sm:items-stretch">
+      <footer className="flex shrink-0 flex-col justify-between border-t border-[color:var(--t-line)] bg-[color:var(--t-bg-3)] text-[color:var(--t-ink)] shadow-lg sm:h-[56px] sm:flex-row sm:items-stretch">
         <div className="flex h-[52px] shrink-0 items-stretch gap-0.5 scroll overflow-x-auto sm:h-full sm:gap-0">
-          <button type="button" aria-label={t("Zoom out")} onClick={() => setZoom((value) => clamp(value - 10, 100, 300))} disabled={isCropping} className="flex w-[42px] shrink-0 cursor-pointer items-center justify-center bg-[#DC2626] text-white transition-colors duration-200 hover:bg-[#B91C1C] active:bg-[#991B1B] disabled:cursor-not-allowed disabled:opacity-70 sm:w-[52px]">
+          <button type="button" aria-label={t("Zoom out")} onClick={() => setZoom((value) => clamp(value - 10, 100, 300))} disabled={isCropping} className="flex w-[42px] shrink-0 cursor-pointer items-center justify-center bg-[color:var(--t-accent)] text-white transition-colors duration-200 hover:bg-[color:var(--t-accent-dark)] active:bg-[color:var(--t-accent-darker)] disabled:cursor-not-allowed disabled:opacity-70 sm:w-[52px]">
             <Minus size={17} strokeWidth={2.2} />
           </button>
-          <div className="flex w-[48px] shrink-0 items-center justify-center border-r border-[#E3D6B8] bg-[#F2E8D2] text-[15px] font-bold tabular-nums sm:w-[56px]">{zoom}%</div>
-          <button type="button" aria-label={t("Zoom in")} onClick={() => setZoom((value) => clamp(value + 10, 100, 300))} disabled={isCropping} className="flex w-[42px] shrink-0 cursor-pointer items-center justify-center bg-[#DC2626] text-white transition-colors duration-200 hover:bg-[#B91C1C] active:bg-[#991B1B] disabled:cursor-not-allowed disabled:opacity-70 sm:w-[52px]">
+          <div className="flex w-[48px] shrink-0 items-center justify-center border-r border-[color:var(--t-line)] bg-[color:var(--t-bg-3)] text-[15px] font-bold tabular-nums sm:w-[56px]">{zoom}%</div>
+          <button type="button" aria-label={t("Zoom in")} onClick={() => setZoom((value) => clamp(value + 10, 100, 300))} disabled={isCropping} className="flex w-[42px] shrink-0 cursor-pointer items-center justify-center bg-[color:var(--t-accent)] text-white transition-colors duration-200 hover:bg-[color:var(--t-accent-dark)] active:bg-[color:var(--t-accent-darker)] disabled:cursor-not-allowed disabled:opacity-70 sm:w-[52px]">
             <Plus size={17} strokeWidth={2.2} />
           </button>
-          <button type="button" aria-label={t("Rotate image")} onClick={() => setRotation((value) => (value + 90) % 360)} disabled={isCropping} className="flex min-w-[96px] shrink-0 cursor-pointer items-center justify-center gap-1.5 bg-[#DC2626] px-3 text-[15px] font-semibold text-white transition-colors duration-200 hover:bg-[#B91C1C] active:bg-[#991B1B] disabled:cursor-not-allowed disabled:opacity-70 sm:min-w-[116px]">
+          <button type="button" aria-label={t("Rotate image")} onClick={() => setRotation((value) => (value + 90) % 360)} disabled={isCropping} className="flex min-w-[96px] shrink-0 cursor-pointer items-center justify-center gap-1.5 bg-[color:var(--t-accent)] px-3 text-[15px] font-semibold text-white transition-colors duration-200 hover:bg-[color:var(--t-accent-dark)] active:bg-[color:var(--t-accent-darker)] disabled:cursor-not-allowed disabled:opacity-70 sm:min-w-[116px]">
             <RotateCcw size={15} strokeWidth={2} /><span>{t("Rotate")}</span>
           </button>
-          <button type="button" aria-label={t("Mirror image")} onClick={() => setFlipX((value) => !value)} disabled={isCropping} className="flex min-w-[96px] shrink-0 cursor-pointer items-center justify-center gap-1.5 bg-[#DC2626] px-3 text-[15px] font-semibold text-white transition-colors duration-200 hover:bg-[#B91C1C] active:bg-[#991B1B] disabled:cursor-not-allowed disabled:opacity-70 sm:min-w-[116px]">
+          <button type="button" aria-label={t("Mirror image")} onClick={() => setFlipX((value) => !value)} disabled={isCropping} className="flex min-w-[96px] shrink-0 cursor-pointer items-center justify-center gap-1.5 bg-[color:var(--t-accent)] px-3 text-[15px] font-semibold text-white transition-colors duration-200 hover:bg-[color:var(--t-accent-dark)] active:bg-[color:var(--t-accent-darker)] disabled:cursor-not-allowed disabled:opacity-70 sm:min-w-[116px]">
             <FlipHorizontal2 size={15} strokeWidth={2} /><span>{t("Mirror")}</span>
           </button>
         </div>
 
         <div className="flex h-[48px] shrink-0 items-stretch gap-1.5 px-2 pb-2 sm:h-full sm:gap-0 sm:px-0 sm:pb-0">
-          <button type="button" onClick={() => !isCropping && onUseOriginal(originalFile)} disabled={isCropping || !processedSrc} className="flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#FBB6B6] bg-[#FBF6E8] px-2 text-[15px] font-semibold text-[#B91C1C] transition-colors duration-200 hover:bg-[#FEE9E9] disabled:cursor-not-allowed disabled:opacity-70 sm:w-[180px] sm:flex-none sm:rounded-none">
-            <ScanLine size={15} strokeWidth={2} className="shrink-0 text-[#B91C1C]" /><span>{t("No Crop Needed")}</span>
+          <button type="button" onClick={() => !isCropping && onUseOriginal(originalFile)} disabled={isCropping || !processedSrc} className="flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[color:var(--t-accent-border)] bg-[color:var(--t-card)] px-2 text-[15px] font-semibold text-[color:var(--t-accent-dark)] transition-colors duration-200 hover:bg-[color:var(--t-accent-soft)] disabled:cursor-not-allowed disabled:opacity-70 sm:w-[180px] sm:flex-none sm:rounded-none">
+            <ScanLine size={15} strokeWidth={2} className="shrink-0 text-[color:var(--t-accent-dark)]" /><span>{t("No Crop Needed")}</span>
           </button>
-          <button type="button" onClick={() => void handleApplyCrop()} disabled={isCropping || !processedSrc || !completedCrop} className="flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#D42020] px-3 text-[15px] font-semibold text-white transition-colors duration-200 hover:bg-[#AE1717] disabled:cursor-not-allowed disabled:opacity-70 sm:w-[150px] sm:flex-none sm:rounded-none">
+          <button type="button" onClick={() => void handleApplyCrop()} disabled={isCropping || !processedSrc || !completedCrop} className="flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[color:var(--k-D42020)] px-3 text-[15px] font-semibold text-white transition-colors duration-200 hover:bg-[#AE1717] disabled:cursor-not-allowed disabled:opacity-70 sm:w-[150px] sm:flex-none sm:rounded-none">
             <Check size={15} strokeWidth={2.4} /><span>{isCropping ? t("Cropping…") : t("Crop")}</span>
           </button>
         </div>

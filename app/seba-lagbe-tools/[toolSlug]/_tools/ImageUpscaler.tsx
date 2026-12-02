@@ -948,9 +948,9 @@ export default function ImageUpscaler() {
                     label: "Ready",
                     className: "bg-emerald-50 text-emerald-600 font-semibold",
                 }
-                : { label: "Empty", className: "bg-[#F3E9D2] text-[#7A6A50]" };
+                : { label: "Empty", className: "bg-[color:var(--t-card-3)] text-[color:var(--t-muted)]" };
     /* ---------------------------------- Render -------------------------------- */
-    return (<div id="image-upscaler-tool" className="relative isolate w-full space-y-5 text-[#3B2F1E] font-sans">
+    return (<div id="image-upscaler-tool" className="relative isolate w-full space-y-5 text-[color:var(--t-ink)] font-sans">
       {/* Pointer cursor on every clickable element of this tool */}
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
@@ -958,7 +958,7 @@ export default function ImageUpscaler() {
         #image-upscaler-tool {
           isolation: isolate;
           font-family: "Plus Jakarta Sans", "Hind Siliguri", "Noto Sans Bengali", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-          color: #3B2F1E;
+          color: var(--t-ink);
         }
 
         #image-upscaler-tool::before {
@@ -967,7 +967,7 @@ export default function ImageUpscaler() {
           inset: 0;
           z-index: -1;
           pointer-events: none;
-          background: linear-gradient(180deg, #E9DDC3 0%, #EFE5CE 100%);
+          background: linear-gradient(180deg, var(--t-bg) 0%, var(--t-bg-2) 100%);
         }
 
         #image-upscaler-tool,
@@ -1014,13 +1014,13 @@ export default function ImageUpscaler() {
         }
 
         #image-upscaler-tool input[type="range"] {
-          accent-color: #DC2626;
+          accent-color: var(--t-accent);
         }
 
         #image-upscaler-tool a:focus-visible,
         #image-upscaler-tool button:focus-visible,
         #image-upscaler-tool [role="button"]:focus-visible {
-          outline: 2px solid rgba(220, 38, 38, 0.45);
+          outline: 2px solid color-mix(in srgb, var(--t-accent) 45%, transparent);
           outline-offset: 2px;
         }
       `}</style>
@@ -1028,37 +1028,37 @@ export default function ImageUpscaler() {
       <input ref={fileInputRef} type="file" accept={ACCEPT_ATTRIBUTE} className="hidden" onChange={handleFileChange}/>
 
       {/* Breadcrumb Navigation */}
-      <div className="flex flex-wrap items-center gap-2 text-sm text-[#7A6A50]">
-        <Link href="/seba-lagbe-tools" className="flex items-center gap-1 hover:text-[#3B2F1E] transition-colors">
+      <div className="flex flex-wrap items-center gap-2 text-sm text-[color:var(--t-muted)]">
+        <Link href="/seba-lagbe-tools" className="flex items-center gap-1 hover:text-[color:var(--t-ink)] transition-colors">
           <ArrowLeft size={14}/>
           <span><UpscalerText>{"Seba Lagbe Tools"}</UpscalerText></span>
         </Link>
         <span><UpscalerText>{"/"}</UpscalerText></span>
         <span><UpscalerText>{"Image Tools"}</UpscalerText></span>
         <span><UpscalerText>{"/"}</UpscalerText></span>
-        <span className="font-semibold text-[#3B2F1E]"><UpscalerText>{"Image Upscaler"}</UpscalerText></span>
+        <span className="font-semibold text-[color:var(--t-ink)]"><UpscalerText>{"Image Upscaler"}</UpscalerText></span>
       </div>
 
       {/* Header Card */}
-      <div className="bg-[#FBF6E8] p-5 rounded-2xl border border-[#E3D6B8] shadow-sm flex flex-col sm:flex-row items-start sm:items-center sm:justify-between gap-4">
+      <div className="bg-[color:var(--t-card)] p-5 rounded-2xl border border-[color:var(--t-line)] shadow-sm flex flex-col sm:flex-row items-start sm:items-center sm:justify-between gap-4">
         <div className="flex items-center gap-3.5 min-w-0">
-          <div className="w-12 h-12 bg-[#F6EEDB] text-[#DC2626] rounded-xl flex items-center justify-center shrink-0 border border-[#E3D6B8]">
+          <div className="w-12 h-12 bg-[color:var(--t-card-2)] text-[color:var(--t-accent)] rounded-xl flex items-center justify-center shrink-0 border border-[color:var(--t-line)]">
             <Sparkles size={24}/>
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-xl font-bold text-[#3B2F1E]"><UpscalerText>{"Image Upscaler\n              "}</UpscalerText></h1>
+              <h1 className="text-xl font-bold text-[color:var(--t-ink)]"><UpscalerText>{"Image Upscaler\n              "}</UpscalerText></h1>
               <span className="bg-emerald-100 text-emerald-700 text-[12px] font-bold px-2 py-0.5 rounded-full"><UpscalerText>{"Free\n              "}</UpscalerText></span>
             </div>
-            <p className="text-sm text-[#7A6A50] font-medium mt-0.5"><UpscalerText>{"Enlarge images up to 4x while keeping your workflow simple and\n              clean.\n            "}</UpscalerText></p>
+            <p className="text-sm text-[color:var(--t-muted)] font-medium mt-0.5"><UpscalerText>{"Enlarge images up to 4x while keeping your workflow simple and\n              clean.\n            "}</UpscalerText></p>
           </div>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          <button type="button" className="p-2 text-[#7A6A50] hover:text-[#DC2626] bg-[#F6EEDB] hover:bg-[#EFE3C8] rounded-xl transition-all border border-[#E3D6B8]" aria-label={UL("Add to favorites")}>
+          <button type="button" className="p-2 text-[color:var(--t-muted)] hover:text-[color:var(--t-accent)] bg-[color:var(--t-card-2)] hover:bg-[color:var(--t-hover)] rounded-xl transition-all border border-[color:var(--t-line)]" aria-label={UL("Add to favorites")}>
             <Star size={16}/>
           </button>
-          <button type="button" className="p-2 text-[#7A6A50] hover:text-[#DC2626] bg-[#F6EEDB] hover:bg-[#EFE3C8] rounded-xl transition-all border border-[#E3D6B8]" aria-label={UL("Share tool")}>
+          <button type="button" className="p-2 text-[color:var(--t-muted)] hover:text-[color:var(--t-accent)] bg-[color:var(--t-card-2)] hover:bg-[color:var(--t-hover)] rounded-xl transition-all border border-[color:var(--t-line)]" aria-label={UL("Share tool")}>
             <Share2 size={16}/>
           </button>
         </div>
@@ -1069,56 +1069,56 @@ export default function ImageUpscaler() {
         {/* Left Controls */}
         <div className="lg:col-span-4 space-y-4 lg:sticky lg:top-5 self-start">
           {/* Scale Card */}
-          <div className="bg-[#FBF6E8] p-5 rounded-2xl border border-[#E3D6B8] shadow-sm space-y-3">
+          <div className="bg-[color:var(--t-card)] p-5 rounded-2xl border border-[color:var(--t-line)] shadow-sm space-y-3">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="text-sm font-bold text-[#3B2F1E]"><UpscalerText>{"Upscale by"}</UpscalerText></h2>
-              <span className="text-[12px] font-medium text-[#7A6A50]"><UpscalerText>{"Choose output size\n              "}</UpscalerText></span>
+              <h2 className="text-sm font-bold text-[color:var(--t-ink)]"><UpscalerText>{"Upscale by"}</UpscalerText></h2>
+              <span className="text-[12px] font-medium text-[color:var(--t-muted)]"><UpscalerText>{"Choose output size\n              "}</UpscalerText></span>
             </div>
 
             <div className="grid grid-cols-2 gap-2">
               {(["2x", "4x"] as ScaleOption[]).map((option) => (<button key={option} type="button" disabled={isProcessing} onClick={() => setScale(option)} className={`relative py-3 rounded-xl border text-[13px] font-bold transition-all flex flex-col items-center justify-center gap-1.5 disabled:opacity-60 disabled:cursor-not-allowed ${scale === option
-                ? "border-[#DC2626] bg-[#F6D9A8] text-[#DC2626] ring-2 ring-[#DC2626]/40 shadow-sm"
-                : "border-[#E3D6B8] bg-[#FBF6E8] text-[#5A4A32] hover:border-[#D8C9A6]"}`}>
+                ? "border-[color:var(--t-accent)] bg-[color:var(--t-highlight)] text-[color:var(--t-accent)] ring-2 ring-[color:var(--t-accent)]/40 shadow-sm"
+                : "border-[color:var(--t-line)] bg-[color:var(--t-card)] text-[color:var(--t-ink-2)] hover:border-[color:var(--t-line-2)]"}`}>
                   <div className="w-6 h-6 rounded-lg border border-current/30 flex items-center justify-center">
                     <Zap size={13}/>
                   </div>
                   <span>{option}</span>
-                  {scale === option && (<span aria-hidden="true" className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-[#DC2626] text-white flex items-center justify-center shadow-sm"><CheckCircle2 size={11}/></span>)}
+                  {scale === option && (<span aria-hidden="true" className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-[color:var(--t-accent)] text-white flex items-center justify-center shadow-sm"><CheckCircle2 size={11}/></span>)}
                 </button>))}
             </div>
 
-            {outputDims && (<p className={`text-[12px] leading-relaxed ${exceedsLimit ? "text-red-600 font-semibold" : "text-[#7A6A50]"}`}>
+            {outputDims && (<p className={`text-[12px] leading-relaxed ${exceedsLimit ? "text-red-600 font-semibold" : "text-[color:var(--t-muted)]"}`}>
                 {exceedsLimit
             ? <UpscalerText>{`${outputDims.width} × ${outputDims.height} px is over the 4096 × 4096 px browser limit. Choose 2x or use a smaller image.`}</UpscalerText> : <UpscalerText>{`Output size: ${outputDims.width} × ${outputDims.height} px`}</UpscalerText>}
               </p>)}
           </div>
 
           {/* Output Format Card */}
-          <div className="bg-[#FBF6E8] p-5 rounded-2xl border border-[#E3D6B8] shadow-sm space-y-3">
-            <h2 className="text-sm font-bold text-[#3B2F1E]"><UpscalerText>{"Output format"}</UpscalerText></h2>
+          <div className="bg-[color:var(--t-card)] p-5 rounded-2xl border border-[color:var(--t-line)] shadow-sm space-y-3">
+            <h2 className="text-sm font-bold text-[color:var(--t-ink)]"><UpscalerText>{"Output format"}</UpscalerText></h2>
             <div className="grid grid-cols-4 gap-2">
               {(["Original", "PNG", "JPG", "WebP"] as OutputFormat[]).map((format) => (<button key={format} type="button" onClick={() => setOutputFormat(format)} className={`relative py-2.5 px-1 rounded-xl border flex flex-col items-center justify-center gap-1 transition-all ${outputFormat === format
-                ? "border-[#DC2626] bg-[#F6D9A8] text-[#DC2626] font-bold ring-2 ring-[#DC2626]/40 shadow-sm"
-                : "border-[#E3D6B8] bg-[#FBF6E8] text-[#5A4A32] hover:border-[#D8C9A6]"}`}>
+                ? "border-[color:var(--t-accent)] bg-[color:var(--t-highlight)] text-[color:var(--t-accent)] font-bold ring-2 ring-[color:var(--t-accent)]/40 shadow-sm"
+                : "border-[color:var(--t-line)] bg-[color:var(--t-card)] text-[color:var(--t-ink-2)] hover:border-[color:var(--t-line-2)]"}`}>
                     <span className="text-[12px] font-bold leading-tight">
                       {format === "Original" ? <UpscalerText>{format}</UpscalerText> : format}
                     </span>
-                    {outputFormat === format && (<span aria-hidden="true" className="absolute top-1 right-1 w-3.5 h-3.5 rounded-full bg-[#DC2626] text-white flex items-center justify-center shadow-sm"><CheckCircle2 size={9}/></span>)}
+                    {outputFormat === format && (<span aria-hidden="true" className="absolute top-1 right-1 w-3.5 h-3.5 rounded-full bg-[color:var(--t-accent)] text-white flex items-center justify-center shadow-sm"><CheckCircle2 size={9}/></span>)}
                   </button>))}
             </div>
-            {selectedFile && outputFormat === "Original" && (<p className="text-[12px] text-[#7A6A50] leading-relaxed"><UpscalerText>{"Original will download as "}</UpscalerText>{exportTarget.label}<UpscalerText>{".\n              "}</UpscalerText></p>)}
+            {selectedFile && outputFormat === "Original" && (<p className="text-[12px] text-[color:var(--t-muted)] leading-relaxed"><UpscalerText>{"Original will download as "}</UpscalerText>{exportTarget.label}<UpscalerText>{".\n              "}</UpscalerText></p>)}
             {result?.hasAlpha && exportTarget.mime === TARGET_JPG.mime && (<p className="text-[12px] text-amber-600 leading-relaxed"><UpscalerText>{"JPG doesn&apos;t support transparency. Transparent areas will\n                turn white. Choose PNG or WebP to keep them.\n              "}</UpscalerText></p>)}
           </div>
 
           {/* Quick Info Card */}
-          <div className="bg-[#F6EEDB] p-4 rounded-2xl border border-[#E3D6B8] space-y-2.5">
+          <div className="bg-[color:var(--t-card-2)] p-4 rounded-2xl border border-[color:var(--t-line)] space-y-2.5">
             <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-[#FBF6E8] border border-[#E3D6B8] text-[#DC2626] flex items-center justify-center shrink-0">
+              <div className="w-7 h-7 rounded-lg bg-[color:var(--t-card)] border border-[color:var(--t-line)] text-[color:var(--t-accent)] flex items-center justify-center shrink-0">
                 <CheckCircle2 size={15}/>
               </div>
-              <p className="text-[12px] font-bold text-[#3B2F1E]"><UpscalerText>{"Private &amp; on-device\n              "}</UpscalerText></p>
+              <p className="text-[12px] font-bold text-[color:var(--t-ink)]"><UpscalerText>{"Private &amp; on-device\n              "}</UpscalerText></p>
             </div>
-            <p className="text-[12px] leading-relaxed text-[#7A6A50]"><UpscalerText>{"Your image is processed in your browser and is never uploaded. The\n              AI model downloads once on first use and is cached after that. It\n              also removes noise and JPEG blockiness, so larger images take more\n              time.\n            "}</UpscalerText></p>
+            <p className="text-[12px] leading-relaxed text-[color:var(--t-muted)]"><UpscalerText>{"Your image is processed in your browser and is never uploaded. The\n              AI model downloads once on first use and is cached after that. It\n              also removes noise and JPEG blockiness, so larger images take more\n              time.\n            "}</UpscalerText></p>
           </div>
 
           {/* Error Banner */}
@@ -1134,11 +1134,11 @@ export default function ImageUpscaler() {
 
           {/* Action Buttons */}
           <div className="flex items-center gap-2 pt-1">
-            <button type="button" onClick={handleReset} className="px-4 py-2.5 border border-[#E3D6B8] text-[#5A4A32] hover:bg-[#EFE3C8] text-sm font-bold rounded-xl transition-all flex items-center gap-1.5">
+            <button type="button" onClick={handleReset} className="px-4 py-2.5 border border-[color:var(--t-line)] text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-hover)] text-sm font-bold rounded-xl transition-all flex items-center gap-1.5">
               <RotateCcw size={13}/><UpscalerText>{"Reset\n            "}</UpscalerText></button>
             <button type="button" disabled={!canUpscale} onClick={() => void handleUpscale()} className={`flex-1 py-2.5 text-sm font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 ${canUpscale
-            ? "bg-[#D42020] hover:bg-[#AE1717] text-white shadow-sm cursor-pointer"
-            : "bg-[#F3E9D2] text-[#7A6A50] cursor-not-allowed"}`}>
+            ? "bg-[color:var(--t-accent)] hover:bg-[color:var(--t-accent-dark)] text-white shadow-sm cursor-pointer"
+            : "bg-[color:var(--t-card-3)] text-[color:var(--t-muted)] cursor-not-allowed"}`}>
               {isProcessing ? (<>
                   <Loader2 size={14} className="animate-spin"/><UpscalerText>{"Upscaling\u2026"}</UpscalerText>{<UpscalerText>{" "}</UpscalerText>}
                   {progress > 0 ? <UpscalerText>{`${progress}%`}</UpscalerText> : <UpscalerText>{""}</UpscalerText>}
@@ -1150,8 +1150,8 @@ export default function ImageUpscaler() {
           </div>
 
           <button type="button" disabled={!canDownload} onClick={() => void handleDownload()} className={`w-full py-2.5 border text-sm font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 ${canDownload
-            ? "border-[#DC2626] bg-[#FBF6E8] text-[#DC2626] hover:bg-[#FEE9E9]/50 cursor-pointer"
-            : "border-[#E3D6B8] text-[#7A6A50] bg-[#F6EEDB] cursor-not-allowed"}`}>
+            ? "border-[color:var(--t-accent)] bg-[color:var(--t-card)] text-[color:var(--t-accent)] hover:bg-[color:var(--t-accent-soft)]/50 cursor-pointer"
+            : "border-[color:var(--t-line)] text-[color:var(--t-muted)] bg-[color:var(--t-card-2)] cursor-not-allowed"}`}>
             {isDownloading ? (<>
                 <Loader2 size={14} className="animate-spin"/><UpscalerText>{"Preparing\n                download\u2026\n              "}</UpscalerText></>) : (<>
                 <Download size={14}/>{<UpscalerText>{" "}</UpscalerText>}
@@ -1162,15 +1162,15 @@ export default function ImageUpscaler() {
 
         {/* Right Preview */}
         <div className="lg:col-span-8">
-          <div className="bg-[#FBF6E8] p-5 rounded-2xl border border-[#E3D6B8] shadow-sm space-y-4 min-h-[520px] flex flex-col">
+          <div className="bg-[color:var(--t-card)] p-5 rounded-2xl border border-[color:var(--t-line)] shadow-sm space-y-4 min-h-[520px] flex flex-col">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <h2 className="text-sm font-bold text-[#3B2F1E]"><UpscalerText>{"Image preview\n                "}</UpscalerText></h2>
-                <p className="text-[12px] text-[#7A6A50] mt-0.5"><UpscalerText>{"Compare the source and enlarged result here.\n                "}</UpscalerText></p>
+                <h2 className="text-sm font-bold text-[color:var(--t-ink)]"><UpscalerText>{"Image preview\n                "}</UpscalerText></h2>
+                <p className="text-[12px] text-[color:var(--t-muted)] mt-0.5"><UpscalerText>{"Compare the source and enlarged result here.\n                "}</UpscalerText></p>
               </div>
 
               <div className="flex items-center gap-2">
-                {selectedFile && (<button type="button" disabled={isProcessing} onClick={() => fileInputRef.current?.click()} className="text-[12px] bg-[#F6EEDB] text-[#DC2626] hover:bg-[#FEE9E9] px-2.5 py-1 rounded-lg font-bold flex items-center gap-1 transition-all border border-[#E3D6B8] disabled:opacity-60 disabled:cursor-not-allowed">
+                {selectedFile && (<button type="button" disabled={isProcessing} onClick={() => fileInputRef.current?.click()} className="text-[12px] bg-[color:var(--t-card-2)] text-[color:var(--t-accent)] hover:bg-[color:var(--t-accent-soft)] px-2.5 py-1 rounded-lg font-bold flex items-center gap-1 transition-all border border-[color:var(--t-line)] disabled:opacity-60 disabled:cursor-not-allowed">
                     <Upload size={12}/><UpscalerText>{"Change Image\n                  "}</UpscalerText></button>)}
                 <span className={`text-[12px] px-2 py-0.5 rounded-full font-medium ${statusPill.className}`}>
                   {translateUpscalerText(statusPill.label, locale, baseL)}
@@ -1183,76 +1183,76 @@ export default function ImageUpscaler() {
                     e.preventDefault();
                     fileInputRef.current?.click();
                 }
-            }} className={`bg-[#F6EEDB] border border-dashed rounded-2xl p-10 flex flex-col items-center justify-center text-center flex-1 min-h-[430px] cursor-pointer transition-all ${isDragging
-                ? "border-[#DC2626] bg-[#FEE9E9]/60 scale-[0.99]"
-                : "border-[#E3D6B8] hover:border-[#DC2626] hover:bg-[#FEE9E9]/20"}`}>
-                <div className="w-16 h-16 bg-[#FBF6E8] text-[#DC2626] rounded-2xl flex items-center justify-center mb-4 border border-[#E3D6B8] shadow-sm">
+            }} className={`bg-[color:var(--t-card-2)] border border-dashed rounded-2xl p-10 flex flex-col items-center justify-center text-center flex-1 min-h-[430px] cursor-pointer transition-all ${isDragging
+                ? "border-[color:var(--t-accent)] bg-[color:var(--t-accent-soft)]/60 scale-[0.99]"
+                : "border-[color:var(--t-line)] hover:border-[color:var(--t-accent)] hover:bg-[color:var(--t-accent-soft)]/20"}`}>
+                <div className="w-16 h-16 bg-[color:var(--t-card)] text-[color:var(--t-accent)] rounded-2xl flex items-center justify-center mb-4 border border-[color:var(--t-line)] shadow-sm">
                   <ImageIcon size={30}/>
                 </div>
-                <span className="text-base font-bold text-[#3B2F1E] block"><UpscalerText>{"Click or drag an image here\n                "}</UpscalerText></span>
-                <span className="text-[12px] text-[#7A6A50] mt-1.5 max-w-sm leading-relaxed"><UpscalerText>{"Upload a JPG, PNG, or WebP image up to"}</UpscalerText>{<UpscalerText>{" "}</UpscalerText>}
+                <span className="text-base font-bold text-[color:var(--t-ink)] block"><UpscalerText>{"Click or drag an image here\n                "}</UpscalerText></span>
+                <span className="text-[12px] text-[color:var(--t-muted)] mt-1.5 max-w-sm leading-relaxed"><UpscalerText>{"Upload a JPG, PNG, or WebP image up to"}</UpscalerText>{<UpscalerText>{" "}</UpscalerText>}
                   {formatFileSize(MAX_FILE_SIZE)}<UpscalerText>{"and enlarge it 2x or 4x right\n                  in your browser.\n                "}</UpscalerText></span>
                 <button type="button" onClick={(e) => {
                 e.stopPropagation();
                 fileInputRef.current?.click();
-            }} className="mt-4 px-4 py-2 bg-[#FBF6E8] border border-[#E3D6B8] text-[#DC2626] hover:border-[#DC2626]/50 hover:bg-[#FEE9E9]/40 text-[12px] font-bold rounded-xl transition-all flex items-center gap-1.5">
+            }} className="mt-4 px-4 py-2 bg-[color:var(--t-card)] border border-[color:var(--t-line)] text-[color:var(--t-accent)] hover:border-[color:var(--t-accent)]/50 hover:bg-[color:var(--t-accent-soft)]/40 text-[12px] font-bold rounded-xl transition-all flex items-center gap-1.5">
                   <Upload size={13}/><UpscalerText>{"Choose image\n                "}</UpscalerText></button>
-                <span className="text-[12px] text-[#7A6A50] mt-4 font-medium"><UpscalerText>{"Or press Ctrl+V to paste a copied image\n                "}</UpscalerText></span>
+                <span className="text-[12px] text-[color:var(--t-muted)] mt-4 font-medium"><UpscalerText>{"Or press Ctrl+V to paste a copied image\n                "}</UpscalerText></span>
               </div>) : (<div className="flex-1 min-h-[430px] flex flex-col gap-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 flex-1">
                   {/* Before */}
-                  <div className="bg-[#F6EEDB] border border-[#E3D6B8] rounded-2xl p-3 flex flex-col min-h-[280px]">
+                  <div className="bg-[color:var(--t-card-2)] border border-[color:var(--t-line)] rounded-2xl p-3 flex flex-col min-h-[280px]">
                     <div className="flex items-center justify-between gap-2 mb-3 px-1">
-                      <span className="text-[12px] font-bold text-[#3B2F1E]"><UpscalerText>{"Before\n                      "}</UpscalerText></span>
-                      <span className="text-[11px] font-medium text-[#7A6A50] px-2 py-0.5 rounded-full bg-[#FBF6E8] border border-[#E3D6B8]">
+                      <span className="text-[12px] font-bold text-[color:var(--t-ink)]"><UpscalerText>{"Before\n                      "}</UpscalerText></span>
+                      <span className="text-[11px] font-medium text-[color:var(--t-muted)] px-2 py-0.5 rounded-full bg-[color:var(--t-card)] border border-[color:var(--t-line)]">
                         {sourceDims
             ? <UpscalerText>{`${sourceDims.width} × ${sourceDims.height} px`}</UpscalerText> : <UpscalerText>{"Original"}</UpscalerText>}
                       </span>
                     </div>
-                    <div className="flex-1 bg-[#FBF6E8] border border-[#E3D6B8] rounded-xl p-2 flex items-center justify-center overflow-hidden">
+                    <div className="flex-1 bg-[color:var(--t-card)] border border-[color:var(--t-line)] rounded-xl p-2 flex items-center justify-center overflow-hidden">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={previewUrl} alt={UL("Selected image preview")} className="max-h-[320px] max-w-full w-auto object-contain rounded-lg"/>
                     </div>
                   </div>
 
                   {/* After */}
-                  <div className="bg-[#F6EEDB] border border-[#E3D6B8] rounded-2xl p-3 flex flex-col min-h-[280px]">
+                  <div className="bg-[color:var(--t-card-2)] border border-[color:var(--t-line)] rounded-2xl p-3 flex flex-col min-h-[280px]">
                     <div className="flex items-center justify-between gap-2 mb-3 px-1">
-                      <span className="text-[12px] font-bold text-[#3B2F1E]"><UpscalerText>{"After\n                      "}</UpscalerText></span>
-                      <span className="text-[11px] font-bold text-[#DC2626] px-2 py-0.5 rounded-full bg-[#FEE9E9] border border-[#FBB6B6]">
+                      <span className="text-[12px] font-bold text-[color:var(--t-ink)]"><UpscalerText>{"After\n                      "}</UpscalerText></span>
+                      <span className="text-[11px] font-bold text-[color:var(--t-accent)] px-2 py-0.5 rounded-full bg-[color:var(--t-accent-soft)] border border-[color:var(--t-accent-border)]">
                         {result
             ? <UpscalerText>{`${result.width} × ${result.height} px`}</UpscalerText> : <UpscalerText>{`${scale} Preview`}</UpscalerText>}
                       </span>
                     </div>
 
-                    <div className="flex-1 bg-[#FBF6E8] border border-[#E3D6B8] rounded-xl flex flex-col items-center justify-center px-3 py-2 text-center overflow-hidden">
+                    <div className="flex-1 bg-[color:var(--t-card)] border border-[color:var(--t-line)] rounded-xl flex flex-col items-center justify-center px-3 py-2 text-center overflow-hidden">
                       {isProcessing ? (<div className="w-full max-w-[240px] flex flex-col items-center" aria-live="polite">
-                          <Loader2 size={28} className="animate-spin text-[#DC2626] mb-3"/>
-                          <p className="text-sm font-bold text-[#3B2F1E]">
+                          <Loader2 size={28} className="animate-spin text-[color:var(--t-accent)] mb-3"/>
+                          <p className="text-sm font-bold text-[color:var(--t-ink)]">
                             {translateUpscalerText(statusText || "Working…", locale, baseL)}
                           </p>
-                          <div className="w-full h-1.5 bg-[#F3E9D2] rounded-full overflow-hidden mt-3" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
-                            <div className="h-full bg-[#D42020] rounded-full transition-all duration-300" style={{ width: `${Math.max(progress, 3)}%` }}/>
+                          <div className="w-full h-1.5 bg-[color:var(--t-card-3)] rounded-full overflow-hidden mt-3" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
+                            <div className="h-full bg-[color:var(--t-accent)] rounded-full transition-all duration-300" style={{ width: `${Math.max(progress, 3)}%` }}/>
                           </div>
-                          <p className="text-[12px] text-[#7A6A50] mt-2 font-medium">
+                          <p className="text-[12px] text-[color:var(--t-muted)] mt-2 font-medium">
                             {progress > 0 ? <UpscalerText>{`${progress}%`}</UpscalerText> : <UpscalerText>{"Starting…"}</UpscalerText>}
                           </p>
-                          <button type="button" onClick={handleCancel} className="mt-3 px-3 py-1.5 border border-[#E3D6B8] text-[#5A4A32] hover:bg-[#EFE3C8] text-[12px] font-bold rounded-lg transition-all flex items-center gap-1">
+                          <button type="button" onClick={handleCancel} className="mt-3 px-3 py-1.5 border border-[color:var(--t-line)] text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-hover)] text-[12px] font-bold rounded-lg transition-all flex items-center gap-1">
                             <X size={12}/><UpscalerText>{"Cancel\n                          "}</UpscalerText></button>
                         </div>) : result ? (<div className="w-full flex flex-col items-center gap-2">
                           <a href={result.url} target="_blank" rel="noreferrer" title={UL("Open full size in a new tab")} className="block max-w-full">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img src={result.url} alt={`Upscaled ${result.scale} result`} className="max-h-[300px] max-w-full w-auto object-contain rounded-lg"/>
                           </a>
-                          <p className="text-[11px] text-[#7A6A50] font-medium">
+                          <p className="text-[11px] text-[color:var(--t-muted)] font-medium">
                             {result.scale}<UpscalerText>{"\u00B7 done in"}</UpscalerText>{<UpscalerText>{" "}</UpscalerText>}
                             {formatDuration(result.durationMs)}<UpscalerText>{"\u00B7 click to open\n                            full size\n                          "}</UpscalerText></p>
                         </div>) : (<div className="flex flex-col items-center px-3">
-                          <div className="w-12 h-12 rounded-xl bg-[#F6EEDB] text-[#DC2626] flex items-center justify-center mb-3 border border-[#E3D6B8]">
+                          <div className="w-12 h-12 rounded-xl bg-[color:var(--t-card-2)] text-[color:var(--t-accent)] flex items-center justify-center mb-3 border border-[color:var(--t-line)]">
                             <Sparkles size={22}/>
                           </div>
-                          <p className="text-sm font-bold text-[#3B2F1E]"><UpscalerText>{"Your "}</UpscalerText>{scale}<UpscalerText>{"result will appear here\n                          "}</UpscalerText></p>
-                          <p className="text-[12px] text-[#7A6A50] mt-1 max-w-[220px] leading-relaxed"><UpscalerText>{"Press &quot;Upscale image&quot; to enlarge it, then\n                            download it as "}</UpscalerText>{exportTarget.label}<UpscalerText>{".\n                          "}</UpscalerText></p>
+                          <p className="text-sm font-bold text-[color:var(--t-ink)]"><UpscalerText>{"Your "}</UpscalerText>{scale}<UpscalerText>{"result will appear here\n                          "}</UpscalerText></p>
+                          <p className="text-[12px] text-[color:var(--t-muted)] mt-1 max-w-[220px] leading-relaxed"><UpscalerText>{"Press &quot;Upscale image&quot; to enlarge it, then\n                            download it as "}</UpscalerText>{exportTarget.label}<UpscalerText>{".\n                          "}</UpscalerText></p>
                         </div>)}
                     </div>
 
@@ -1261,20 +1261,20 @@ export default function ImageUpscaler() {
                 </div>
 
                 {/* Selected file details */}
-                <div className="bg-[#FBF6E8] border border-[#E3D6B8] rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div className="bg-[color:var(--t-card)] border border-[color:var(--t-line)] rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-[12px] font-bold text-[#3B2F1E] truncate">
+                    <p className="text-[12px] font-bold text-[color:var(--t-ink)] truncate">
                       {selectedFile.name}
                     </p>
-                    <p className="text-[11px] text-[#7A6A50] mt-0.5">
+                    <p className="text-[11px] text-[color:var(--t-muted)] mt-0.5">
                       {formatFileSize(selectedFile.size)}<UpscalerText>{"\u00B7"}</UpscalerText>{<UpscalerText>{" "}</UpscalerText>}
                       {selectedFile.type || "Image"}
                     </p>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-[11px] font-semibold text-[#7A6A50] bg-[#F6EEDB] border border-[#E3D6B8] px-2 py-1 rounded-lg"><UpscalerText>{"Scale: "}</UpscalerText>{scale}
+                    <span className="text-[11px] font-semibold text-[color:var(--t-muted)] bg-[color:var(--t-card-2)] border border-[color:var(--t-line)] px-2 py-1 rounded-lg"><UpscalerText>{"Scale: "}</UpscalerText>{scale}
                     </span>
-                    <span className="text-[11px] font-semibold text-[#7A6A50] bg-[#F6EEDB] border border-[#E3D6B8] px-2 py-1 rounded-lg"><UpscalerText>{"Format: "}</UpscalerText>{outputFormat}
+                    <span className="text-[11px] font-semibold text-[color:var(--t-muted)] bg-[color:var(--t-card-2)] border border-[color:var(--t-line)] px-2 py-1 rounded-lg"><UpscalerText>{"Format: "}</UpscalerText>{outputFormat}
                     </span>
                   </div>
                 </div>
@@ -1285,35 +1285,35 @@ export default function ImageUpscaler() {
 
       {/* Tools in the same category */}
       <div className="space-y-3 pt-2">
-        <h3 className="text-sm font-bold text-[#3B2F1E]"><UpscalerText>{"Tools in the same category\n        "}</UpscalerText></h3>
+        <h3 className="text-sm font-bold text-[color:var(--t-ink)]"><UpscalerText>{"Tools in the same category\n        "}</UpscalerText></h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Link href="/seba-lagbe-tools/image-size-reducer" className="bg-[#FBF6E8] p-4 rounded-2xl border border-[#E3D6B8] shadow-sm hover:border-[#E3D6B8] transition-all flex items-start gap-3 group">
-            <div className="w-8 h-8 bg-[#F6EEDB] text-[#DC2626] rounded-lg flex items-center justify-center shrink-0">
+          <Link href="/seba-lagbe-tools/image-size-reducer" className="bg-[color:var(--t-card)] p-4 rounded-2xl border border-[color:var(--t-line)] shadow-sm hover:border-[color:var(--t-line)] transition-all flex items-start gap-3 group">
+            <div className="w-8 h-8 bg-[color:var(--t-card-2)] text-[color:var(--t-accent)] rounded-lg flex items-center justify-center shrink-0">
               <ImageIcon size={16}/>
             </div>
             <div>
-              <h4 className="text-sm font-bold text-[#3B2F1E] group-hover:text-[#DC2626] transition-colors"><UpscalerText>{"Image Size Reducer\n              "}</UpscalerText></h4>
-              <p className="text-[12px] text-[#7A6A50] mt-0.5 line-clamp-2"><UpscalerText>{"Shrink JPG, PNG, and WebP photos in your browser while keeping\n                the result clear.\n              "}</UpscalerText></p>
+              <h4 className="text-sm font-bold text-[color:var(--t-ink)] group-hover:text-[color:var(--t-accent)] transition-colors"><UpscalerText>{"Image Size Reducer\n              "}</UpscalerText></h4>
+              <p className="text-[12px] text-[color:var(--t-muted)] mt-0.5 line-clamp-2"><UpscalerText>{"Shrink JPG, PNG, and WebP photos in your browser while keeping\n                the result clear.\n              "}</UpscalerText></p>
             </div>
           </Link>
 
-          <Link href="/seba-lagbe-tools/image-convert" className="bg-[#FBF6E8] p-4 rounded-2xl border border-[#E3D6B8] shadow-sm hover:border-[#E3D6B8] transition-all flex items-start gap-3 group">
-            <div className="w-8 h-8 bg-[#F6EEDB] text-[#DC2626] rounded-lg flex items-center justify-center shrink-0">
+          <Link href="/seba-lagbe-tools/image-convert" className="bg-[color:var(--t-card)] p-4 rounded-2xl border border-[color:var(--t-line)] shadow-sm hover:border-[color:var(--t-line)] transition-all flex items-start gap-3 group">
+            <div className="w-8 h-8 bg-[color:var(--t-card-2)] text-[color:var(--t-accent)] rounded-lg flex items-center justify-center shrink-0">
               <ImageIcon size={16}/>
             </div>
             <div>
-              <h4 className="text-sm font-bold text-[#3B2F1E] group-hover:text-[#DC2626] transition-colors"><UpscalerText>{"Image Convert\n              "}</UpscalerText></h4>
-              <p className="text-[12px] text-[#7A6A50] mt-0.5 line-clamp-2"><UpscalerText>{"Convert images between popular formats with a simple browser\n                workflow.\n              "}</UpscalerText></p>
+              <h4 className="text-sm font-bold text-[color:var(--t-ink)] group-hover:text-[color:var(--t-accent)] transition-colors"><UpscalerText>{"Image Convert\n              "}</UpscalerText></h4>
+              <p className="text-[12px] text-[color:var(--t-muted)] mt-0.5 line-clamp-2"><UpscalerText>{"Convert images between popular formats with a simple browser\n                workflow.\n              "}</UpscalerText></p>
             </div>
           </Link>
 
-          <Link href="/seba-lagbe-tools/crop-image" className="bg-[#FBF6E8] p-4 rounded-2xl border border-[#E3D6B8] shadow-sm hover:border-[#E3D6B8] transition-all flex items-start gap-3 group">
-            <div className="w-8 h-8 bg-[#F6EEDB] text-[#DC2626] rounded-lg flex items-center justify-center shrink-0">
+          <Link href="/seba-lagbe-tools/crop-image" className="bg-[color:var(--t-card)] p-4 rounded-2xl border border-[color:var(--t-line)] shadow-sm hover:border-[color:var(--t-line)] transition-all flex items-start gap-3 group">
+            <div className="w-8 h-8 bg-[color:var(--t-card-2)] text-[color:var(--t-accent)] rounded-lg flex items-center justify-center shrink-0">
               <ImageIcon size={16}/>
             </div>
             <div>
-              <h4 className="text-sm font-bold text-[#3B2F1E] group-hover:text-[#DC2626] transition-colors"><UpscalerText>{"Crop Image\n              "}</UpscalerText></h4>
-              <p className="text-[12px] text-[#7A6A50] mt-0.5 line-clamp-2"><UpscalerText>{"Crop images to a custom area or a fixed aspect ratio directly in\n                the browser.\n              "}</UpscalerText></p>
+              <h4 className="text-sm font-bold text-[color:var(--t-ink)] group-hover:text-[color:var(--t-accent)] transition-colors"><UpscalerText>{"Crop Image\n              "}</UpscalerText></h4>
+              <p className="text-[12px] text-[color:var(--t-muted)] mt-0.5 line-clamp-2"><UpscalerText>{"Crop images to a custom area or a fixed aspect ratio directly in\n                the browser.\n              "}</UpscalerText></p>
             </div>
           </Link>
         </div>

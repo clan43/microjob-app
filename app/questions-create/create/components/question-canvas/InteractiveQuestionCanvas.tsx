@@ -164,7 +164,7 @@ function FabricRegionEditor({ pageIndex, disabled = false, regionSelectMode, onS
                     height: size.height,
                 });
                 canvas.selectionColor = "rgba(243,168,71,0.08)";
-                canvas.selectionBorderColor = "#DC2626";
+                canvas.selectionBorderColor = (typeof window !== "undefined" && getComputedStyle(document.documentElement).getPropertyValue("--t-accent").trim()) || "#DC2626";
                 canvas.selectionLineWidth = 1;
                 canvas.defaultCursor = "default";
                 canvas.hoverCursor = "pointer";
@@ -395,52 +395,52 @@ function PageDeleteConfirm({ pageNumber, questionCount, onConfirm, onCancel, }: 
         window.addEventListener("keydown", handleKeyDown);
         return () => window.removeEventListener("keydown", handleKeyDown);
     }, [onCancel]);
-    return createPortal(<div className="page-font page-delete-backdrop fixed inset-0 z-[120] flex items-center justify-center bg-[#2D2314]/50 p-4 backdrop-blur-[3px] print:hidden" role="presentation" onMouseDown={(event) => {
+    return createPortal(<div className="page-font page-delete-backdrop fixed inset-0 z-[120] flex items-center justify-center bg-[color:var(--k-2D2314)]/50 p-4 backdrop-blur-[3px] print:hidden" role="presentation" onMouseDown={(event) => {
             if (event.target === event.currentTarget) {
                 onCancel();
             }
         }}>
-      <div role="alertdialog" aria-modal="true" aria-labelledby="page-delete-title" className="page-delete-card w-full max-w-[400px] overflow-hidden rounded-3xl border border-[#E7DCC7] bg-[#FCF8EF] shadow-[0_24px_60px_rgba(45,35,20,0.35)]">
-        <div className="h-1.5 w-full bg-gradient-to-r from-[#D42020] via-[#E8553F] to-[#F29B5B]"/>
+      <div role="alertdialog" aria-modal="true" aria-labelledby="page-delete-title" className="page-delete-card w-full max-w-[400px] overflow-hidden rounded-3xl border border-[color:var(--k-E7DCC7)] bg-[color:var(--k-FCF8EF)] shadow-[0_24px_60px_color-mix(in_srgb,var(--k-2D2314)_35%,transparent)]">
+        <div className="h-1.5 w-full bg-gradient-to-r from-[color:var(--k-D42020)] via-[color:var(--k-E8553F)] to-[color:var(--k-F29B5B)]"/>
         <div className="px-7 pb-6 pt-7 text-center">
-          <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#FCE9E6] ring-8 ring-[#FCE9E6]/50">
-            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-[#E23B2E] to-[#B91C1C] text-white shadow-[0_6px_16px_rgba(185,28,28,0.35)]">
+          <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[color:var(--k-FCE9E6)] ring-8 ring-[color:var(--k-FCE9E6)]/50">
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-[color:var(--k-E23B2E)] to-[color:var(--t-accent-dark)] text-white shadow-[0_6px_16px_color-mix(in_srgb,var(--t-accent-dark)_35%,transparent)]">
               <Trash2 size={20}/>
             </span>
           </span>
 
-          <h3 id="page-delete-title" className="mt-5 text-[19px] font-extrabold tracking-tight text-[#342B1E]">
+          <h3 id="page-delete-title" className="mt-5 text-[19px] font-extrabold tracking-tight text-[color:var(--k-342B1E)]">
             <T>Delete this page?</T>
           </h3>
 
-          <p className="mt-2 text-[13.5px] leading-6 text-[#6B5A40]">
+          <p className="mt-2 text-[13.5px] leading-6 text-[color:var(--t-ink-3)]">
             {t(`Page ${pageNumber} and its ${questionCount} ${questionCount === 1 ? "question" : "questions"} will be removed from your paper.`)}
           </p>
 
-          <div className="mx-auto mt-4 inline-flex items-center gap-2 rounded-full border border-[#E7DCC7] bg-white px-3.5 py-1.5 text-[12px] font-bold text-[#51442F] shadow-sm">
-            <span className="flex h-5 w-5 items-center justify-center rounded-md bg-[#FCE9E6] text-[10px] font-extrabold text-[#B91C1C]">
+          <div className="mx-auto mt-4 inline-flex items-center gap-2 rounded-full border border-[color:var(--k-E7DCC7)] bg-white px-3.5 py-1.5 text-[12px] font-bold text-[color:var(--k-51442F)] shadow-sm">
+            <span className="flex h-5 w-5 items-center justify-center rounded-md bg-[color:var(--k-FCE9E6)] text-[10px] font-extrabold text-[color:var(--t-accent-dark)]">
               {pageNumber}
             </span>
             <T>{`Page ${pageNumber}`}</T>
-            <span className="text-[#C9B991]">·</span>
+            <span className="text-[color:var(--k-C9B991)]">·</span>
             <span>{questionCount} <T>{questionCount === 1 ? "question" : "questions"}</T></span>
           </div>
 
-          <p className="mt-3 text-[11.5px] leading-5 text-[#8A795F]">
+          <p className="mt-3 text-[11.5px] leading-5 text-[color:var(--k-8A795F)]">
             <T>The questions go back to the available list, so you can add them again anytime.</T>
           </p>
 
           <div className="mt-6 grid grid-cols-2 gap-2.5">
-            <button type="button" autoFocus onClick={onCancel} className="h-11 rounded-xl border border-[#E3D6B8] bg-white text-[13.5px] font-bold text-[#51442F] transition duration-150 hover:bg-[#F8F0E1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D42020]/25 active:scale-[0.98]">
+            <button type="button" autoFocus onClick={onCancel} className="h-11 rounded-xl border border-[color:var(--t-line)] bg-white text-[13.5px] font-bold text-[color:var(--k-51442F)] transition duration-150 hover:bg-[color:var(--k-F8F0E1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--k-D42020)]/25 active:scale-[0.98]">
               <T>Cancel</T>
             </button>
-            <button type="button" onClick={onConfirm} className="flex h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#E23B2E] to-[#C42218] text-[13.5px] font-extrabold text-white shadow-[0_8px_18px_rgba(196,34,24,0.32)] transition duration-150 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D42020]/40 active:scale-[0.98]">
+            <button type="button" onClick={onConfirm} className="flex h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[color:var(--k-E23B2E)] to-[color:var(--k-C42218)] text-[13.5px] font-extrabold text-white shadow-[0_8px_18px_rgba(196,34,24,0.32)] transition duration-150 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--k-D42020)]/40 active:scale-[0.98]">
               <Trash2 size={15}/>
               <T>Yes, delete page</T>
             </button>
           </div>
 
-          <p className="mt-3 text-[10.5px] font-medium text-[#A8987C]">
+          <p className="mt-3 text-[10.5px] font-medium text-[color:var(--k-A8987C)]">
             <T>Press Esc to cancel</T>
           </p>
         </div>
@@ -1010,7 +1010,7 @@ export default function InteractiveQuestionCanvas({ manager, leftHeader, rightHe
           <section className="question-workspace-column question-paper-column flex min-w-0 flex-col gap-3" aria-label="Your question paper">
             <div className="relative min-w-0">
               <PrintDuplexLayout key={demoMode ? "demo-question-paper" : "live-question-paper"} manager={displayManager} renderPaper={renderPaper} hideTools/>
-              {!demoMode && regionSelectMode ? (<div className="ui-font pointer-events-none fixed bottom-5 left-1/2 z-[100] -translate-x-1/2 rounded-full bg-[#342B1E] px-5 py-2.5 text-[13px] font-bold text-[#FCF8EF] shadow-xl"><T>{"Select an area on the question paper\n                "}</T></div>) : null}
+              {!demoMode && regionSelectMode ? (<div className="ui-font pointer-events-none fixed bottom-5 left-1/2 z-[100] -translate-x-1/2 rounded-full bg-[color:var(--k-342B1E)] px-5 py-2.5 text-[13px] font-bold text-[color:var(--k-FCF8EF)] shadow-xl"><T>{"Select an area on the question paper\n                "}</T></div>) : null}
             </div>
           </section>
 
@@ -1055,7 +1055,7 @@ export default function InteractiveQuestionCanvas({ manager, leftHeader, rightHe
             overflow-y: auto;
             overscroll-behavior: contain;
             scrollbar-width: thin;
-            scrollbar-color: #E5A0A0 transparent;
+            scrollbar-color: var(--k-E5A0A0) transparent;
           }
 
           .question-paper-column .paper-stage {

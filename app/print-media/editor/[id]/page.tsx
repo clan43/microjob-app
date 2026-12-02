@@ -11,10 +11,10 @@ export default function PrintMediaEditorPage() {
 
   if (!Number.isInteger(templateId) || !PRINT_MEDIA_TEMPLATES.some((template) => template.id === templateId)) {
     return (
-      <main className="min-h-screen flex items-center justify-center bg-[#F3E9D2] p-6">
-        <div className="rounded-2xl bg-white border border-[#E3D6B8] p-8 text-center shadow-sm">
-          <h1 className="text-xl font-bold text-[#3B2F1E]">Template not found</h1>
-          <a href="/print-media" className="inline-flex mt-4 rounded-xl bg-[#DC2626] px-4 py-2 text-white font-bold">Back to Print Media</a>
+      <main className="min-h-screen flex items-center justify-center bg-[color:var(--t-card-3)] p-6">
+        <div className="rounded-2xl bg-white border border-[color:var(--t-line)] p-8 text-center shadow-sm">
+          <h1 className="text-xl font-bold text-[color:var(--t-ink)]">Template not found</h1>
+          <a href="/print-media" className="inline-flex mt-4 rounded-xl bg-[color:var(--t-accent)] px-4 py-2 text-white font-bold">Back to Print Media</a>
         </div>
       </main>
     );

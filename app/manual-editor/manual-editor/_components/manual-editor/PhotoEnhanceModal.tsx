@@ -65,12 +65,12 @@ function SliderRow({ id, label, value, min = 0, max = 100, unit = "%", disabled,
 }) {
   return (
     <div>
-      <div className="mb-1 flex items-center justify-between text-xs font-bold text-[#5A4A32]">
+      <div className="mb-1 flex items-center justify-between text-xs font-bold text-[color:var(--t-ink-2)]">
         <label htmlFor={id}>{label}</label>
-        <span className="text-[#DC2626]">{value}{unit}</span>
+        <span className="text-[color:var(--t-accent)]">{value}{unit}</span>
       </div>
-      <input id={id} type="range" min={min} max={max} value={value} disabled={disabled} onChange={(e) => onChange(Number(e.target.value))} className="w-full accent-[#DC2626]" />
-      {note && <p className="mt-0.5 text-[10px] leading-4 text-[#6B5A40]">{note}</p>}
+      <input id={id} type="range" min={min} max={max} value={value} disabled={disabled} onChange={(e) => onChange(Number(e.target.value))} className="w-full accent-[color:var(--t-accent)]" />
+      {note && <p className="mt-0.5 text-[10px] leading-4 text-[color:var(--t-ink-3)]">{note}</p>}
     </div>
   );
 }
@@ -80,7 +80,7 @@ function LevelPicker({ value, onChange, disabled, allowOff = true }: { value: nu
   return (
     <div className="grid grid-cols-4 gap-1.5" role="radiogroup">
       {items.map(([v, label]) => (
-        <button key={v} type="button" role="radio" aria-checked={value === v} disabled={disabled} onClick={() => onChange(v)} className={`rounded-lg border py-1.5 text-[11px] font-extrabold ${value === v ? "border-[#DC2626] bg-[#F6D9A8] text-[#B91C1C]" : "border-[#E3D6B8] bg-[#FBF6E8] text-[#5A4A32]"} disabled:opacity-50`}>{label}</button>
+        <button key={v} type="button" role="radio" aria-checked={value === v} disabled={disabled} onClick={() => onChange(v)} className={`rounded-lg border py-1.5 text-[11px] font-extrabold ${value === v ? "border-[color:var(--t-accent)] bg-[color:var(--t-highlight)] text-[color:var(--t-accent-dark)]" : "border-[color:var(--t-line)] bg-[color:var(--t-card)] text-[color:var(--t-ink-2)]"} disabled:opacity-50`}>{label}</button>
       ))}
     </div>
   );
@@ -390,45 +390,45 @@ export default function PhotoEnhanceModal({ sourcePhoto, onClose, initialTab = "
 
   return (
     <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/55 p-2 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="enhance-title">
-      <div className="flex max-h-[96vh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border border-[#E3D6B8] bg-[#F2E8D2] shadow-2xl">
-        <header className="flex items-start justify-between gap-3 border-b border-[#E3D6B8] px-4 py-3 sm:px-5">
+      <div className="flex max-h-[96vh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border border-[color:var(--t-line)] bg-[color:var(--t-bg-3)] shadow-2xl">
+        <header className="flex items-start justify-between gap-3 border-b border-[color:var(--t-line)] px-4 py-3 sm:px-5">
           <div>
-            <h2 id="enhance-title" className="text-base font-extrabold text-[#3B2F1E] sm:text-lg">Enhance &amp; Restore</h2>
-            <p className="mt-0.5 text-xs text-[#6B5A40]">Runs entirely in your browser. Your original upload is never overwritten until you press Apply.</p>
+            <h2 id="enhance-title" className="text-base font-extrabold text-[color:var(--t-ink)] sm:text-lg">Enhance &amp; Restore</h2>
+            <p className="mt-0.5 text-xs text-[color:var(--t-ink-3)]">Runs entirely in your browser. Your original upload is never overwritten until you press Apply.</p>
           </div>
-          <button type="button" onClick={close} className="rounded-xl border border-[#E3D6B8] bg-[#FBF6E8] p-2 text-[#3B2F1E] hover:bg-[#EFE3C8]" aria-label="Close"><X size={18} /></button>
+          <button type="button" onClick={close} className="rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] p-2 text-[color:var(--t-ink)] hover:bg-[color:var(--t-hover)]" aria-label="Close"><X size={18} /></button>
         </header>
 
         <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto md:grid-cols-[minmax(0,1fr)_300px]">
           <div className="flex min-h-[260px] flex-col gap-2 p-3 sm:p-4">
-            <div className="relative flex h-[46vh] items-center justify-center overflow-auto rounded-xl border border-[#D8C9A6] bg-[#EFE5CE] md:h-[58vh]" style={{ backgroundImage: "linear-gradient(45deg,#e7e0d2 25%,transparent 25%),linear-gradient(-45deg,#e7e0d2 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#e7e0d2 75%),linear-gradient(-45deg,transparent 75%,#e7e0d2 75%)", backgroundSize: "20px 20px", backgroundPosition: "0 0,0 10px,10px -10px,-10px 0" }}>
+            <div className="relative flex h-[46vh] items-center justify-center overflow-auto rounded-xl border border-[color:var(--t-line-2)] bg-[color:var(--t-bg-2)] md:h-[58vh]" style={{ backgroundImage: "linear-gradient(45deg,#e7e0d2 25%,transparent 25%),linear-gradient(-45deg,#e7e0d2 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#e7e0d2 75%),linear-gradient(-45deg,transparent 75%,#e7e0d2 75%)", backgroundSize: "20px 20px", backgroundPosition: "0 0,0 10px,10px -10px,-10px 0" }}>
               <canvas ref={previewCanvasRef} className={`max-h-full max-w-full object-contain ${loading ? "invisible" : "visible"}`} aria-label={showOriginal ? "Original photo" : "Edited preview"} />
               {(loading || previewBusy) && (
-                <div className="absolute inset-0 flex items-center justify-center bg-white/30"><Loader2 className="h-8 w-8 animate-spin text-[#DC2626]" /></div>
+                <div className="absolute inset-0 flex items-center justify-center bg-white/30"><Loader2 className="h-8 w-8 animate-spin text-[color:var(--t-accent)]" /></div>
               )}
               <span className="pointer-events-none absolute left-2 top-2 rounded-md bg-black/60 px-2 py-0.5 text-[10px] font-bold text-white">{showOriginal ? "Original" : "Edited"}</span>
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#6B5A40]">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[color:var(--t-ink-3)]">
               <span>{previewLabel}</span>
-              <button type="button" aria-pressed={showOriginal} disabled={loading || applyBusy} onClick={() => setShowOriginal((v) => !v)} className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-extrabold ${showOriginal ? "border-[#DC2626] bg-[#F6D9A8] text-[#B91C1C]" : "border-[#E3D6B8] bg-[#FBF6E8] text-[#5A4A32]"} disabled:opacity-50`}>
+              <button type="button" aria-pressed={showOriginal} disabled={loading || applyBusy} onClick={() => setShowOriginal((v) => !v)} className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-extrabold ${showOriginal ? "border-[color:var(--t-accent)] bg-[color:var(--t-highlight)] text-[color:var(--t-accent-dark)]" : "border-[color:var(--t-line)] bg-[color:var(--t-card)] text-[color:var(--t-ink-2)]"} disabled:opacity-50`}>
                 <Eye size={13} /> {showOriginal ? "Showing original" : "Compare with original"}
               </button>
             </div>
           </div>
 
-          <aside className="flex flex-col gap-3 border-t border-[#E3D6B8] bg-[#F2E8D2] p-4 md:border-l md:border-t-0">
+          <aside className="flex flex-col gap-3 border-t border-[color:var(--t-line)] bg-[color:var(--t-bg-3)] p-4 md:border-l md:border-t-0">
             <div className="grid grid-cols-2 gap-2" role="tablist">
               {TABS.map((item) => {
                 const Icon = item.icon;
                 const active = tab === item.id;
                 return (
-                  <button key={item.id} type="button" role="tab" aria-selected={active} disabled={applyBusy} onClick={() => { setTab(item.id); setShowOriginal(false); setNotes([]); }} className={`flex items-center justify-center gap-1.5 rounded-xl border px-1 py-2 text-[11px] font-extrabold leading-tight ${active ? "border-[#DC2626] bg-[#F6D9A8] text-[#B91C1C]" : "border-[#E3D6B8] bg-[#FBF6E8] text-[#5A4A32]"} disabled:opacity-50`}>
+                  <button key={item.id} type="button" role="tab" aria-selected={active} disabled={applyBusy} onClick={() => { setTab(item.id); setShowOriginal(false); setNotes([]); }} className={`flex items-center justify-center gap-1.5 rounded-xl border px-1 py-2 text-[11px] font-extrabold leading-tight ${active ? "border-[color:var(--t-accent)] bg-[color:var(--t-highlight)] text-[color:var(--t-accent-dark)]" : "border-[color:var(--t-line)] bg-[color:var(--t-card)] text-[color:var(--t-ink-2)]"} disabled:opacity-50`}>
                     <Icon size={14} />{item.label}
                   </button>
                 );
               })}
             </div>
-            <p className="rounded-xl border border-[#E3D6B8] bg-[#FBF6E8] p-2 text-[11px] leading-5 text-[#6B5A40]">{activeTab.hint}</p>
+            <p className="rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] p-2 text-[11px] leading-5 text-[color:var(--t-ink-3)]">{activeTab.hint}</p>
 
             {tab === "auto" && (
               <SliderRow id="en-auto" label="Strength" value={autoStrength} disabled={disabled} onChange={setAutoStrength} note="100% = full automatic correction. Lower it for a subtler look." />
@@ -437,7 +437,7 @@ export default function PhotoEnhanceModal({ sourcePhoto, onClose, initialTab = "
             {tab === "clean" && (
               <>
                 <div>
-                  <div className="mb-1 text-xs font-bold text-[#5A4A32]">Denoise</div>
+                  <div className="mb-1 text-xs font-bold text-[color:var(--t-ink-2)]">Denoise</div>
                   <LevelPicker value={denoiseLevel} onChange={setDenoiseLevel} disabled={disabled} />
                 </div>
                 <SliderRow id="en-deblur" label="Deblur (detail recovery)" value={deblurStrength} disabled={disabled} onChange={setDeblurStrength} note="0% = off. High values can create halos or exaggerate noise." />
@@ -449,8 +449,8 @@ export default function PhotoEnhanceModal({ sourcePhoto, onClose, initialTab = "
                 <SliderRow id="en-rl-s" label="Overall strength" value={rlStrength} disabled={disabled} onChange={setRlStrength} />
                 <SliderRow id="en-rl-sh" label="Shadow lift" value={rlShadows} disabled={disabled} onChange={setRlShadows} />
                 <SliderRow id="en-rl-hp" label="Highlight protection" value={rlProtect} disabled={disabled} onChange={setRlProtect} />
-                <label className="flex items-start gap-2 text-xs font-bold text-[#5A4A32]">
-                  <input type="checkbox" checked={rlFace} disabled={disabled} onChange={(e) => setRlFace(e.target.checked)} className="mt-0.5 accent-[#DC2626]" />
+                <label className="flex items-start gap-2 text-xs font-bold text-[color:var(--t-ink-2)]">
+                  <input type="checkbox" checked={rlFace} disabled={disabled} onChange={(e) => setRlFace(e.target.checked)} className="mt-0.5 accent-[color:var(--t-accent)]" />
                   <span className="flex items-center gap-1"><UserCheck size={13} /> Add fill light to the face</span>
                 </label>
                 {rlFace && <SliderRow id="en-rl-fb" label="Face fill" value={rlFaceBoost} disabled={disabled} onChange={setRlFaceBoost} />}
@@ -462,35 +462,35 @@ export default function PhotoEnhanceModal({ sourcePhoto, onClose, initialTab = "
                 <SliderRow id="en-rs-d" label="Dust & scratch repair" value={rsDust} disabled={disabled} onChange={setRsDust} note="Fixes specks and hairline scratches. Wide scratches and tears need the Retouch tool." />
                 <SliderRow id="en-rs-f" label="Fade restoration" value={rsFade} disabled={disabled} onChange={setRsFade} />
                 <div>
-                  <div className="mb-1 text-xs font-bold text-[#5A4A32]">Noise reduction</div>
+                  <div className="mb-1 text-xs font-bold text-[color:var(--t-ink-2)]">Noise reduction</div>
                   <LevelPicker value={rsDenoise} onChange={setRsDenoise} disabled={disabled} />
                 </div>
                 <SliderRow id="en-rs-dt" label="Detail recovery" value={rsDetail} disabled={disabled} onChange={setRsDetail} />
-                <label className="flex items-start gap-2 text-xs font-bold text-[#5A4A32]">
-                  <input type="checkbox" checked={rsProtect} disabled={disabled} onChange={(e) => setRsProtect(e.target.checked)} className="mt-0.5 accent-[#DC2626]" />
+                <label className="flex items-start gap-2 text-xs font-bold text-[color:var(--t-ink-2)]">
+                  <input type="checkbox" checked={rsProtect} disabled={disabled} onChange={(e) => setRsProtect(e.target.checked)} className="mt-0.5 accent-[color:var(--t-accent)]" />
                   <span>Protect faces from dust repair (keeps eyes, lashes and hair untouched)</span>
                 </label>
               </>
             )}
 
-            {needFaces && faceHelp && <p className="text-[10px] leading-4 text-[#6B5A40]" aria-live="polite">{faceHelp}</p>}
+            {needFaces && faceHelp && <p className="text-[10px] leading-4 text-[color:var(--t-ink-3)]" aria-live="polite">{faceHelp}</p>}
 
             {notes.length > 0 && !error && (
               <ul className="list-disc rounded-xl border border-emerald-100 bg-emerald-50 py-2 pl-6 pr-2 text-[11px] leading-5 text-emerald-800" aria-live="polite">
                 {notes.map((n) => <li key={n}>{n}</li>)}
               </ul>
             )}
-            <div className="rounded-xl border border-[#E3D6B8] bg-[#FBF6E8] p-2.5 text-[11px] leading-5 text-[#6B5A40]" aria-live="polite">{applyBusy ? `${status} ${Math.round(progress * 100)}%` : status}</div>
+            <div className="rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] p-2.5 text-[11px] leading-5 text-[color:var(--t-ink-3)]" aria-live="polite">{applyBusy ? `${status} ${Math.round(progress * 100)}%` : status}</div>
             {applyBusy && (
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#E3D6B8]" role="progressbar" aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100}>
-                <div className="h-full bg-[#DC2626] transition-all" style={{ width: `${Math.round(progress * 100)}%` }} />
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-[color:var(--t-line)]" role="progressbar" aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100}>
+                <div className="h-full bg-[color:var(--t-accent)] transition-all" style={{ width: `${Math.round(progress * 100)}%` }} />
               </div>
             )}
             {error && <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs leading-5 text-red-700" role="alert">{error}</div>}
 
             <div className="mt-auto grid grid-cols-3 gap-2 pt-1">
-              <button type="button" onClick={resetTab} disabled={disabled} title="Reset these settings" className="flex items-center justify-center gap-1 rounded-xl border border-[#D8C9A6] bg-[#FBF6E8] px-2 py-2.5 text-xs font-extrabold text-[#5A4A32] disabled:opacity-50"><RotateCcw size={13} /> Reset</button>
-              <button type="button" onClick={close} className="rounded-xl border border-[#D8C9A6] bg-[#FBF6E8] px-2 py-2.5 text-xs font-extrabold text-[#5A4A32]">{applyBusy ? "Stop" : "Cancel"}</button>
+              <button type="button" onClick={resetTab} disabled={disabled} title="Reset these settings" className="flex items-center justify-center gap-1 rounded-xl border border-[color:var(--t-line-2)] bg-[color:var(--t-card)] px-2 py-2.5 text-xs font-extrabold text-[color:var(--t-ink-2)] disabled:opacity-50"><RotateCcw size={13} /> Reset</button>
+              <button type="button" onClick={close} className="rounded-xl border border-[color:var(--t-line-2)] bg-[color:var(--t-card)] px-2 py-2.5 text-xs font-extrabold text-[color:var(--t-ink-2)]">{applyBusy ? "Stop" : "Cancel"}</button>
               <button type="button" onClick={() => void apply()} disabled={disabled || isNeutral || Boolean(error && !previewSrcRef.current)} className="flex items-center justify-center gap-1.5 rounded-xl bg-[#10B981] px-2 py-2.5 text-xs font-extrabold text-white hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-50">
                 {applyBusy ? <Loader2 size={13} className="animate-spin" /> : <Check size={13} />} Apply
               </button>

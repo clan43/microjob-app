@@ -71,6 +71,7 @@ const PHRASES: Record<string, string> = {
   "Filter tools by category": "ক্যাটাগরি অনুযায়ী টুল ফিল্টার করুন",
   "AI Editor": "এআই এডিটর",
   "AI Template": "এআই টেমপ্লেট",
+  "AI Design": "এআই ডিজাইন",
   "AI Templates": "এআই টেমপ্লেটসমূহ",
   "AI tools": "এআই টুলস",
   "AI TOOLS": "এআই টুলস",

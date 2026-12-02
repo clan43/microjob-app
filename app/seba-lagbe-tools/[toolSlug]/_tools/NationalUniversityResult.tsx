@@ -613,7 +613,7 @@ export default function AddWatermarkTool() {
     phase === "error"
       ? "bg-rose-500"
       : isBusy
-        ? "bg-[#D42020]"
+        ? "bg-[color:var(--t-accent)]"
         : "bg-[#10B981]";
   const previewingResult = showResult && Boolean(outputUrl);
   /* -------------------------------------------------------------------------- */
@@ -622,7 +622,7 @@ export default function AddWatermarkTool() {
   return (
     <div
       id="add-watermark-tool"
-      className="isolate relative min-h-screen w-full bg-transparent px-4 py-6 text-[#3B2F1E] md:px-8 md:py-8"
+      className="isolate relative min-h-screen w-full bg-transparent px-4 py-6 text-[color:var(--t-ink)] md:px-8 md:py-8"
     >
       {/* Pointer cursor on every clickable element of this tool */}
       <style>{`
@@ -632,7 +632,7 @@ export default function AddWatermarkTool() {
           isolation: isolate;
           position: relative;
           min-height: 100vh;
-          color: #3B2F1E;
+          color: var(--t-ink);
           font-family: "Plus Jakarta Sans", "Hind Siliguri", "Noto Sans Bengali", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
           -webkit-font-smoothing: antialiased;
           -moz-osx-font-smoothing: grayscale;
@@ -644,7 +644,7 @@ export default function AddWatermarkTool() {
           inset: 0;
           z-index: -1;
           pointer-events: none;
-          background: linear-gradient(180deg, #E9DDC3 0%, #EFE5CE 100%);
+          background: linear-gradient(180deg, var(--t-bg) 0%, var(--t-bg-2) 100%);
         }
         #add-watermark-tool, #add-watermark-tool *:not(.font-mono):not(svg):not(svg *) {
           font-family: "Plus Jakarta Sans", "Hind Siliguri", "Noto Sans Bengali", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -660,22 +660,22 @@ export default function AddWatermarkTool() {
           transform: scale(0.98);
         }
         #add-watermark-tool :focus-visible {
-          outline: 2px solid #DC2626;
+          outline: 2px solid var(--t-accent);
           outline-offset: 2px;
         }
         #add-watermark-tool input:not([type="range"]):not([type="file"]),
         #add-watermark-tool textarea,
         #add-watermark-tool select {
-          color: #3B2F1E;
+          color: var(--t-ink);
         }
         #add-watermark-tool input::placeholder,
         #add-watermark-tool textarea::placeholder {
-          color: #B0A080;
+          color: var(--t-muted-2);
           opacity: 1;
         }
         #add-watermark-tool .warm-scroll {
           scrollbar-width: thin;
-          scrollbar-color: #F87171 transparent;
+          scrollbar-color: var(--t-accent-light) transparent;
         }
         #add-watermark-tool .warm-scroll::-webkit-scrollbar { width: 12px; }
         #add-watermark-tool .warm-scroll::-webkit-scrollbar-track {
@@ -684,13 +684,13 @@ export default function AddWatermarkTool() {
           margin: 10px 0;
         }
         #add-watermark-tool .warm-scroll::-webkit-scrollbar-thumb {
-          background: linear-gradient(180deg, #F87171, #DC2626);
+          background: linear-gradient(180deg, var(--t-accent-light), var(--t-accent));
           border-radius: 999px;
-          border: 3px solid #F2E8D2;
+          border: 3px solid var(--t-bg-3);
           min-height: 48px;
         }
         #add-watermark-tool .warm-scroll::-webkit-scrollbar-thumb:hover {
-          background: linear-gradient(180deg, #EF4444, #B91C1C);
+          background: linear-gradient(180deg, #EF4444, var(--t-accent-dark));
         }
 
         :where(#add-watermark-tool) a[href],
@@ -715,21 +715,21 @@ export default function AddWatermarkTool() {
         {/* Header */}
         <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <div className="mb-2 flex items-center gap-2 text-[13px] font-medium text-[#7A6A50]">
+            <div className="mb-2 flex items-center gap-2 text-[13px] font-medium text-[color:var(--t-muted)]">
               <span>{L("Seba Lagbe")}</span>
               <span>{L("/")}</span>
               <span>{L("Video Tools")}</span>
               <span>{L("/")}</span>
-              <span className="font-semibold text-[#3B2F1E]">
+              <span className="font-semibold text-[color:var(--t-ink)]">
                 {L("Add Watermark")}
               </span>
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#FBB6B6] bg-[#F6D9A8] text-[#DC2626]">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[color:var(--t-accent-border)] bg-[color:var(--t-highlight)] text-[color:var(--t-accent)]">
                 <ImageIcon size={20} />
               </div>
-              <h1 className="text-3xl font-extrabold tracking-tight text-[#3B2F1E] md:text-[30px]">
+              <h1 className="text-3xl font-extrabold tracking-tight text-[color:var(--t-ink)] md:text-[30px]">
                 {L("Add Watermark")}
               </h1>
               <span className="rounded-full bg-[#D1FAE5] px-2.5 py-1 text-[12px] font-extrabold uppercase tracking-wide text-[#047857]">
@@ -737,7 +737,7 @@ export default function AddWatermarkTool() {
               </span>
             </div>
 
-            <p className="mt-1 max-w-2xl text-sm font-medium leading-relaxed text-[#6B5A40] md:text-base">
+            <p className="mt-1 max-w-2xl text-sm font-medium leading-relaxed text-[color:var(--t-ink-3)] md:text-base">
               {L(
                 "Add a text or logo watermark to your video — set position and opacity, then export as MP4. Everything runs in your browser; your video is never uploaded.",
               )}
@@ -748,13 +748,13 @@ export default function AddWatermarkTool() {
         <section className="grid items-start gap-5 lg:grid-cols-[320px_minmax(0,1fr)]">
           {/* ------------------------------ Sidebar ------------------------------ */}
           <aside
-            className={`space-y-4 rounded-2xl border border-[#E3D6B8] bg-[#FBF6E8] p-4 shadow-[0_8px_28px_rgba(59,47,30,0.08)] md:p-5 ${isBusy ? "pointer-events-none opacity-70" : ""}`}
+            className={`space-y-4 rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] p-4 shadow-[0_8px_28px_color-mix(in_srgb,var(--t-ink)_8%,transparent)] md:p-5 ${isBusy ? "pointer-events-none opacity-70" : ""}`}
             aria-busy={isBusy}
           >
             {/* Video file */}
             <div>
               <div className="mb-2 flex items-center justify-between">
-                <h2 className="text-[13px] font-extrabold uppercase tracking-[0.08em] text-[#3B2F1E]">
+                <h2 className="text-[13px] font-extrabold uppercase tracking-[0.08em] text-[color:var(--t-ink)]">
                   {L("Files")}
                 </h2>
                 {videoFile && (
@@ -766,15 +766,15 @@ export default function AddWatermarkTool() {
               </div>
 
               {videoFile ? (
-                <div className="flex items-center gap-3 rounded-xl border border-[#E3D6B8] bg-[#FBF6E8] p-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#F6D9A8] text-[#DC2626]">
+                <div className="flex items-center gap-3 rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] p-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[color:var(--t-highlight)] text-[color:var(--t-accent)]">
                     <FileVideo size={18} />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-bold text-[#3B2F1E]">
+                    <p className="truncate text-sm font-bold text-[color:var(--t-ink)]">
                       {videoFile.name}
                     </p>
-                    <p className="mt-0.5 text-[12px] text-[#7A6A50]">
+                    <p className="mt-0.5 text-[12px] text-[color:var(--t-muted)]">
                       {formatFileSize(videoFile.size)}
                     </p>
                   </div>
@@ -787,7 +787,7 @@ export default function AddWatermarkTool() {
                       setPhase("idle");
                       setStatus("Video removed");
                     }}
-                    className="rounded-lg p-1.5 text-[#7A6A50] transition hover:bg-[#EFE3C8] hover:text-[#3B2F1E]"
+                    className="rounded-lg p-1.5 text-[color:var(--t-muted)] transition hover:bg-[color:var(--t-hover)] hover:text-[color:var(--t-ink)]"
                     aria-label={L("Remove video")}
                   >
                     <X size={15} />
@@ -803,17 +803,17 @@ export default function AddWatermarkTool() {
                   onDrop={onDropVideo}
                   className={`group flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed px-4 py-5 text-center transition ${
                     draggingVideo
-                      ? "border-[#DC2626] bg-[#F6D9A8]"
-                      : "border-[#D8C9A6] bg-[#FBF6E8] hover:border-[#DC2626] hover:bg-[#EFE3C8]"
+                      ? "border-[color:var(--t-accent)] bg-[color:var(--t-highlight)]"
+                      : "border-[color:var(--t-line-2)] bg-[color:var(--t-card)] hover:border-[color:var(--t-accent)] hover:bg-[color:var(--t-hover)]"
                   }`}
                 >
-                  <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-lg bg-[#F3E9D2] text-[#6B5A40] transition group-hover:bg-[#F6D9A8] group-hover:text-[#DC2626]">
+                  <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-lg bg-[color:var(--t-card-3)] text-[color:var(--t-ink-3)] transition group-hover:bg-[color:var(--t-highlight)] group-hover:text-[color:var(--t-accent)]">
                     <Upload size={16} />
                   </div>
-                  <p className="text-sm font-bold text-[#3B2F1E]">
+                  <p className="text-sm font-bold text-[color:var(--t-ink)]">
                     {L("Drop your video here")}
                   </p>
-                  <p className="mt-1 text-[12px] text-[#7A6A50]">
+                  <p className="mt-1 text-[12px] text-[color:var(--t-muted)]">
                     {L("or click to browse an MP4 / WebM")}
                   </p>
                   <input
@@ -830,12 +830,12 @@ export default function AddWatermarkTool() {
             </div>
 
             {/* Watermark type */}
-            <div className="border-t border-[#E3D6B8] pt-4">
-              <h2 className="mb-2 text-[13px] font-extrabold uppercase tracking-[0.08em] text-[#3B2F1E]">
+            <div className="border-t border-[color:var(--t-line)] pt-4">
+              <h2 className="mb-2 text-[13px] font-extrabold uppercase tracking-[0.08em] text-[color:var(--t-ink)]">
                 {L("Watermark type")}
               </h2>
 
-              <div className="grid grid-cols-2 gap-2 rounded-xl bg-[#F3E9D2] p-1">
+              <div className="grid grid-cols-2 gap-2 rounded-xl bg-[color:var(--t-card-3)] p-1">
                 {(["text", "image"] as const).map((type) => (
                   <button
                     key={type}
@@ -847,8 +847,8 @@ export default function AddWatermarkTool() {
                     aria-pressed={watermarkType === type}
                     className={`flex items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-extrabold transition ${
                       watermarkType === type
-                        ? "bg-[#FBF6E8] text-[#3B2F1E] shadow-sm"
-                        : "text-[#6B5A40] hover:text-[#3B2F1E]"
+                        ? "bg-[color:var(--t-card)] text-[color:var(--t-ink)] shadow-sm"
+                        : "text-[color:var(--t-ink-3)] hover:text-[color:var(--t-ink)]"
                     }`}
                   >
                     {type === "text" ? (
@@ -863,8 +863,8 @@ export default function AddWatermarkTool() {
 
               {watermarkType === "image" ? (
                 watermarkImage ? (
-                  <div className="mt-3 flex items-center gap-3 rounded-xl border border-[#FBB6B6] bg-[#F6D9A8] p-3">
-                    <div className="h-11 w-11 overflow-hidden rounded-lg bg-[#FBF6E8] ring-1 ring-[#DC2626]/40">
+                  <div className="mt-3 flex items-center gap-3 rounded-xl border border-[color:var(--t-accent-border)] bg-[color:var(--t-highlight)] p-3">
+                    <div className="h-11 w-11 overflow-hidden rounded-lg bg-[color:var(--t-card)] ring-1 ring-[color:var(--t-accent)]/40">
                       {watermarkThumbUrl && (
                         <img
                           src={watermarkThumbUrl}
@@ -874,10 +874,10 @@ export default function AddWatermarkTool() {
                       )}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-bold text-[#3B2F1E]">
+                      <p className="truncate text-sm font-bold text-[color:var(--t-ink)]">
                         {watermarkImage.name}
                       </p>
-                      <p className="mt-0.5 text-[12px] text-[#7A6A50]">
+                      <p className="mt-0.5 text-[12px] text-[color:var(--t-muted)]">
                         {L("PNG, JPG or WebP · ")}
                         {formatFileSize(watermarkImage.size)}
                       </p>
@@ -888,7 +888,7 @@ export default function AddWatermarkTool() {
                         setWatermarkImage(null);
                         invalidateOutput();
                       }}
-                      className="rounded-lg p-1.5 text-[#7A6A50] hover:bg-[#FBF6E8] hover:text-[#3B2F1E]"
+                      className="rounded-lg p-1.5 text-[color:var(--t-muted)] hover:bg-[color:var(--t-card)] hover:text-[color:var(--t-ink)]"
                       aria-label={L("Remove watermark image")}
                     >
                       <X size={15} />
@@ -904,22 +904,22 @@ export default function AddWatermarkTool() {
                     onDrop={onDropImage}
                     className={`mt-3 flex cursor-pointer items-center gap-3 rounded-xl border border-dashed px-3 py-3.5 transition ${
                       draggingImage
-                        ? "border-[#DC2626] bg-[#F6D9A8]"
-                        : "border-[#D8C9A6] bg-[#FBF6E8] hover:border-[#DC2626] hover:bg-[#EFE3C8]"
+                        ? "border-[color:var(--t-accent)] bg-[color:var(--t-highlight)]"
+                        : "border-[color:var(--t-line-2)] bg-[color:var(--t-card)] hover:border-[color:var(--t-accent)] hover:bg-[color:var(--t-hover)]"
                     }`}
                   >
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F6D9A8] text-[#DC2626]">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[color:var(--t-highlight)] text-[color:var(--t-accent)]">
                       <ImageIcon size={16} />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-bold text-[#3B2F1E]">
+                      <p className="text-sm font-bold text-[color:var(--t-ink)]">
                         {L("Upload watermark image")}
                       </p>
-                      <p className="mt-0.5 text-[12px] text-[#7A6A50]">
+                      <p className="mt-0.5 text-[12px] text-[color:var(--t-muted)]">
                         {L("PNG, JPG or WebP · max 5 MB")}
                       </p>
                     </div>
-                    <Upload size={15} className="text-[#7A6A50]" />
+                    <Upload size={15} className="text-[color:var(--t-muted)]" />
                     <input
                       type="file"
                       accept="image/png,image/jpeg,image/webp"
@@ -935,11 +935,11 @@ export default function AddWatermarkTool() {
                 <div className="mt-3 space-y-2">
                   <label
                     htmlFor="watermark-text"
-                    className="text-[12px] font-bold uppercase tracking-wider text-[#6B5A40]"
+                    className="text-[12px] font-bold uppercase tracking-wider text-[color:var(--t-ink-3)]"
                   >
                     {L("Watermark text")}
                   </label>
-                  <div className="rounded-xl border border-[#E3D6B8] bg-[#FBF6E8] px-3 py-2.5 focus-within:border-[#DC2626]">
+                  <div className="rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] px-3 py-2.5 focus-within:border-[color:var(--t-accent)]">
                     <input
                       id="watermark-text"
                       value={text}
@@ -948,7 +948,7 @@ export default function AddWatermarkTool() {
                         setText(e.target.value);
                         invalidateOutput();
                       }}
-                      className="w-full bg-transparent text-sm font-bold text-[#3B2F1E] outline-none placeholder:text-[#7A6A50]"
+                      className="w-full bg-transparent text-sm font-bold text-[color:var(--t-ink)] outline-none placeholder:text-[color:var(--t-muted)]"
                       placeholder={L("Type your watermark")}
                     />
                   </div>
@@ -957,12 +957,12 @@ export default function AddWatermarkTool() {
             </div>
 
             {/* Size */}
-            <div className="border-t border-[#E3D6B8] pt-4">
+            <div className="border-t border-[color:var(--t-line)] pt-4">
               <div className="mb-2 flex items-center justify-between">
-                <h2 className="text-[13px] font-extrabold uppercase tracking-[0.08em] text-[#3B2F1E]">
+                <h2 className="text-[13px] font-extrabold uppercase tracking-[0.08em] text-[color:var(--t-ink)]">
                   {L("Size")}
                 </h2>
-                <span className="text-[13px] font-bold text-[#DC2626]">
+                <span className="text-[13px] font-bold text-[color:var(--t-accent)]">
                   {locale === "bn"
                     ? `ভিডিওর প্রস্থের ${size}%`
                     : `${size}% of video width`}
@@ -978,19 +978,19 @@ export default function AddWatermarkTool() {
                   setSize(Number(e.target.value));
                   invalidateOutput();
                 }}
-                className="h-1.5 w-full cursor-pointer accent-[#DC2626]"
+                className="h-1.5 w-full cursor-pointer accent-[color:var(--t-accent)]"
               />
-              <div className="mt-1 flex justify-between text-[12px] font-semibold text-[#7A6A50]">
+              <div className="mt-1 flex justify-between text-[12px] font-semibold text-[color:var(--t-muted)]">
                 <span>{L("Small")}</span>
                 <span>{L("Large")}</span>
               </div>
             </div>
 
             {/* Position */}
-            <div className="border-t border-[#E3D6B8] pt-4">
+            <div className="border-t border-[color:var(--t-line)] pt-4">
               <div className="mb-2 flex items-center gap-2">
-                <SlidersHorizontal size={13} className="text-[#6B5A40]" />
-                <h2 className="text-[13px] font-extrabold uppercase tracking-[0.08em] text-[#3B2F1E]">
+                <SlidersHorizontal size={13} className="text-[color:var(--t-ink-3)]" />
+                <h2 className="text-[13px] font-extrabold uppercase tracking-[0.08em] text-[color:var(--t-ink)]">
                   {L("Position")}
                 </h2>
               </div>
@@ -998,7 +998,7 @@ export default function AddWatermarkTool() {
               <div
                 role="radiogroup"
                 aria-label={L("Watermark position")}
-                className="grid grid-cols-5 gap-1 rounded-xl bg-[#F3E9D2] p-1"
+                className="grid grid-cols-5 gap-1 rounded-xl bg-[color:var(--t-card-3)] p-1"
               >
                 {POSITION_GRID_ORDER.map((item) => {
                   const active = position === item;
@@ -1016,8 +1016,8 @@ export default function AddWatermarkTool() {
                       }}
                       className={`flex h-11 items-center justify-center rounded-lg transition ${
                         active
-                          ? "bg-[#FBF6E8] text-[#DC2626] shadow-sm"
-                          : "text-[#6B5A40] hover:bg-white/60 hover:text-[#3B2F1E]"
+                          ? "bg-[color:var(--t-card)] text-[color:var(--t-accent)] shadow-sm"
+                          : "text-[color:var(--t-ink-3)] hover:bg-white/60 hover:text-[color:var(--t-ink)]"
                       }`}
                     >
                       <PositionIcon position={item} />
@@ -1025,18 +1025,18 @@ export default function AddWatermarkTool() {
                   );
                 })}
               </div>
-              <p className="mt-2 text-center text-[12px] font-semibold text-[#7A6A50]">
+              <p className="mt-2 text-center text-[12px] font-semibold text-[color:var(--t-muted)]">
                 {positionLabel(position)}
               </p>
             </div>
 
             {/* Opacity */}
-            <div className="border-t border-[#E3D6B8] pt-4">
+            <div className="border-t border-[color:var(--t-line)] pt-4">
               <div className="mb-2 flex items-center justify-between">
-                <h2 className="text-[13px] font-extrabold uppercase tracking-[0.08em] text-[#3B2F1E]">
+                <h2 className="text-[13px] font-extrabold uppercase tracking-[0.08em] text-[color:var(--t-ink)]">
                   {L("Opacity")}
                 </h2>
-                <span className="text-[13px] font-bold text-[#DC2626]">
+                <span className="text-[13px] font-bold text-[color:var(--t-accent)]">
                   {opacity}
                   {"%"}
                 </span>
@@ -1051,9 +1051,9 @@ export default function AddWatermarkTool() {
                   setOpacity(Number(e.target.value));
                   invalidateOutput();
                 }}
-                className="h-1.5 w-full cursor-pointer accent-[#DC2626]"
+                className="h-1.5 w-full cursor-pointer accent-[color:var(--t-accent)]"
               />
-              <div className="mt-1 flex justify-between text-[12px] font-semibold text-[#7A6A50]">
+              <div className="mt-1 flex justify-between text-[12px] font-semibold text-[color:var(--t-muted)]">
                 <span>{L("Transparent")}</span>
                 <span>{L("Solid")}</span>
               </div>
@@ -1061,21 +1061,21 @@ export default function AddWatermarkTool() {
           </aside>
 
           {/* ------------------------------ Preview ------------------------------ */}
-          <div className="rounded-2xl border border-[#E3D6B8] bg-[#FBF6E8] p-4 shadow-[0_8px_28px_rgba(59,47,30,0.08)] md:p-5">
+          <div className="rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] p-4 shadow-[0_8px_28px_color-mix(in_srgb,var(--t-ink)_8%,transparent)] md:p-5">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-sm font-extrabold text-[#3B2F1E]">
+              <h2 className="text-sm font-extrabold text-[color:var(--t-ink)]">
                 {previewingResult ? L("Watermarked video") : L("Video preview")}
               </h2>
 
               {outputUrl ? (
-                <div className="inline-flex rounded-full bg-[#F3E9D2] p-0.5 text-[12px] font-bold">
+                <div className="inline-flex rounded-full bg-[color:var(--t-card-3)] p-0.5 text-[12px] font-bold">
                   <button
                     type="button"
                     onClick={() => setShowResult(false)}
                     className={`rounded-full px-2.5 py-1 transition ${
                       !previewingResult
-                        ? "bg-[#FBF6E8] text-[#DC2626] shadow-sm"
-                        : "text-[#6B5A40]"
+                        ? "bg-[color:var(--t-card)] text-[color:var(--t-accent)] shadow-sm"
+                        : "text-[color:var(--t-ink-3)]"
                     }`}
                   >
                     {L("Live preview")}
@@ -1085,15 +1085,15 @@ export default function AddWatermarkTool() {
                     onClick={() => setShowResult(true)}
                     className={`rounded-full px-2.5 py-1 transition ${
                       previewingResult
-                        ? "bg-[#FBF6E8] text-[#DC2626] shadow-sm"
-                        : "text-[#6B5A40]"
+                        ? "bg-[color:var(--t-card)] text-[color:var(--t-accent)] shadow-sm"
+                        : "text-[color:var(--t-ink-3)]"
                     }`}
                   >
                     {L("Exported")}
                   </button>
                 </div>
               ) : (
-                <span className="rounded-full bg-[#F6D9A8] px-2.5 py-1 text-[12px] font-bold text-[#DC2626]">
+                <span className="rounded-full bg-[color:var(--t-highlight)] px-2.5 py-1 text-[12px] font-bold text-[color:var(--t-accent)]">
                   {L("Preview")}
                 </span>
               )}
@@ -1141,7 +1141,7 @@ export default function AddWatermarkTool() {
                         <p className="mt-4 text-base font-extrabold text-white">
                           {L("Your video preview will appear here")}
                         </p>
-                        <p className="mt-1 max-w-sm text-[13px] leading-relaxed text-[#7A6A50]">
+                        <p className="mt-1 max-w-sm text-[13px] leading-relaxed text-[color:var(--t-muted)]">
                           {L(
                             "Upload a video from the left panel to preview the watermark position, size and opacity.",
                           )}
@@ -1180,7 +1180,7 @@ export default function AddWatermarkTool() {
                       <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-slate-950/75 px-6 text-center backdrop-blur-sm">
                         <Loader2
                           size={28}
-                          className="animate-spin text-[#F87171]"
+                          className="animate-spin text-[color:var(--t-accent-light)]"
                         />
                         <p className="text-base font-extrabold text-white">
                           {phase === "loading-engine"
@@ -1199,7 +1199,7 @@ export default function AddWatermarkTool() {
                           }
                         >
                           <div
-                            className={`h-full rounded-full bg-[#DC2626] transition-[width] duration-300 ${
+                            className={`h-full rounded-full bg-[color:var(--t-accent)] transition-[width] duration-300 ${
                               phase === "loading-engine"
                                 ? "w-1/3 animate-pulse"
                                 : ""
@@ -1225,7 +1225,7 @@ export default function AddWatermarkTool() {
               </div>
             </div>
 
-            <div className="mt-3 flex items-center justify-between text-[12px] text-[#7A6A50]">
+            <div className="mt-3 flex items-center justify-between text-[12px] text-[color:var(--t-muted)]">
               <span className="truncate pr-3">
                 {videoFile?.name ?? "manualEdit.mp4"}
               </span>
@@ -1238,9 +1238,9 @@ export default function AddWatermarkTool() {
         </section>
 
         {/* ------------------------------ Action bar ------------------------------ */}
-        <section className="flex flex-col gap-3 rounded-2xl border border-[#E3D6B8] bg-[#FBF6E8] px-4 py-4 shadow-[0_8px_28px_rgba(59,47,30,0.08)] sm:flex-row sm:items-center sm:justify-between md:px-5">
+        <section className="flex flex-col gap-3 rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] px-4 py-4 shadow-[0_8px_28px_color-mix(in_srgb,var(--t-ink)_8%,transparent)] sm:flex-row sm:items-center sm:justify-between md:px-5">
           <div className="min-w-0 flex-1" role="status" aria-live="polite">
-            <div className="flex items-center gap-2 text-sm font-semibold text-[#6B5A40]">
+            <div className="flex items-center gap-2 text-sm font-semibold text-[color:var(--t-ink-3)]">
               {phase === "error" ? (
                 <AlertCircle size={14} className="shrink-0 text-rose-500" />
               ) : (
@@ -1252,7 +1252,7 @@ export default function AddWatermarkTool() {
                 {localizeStatus(status, locale, t)}
               </span>
               {phase === "processing" && (
-                <span className="shrink-0 font-bold text-[#DC2626]">
+                <span className="shrink-0 font-bold text-[color:var(--t-accent)]">
                   {progress}
                   {"%"}
                 </span>
@@ -1260,9 +1260,9 @@ export default function AddWatermarkTool() {
             </div>
 
             {(phase === "processing" || phase === "loading-engine") && (
-              <div className="mt-2 h-1.5 w-full max-w-md overflow-hidden rounded-full bg-[#F3E9D2]">
+              <div className="mt-2 h-1.5 w-full max-w-md overflow-hidden rounded-full bg-[color:var(--t-card-3)]">
                 <div
-                  className={`h-full rounded-full bg-[#DC2626] transition-[width] duration-300 ${phase === "loading-engine" ? "w-1/3 animate-pulse" : ""}`}
+                  className={`h-full rounded-full bg-[color:var(--t-accent)] transition-[width] duration-300 ${phase === "loading-engine" ? "w-1/3 animate-pulse" : ""}`}
                   style={
                     phase === "processing"
                       ? { width: `${progress}%` }
@@ -1278,7 +1278,7 @@ export default function AddWatermarkTool() {
               type="button"
               onClick={reset}
               disabled={isBusy}
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-[#E3D6B8] bg-[#FBF6E8] px-4 py-2.5 text-sm font-extrabold text-[#3B2F1E] transition hover:bg-[#EFE3C8] disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] px-4 py-2.5 text-sm font-extrabold text-[color:var(--t-ink)] transition hover:bg-[color:var(--t-hover)] disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
             >
               <RotateCcw size={14} />
               {L("Reset")}
@@ -1288,7 +1288,7 @@ export default function AddWatermarkTool() {
               <button
                 type="button"
                 onClick={downloadOutput}
-                className="inline-flex flex-[1.2] items-center justify-center gap-2 rounded-xl bg-[#D42020] px-5 py-2.5 text-sm font-extrabold text-white shadow-sm transition hover:bg-[#B91C1C] sm:flex-none"
+                className="inline-flex flex-[1.2] items-center justify-center gap-2 rounded-xl bg-[color:var(--t-accent)] px-5 py-2.5 text-sm font-extrabold text-white shadow-sm transition hover:bg-[color:var(--t-accent-dark)] sm:flex-none"
               >
                 <Download size={14} />
                 {L("Download MP4")}
@@ -1298,7 +1298,7 @@ export default function AddWatermarkTool() {
                 type="button"
                 onClick={addWatermark}
                 disabled={isBusy || !videoFile || !watermarkBlob}
-                className="inline-flex flex-[1.2] items-center justify-center gap-2 rounded-xl bg-[#D42020] px-5 py-2.5 text-sm font-extrabold text-white shadow-sm transition hover:bg-[#B91C1C] disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
+                className="inline-flex flex-[1.2] items-center justify-center gap-2 rounded-xl bg-[color:var(--t-accent)] px-5 py-2.5 text-sm font-extrabold text-white shadow-sm transition hover:bg-[color:var(--t-accent-dark)] disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
               >
                 {isBusy ? (
                   <Loader2 size={14} className="animate-spin" />

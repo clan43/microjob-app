@@ -152,9 +152,9 @@ export default function MyFilesSavedPopup() {
           pointer-events: auto;
           padding: 16px 16px 18px;
           border-radius: 18px;
-          border: 1px solid #F0D9A8;
-          background: #FFFBF0;
-          box-shadow: 0 18px 44px rgba(59, 47, 30, 0.28), 0 2px 6px rgba(59, 47, 30, 0.12);
+          border: 1px solid var(--k-F0D9A8);
+          background: var(--k-FFFBF0);
+          box-shadow: 0 18px 44px color-mix(in srgb, var(--t-ink) 28%, transparent), 0 2px 6px color-mix(in srgb, var(--t-ink) 12%, transparent);
           animation: myFilesPopupIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         .my-files-popup-body {
@@ -179,13 +179,13 @@ export default function MyFilesSavedPopup() {
           font-size: 16px;
           font-weight: 800;
           line-height: 1.4;
-          color: #2B2113;
+          color: var(--k-2B2113);
         }
         .my-files-popup-desc {
           margin: 3px 0 0;
           font-size: 13.5px;
           line-height: 1.6;
-          color: #6B5A3E;
+          color: var(--k-6B5A3E);
         }
         .my-files-popup-cta {
           margin-top: 13px;
@@ -220,10 +220,10 @@ export default function MyFilesSavedPopup() {
           display: grid;
           place-items: center;
           background: transparent;
-          color: #8A7753;
+          color: var(--k-8A7753);
           cursor: pointer;
         }
-        .my-files-popup-close:hover { background: #F4E8CB; color: #2B2113; }
+        .my-files-popup-close:hover { background: var(--k-F4E8CB); color: var(--k-2B2113); }
         .my-files-popup-timer {
           position: absolute;
           left: 0;

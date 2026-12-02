@@ -16,7 +16,7 @@ export default function PaidToolLocked({ variant }: { variant: "subscription" | 
 
   if (variant === "banned") {
     return (
-      <section className="mx-auto w-full max-w-lg overflow-hidden rounded-[28px] border border-white/70 bg-[#F6EEDB] text-center shadow-[0_28px_100px_rgba(2,6,23,0.18)] ring-1 ring-stone-900/5">
+      <section className="mx-auto w-full max-w-lg overflow-hidden rounded-[28px] border border-white/70 bg-[color:var(--t-card-2)] text-center shadow-[0_28px_100px_rgba(2,6,23,0.18)] ring-1 ring-stone-900/5">
         <div aria-hidden="true" className="h-1.5 w-full bg-gradient-to-r from-rose-700 via-red-500 to-amber-400" />
         <div className="px-7 py-9">
           <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-stone-900 text-amber-300">
@@ -42,7 +42,7 @@ export default function PaidToolLocked({ variant }: { variant: "subscription" | 
 
   return (
     <section
-      className="relative isolate mx-auto w-full max-w-[620px] overflow-hidden rounded-[28px] border border-white/70 bg-[#F6EEDB] shadow-[0_28px_100px_rgba(2,6,23,0.18)] ring-1 ring-stone-900/5"
+      className="relative isolate mx-auto w-full max-w-[620px] overflow-hidden rounded-[28px] border border-white/70 bg-[color:var(--t-card-2)] shadow-[0_28px_100px_rgba(2,6,23,0.18)] ring-1 ring-stone-900/5"
       aria-label={L("Subscription Required")}
     >
       <div aria-hidden="true" className="h-1.5 w-full bg-gradient-to-r from-amber-600 via-violet-500 to-amber-400" />

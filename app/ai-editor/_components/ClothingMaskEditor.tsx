@@ -189,7 +189,7 @@ export default function ClothingMaskEditor({
         }
     }, [imageSrc, initializeCanvas]);
     return (<div ref={wrapperRef} className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70 p-2 sm:p-4">
-      <div className="flex max-h-[95dvh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-[#FBF6E8] shadow-2xl">
+      <div className="flex max-h-[95dvh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-[color:var(--t-card)] shadow-2xl">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-stone-200 px-5 py-4">
           <div>
@@ -202,7 +202,7 @@ export default function ClothingMaskEditor({
         </div>
 
         {/* Main */}
-        <div className="flex min-h-0 flex-1 flex-col overflow-auto bg-[#F6EEDB] p-4 md:flex-row">
+        <div className="flex min-h-0 flex-1 flex-col overflow-auto bg-[color:var(--t-card-2)] p-4 md:flex-row">
           {/* Image editor */}
           <div className="flex min-h-[min(420px,45dvh)] flex-1 items-center justify-center">
             <div className="relative inline-block max-h-[75vh] max-w-full overflow-hidden rounded-xl bg-stone-900 shadow-lg">
@@ -214,7 +214,7 @@ export default function ClothingMaskEditor({
 
           {/* Controls */}
           <div className="mt-4 flex w-full flex-col gap-4 md:ml-5 md:mt-0 md:w-72">
-            <div className="rounded-xl border border-stone-200 bg-[#FBF6E8] p-4">
+            <div className="rounded-xl border border-stone-200 bg-[color:var(--t-card)] p-4">
               <p className="text-base font-semibold text-stone-900"><AiT>{"How to use"}</AiT></p>
 
               <div className="mt-3 space-y-2 text-base text-stone-600">
@@ -225,7 +225,7 @@ export default function ClothingMaskEditor({
               </div>
             </div>
 
-            <div className="rounded-xl border border-stone-200 bg-[#FBF6E8] p-4">
+            <div className="rounded-xl border border-stone-200 bg-[color:var(--t-card)] p-4">
               <div className="flex items-center justify-between">
                 <span className="text-base font-semibold text-stone-900"><AiT>{"Brush\r\n                "}</AiT></span>
 
@@ -245,7 +245,7 @@ export default function ClothingMaskEditor({
               </div>
             </div>
 
-            <button type="button" onClick={resetMask} className="rounded-xl border border-stone-200 bg-[#FBF6E8] px-4 py-3 text-base font-medium text-stone-700 transition hover:bg-stone-100"><AiT>{"Clear Mask\r\n            "}</AiT></button>
+            <button type="button" onClick={resetMask} className="rounded-xl border border-stone-200 bg-[color:var(--t-card)] px-4 py-3 text-base font-medium text-stone-700 transition hover:bg-stone-100"><AiT>{"Clear Mask\r\n            "}</AiT></button>
 
             <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm leading-5 text-red-800">
               <strong><AiT>{"Important:"}</AiT></strong><AiT>{"White mask = area AI can edit.\r\n              Unpainted/transparent area = keep unchanged.\r\n            "}</AiT></div>

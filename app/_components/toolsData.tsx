@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import PremiumLockIcon from "./PremiumLockIcon";
+import type { UserBrandToolPreference } from "@/app/_lib/userBrandTools";
 // ====================================================================
 //  Shared tools data — এই একটা ফাইল বদলালেই Home (/dashboard) এবং
 //  /seba-lagbe-tools দুই পেজেই টুল, আইকন, নাম, রঙ ও ব্যাজ বদলে যাবে।
@@ -639,6 +640,75 @@ export const getSlug = (name: string) => {
         .replace(/\s+/g, "-")
         .replace(/-+/g, "-");
 };
+
+// Tool URLs are based on permanent tool IDs, never on the user-editable display name.
+// This keeps bookmarks, direct links and server-side paid guards unchanged.
+const TOOL_ROUTE_SLUG_BY_ID: Readonly<Record<string, string>> = {
+    "1": "nid-joiner",
+    "2": "govt-job-photo-sign-resizer",
+    "3": "change-speed",
+    "4": "add-watermark",
+    "5": "age-calculator",
+    "6": "passport-joiner",
+    "7": "voter-migration-form",
+    "8": "family-card-form",
+    "9": "reduce-video-file-size",
+    "10": "remove-background",
+    "11": "document-scanner",
+    "12": "image-size-reducer",
+    "13": "crop-image",
+    "14": "images-to-pdf",
+    "15": "image-convert",
+    "16": "image-to-text",
+    "17": "compress-pdf",
+    "18": "merge-pdfs",
+    "19": "split-pdf",
+    "20": "lock-unlock-pdf",
+    "21": "pdf-to-image",
+    "22": "edit-pdf",
+    "23": "bijoy-unicode",
+    "24": "banglish-typing",
+    "25": "ats-friendly-cv-maker",
+    "26": "voter-registration-form",
+    "27": "image-upscaler",
+    "28": "nid-information-correction-form",
+    "29": "special-information-form",
+    "30": "fuel-card-form",
+};
+
+export const getToolSlug = (tool: Pick<ToolItem, "id" | "name">) =>
+    TOOL_ROUTE_SLUG_BY_ID[tool.id] || getSlug(tool.name);
+
+/**
+ * Returns the current user's ordered tool list. Only display name, visibility
+ * and ordering are customized; paid/free flags and the stable route IDs remain
+ * exactly as registered in toolsData.
+ */
+export function getPersonalizedTools(
+    active: boolean,
+    preferences: readonly UserBrandToolPreference[] = [],
+): ToolItem[] {
+    if (!active || preferences.length === 0) return toolsData;
+
+    const byId = new Map<string, UserBrandToolPreference>(
+        preferences.map((preference) => [preference.toolId, preference] as const),
+    );
+    return toolsData
+        .map((tool, originalIndex) => {
+            const preference = byId.get(tool.id);
+            return {
+                tool: preference?.customName
+                    ? { ...tool, name: preference.customName }
+                    : tool,
+                hidden: preference?.hidden === true,
+                order: Number.isInteger(preference?.order) ? preference!.order : originalIndex,
+                originalIndex,
+            };
+        })
+        .filter((entry) => !entry.hidden)
+        .sort((a, b) => a.order - b.order || a.originalIndex - b.originalIndex)
+        .map((entry) => entry.tool);
+}
 // NAFIA SUBSCRIPTION ACCESS SWITCH — SEARCH THIS COMMENT TO FIND IT QUICKLY
 // false = paid badges stay visible, but paid tools can be opened directly (temporary admin/testing mode)
 // true  = paid tool clicks go to /subscription
@@ -672,7 +742,7 @@ function ProSeal({ compact = false, state = "unknown" }: {
         }}>
       <span aria-hidden="true" className="absolute inset-0" style={{
             clipPath: SEAL_CLIP,
-            background: "linear-gradient(145deg, #FFF4BF 0%, #F7C84B 30%, #B97A0B 68%, #F3C550 100%)",
+            background: "linear-gradient(145deg, var(--k-FFF4BF) 0%, #F7C84B 30%, #B97A0B 68%, #F3C550 100%)",
         }}/>
       <span aria-hidden="true" className={`absolute ${compact ? "inset-[2px]" : "inset-[2.5px]"} rounded-full`} style={{
             background: "linear-gradient(145deg, #8A5A00 0%, #E5A92A 55%, #7A4803 100%)",
@@ -691,7 +761,7 @@ function ProSeal({ compact = false, state = "unknown" }: {
         }}>PRO</span>
       </span>
       {state !== "unknown" && (<span aria-hidden="true" className={`absolute -bottom-1 -left-1 z-[2] flex ${chip} items-center justify-center rounded-full ${state === "unlocked" ? "bg-emerald-500 ring-[1.5px] ring-white" : ""}`} style={state === "unlocked" ? undefined : {
-            background: "radial-gradient(circle at 32% 25%, #FFFFFF 0%, #FFF6D6 55%, #F6D77A 100%)",
+            background: "radial-gradient(circle at 32% 25%, #FFFFFF 0%, var(--k-FFF6D6) 55%, var(--k-F6D77A) 100%)",
             border: "1.5px solid #D49A1F",
             boxShadow: "0 1px 3px rgba(88,50,0,0.45), inset 0 1px 1px rgba(255,255,255,0.9)",
         }}>
@@ -797,7 +867,7 @@ export function ToolTile({ tool, boxPercent, touchCompact = false, warm = false,
     const compact = typeof boxPercent === "number";
     const { locale, t } = useI18n();
     const IconComponent = tool.icon;
-    const slug = getSlug(tool.name);
+    const slug = getToolSlug(tool);
     const displayName = t(tool.name);
     const badgeLabel = tool.badge === "Hot"
         ? (locale === "bn" ? "জনপ্রিয়" : "Hot")
@@ -848,8 +918,8 @@ export function ToolTile({ tool, boxPercent, touchCompact = false, warm = false,
         {IconComponent && (<IconComponent size={compact ? 52 : 72} className={`text-[#ffffff] stroke-[1.75]${touchCompact ? " h-[52px]! w-[52px]! fit:h-[72px]! fit:w-[72px]!" : ""}`}/>)}
       </div>
 
-      <span className={`text-center transition-colors ${warm ? "group-hover:text-[#DC2626]" : "group-hover:text-[#2563EB]"} ${warm && touchCompact
-            ? "mt-2 w-full px-1 text-[13px] font-medium leading-[1.35] tracking-[0.01em] text-[#5A4A32] line-clamp-2 fit:mt-2.5 fit:w-auto fit:px-0 fit:text-[16px] fit:font-medium fit:leading-normal fit:tracking-normal fit:text-[#3B2F1E] fit:line-clamp-1"
+      <span className={`text-center transition-colors ${warm ? "group-hover:text-[color:var(--t-accent)]" : "group-hover:text-[#2563EB]"} ${warm && touchCompact
+            ? "mt-2 w-full px-1 text-[13px] font-medium leading-[1.35] tracking-[0.01em] text-[color:var(--t-ink-2)] line-clamp-2 fit:mt-2.5 fit:w-auto fit:px-0 fit:text-[16px] fit:font-medium fit:leading-normal fit:tracking-normal fit:text-[color:var(--t-ink)] fit:line-clamp-1"
             : touchCompact
             ? "mt-2 w-full px-1 text-[11px] font-medium leading-[1.3] tracking-[0.01em] text-slate-700 line-clamp-2 fit:mt-2.5 fit:w-auto fit:px-0 fit:text-[15px] fit:font-medium fit:leading-normal fit:tracking-normal fit:text-[#0F172A] fit:line-clamp-1"
             : compact

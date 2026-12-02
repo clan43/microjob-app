@@ -2,6 +2,8 @@
 "use client";
 import SiteBrandLogo from "@/app/_components/SiteBrandLogo";
 import { useSiteSettings } from "@/app/_components/SiteSettingsProvider";
+import { useActiveBrand } from "@/app/_components/useActiveBrand";
+import { useUserBrand } from "@/app/_components/UserBrandProvider";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { DT } from "./DashboardText";
 import {
@@ -22,14 +24,44 @@ import {
   User as UserIcon,
   Settings,
   CreditCard,
+  Crown,
   Command,
-  LayoutDashboard,
 } from "lucide-react";
 import DashboardSidebar from "./DashboardSidebar";
 import { NAV_ITEM_COUNT } from "@/app/_components/PrePaintScript";
+
+/**
+ * Dashboard icon: a bento-style grid of four rounded tiles in different sizes. Three tiles use the
+ * surrounding text colour (so it follows hover / active states), one is the red brand accent.
+ */
+function DashboardGridIcon({
+  size = 18,
+  accent = "#DC2626",
+  className,
+}: {
+  size?: number;
+  accent?: string;
+  className?: string;
+}) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+      className={className}
+    >
+      <rect x="3" y="3" width="8" height="10.5" rx="2.4" fill="currentColor" />
+      <rect x="14" y="3" width="7" height="6.5" rx="2.4" fill={accent} />
+      <rect x="14" y="12.5" width="7" height="8.5" rx="2.4" fill="currentColor" fillOpacity="0.55" />
+      <rect x="3" y="16.5" width="8" height="4.5" rx="2.2" fill="currentColor" fillOpacity="0.55" />
+    </svg>
+  );
+}
 import { saveNavLayout } from "@/app/_components/uiCache";
 import { fetchAuthMe, invalidateAuthMe, logoutClientSession } from "@/lib/clientAuth";
-import { getSlug, toolsData } from "@/app/_components/toolsData";
+import { getPersonalizedTools, getToolSlug } from "@/app/_components/toolsData";
 import {
   clearMyFilesDataCache,
   prefetchMyFilesData,
@@ -47,16 +79,16 @@ interface UserData {
 /* Config                                                             */
 /* ------------------------------------------------------------------ */
 const TONES = {
-  blue: "bg-[#DC2626] text-white",
-  violet: "bg-[#DC2626] text-white",
-  pink: "bg-[#DC2626] text-white",
+  blue: "bg-[color:var(--t-accent)] text-white",
+  violet: "bg-[color:var(--t-accent)] text-white",
+  pink: "bg-[color:var(--t-accent)] text-white",
   emerald: "bg-emerald-600 text-white",
-  indigo: "bg-[#DC2626] text-white",
+  indigo: "bg-[color:var(--t-accent)] text-white",
   red: "bg-red-500 text-white",
   amber: "bg-amber-500 text-white",
-  cyan: "bg-[#DC2626] text-white",
-  orange: "bg-[#D42020] text-white",
-  slate: "bg-[#7A6A50] text-white",
+  cyan: "bg-[color:var(--t-accent)] text-white",
+  orange: "bg-[color:var(--t-accent)] text-white",
+  slate: "bg-[color:var(--t-muted)] text-white",
 } as const;
 type Tone = keyof typeof TONES;
 interface NavConfig {
@@ -158,6 +190,42 @@ const AITemplateMono: NavIcon = ({ size = 22, className }) => (
   </svg>
 );
 
+/* AI Design - vector pen nib drawing a bezier curve on an artboard */
+const AIDesignMono: NavIcon = ({ size = 22, className }) => {
+  const u = useGid();
+  const nibBody = "M0 6.2L-3.3-.9Q-4-3.3-2.3-4.7H2.3Q4-3.3 3.3-.9Z";
+  return (
+    <svg {...GLYPH} width={size} height={size} className={className}>
+      <defs>
+        {/* Cuts a clean gap around the nib so it never tangles with the artboard outline. */}
+        <mask id={`${u}mk`} maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+          <rect width="24" height="24" fill="#fff" />
+          <g transform="translate(15.5 15.5) rotate(135)" fill="#000" stroke="#000" strokeWidth="3.4">
+            <path d={nibBody} />
+            <rect x="-2.9" y="-7.3" width="5.8" height="2.6" rx=".9" />
+          </g>
+        </mask>
+      </defs>
+      <g mask={`url(#${u}mk)`}>
+        <rect {...DUO} x="3" y="4" width="14.6" height="14.6" rx="4" />
+        <path d="M6.4 14.9C5.3 7.8 12.7 6 10.9 11" />
+        <rect x="4.9" y="13.4" width="2.8" height="2.8" rx=".7" fill="currentColor" stroke="none" />
+      </g>
+      <g transform="translate(15.5 15.5) rotate(135)">
+        <path {...DUO_STRONG} d={nibBody} />
+        <path d="M0 6.2V.7" />
+        <circle cx="0" cy="-1.1" r=".9" fill="currentColor" stroke="none" />
+        <rect {...DUO_STRONG} x="-2.9" y="-7.3" width="5.8" height="2.6" rx=".9" />
+      </g>
+      <path
+        fill="currentColor"
+        stroke="none"
+        d="M20 1.6l.6 1.35 1.35.6-1.35.6-.6 1.35-.6-1.35-1.35-.6 1.35-.6z"
+      />
+    </svg>
+  );
+};
+
 /* Question Papers - paper with a question mark */
 const QuestionPaperMono: NavIcon = ({ size = 22, className }) => (
   <svg {...GLYPH} width={size} height={size} className={className}>
@@ -242,7 +310,7 @@ const MyFilesColor: NavIcon = ({ size = 22, className }) => {
     <svg {...SVG_BASE} width={size} height={size} className={className}>
       <defs>
         <Lin id={`${u}b`} stops={[[0, "#F2A93B"], [1, "#B35E08"]]} />
-        <Lin id={`${u}f`} stops={[[0, "#FFE593"], [0.55, "#F8B02A"], [1, "#E08A0B"]]} />
+        <Lin id={`${u}f`} stops={[[0, "var(--k-FFE593)"], [0.55, "#F8B02A"], [1, "#E08A0B"]]} />
         <Lin id={`${u}p`} stops={[[0, "#FFFFFF"], [1, "#E6EDF7"]]} />
       </defs>
       <Floor u={u} />
@@ -272,7 +340,7 @@ const AIEditorColor: NavIcon = ({ size = 22, className }) => {
         <Lin id={`${u}sk`} stops={[[0, "#6EC1FF"], [1, "#EAF7FF"]]} />
         <Rad id={`${u}sn`} stops={[[0, "#FFF7B8"], [0.45, "#FFD54A", 0.9], [1, "#FFD54A", 0]]} />
         <Lin id={`${u}gr`} stops={[[0, "#52D9A0"], [1, "#139B6B"]]} />
-        <Lin id={`${u}st`} stops={[[0, "#FFF0A8"], [1, "#F59E0B"]]} />
+        <Lin id={`${u}st`} stops={[[0, "var(--k-FFF0A8)"], [1, "#F59E0B"]]} />
         <clipPath id={`${u}cp`}>
           <rect x="9" y="10" width="26" height="26" rx="3.6" />
         </clipPath>
@@ -336,7 +404,7 @@ const BulkPhotoColor: NavIcon = ({ size = 22, className }) => {
     <svg {...SVG_BASE} width={size} height={size} className={className}>
       <defs>
         <Lin id={`${u}a`} stops={[[0, "#8EE3FF"], [1, "#1E9BE0"]]} />
-        <Lin id={`${u}c`} stops={[[0, "#FFC49B"], [1, "#FF6B5E"]]} />
+        <Lin id={`${u}c`} stops={[[0, "var(--k-FFC49B)"], [1, "#FF6B5E"]]} />
         <Lin id={`${u}sk`} stops={[[0, "#5FBCFF"], [1, "#E8F6FF"]]} />
         <Lin id={`${u}gr`} stops={[[0, "#4FD99B"], [1, "#0F9A66"]]} />
         <Lin id={`${u}pp`} stops={[[0, "#FFFFFF"], [1, "#EEF2F8"]]} />
@@ -379,7 +447,7 @@ const AITemplateColor: NavIcon = ({ size = 22, className }) => {
         <Lin id={`${u}hr`} x2={1} stops={[[0, "#8B7CFA"], [0.55, "#D46AE8"], [1, "#FF8FA3"]]} />
         <Lin id={`${u}bt`} stops={[[0, "#7C8BFF"], [1, "#3F37C9"]]} />
         <Lin id={`${u}wd`} stops={[[0, "#FFFFFF"], [1, "#EDF1F9"]]} />
-        <Lin id={`${u}st`} stops={[[0, "#FFF0A8"], [1, "#F59E0B"]]} />
+        <Lin id={`${u}st`} stops={[[0, "var(--k-FFF0A8)"], [1, "#F59E0B"]]} />
       </defs>
       <Floor u={u} />
       <rect x="4.5" y="6" width="37" height="35.5" rx="5.5" fill={`url(#${u}wd)`} stroke="#B9C4F5" strokeWidth="1" />
@@ -396,6 +464,58 @@ const AITemplateColor: NavIcon = ({ size = 22, className }) => {
       <rect x="26" y="33" width="11.5" height="7.2" rx="3.6" fill={`url(#${u}bt)`} />
       <path d="M28.5 34h6.5" stroke="#fff" strokeOpacity=".55" strokeWidth="1" strokeLinecap="round" />
       <path d={star(40.5, 35.5, 7.5)} fill={`url(#${u}st)`} stroke="#fff" strokeWidth="1.1" strokeLinejoin="round" />
+    </svg>
+  );
+};
+
+/* AI Design - gradient artboard, bezier curve + anchor, glossy gold pen nib and an AI sparkle */
+const AIDesignColor: NavIcon = ({ size = 22, className }) => {
+  const u = useGid();
+  const curve = "M11.5 32C8.5 13 30 9.5 25.4 25.4";
+  return (
+    <svg {...SVG_BASE} width={size} height={size} className={className}>
+      <defs>
+        <Lin id={`${u}tl`} x1={0} y1={0} x2={1} y2={1} stops={[[0, "#FF92C8"], [0.48, "#C13EE6"], [1, "#4F2FD3"]]} />
+        <Lin id={`${u}sh`} stops={[[0, "#FFFFFF", 0.5], [1, "#FFFFFF", 0]]} />
+        <Lin id={`${u}nb`} x1={0} y1={0} x2={1} y2={0} stops={[[0, "#FFF4BC"], [0.42, "#FABF3C"], [1, "#C47506"]]} />
+        <Lin id={`${u}cl`} stops={[[0, "#FFE680"], [1, "#D68608"]]} />
+        <Lin id={`${u}st`} stops={[[0, "var(--k-FFF0A8)"], [1, "#F59E0B"]]} />
+        <clipPath id={`${u}cp`}>
+          <rect x="4.5" y="7" width="33" height="33" rx="9" />
+        </clipPath>
+      </defs>
+      <Floor u={u} />
+      <rect x="4.5" y="7" width="33" height="33" rx="9" fill={`url(#${u}tl)`} />
+      <g clipPath={`url(#${u}cp)`}>
+        <path d="M4.5 7h33v12.5C27.5 25 14 17.5 4.5 23z" fill={`url(#${u}sh)`} />
+        <path d="M4.5 40h33V30C28 34 15 36 4.5 31z" fill="#1E0A6B" fillOpacity=".16" />
+        <path d="M11 11v26M4.5 31h33" stroke="#fff" strokeOpacity=".16" strokeWidth=".9" strokeDasharray="1.6 2.4" />
+      </g>
+      <rect x="5.1" y="7.6" width="31.8" height="31.8" rx="8.4" stroke="#fff" strokeOpacity=".45" strokeWidth="1" />
+      <path d={curve} stroke="#2A0A6A" strokeOpacity=".3" strokeWidth="4.6" strokeLinecap="round" transform="translate(0 1.3)" />
+      <path d={curve} stroke="#fff" strokeWidth="3.2" strokeLinecap="round" />
+      <rect x="8.6" y="29.1" width="5.8" height="5.8" rx="1.3" fill="#fff" stroke="#5B2FD6" strokeWidth="1.1" />
+      <g transform="translate(35.2 35.2) rotate(135)" opacity=".3">
+        <path d="M0 11.5L-6.8-1.2Q-8.6-6-4.8-9.2H4.8Q8.6-6 6.8-1.2Z" fill="#1E0A6B" />
+      </g>
+      <g transform="translate(33.6 33.6) rotate(135)">
+        <path
+          d="M0 11.5L-6.8-1.2Q-8.6-6-4.8-9.2H4.8Q8.6-6 6.8-1.2Z"
+          fill={`url(#${u}nb)`}
+          stroke="#8F5304"
+          strokeOpacity=".55"
+          strokeWidth=".9"
+          strokeLinejoin="round"
+        />
+        <path d="M-4.9-7.4L-3.6-1.8" stroke="#fff" strokeOpacity=".75" strokeWidth="1.1" strokeLinecap="round" />
+        <path d="M0 11.5V1.8" stroke="#7A4403" strokeWidth="1.1" strokeLinecap="round" />
+        <circle cx="0" cy="-1.4" r="1.9" fill="#7A4403" />
+        <circle cx="-.5" cy="-1.9" r=".55" fill="#fff" fillOpacity=".7" />
+        <rect x="-5.7" y="-13.2" width="11.4" height="4.8" rx="1.7" fill={`url(#${u}cl)`} stroke="#8F5304" strokeOpacity=".55" strokeWidth=".8" />
+        <path d="M-4.2-11.7h8.4" stroke="#fff" strokeOpacity=".7" strokeWidth="1" strokeLinecap="round" />
+      </g>
+      <path d={star(37.6, 9.8, 8.2)} fill={`url(#${u}st)`} stroke="#fff" strokeWidth="1.1" strokeLinejoin="round" />
+      <path d={star(43.2, 23.2, 4)} fill="#FFE27A" stroke="#fff" strokeWidth=".8" strokeLinejoin="round" />
     </svg>
   );
 };
@@ -513,6 +633,7 @@ const AIEditorIcon = dual(AIEditorColor, AIEditorMono);
 const ManualEditorIcon = dual(ManualEditorColor, ManualEditorMono);
 const BulkPhotoIcon = dual(BulkPhotoColor, BulkPhotoMono);
 const AITemplateIcon = dual(AITemplateColor, AITemplateMono);
+const AIDesignIcon = dual(AIDesignColor, AIDesignMono);
 const QuestionPaperIcon = dual(QuestionPaperColor, QuestionPaperMono);
 const PrintMediaIcon = dual(PrintMediaColor, PrintMediaMono);
 const AllToolsIcon = dual(AllToolsColor, AllToolsMono);
@@ -593,6 +714,19 @@ const NAV_ITEMS: NavConfig[] = [
     proBadge: true,
   },
   {
+    id: "ai-design",
+    href: "/ai-design",
+    label: "AI Design",
+    icon: AIDesignIcon,
+    tone: "amber",
+    match: "/ai-design",
+    proBadge: true,
+    tag: {
+      text: "New",
+      className: "bg-[color:var(--t-highlight)] text-[color:var(--t-accent-dark)] ring-1 ring-inset ring-[color:var(--t-accent)]/15",
+    },
+  },
+  {
     id: "question-papers",
     href: "/questions-create/create",
     label: "Question Papers",
@@ -601,7 +735,7 @@ const NAV_ITEMS: NavConfig[] = [
     match: "/questions-create",
     tag: {
       text: "New",
-      className: "bg-[#F6D9A8] text-[#B91C1C] ring-1 ring-inset ring-[#DC2626]/15",
+      className: "bg-[color:var(--t-highlight)] text-[color:var(--t-accent-dark)] ring-1 ring-inset ring-[color:var(--t-accent)]/15",
     },
     accessTag: {
       text: "Free",
@@ -649,22 +783,22 @@ if (
 /* Small building blocks                                              */
 /* ------------------------------------------------------------------ */
 const ICON_TONES: Record<Tone, string> = {
-  blue: "text-[#DC2626]",
-  violet: "text-[#DC2626]",
-  pink: "text-[#DC2626]",
+  blue: "text-[color:var(--t-accent)]",
+  violet: "text-[color:var(--t-accent)]",
+  pink: "text-[color:var(--t-accent)]",
   emerald: "text-emerald-500",
-  indigo: "text-[#DC2626]",
+  indigo: "text-[color:var(--t-accent)]",
   red: "text-red-500",
   amber: "text-amber-500",
-  cyan: "text-[#DC2626]",
-  orange: "text-[#D42020]",
-  slate: "text-[#7A6A50]",
+  cyan: "text-[color:var(--t-accent)]",
+  orange: "text-[color:var(--t-accent)]",
+  slate: "text-[color:var(--t-muted)]",
 };
 function IconTile({ icon: Icon, tone }: { icon: NavIcon; tone: Tone }) {
   return (
     <span
       data-tone={tone}
-      className={`flex h-[28px] w-[28px] shrink-0 items-center justify-center transition-transform duration-200 group-hover:-translate-y-px group-hover:scale-110 [&_svg]:drop-shadow-[0_2px_3px_rgba(59,47,30,0.45)] ${ICON_TONES[tone]}`}
+      className={`flex h-[28px] w-[28px] shrink-0 items-center justify-center transition-transform duration-200 group-hover:-translate-y-px group-hover:scale-110 [&_svg]:drop-shadow-[0_2px_3px_color-mix(in_srgb,var(--t-ink)_45%,transparent)] ${ICON_TONES[tone]}`}
     >
       <Icon size={25} />
     </span>
@@ -674,7 +808,7 @@ function UpcomingFlag() {
   return (
     <span
       aria-hidden="true"
-      className="pointer-events-none absolute left-1/2 top-1/2 z-10 flex h-[58px] w-[58px] -translate-x-1/2 -translate-y-1/2 -rotate-[12deg] select-none items-center justify-center rounded-full border-[2.5px] border-red-600 bg-[#FBF6E8]/95 text-red-600"
+      className="pointer-events-none absolute left-1/2 top-1/2 z-10 flex h-[58px] w-[58px] -translate-x-1/2 -translate-y-1/2 -rotate-[12deg] select-none items-center justify-center rounded-full border-[2.5px] border-red-600 bg-[color:var(--t-card)]/95 text-red-600"
     >
       <span className="absolute inset-[3px] rounded-full border border-red-600/80" />
       <span className="relative flex flex-col items-center leading-none">
@@ -705,7 +839,7 @@ function ProBadge() {
     >
       <span
         aria-hidden="true"
-        className="absolute inset-[1.5px] rounded-full border-[1.5px] border-dotted border-[#FFE9A0]"
+        className="absolute inset-[1.5px] rounded-full border-[1.5px] border-dotted border-[color:var(--k-FFE9A0)]"
       />
       <span
         className="relative z-[1] text-[11px] font-black uppercase leading-none tracking-[0.02em] text-white"
@@ -717,21 +851,29 @@ function ProBadge() {
   );
 }
 const itemBase =
-  "group relative flex items-center gap-2 rounded-lg py-1.5 pl-1.5 pr-2.5 whitespace-nowrap transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40";
+  "group relative flex items-center gap-2 rounded-lg py-1.5 pl-1.5 pr-2.5 whitespace-nowrap transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40";
 const itemActive =
-  "bg-[#E8DABB] text-[#3B2F1E] shadow-[inset_0_0_0_1px_rgba(216,201,166,0.9)]";
+  "bg-[color:var(--t-nav-active)] text-[color:var(--t-ink)] shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--k-D8C9A6)_90%,transparent)]";
 const itemIdle =
-  "text-[#3B2F1E] hover:bg-[#EFE3C8] hover:text-[#3B2F1E] hover:shadow-[inset_0_0_0_1px_rgba(216,201,166,0.9)]";
+  "text-[color:var(--t-ink)] hover:bg-[color:var(--t-hover)] hover:text-[color:var(--t-ink)] hover:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--k-D8C9A6)_90%,transparent)]";
 function NavLabel({ item, open }: { item: NavConfig; open?: boolean }) {
   const { settings } = useSiteSettings();
-  const label = item.label === "Seba Lagbe Tools" && settings.branding.siteName !== "Seba Lagbe"
+  const userBrand = useActiveBrand();
+  // Branding Unlock: the user's own name for this menu item (text only, link and badges unchanged).
+  const { active: navBrandActive, navLabels } = useUserBrand();
+  const customNavName = navBrandActive
+    ? navLabels.find((entry) => entry.navId === item.id)?.customName ?? ""
+    : "";
+  const label = item.label === "Seba Lagbe Tools" && userBrand.on && userBrand.name
+    ? `${userBrand.name} Tools`
+    : item.label === "Seba Lagbe Tools" && settings.branding.siteName !== "Seba Lagbe"
     ? `${settings.branding.siteName} Tools`
     : item.label;
   return (
     <>
       <IconTile icon={item.icon} tone={item.tone} />
 
-      <span>{<DT>{label}</DT>}</span>
+      <span>{customNavName ? customNavName : <DT>{label}</DT>}</span>
 
       {item.proBadge && <ProBadge />}
 
@@ -754,7 +896,7 @@ function NavLabel({ item, open }: { item: NavConfig; open?: boolean }) {
       {item.menu && (
         <ChevronDown
           size={13}
-          className={`nav-chev -ml-0.5 transition-transform duration-200 ${open ? "rotate-180 text-[#DC2626]" : "text-[#7A6A50]"}`}
+          className={`nav-chev -ml-0.5 transition-transform duration-200 ${open ? "rotate-180 text-[color:var(--t-accent)]" : "text-[color:var(--t-muted)]"}`}
         />
       )}
     </>
@@ -827,8 +969,8 @@ function NavDropdown({
       </Link>
 
       {open && item.menu && (
-        <div className="absolute left-0 top-full z-[100] w-52 rounded-xl border-2 border-[#DC2626] bg-[#F0DDB5] p-1.5 text-[15px] font-medium shadow-xl animate-in fade-in duration-150">
-          <span aria-hidden="true" className="pointer-events-none absolute -top-[7px] left-6 h-3 w-3 rotate-45 border-l-2 border-t-2 border-[#DC2626] bg-[#F0DDB5]" />
+        <div className="absolute left-0 top-full z-[100] w-52 rounded-xl border-2 border-[color:var(--t-accent)] bg-[color:var(--t-pop)] p-1.5 text-[15px] font-medium shadow-xl animate-in fade-in duration-150">
+          <span aria-hidden="true" className="pointer-events-none absolute -top-[7px] left-6 h-3 w-3 rotate-45 border-l-2 border-t-2 border-[color:var(--t-accent)] bg-[color:var(--t-pop)]" />
           {item.menu.map((entry, index) => {
             const label = typeof entry === "string" ? entry : entry.label;
             const href = typeof entry === "string" ? item.href : entry.href;
@@ -837,7 +979,7 @@ function NavDropdown({
                 key={index}
                 href={href}
                 onClick={() => setOpen(false)}
-                className="block rounded-lg px-3 py-2 text-[#5A4A32] transition-colors hover:bg-[#EFE3C8] hover:text-[#3B2F1E]"
+                className="block rounded-lg px-3 py-2 text-[color:var(--t-ink-2)] transition-colors hover:bg-[color:var(--t-hover)] hover:text-[color:var(--t-ink)]"
               >
                 {label}
               </Link>
@@ -916,12 +1058,14 @@ export default function DashboardNavbar({
   const profileRef = useRef<HTMLDivElement>(null);
   /* Application language */
   const { locale, setLocale, t } = useI18n();
+  const { active: brandActive, toolPreferences } = useUserBrand();
+  const searchableTools = getPersonalizedTools(brandActive, toolPreferences);
   /* Search */
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const normalizedSearchQuery = searchQuery.trim().toLowerCase();
   const searchResults = normalizedSearchQuery
-    ? toolsData
+    ? searchableTools
         .filter((tool) => {
           const haystack = [
             tool.name,
@@ -1252,9 +1396,9 @@ export default function DashboardNavbar({
   const menuSetter = (id: string) => (v: boolean) =>
     setOpenMenu((cur) => (v ? id : cur === id ? null : cur));
   const iconButton =
-    "flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[#D8C9A6] bg-[#FBF6E8] text-[#5A4A32] outline-none transition-colors hover:border-[#DC2626]/50 hover:bg-[#EFE3C8] hover:text-[#3B2F1E] focus-visible:ring-2 focus-visible:ring-[#DC2626]/40";
+    "flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[color:var(--t-line-2)] bg-[color:var(--t-card)] text-[color:var(--t-ink-2)] outline-none transition-colors hover:border-[color:var(--t-accent)]/50 hover:bg-[color:var(--t-hover)] hover:text-[color:var(--t-ink)] focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40";
   const profileLinkClass =
-    "flex items-center gap-2.5 rounded-lg px-3 py-2 font-medium text-[#5A4A32] transition-colors hover:bg-[#EFE3C8] hover:text-[#3B2F1E]";
+    "flex items-center gap-2.5 rounded-lg px-3 py-2 font-medium text-[color:var(--t-ink-2)] transition-colors hover:bg-[color:var(--t-hover)] hover:text-[color:var(--t-ink)]";
   return (
     <>
       {/* স্কেল চালু থাকলে এই র‍্যাপার স্কেল-করা উচ্চতা ধরে রাখে ও sticky থাকে */}
@@ -1265,7 +1409,7 @@ export default function DashboardNavbar({
       >
         <header
           ref={headerRef}
-          className={`navbar-font ${scaleWithZoom ? "nav-zoom-header " : ""}sticky top-0 z-50 flex h-16 w-full items-center justify-between gap-2 border-b border-[#D8C9A6] bg-gradient-to-b from-[#F2E8D2] to-[#EBDFC6] px-3 shadow-[0_8px_20px_-14px_rgba(59,47,30,0.30)] backdrop-blur-md sm:gap-3 sm:px-6`}
+          className={`navbar-font ${scaleWithZoom ? "nav-zoom-header " : ""}sticky top-0 z-50 flex h-16 w-full items-center justify-between gap-2 border-b border-[color:var(--t-line-2)] bg-gradient-to-b from-[color:var(--t-bg-3)] to-[color:var(--t-nav-end)] px-3 shadow-[0_8px_20px_-14px_color-mix(in_srgb,var(--t-ink)_30%,transparent)] backdrop-blur-md sm:gap-3 sm:px-6`}
         >
           {/* ------------------------------------------------------------ */}
           {/* Left: Logo                                                   */}
@@ -1283,9 +1427,9 @@ export default function DashboardNavbar({
               href="/dashboard"
               aria-label={t("Dashboard")}
               title={t("Dashboard")}
-              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 ${isActive("/dashboard") ? "border-[#D8C9A6] bg-[#E8DABB] text-[#3B2F1E]" : "border-[#D8C9A6] bg-[#FBF6E8] text-[#5A4A32] hover:border-[#DC2626]/50 hover:bg-[#EFE3C8] hover:text-[#3B2F1E]"}`}
+              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40 ${isActive("/dashboard") ? "border-[color:var(--t-line-2)] bg-[color:var(--t-nav-active)] text-[color:var(--t-ink)]" : "border-[color:var(--t-line-2)] bg-[color:var(--t-card)] text-[color:var(--t-ink-2)] hover:border-[color:var(--t-accent)]/50 hover:bg-[color:var(--t-hover)] hover:text-[color:var(--t-ink)]"}`}
             >
-              <LayoutDashboard size={18} strokeWidth={2.1} />
+              <DashboardGridIcon size={20} />
             </Link>
           </div>
 
@@ -1346,14 +1490,14 @@ export default function DashboardNavbar({
             className="flex shrink-0 items-center gap-1.5 sm:gap-2"
           >
             {/* Language switcher */}
-            <div className="hidden shrink-0 items-center rounded-lg bg-[#F3E9D2] p-0.5 ring-1 ring-[#D8C9A6] text-sm font-semibold min-[1900px]:inline-flex">
+            <div className="hidden shrink-0 items-center rounded-lg bg-[color:var(--t-card-3)] p-0.5 ring-1 ring-[color:var(--t-line-2)] text-sm font-semibold min-[1900px]:inline-flex">
               <button
                 type="button"
                 onClick={() => changeLanguage("EN")}
                 className={`cursor-pointer rounded-md px-2.5 py-1 transition-all duration-150 ${
                   locale === "en"
-                    ? "bg-[#DC2626] text-white shadow-sm"
-                    : "text-[#5A4A32] hover:text-[#3B2F1E]"
+                    ? "bg-[color:var(--t-accent)] text-white shadow-sm"
+                    : "text-[color:var(--t-ink-2)] hover:text-[color:var(--t-ink)]"
                 }`}
               >
                 <DT>{"EN\n              "}</DT>
@@ -1364,8 +1508,8 @@ export default function DashboardNavbar({
                 onClick={() => changeLanguage("BN")}
                 className={`cursor-pointer rounded-md px-2.5 py-1 transition-all duration-150 ${
                   locale === "bn"
-                    ? "bg-[#DC2626] text-white shadow-sm"
-                    : "text-[#5A4A32] hover:text-[#3B2F1E]"
+                    ? "bg-[color:var(--t-accent)] text-white shadow-sm"
+                    : "text-[color:var(--t-ink-2)] hover:text-[color:var(--t-ink)]"
                 }`}
               >
                 <DT>{"\u09AC\u09BE\u0982\n              "}</DT>
@@ -1392,9 +1536,9 @@ export default function DashboardNavbar({
                 onClick={() => setDropdownOpen(!dropdownOpen)}
                 aria-haspopup="true"
                 aria-expanded={dropdownOpen}
-                className="flex cursor-pointer items-center gap-2 rounded-lg border border-[#D8C9A6] bg-[#FBF6E8] py-1 pl-1 pr-1 text-left outline-none transition-colors hover:border-[#DC2626]/50 hover:bg-[#EFE3C8] focus-visible:ring-2 focus-visible:ring-[#DC2626]/40 sm:pr-2"
+                className="flex cursor-pointer items-center gap-2 rounded-lg border border-[color:var(--t-line-2)] bg-[color:var(--t-card)] py-1 pl-1 pr-1 text-left outline-none transition-colors hover:border-[color:var(--t-accent)]/50 hover:bg-[color:var(--t-hover)] focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40 sm:pr-2"
               >
-                <div className="user-avatar-bg flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#3B2F1E] text-sm font-bold uppercase text-white ring-1 ring-[#DC2626]/50">
+                <div className="user-avatar-bg flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[color:var(--t-ink)] text-sm font-bold uppercase text-white ring-1 ring-[color:var(--t-accent)]/50">
                   {user?.profileImageUrl ? (
                     <img
                       src={`${user.profileImageUrl}${
@@ -1417,7 +1561,7 @@ export default function DashboardNavbar({
 
                 <div className="hidden flex-col leading-tight min-[2200px]:flex">
                   <span
-                    className="user-name-pre max-w-[120px] truncate text-sm font-semibold text-[#3B2F1E]"
+                    className="user-name-pre max-w-[120px] truncate text-sm font-semibold text-[color:var(--t-ink)]"
                     data-k={userHydrated ? 1 : 0}
                   >
                     {userHydrated ? (
@@ -1427,7 +1571,7 @@ export default function DashboardNavbar({
 
                   {!hideAccountContact && (
                     <span
-                      className="user-sub-pre max-w-[120px] truncate text-[13px] text-[#6B5A40]"
+                      className="user-sub-pre max-w-[120px] truncate text-[13px] text-[color:var(--t-ink-3)]"
                       data-k={userHydrated ? 1 : 0}
                     >
                       {userHydrated ? (
@@ -1439,7 +1583,7 @@ export default function DashboardNavbar({
 
                 <ChevronDown
                   size={14}
-                  className={`hidden shrink-0 text-[#7A6A50] transition-transform duration-200 sm:block ${dropdownOpen ? "rotate-180" : ""}`}
+                  className={`hidden shrink-0 text-[color:var(--t-muted)] transition-transform duration-200 sm:block ${dropdownOpen ? "rotate-180" : ""}`}
                 />
               </button>
 
@@ -1448,16 +1592,16 @@ export default function DashboardNavbar({
               {/* -------------------------------------------------------- */}
 
               {dropdownOpen && (
-                <div className="absolute right-0 z-[100] mt-2 w-64 max-w-[calc(100vw-1.5rem)] rounded-xl border-2 border-[#DC2626] bg-[#F0DDB5] p-1.5 text-[15px] shadow-xl animate-in fade-in duration-150">
-          <span aria-hidden="true" className="pointer-events-none absolute -top-[7px] right-6 h-3 w-3 rotate-45 border-l-2 border-t-2 border-[#DC2626] bg-[#F0DDB5]" />
+                <div className="absolute right-0 z-[100] mt-2 w-64 max-w-[calc(100vw-1.5rem)] rounded-xl border-2 border-[color:var(--t-accent)] bg-[color:var(--t-pop)] p-1.5 text-[15px] shadow-xl animate-in fade-in duration-150">
+          <span aria-hidden="true" className="pointer-events-none absolute -top-[7px] right-6 h-3 w-3 rotate-45 border-l-2 border-t-2 border-[color:var(--t-accent)] bg-[color:var(--t-pop)]" />
                   {/* User info */}
-                  <div className="mb-1 border-b border-[#E3D6B8] px-3 pb-2.5 pt-2">
-                    <p className="truncate font-semibold text-[#3B2F1E]">
+                  <div className="mb-1 border-b border-[color:var(--t-line)] px-3 pb-2.5 pt-2">
+                    <p className="truncate font-semibold text-[color:var(--t-ink)]">
                       <DT>{user?.fullName || "User Account"}</DT>
                     </p>
 
                     {!hideAccountContact && (
-                      <p className="mt-0.5 truncate text-sm text-[#7A6A50]">
+                      <p className="mt-0.5 truncate text-sm text-[color:var(--t-muted)]">
                         <DT>{user?.phoneNumber || user?.email || "User"}</DT>
                       </p>
                     )}
@@ -1465,18 +1609,18 @@ export default function DashboardNavbar({
 
                   {/* Language */}
                   <div className="mb-1 flex items-center justify-between gap-2 px-3 py-2 min-[1900px]:hidden">
-                    <span className="font-medium text-[#5A4A32]">
+                    <span className="font-medium text-[color:var(--t-ink-2)]">
                       <DT>{"Language"}</DT>
                     </span>
 
-                    <div className="inline-flex items-center rounded-lg bg-[#F3E9D2] p-0.5 text-sm font-semibold">
+                    <div className="inline-flex items-center rounded-lg bg-[color:var(--t-card-3)] p-0.5 text-sm font-semibold">
                       <button
                         type="button"
                         onClick={() => changeLanguage("EN")}
                         className={`cursor-pointer rounded-md px-2.5 py-1 transition-all duration-150 ${
                           locale === "en"
-                            ? "bg-[#FBF6E8] text-[#3B2F1E] shadow-sm"
-                            : "text-[#5A4A32] hover:text-[#3B2F1E]"
+                            ? "bg-[color:var(--t-card)] text-[color:var(--t-ink)] shadow-sm"
+                            : "text-[color:var(--t-ink-2)] hover:text-[color:var(--t-ink)]"
                         }`}
                       >
                         <DT>{"EN\n                      "}</DT>
@@ -1487,8 +1631,8 @@ export default function DashboardNavbar({
                         onClick={() => changeLanguage("BN")}
                         className={`cursor-pointer rounded-md px-2.5 py-1 transition-all duration-150 ${
                           locale === "bn"
-                            ? "bg-[#FBF6E8] text-[#3B2F1E] shadow-sm"
-                            : "text-[#5A4A32] hover:text-[#3B2F1E]"
+                            ? "bg-[color:var(--t-card)] text-[color:var(--t-ink)] shadow-sm"
+                            : "text-[color:var(--t-ink-2)] hover:text-[color:var(--t-ink)]"
                         }`}
                       >
                         <DT>{"\u09AC\u09BE\u0982\n                      "}</DT>
@@ -1500,14 +1644,14 @@ export default function DashboardNavbar({
                   <Link
                     href="/dashboard"
                     onClick={() => setDropdownOpen(false)}
-                    className={`${profileLinkClass} ${isActive("/dashboard") ? "bg-[#F6D9A8] text-[#B91C1C]" : ""}`}
+                    className={`${profileLinkClass} ${isActive("/dashboard") ? "bg-[color:var(--t-highlight)] text-[color:var(--t-accent-dark)]" : ""}`}
                   >
-                    <LayoutDashboard
-                      size={15}
+                    <DashboardGridIcon
+                      size={16}
                       className={
                         isActive("/dashboard")
-                          ? "text-[#DC2626]"
-                          : "text-[#7A6A50]"
+                          ? "text-[color:var(--t-accent-dark)]"
+                          : "text-[color:var(--t-muted)]"
                       }
                     />
                     <DT>{"Dashboard\n                  "}</DT>
@@ -1519,7 +1663,7 @@ export default function DashboardNavbar({
                     onClick={() => setDropdownOpen(false)}
                     className={profileLinkClass}
                   >
-                    <UserIcon size={15} className="text-[#7A6A50]" />
+                    <UserIcon size={15} className="text-[color:var(--t-muted)]" />
                     <DT>{"My Profile\n                  "}</DT>
                   </Link>
 
@@ -1529,8 +1673,23 @@ export default function DashboardNavbar({
                     onClick={() => setDropdownOpen(false)}
                     className={profileLinkClass}
                   >
-                    <CreditCard size={15} className="text-[#7A6A50]" />
+                    <CreditCard size={15} className="text-[color:var(--t-muted)]" />
                     <DT>{"Subscription\n                  "}</DT>
+                  </Link>
+
+                  {/* My Brand */}
+                  <Link
+                    href="/my-brand"
+                    onClick={() => setDropdownOpen(false)}
+                    className={`${profileLinkClass} ${isActive("/my-brand") ? "bg-[color:var(--t-highlight)] text-[color:var(--t-accent-dark)]" : ""}`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-md bg-gradient-to-br from-amber-300 via-amber-400 to-amber-600 text-[#3B2A0B] shadow-[0_2px_6px_-1px_rgba(180,120,10,0.55),inset_0_1px_0_rgba(255,255,255,0.55)] ring-1 ring-amber-700/30"
+                    >
+                      <Crown size={13} strokeWidth={2.4} />
+                    </span>
+                    <DT>{"My Brand\n                  "}</DT>
                   </Link>
 
                   {/* Settings */}
@@ -1539,12 +1698,12 @@ export default function DashboardNavbar({
                     onClick={() => setDropdownOpen(false)}
                     className={profileLinkClass}
                   >
-                    <Settings size={15} className="text-[#7A6A50]" />
+                    <Settings size={15} className="text-[color:var(--t-muted)]" />
                     <DT>{"Settings\n                  "}</DT>
                   </Link>
 
                   {/* Divider */}
-                  <div className="my-1 border-t border-[#E3D6B8]" />
+                  <div className="my-1 border-t border-[color:var(--t-line)]" />
 
                   {/* Logout */}
                   <button
@@ -1578,16 +1737,16 @@ export default function DashboardNavbar({
       {/* -------------------------------------------------------------- */}
 
       {isSearchOpen && (
-        <div className="navbar-font fixed inset-0 z-[200] flex items-start justify-center bg-[#3B2F1E]/40 px-4 pt-[14vh] backdrop-blur-sm animate-in fade-in duration-200">
+        <div className="navbar-font fixed inset-0 z-[200] flex items-start justify-center bg-[color:var(--t-ink)]/40 px-4 pt-[14vh] backdrop-blur-sm animate-in fade-in duration-200">
           <div
             className="absolute inset-0"
             onClick={() => setIsSearchOpen(false)}
           />
 
-          <div className="relative z-10 w-full max-w-xl overflow-hidden rounded-2xl border border-[#E3D6B8] bg-[#FBF6E8] shadow-xl">
+          <div className="relative z-10 w-full max-w-xl overflow-hidden rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] shadow-xl">
             {/* Input row */}
-            <div className="flex items-center gap-3 border-b border-[#E3D6B8] px-5 py-4">
-              <Search size={18} className="shrink-0 text-[#DC2626]" />
+            <div className="flex items-center gap-3 border-b border-[color:var(--t-line)] px-5 py-4">
+              <Search size={18} className="shrink-0 text-[color:var(--t-accent)]" />
 
               <input
                 type="text"
@@ -1595,13 +1754,13 @@ export default function DashboardNavbar({
                 placeholder={t("Search tools and features...")}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full min-w-0 bg-transparent text-[17px] font-medium text-[#3B2F1E] placeholder-[#B0A080] focus:outline-none"
+                className="w-full min-w-0 bg-transparent text-[17px] font-medium text-[color:var(--t-ink)] placeholder-[color:var(--t-muted-2)] focus:outline-none"
               />
 
               <button
                 type="button"
                 onClick={() => setIsSearchOpen(false)}
-                className="cursor-pointer rounded-md border border-[#E3D6B8] bg-[#F6EEDB] px-2 py-1 text-[13px] font-bold text-[#7A6A50] transition-colors hover:bg-[#EFE3C8] hover:text-[#5A4A32]"
+                className="cursor-pointer rounded-md border border-[color:var(--t-line)] bg-[color:var(--t-card-2)] px-2 py-1 text-[13px] font-bold text-[color:var(--t-muted)] transition-colors hover:bg-[color:var(--t-hover)] hover:text-[color:var(--t-ink-2)]"
               >
                 <DT>{"Esc\n              "}</DT>
               </button>
@@ -1617,12 +1776,12 @@ export default function DashboardNavbar({
                       return (
                         <Link
                           key={tool.id}
-                          href={`/seba-lagbe-tools/${getSlug(tool.name)}`}
+                          href={`/seba-lagbe-tools/${getToolSlug(tool)}`}
                           onClick={() => {
                             setIsSearchOpen(false);
                             setSearchQuery("");
                           }}
-                          className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-[#EFE3C8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]/40"
+                          className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-[color:var(--t-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40"
                         >
                           <span
                             className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${tool.bgColor}`}
@@ -1631,11 +1790,11 @@ export default function DashboardNavbar({
                           </span>
 
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate text-base font-bold text-[#3B2F1E]">
+                            <span className="block truncate text-base font-bold text-[color:var(--t-ink)]">
                               {<DT>{tool.name}</DT>}
                             </span>
 
-                            <span className="mt-0.5 block truncate text-[13px] font-medium text-[#7A6A50]">
+                            <span className="mt-0.5 block truncate text-[13px] font-medium text-[color:var(--t-muted)]">
                               {tool.category}
                               {tool.access === "paid" ? (
                                 <DT>{" • Paid"}</DT>
@@ -1650,7 +1809,7 @@ export default function DashboardNavbar({
                             </span>
                           </span>
 
-                          <span className="shrink-0 rounded-md bg-[#F3E9D2] px-2 py-1 text-[12px] font-bold text-[#7A6A50]">
+                          <span className="shrink-0 rounded-md bg-[color:var(--t-card-3)] px-2 py-1 text-[12px] font-bold text-[color:var(--t-muted)]">
                             <DT>{"Open\n                          "}</DT>
                           </span>
                         </Link>
@@ -1659,15 +1818,15 @@ export default function DashboardNavbar({
                   </div>
                 ) : (
                   <div className="flex flex-col items-center px-6 py-12 text-center">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F3E9D2] text-[#7A6A50]">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[color:var(--t-card-3)] text-[color:var(--t-muted)]">
                       <Search size={20} />
                     </span>
 
-                    <p className="mt-4 text-base font-black text-[#3B2F1E]">
+                    <p className="mt-4 text-base font-black text-[color:var(--t-ink)]">
                       <DT>{"No matching tools found\n                    "}</DT>
                     </p>
 
-                    <p className="mt-1 text-sm font-medium text-[#7A6A50]">
+                    <p className="mt-1 text-sm font-medium text-[color:var(--t-muted)]">
                       <DT>
                         {
                           "Try another tool name, category, or keyword.\n                    "
@@ -1679,15 +1838,15 @@ export default function DashboardNavbar({
               </div>
             ) : (
               <div className="flex flex-col items-center px-6 py-12 text-center">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#FEE9E9] text-[#DC2626] ring-1 ring-inset ring-[#FBB6B6]">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[color:var(--t-accent-soft)] text-[color:var(--t-accent)] ring-1 ring-inset ring-[color:var(--t-accent-border)]">
                   <Search size={20} />
                 </span>
 
-                <p className="mt-4 text-base font-black text-[#3B2F1E]">
+                <p className="mt-4 text-base font-black text-[color:var(--t-ink)]">
                   <DT>{"Search tools and features\n                "}</DT>
                 </p>
 
-                <p className="mt-1 text-sm font-medium text-[#7A6A50]">
+                <p className="mt-1 text-sm font-medium text-[color:var(--t-muted)]">
                   <DT>
                     {"Start typing to find what you need.\n                "}
                   </DT>
@@ -1696,7 +1855,7 @@ export default function DashboardNavbar({
             )}
 
             {/* Footer */}
-            <div className="flex items-center justify-between gap-3 border-t border-[#E3D6B8] bg-[#F6EEDB] px-5 py-3 text-[13px] font-semibold text-[#7A6A50]">
+            <div className="flex items-center justify-between gap-3 border-t border-[color:var(--t-line)] bg-[color:var(--t-card-2)] px-5 py-3 text-[13px] font-semibold text-[color:var(--t-muted)]">
               <span>
                 <DT>{"Press Esc to close"}</DT>
               </span>
