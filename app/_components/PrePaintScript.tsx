@@ -32,7 +32,7 @@ var fine=window.matchMedia('(pointer:fine)').matches;
 d.setAttribute('data-fit',fine?'1':'0');
 var hr=new Date().getHours();
 d.setAttribute('data-greet',hr>=5&&hr<12?'morning':hr>=12&&hr<17?'afternoon':hr>=17&&hr<21?'evening':'night');
-var bg={'/tools':'#FFFBF7','/pricing':'#FEF4ED','/reviews':'#F5ECE5','/dorkar-link':'#FCF9F9'},p=location.pathname,c='#FAF7FD',k;
+var bg={'/tools':'#FFFBF7','/pricing':'#FEF4ED','/reviews':'#F5ECE5','/dorkar-link':'#FCF9F9','/seba-lagbe-tools':'var(--t-bg-2)'},p=location.pathname,c='#FAF7FD',k;
 for(k in bg){if(p.indexOf(k)===0){c=bg[k];break}}
 s.backgroundColor=c;
 var cw=d.clientWidth,ih=window.innerHeight,loc=d.lang==='bn'?'bn':'en';
