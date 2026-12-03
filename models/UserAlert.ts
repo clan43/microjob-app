@@ -21,6 +21,7 @@ const UserAlertSchema = new Schema(
       ctaText: { type: String, default: "", maxlength: 60 },
       ctaUrl: { type: String, default: "", maxlength: 500 },
       closeText: { type: String, default: "", maxlength: 40 },
+      videoUrl: { type: String, default: "", maxlength: 300 },
     },
     html: { type: String, default: "", maxlength: 90000 },
     width: { type: String, enum: ["sm", "md", "lg"], default: "md" },

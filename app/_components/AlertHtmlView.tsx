@@ -88,6 +88,22 @@ export default function AlertHtmlView({ html, onClose, onLink }: Props) {
     const onClick = (event: Event) => {
       const target = event.target as Element | null;
       if (!target || typeof target.closest !== "function") return;
+      const videoBox = target.closest("[data-alert-video]") as HTMLElement | null;
+      if (videoBox) {
+        event.preventDefault();
+        const id = videoBox.getAttribute("data-alert-video") || "";
+        if (/^[A-Za-z0-9_-]{11}$/.test(id) && !videoBox.querySelector("iframe")) {
+          const frame = document.createElement("iframe");
+          frame.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&playsinline=1`;
+          frame.title = "YouTube video";
+          frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+          frame.allowFullscreen = true;
+          frame.referrerPolicy = "strict-origin-when-cross-origin";
+          videoBox.innerHTML = "";
+          videoBox.appendChild(frame);
+        }
+        return;
+      }
       if (target.closest("[data-alert-close]")) {
         event.preventDefault();
         handlersRef.current.onClose?.();
@@ -100,8 +116,16 @@ export default function AlertHtmlView({ html, onClose, onLink }: Props) {
         event.preventDefault();
       }
     };
+    const onKey = (event: Event) => {
+      const key = (event as KeyboardEvent).key;
+      if ((key === "Enter" || key === " ") && (event.target as Element | null)?.closest?.("[data-alert-video]")) onClick(event);
+    };
     root.addEventListener("click", onClick);
-    return () => root.removeEventListener("click", onClick);
+    root.addEventListener("keydown", onKey);
+    return () => {
+      root.removeEventListener("click", onClick);
+      root.removeEventListener("keydown", onKey);
+    };
   }, [html]);
 
   return <div ref={hostRef} />;

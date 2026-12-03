@@ -17,11 +17,13 @@ export type AlertTemplate = {
   ctaText: string;
   ctaUrl: string;
   closeText: string;
+  /** optional YouTube link; shown as a click-to-play video inside the popup */
+  videoUrl?: string;
 };
 
 export const ALERT_WIDTH_PX: Record<AlertWidth, number> = { sm: 380, md: 460, lg: 640 };
 
-export const TEMPLATE_MAX = { title: 160, message: 2000, ctaText: 60, ctaUrl: 500, closeText: 40 } as const;
+export const TEMPLATE_MAX = { title: 160, message: 2000, ctaText: 60, ctaUrl: 500, closeText: 40, videoUrl: 300 } as const;
 export const HTML_MAX = 90000;
 
 type KindStyle = { label: string; accent: string; accent2: string; soft: string; icon: string };
@@ -113,6 +115,29 @@ export function safeAlertUrl(value: unknown): string {
   }
 }
 
+/** Returns the 11-character YouTube video id from a watch / youtu.be / shorts / embed link, or "". */
+export function extractYoutubeId(value: unknown): string {
+  const raw = String(value || "").trim();
+  if (!raw) return "";
+  if (/^[A-Za-z0-9_-]{11}$/.test(raw)) return raw;
+  try {
+    const url = new URL(raw);
+    const host = url.hostname.replace(/^www\./, "").replace(/^m\./, "");
+    let id = "";
+    if (host === "youtu.be") id = url.pathname.split("/")[1] || "";
+    else if (host === "youtube.com" || host === "youtube-nocookie.com") {
+      if (url.pathname === "/watch") id = url.searchParams.get("v") || "";
+      else {
+        const m = url.pathname.match(/^\/(embed|shorts|live|v)\/([^/?#]+)/);
+        if (m) id = m[2];
+      }
+    }
+    return /^[A-Za-z0-9_-]{11}$/.test(id) ? id : "";
+  } catch {
+    return "";
+  }
+}
+
 function isExternal(url: string) {
   return /^https?:\/\//i.test(url);
 }
@@ -148,6 +173,10 @@ export function buildAlertHtml(template: AlertTemplate, vars?: AlertVars): strin
   const ctaText = escapeHtml(template.ctaText.trim());
   const closeText = escapeHtml(template.closeText.trim() || "বন্ধ করুন");
   const external = ctaUrl && isExternal(ctaUrl);
+  const videoId = extractYoutubeId(template.videoUrl);
+  const video = videoId
+    ? `<div class="vid" data-alert-video="${videoId}" role="button" tabindex="0" aria-label="ভিডিও চালান"><img src="https://img.youtube.com/vi/${videoId}/hqdefault.jpg" alt="" loading="lazy"><span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></div>`
+    : "";
   const cta =
     ctaUrl && ctaText
       ? `<a class="cta" href="${escapeHtml(ctaUrl)}"${external ? ' target="_blank" rel="noopener noreferrer"' : ""}>${ctaText}</a>`
@@ -166,6 +195,11 @@ background:${style.soft};border:2px solid ${style.accent};box-shadow:0 0 0 7px $
 .emblem svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 h2{margin:22px 0 0;font-size:24px;line-height:1.4;font-weight:800}
 p{margin:10px auto 0;max-width:360px;font-size:14.5px;line-height:1.8;color:#6B5A3E}
+.vid{position:relative;margin:18px auto 0;max-width:400px;aspect-ratio:16/9;border-radius:14px;overflow:hidden;cursor:pointer;background:#1F1A12;box-shadow:0 10px 24px rgba(43,33,19,.28)}
+.vid img,.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
+.play{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:999px;display:grid;place-items:center;background:#C21B1B;box-shadow:0 0 0 6px rgba(255,255,255,.35),0 8px 20px rgba(0,0,0,.4);transition:transform .15s}
+.vid:hover .play{transform:scale(1.08)}
+.play svg{width:26px;height:26px;fill:#fff;margin-left:3px}
 .actions{margin-top:24px;display:grid;gap:6px}
 .cta{display:flex;align-items:center;justify-content:center;height:50px;border-radius:12px;color:#fff;text-decoration:none;
 font-size:16px;font-weight:700;background:linear-gradient(180deg,${style.accent} 0%,${style.accent}E6 100%);
@@ -200,6 +234,7 @@ box-shadow:0 10px 22px ${style.accent}47,inset 0 1px 0 rgba(255,255,255,.2)}
 <div class="card${loud ? " loud" : ""}${isMaint ? " m-card" : ""}${isOffer ? " o-card" : ""}">${loud ? '<div class="hz"></div>' : '<div class="bar"></div>'}<div class="glow"></div><div class="in">
 ${loud ? `<div class="pill"><i></i>${isOffer ? "সীমিত সময়ের অফার" : "গুরুত্বপূর্ণ নোটিশ"}</div><br>` : ""}<div class="emblem"><svg viewBox="0 0 24 24" aria-hidden="true">${style.icon}</svg></div>
 ${title ? `<h2>${title}</h2>` : ""}${message ? (loud ? `<div class="msg">${message}</div>` : `<p>${message}</p>`) : ""}
+${video}
 <div class="actions">${cta}<button type="button" class="later" data-alert-close>${closeText}</button></div>
 </div></div>`;
 }
@@ -238,6 +273,7 @@ export function renderAlertHtml(
       ctaText: String(t.ctaText || ""),
       ctaUrl: String(t.ctaUrl || ""),
       closeText: String(t.closeText || ""),
+      videoUrl: String(t.videoUrl || ""),
     },
     vars,
   );
@@ -294,6 +330,22 @@ export const ALERT_PRESETS: AlertPreset[] = [
       ctaText: "এখনই রিনিউ করুন",
       ctaUrl: "/subscription",
       closeText: "পরে দেখব",
+    },
+  },
+  {
+    id: "my-brand-video",
+    label: "মাই ব্র্যান্ড ভিডিও",
+    audience: "all",
+    repeat: "once",
+    template: {
+      kind: "celebrate",
+      title: "নিজের নামে নিজের ব্র্যান্ড!",
+      message:
+        "প্রিয় {{firstName}}, এখন ২,৫৯৯ টাকার মাই ব্র্যান্ড প্যাকেজে নিজের লোগো, নাম, রঙ ও টুলের সাজানো নিজের মতো করে নিন। কীভাবে হয়, ভিডিওতে দেখে নিন।",
+      ctaText: "প্যাকেজ দেখুন",
+      ctaUrl: "/subscription",
+      closeText: "পরে দেখব",
+      videoUrl: "https://youtu.be/UgittRv3o3w",
     },
   },
   {

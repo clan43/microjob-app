@@ -10,6 +10,7 @@ import {
   ALERT_KIND_KEYS,
   HTML_MAX,
   TEMPLATE_MAX,
+  extractYoutubeId,
   safeAlertUrl,
   sanitizeAlertHtml,
   type AlertAudience,
@@ -38,7 +39,7 @@ function parseDate(value: unknown): Date | null | "invalid" {
 type Parsed = {
   name: string;
   mode: AlertMode;
-  template: { kind: AlertKind; title: string; message: string; ctaText: string; ctaUrl: string; closeText: string };
+  template: { kind: AlertKind; title: string; message: string; ctaText: string; ctaUrl: string; closeText: string; videoUrl: string };
   html: string;
   width: AlertWidth;
   audience: AlertAudience;
@@ -63,6 +64,7 @@ function parsePayload(body: any): Parsed | { error: string } {
     ctaText: String(t.ctaText || "").trim().slice(0, TEMPLATE_MAX.ctaText),
     ctaUrl: String(t.ctaUrl || "").trim().slice(0, TEMPLATE_MAX.ctaUrl),
     closeText: String(t.closeText || "").trim().slice(0, TEMPLATE_MAX.closeText),
+    videoUrl: String(t.videoUrl || "").trim().slice(0, TEMPLATE_MAX.videoUrl),
   };
   const html = String(body.html || "").trim();
 
@@ -75,6 +77,9 @@ function parsePayload(body: any): Parsed | { error: string } {
       return { error: "The button needs both a text and a link, or leave both empty." };
     }
     template.ctaUrl = safeAlertUrl(template.ctaUrl);
+    if (template.videoUrl && !extractYoutubeId(template.videoUrl)) {
+      return { error: "ভিডিও লিংকটি সঠিক ইউটিউব লিংক নয়। যেমন: https://youtu.be/xxxxxxxxxxx" };
+    }
   } else {
     if (!html) return { error: "Paste the HTML design." };
     if (html.length > HTML_MAX) return { error: "The HTML is too large (max 90,000 characters)." };

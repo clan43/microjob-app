@@ -82,7 +82,7 @@ type Form = {
   expiresAt: string;
 };
 
-const EMPTY_TEMPLATE: AlertTemplate = { kind: "info", title: "", message: "", ctaText: "", ctaUrl: "", closeText: "" };
+const EMPTY_TEMPLATE: AlertTemplate = { kind: "info", title: "", message: "", ctaText: "", ctaUrl: "", closeText: "", videoUrl: "" };
 const EMPTY_FORM: Form = {
   name: "",
   mode: "template",
@@ -127,6 +127,7 @@ const PRESET_META: Record<string, { icon: typeof Bell; hint: string }> = {
   offer: { icon: Gift, hint: "৯৯ টাকার সীমিত সময়ের অফার। যারা এখনো সাবস্ক্রাইব করেনি তারা সাইটে ঢুকলেই প্রতিদিন একবার দেখবে (অটো), নতুন ইউজাররাও।" },
   renew: { icon: Clock, hint: "সাবস্ক্রিপশন শেষ হওয়ার আগে মনে করিয়ে দিন" },
   thanks: { icon: Heart, hint: "সাবস্ক্রাইবারদের ধন্যবাদ জানান" },
+  "my-brand-video": { icon: Play, hint: "মাই ব্র্যান্ড (২৫৯৯ টাকা) আপডেটের ইউটিউব ভিডিওসহ পপআপ, সবাইকে একবার দেখাবে।" },
   urgent: { icon: AlertTriangle, hint: "যেকোনো জরুরি কথা সবাইকে জানান" },
 };
 
@@ -538,6 +539,18 @@ export default function UserAlertsPanel({
                   onChange={(e) => setTpl({ closeText: e.target.value })}
                   placeholder="বন্ধ করুন"
                 />
+              </label>
+
+              <label className="block">
+                <span className={LABEL}>ইউটিউব ভিডিও লিংক (ঐচ্ছিক)</span>
+                <input
+                  className={INPUT}
+                  value={form.template.videoUrl || ""}
+                  maxLength={TEMPLATE_MAX.videoUrl}
+                  onChange={(e) => setTpl({ videoUrl: e.target.value })}
+                  placeholder="https://youtu.be/UgittRv3o3w"
+                />
+                <span className="mt-1 block text-[11.5px] text-[#8A7753]">দিলে পপআপে ভিডিওর থাম্বনেইল আসবে, ইউজার প্লে চাপলেই ভিডিও চলবে।</span>
               </label>
 
               <div className="rounded-xl border border-[#E3D6B8] bg-white">
