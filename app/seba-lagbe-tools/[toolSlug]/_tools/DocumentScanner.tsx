@@ -9633,22 +9633,31 @@ export default function DocumentScanner() {
               >
 
                 {images.length === 0 ? (
-                  <label className="flex flex-col items-center justify-center gap-3 cursor-pointer text-[color:var(--t-ink-3)] hover:text-[color:var(--t-ink-2)] transition-colors p-6 text-center">
-                    <Upload size={32} className="text-[color:var(--t-accent)]" />
-                    <span className="text-sm font-semibold px-4 py-2 bg-[color:var(--t-accent)] hover:bg-[color:var(--t-accent-dark)] text-white rounded-lg shadow-xs cursor-pointer">
-                      <DocumentText>
-                        {"Upload Document\n                    "}
-                      </DocumentText>
-                    </span>
-                    <DocumentScannerVideoCard />
+                  <div className="flex flex-col items-center justify-center gap-3 text-[color:var(--t-ink-3)] transition-colors p-6 text-center">
+                    {/* Only the icon + button open the file picker. The video card is a
+                        sibling (NOT inside this label), otherwise the browser treats the
+                        video <button> as the label's target and clicking Upload plays the video. */}
+                    <label
+                      htmlFor="scanner-empty-upload-input"
+                      className="flex flex-col items-center justify-center gap-3 cursor-pointer hover:text-[color:var(--t-ink-2)]"
+                    >
+                      <Upload size={32} className="text-[color:var(--t-accent)]" />
+                      <span className="text-sm font-semibold px-4 py-2 bg-[color:var(--t-accent)] hover:bg-[color:var(--t-accent-dark)] text-white rounded-lg shadow-xs cursor-pointer">
+                        <DocumentText>
+                          {"Upload Document\n                    "}
+                        </DocumentText>
+                      </span>
+                    </label>
                     <input
+                      id="scanner-empty-upload-input"
                       type="file"
                       className="hidden"
                       accept="image/*"
                       multiple
                       onChange={handleFileUpload}
                     />
-                  </label>
+                    <DocumentScannerVideoCard />
+                  </div>
                 ) : (
                   <div
                     ref={containerRef}

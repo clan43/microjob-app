@@ -1,7 +1,7 @@
 "use client";
 
 import { T } from "@/components/i18n/I18nProvider";
-import { type ReactNode, type ChangeEvent, Suspense, useEffect, useMemo, useState } from "react";
+import { type ReactNode, type ChangeEvent, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import DashboardNavbar from "@/app/dashboard/_components/DashboardNavbar";
 import {
@@ -10,8 +10,10 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Crown,
   Eye,
   FileImage,
+  Lock,
   Clock3,
   Heart,
   LayoutGrid,
@@ -29,6 +31,7 @@ import {
   type PrintMediaTemplate,
 } from "./templateCatalog";
 import SvgPreviewImage from "./SvgPreviewImage";
+import { usePrintMediaAccess } from "./usePrintMediaAccess";
 
 // Templates that rotate in the small featured strip at the top of the default (unfiltered) view.
 const SPOTLIGHT_TEMPLATE_IDS = [9, 16, 7, 8, 6, 12, 2, 1];
@@ -61,6 +64,9 @@ export default function PrintMediaPage() {
   const [previewId, setPreviewId] = useState<number | null>(null);
   const [spotIndex, setSpotIndex] = useState(0);
   const [spotPaused, setSpotPaused] = useState(false);
+  // Free / Premium comes from the server (admin switches); locked = premium and this plan lacks it.
+  const access = usePrintMediaAccess();
+  const isLocked = (template: PrintMediaTemplate) => access.ready && access.isPremium(template.id) && !access.canUsePremium;
 
   useEffect(() => {
     let mounted = true;
@@ -108,14 +114,20 @@ export default function PrintMediaPage() {
     return counts;
   }, []);
 
+  const accessReady = access.ready;
+  const accessIsPremium = access.isPremium;
+  const isPremiumTemplate = useCallback(
+    (template: PrintMediaTemplate) => (accessReady ? accessIsPremium(template.id) : !template.isFree),
+    [accessReady, accessIsPremium],
+  );
   const visibleTemplates = useMemo(() => {
     const query = searchQuery.trim().toLocaleLowerCase();
     const filtered = PRINT_MEDIA_TEMPLATES.filter((template) => {
       const matchesCategory = selectedCategory === "All" || template.category === selectedCategory;
       const matchesPricing =
         selectedPricing === "All" ||
-        (selectedPricing === "Free" && template.isFree) ||
-        (selectedPricing === "Paid" && !template.isFree);
+        (selectedPricing === "Free" && !isPremiumTemplate(template)) ||
+        (selectedPricing === "Paid" && isPremiumTemplate(template));
       const matchesFavorite = !favoritesOnly || favoriteIds.includes(template.id);
       const searchable = `${template.title} ${template.category} ${template.categoryLabel} ${template.printSize}`.toLocaleLowerCase();
       const matchesSearch = !query || searchable.includes(query);
@@ -132,7 +144,7 @@ export default function PrintMediaPage() {
       default:
         return filtered;
     }
-  }, [favoriteIds, favoritesOnly, searchQuery, selectedCategory, selectedPricing, selectedSort]);
+  }, [favoriteIds, favoritesOnly, isPremiumTemplate, searchQuery, selectedCategory, selectedPricing, selectedSort]);
 
   const handleResetFilter = () => {
     setSearchQuery("");
@@ -151,6 +163,11 @@ export default function PrintMediaPage() {
   };
 
   const openTemplate = (template: PrintMediaTemplate) => {
+    // Premium template on a plan without the Print Media Premium tick -> send to the plans page.
+    if (isLocked(template)) {
+      router.push("/subscription?need=print_media_premium");
+      return;
+    }
     router.push(`/print-media/editor/${template.id}`);
   };
 
@@ -197,7 +214,7 @@ export default function PrintMediaPage() {
     { name: "Free", label: "Free" },
     { name: "Paid", label: "Paid" },
   ];
-  const freeCount = PRINT_MEDIA_TEMPLATES.filter((template) => template.isFree).length;
+  const freeCount = PRINT_MEDIA_TEMPLATES.filter((template) => !isPremiumTemplate(template)).length;
   const filtersActive =
     selectedCategory !== "All" || selectedPricing !== "All" || favoritesOnly || searchQuery.trim() !== "";
 
@@ -544,9 +561,16 @@ export default function PrintMediaPage() {
                         />
                       </div>
 
-                      <span className="pointer-events-none absolute left-2.5 top-2.5 sm:left-3.5 sm:top-3.5 z-10 rounded-full bg-[color:var(--k-2B2113)]/90 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.12em] text-[color:var(--t-highlight)]">
-                        {template.isFree ? <T>Free</T> : <T>Paid</T>}
-                      </span>
+                      {isPremiumTemplate(template) ? (
+                        <span className="pointer-events-none absolute left-2.5 top-2.5 sm:left-3.5 sm:top-3.5 z-10 inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#F5B93A] to-[#E8851A] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#3A2204] shadow-sm">
+                          {isLocked(template) ? <Lock size={11} /> : <Crown size={11} />}
+                          <T>Premium</T>
+                        </span>
+                      ) : (
+                        <span className="pointer-events-none absolute left-2.5 top-2.5 sm:left-3.5 sm:top-3.5 z-10 rounded-full bg-[color:var(--k-2B2113)]/90 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.12em] text-[color:var(--t-highlight)]">
+                          <T>Free</T>
+                        </span>
+                      )}
                       <button
                         type="button"
                         onClick={() => toggleFavorite(template.id)}
@@ -571,8 +595,8 @@ export default function PrintMediaPage() {
                           onClick={() => openTemplate(template)}
                           className="pointer-events-auto inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[color:var(--k-2B2113)] py-2.5 text-[13px] font-extrabold text-[color:var(--k-FFF4D6)] shadow-md transition hover:bg-[color:var(--t-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)] focus-visible:ring-offset-1"
                         >
-                          <FileImage size={14} />
-                          <T>Open template</T>
+                          {isLocked(template) ? <Lock size={14} /> : <FileImage size={14} />}
+                          {isLocked(template) ? <T>আনলক করুন</T> : <T>Open template</T>}
                         </button>
                       </div>
                     </div>
@@ -671,7 +695,7 @@ export default function PrintMediaPage() {
                   { label: "প্রিন্ট সাইজ", value: previewTemplate.printSize },
                   { label: "অনুপাত", value: previewTemplate.aspectRatio },
                   { label: "এডিট করা যায়", value: `${previewTemplate.objectCount} টি অংশ` },
-                  { label: "মূল্য", value: previewTemplate.isFree ? "ফ্রি" : "পেইড" },
+                  { label: "মূল্য", value: isPremiumTemplate(previewTemplate) ? "প্রিমিয়াম" : "ফ্রি" },
                 ].map((item) => (
                   <div key={item.label} className="rounded-xl bg-[color:var(--t-card)] px-3 py-2.5 ring-1 ring-inset ring-[color:var(--t-line)]">
                     <dt className="text-[11px] font-semibold text-[color:var(--k-8B7656)]">{item.label}</dt>
@@ -686,9 +710,14 @@ export default function PrintMediaPage() {
                   onClick={() => openTemplate(previewTemplate)}
                   className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#E86618] px-4 py-3 text-[14px] font-extrabold text-white shadow-sm transition hover:bg-[#D9570C] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)] focus-visible:ring-offset-2"
                 >
-                  <FileImage size={16} />
-                  <T>Open template</T>
+                  {isLocked(previewTemplate) ? <Lock size={16} /> : <FileImage size={16} />}
+                  {isLocked(previewTemplate) ? <T>আনলক করুন</T> : <T>Open template</T>}
                 </button>
+                {isLocked(previewTemplate) && (
+                  <p className="text-center text-[11px] font-semibold leading-5 text-[#A06A32]">
+                    এটি প্রিমিয়াম টেমপ্লেট। "Print Media Premium" আছে এমন প্ল্যান কিনলে খুলতে পারবেন।
+                  </p>
+                )}
                 <button
                   type="button"
                   onClick={() => toggleFavorite(previewTemplate.id)}

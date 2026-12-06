@@ -115,7 +115,7 @@ export default async function DynamicToolPage({
   if (isPaidToolSlug(toolSlug) && access.role !== "admin") {
     let subscriptionActive = false;
     try {
-      subscriptionActive = await hasActiveSubscription(access.userId);
+      subscriptionActive = await hasActiveSubscription(access.userId, "paid_tools");
     } catch (error) {
       console.error("[sohoj-tools] subscription access check failed:", error);
     }

@@ -31,7 +31,9 @@ export default function SubscriptionLock() {
           ? new Date(data.access.expiresAt).getTime()
           : 0;
         const hasManualOrCombinedAccess = data?.access?.granted === true && accessExpiresAt > Date.now();
-        const isActive = response.ok && (hasManualOrCombinedAccess || (
+        // The plan must include this page's feature (older responses without a list stay allowed).
+        const featureOk = !Array.isArray(data?.access?.features) || data.access.features.includes("ai_template");
+        const isActive = response.ok && featureOk && (hasManualOrCombinedAccess || (
           subscription?.paymentStatus === "COMPLETED" &&
           subscription?.accessStatus === "ACTIVE" &&
           expiresAt > Date.now()

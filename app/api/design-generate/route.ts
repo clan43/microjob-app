@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
 import { deflateSync } from "node:zlib";
+import type { SubscriptionFeature } from "@/app/_lib/subscriptionFeatures";
 import { hasActiveSubscription as hasActiveToolAccess } from "@/app/api/_lib/requireActiveSubscription";
 import { requireToolAccess } from "@/app/api/_lib/requireActiveSubscription";
 import { takeBot } from "@/app/api/_lib/botUrl";
@@ -247,7 +248,7 @@ function getTokenFromRequest(request: Request): string | null {
   return match ? decodeURIComponent(match[1]) : null;
 }
 
-async function requireActiveSubscription(request: Request) {
+async function requireActiveSubscription(request: Request, feature: SubscriptionFeature) {
   const accountAccess = await requireToolAccess(request);
   if (!accountAccess.ok) return accountAccess.response;
   const token = getTokenFromRequest(request);
@@ -263,12 +264,12 @@ async function requireActiveSubscription(request: Request) {
       return NextResponse.json({ success: false, error: "Invalid user session." }, { status: 401 });
     }
 
-    if (!(await hasActiveToolAccess(decoded.userId))) {
+    if (!(await hasActiveToolAccess(decoded.userId, feature))) {
       return NextResponse.json(
         {
           success: false,
           code: "SUBSCRIPTION_REQUIRED",
-          error: "An active subscription is required to use this feature.",
+          error: "An active subscription that includes this feature is required.",
         },
         { status: 403 },
       );
@@ -287,7 +288,7 @@ async function requireActiveSubscription(request: Request) {
 /* ---------- route ---------- */
 
 export async function POST(req: Request) {
-  const subscriptionGuard = await requireActiveSubscription(req);
+  const subscriptionGuard = await requireActiveSubscription(req, "ai_design");
   if (!subscriptionGuard) {
     return NextResponse.json({ success: false, error: "Invalid user session." }, { status: 401 });
   }

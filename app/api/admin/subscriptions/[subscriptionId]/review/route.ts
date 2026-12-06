@@ -81,6 +81,7 @@ export async function POST(request: Request, context: RouteContext) {
       paymentStatus: "COMPLETED",
       accessStatus: "ACTIVE",
       expiresAt: { $gt: now },
+      isAddon: (subscription as { isAddon?: boolean }).isAddon === true ? true : { $ne: true },
     }).sort({ expiresAt: -1 }).select("expiresAt").lean();
     const currentExpiry = active?.expiresAt ? new Date(active.expiresAt) : null;
     const startedAt = currentExpiry && currentExpiry.getTime() > now.getTime() ? currentExpiry : now;

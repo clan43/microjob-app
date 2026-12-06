@@ -6,6 +6,7 @@ import Subscription from "@/models/Subscription";
 import User from "@/models/User";
 import {
   clearSubscriptionAccessCookie,
+  getUserFeatures,
   setSubscriptionAccessCookie,
 } from "@/app/api/_lib/requireActiveSubscription";
 
@@ -77,15 +78,27 @@ export async function GET(request: Request) {
 
     const now = new Date();
 
-    const [subscription, user, pendingPayment] = await Promise.all([
+    const [subscription, activeAddons, user, pendingPayment] = await Promise.all([
       Subscription.findOne({
         userId: decoded.userId,
         paymentStatus: "COMPLETED",
         accessStatus: "ACTIVE",
         expiresAt: { $gt: now },
+        isAddon: { $ne: true },
       })
         .sort({ expiresAt: -1, startedAt: -1 })
         .lean(),
+      // Add-on packs (e.g. Print Media Premium) run on their own expiry.
+      Subscription.find({
+        userId: decoded.userId,
+        paymentStatus: "COMPLETED",
+        accessStatus: "ACTIVE",
+        expiresAt: { $gt: now },
+        isAddon: true,
+      })
+        .sort({ expiresAt: -1 })
+        .select("planName expiresAt features")
+        .lean<Array<{ planName?: string; expiresAt?: Date; features?: string[] }>>(),
       User.findById(decoded.userId)
         .select("manualAccessEnabled manualAccessExpiresAt manualAccessGrantedAt manualAccessStartedAt manualAccessMonths manualAccessTotalMonths")
         .lean(),
@@ -111,6 +124,12 @@ export async function GET(request: Request) {
       reviewStatus: pendingPayment.reviewStatus || "PENDING",
     } : null;
 
+    const addons = activeAddons.map((item) => ({
+      planName: item.planName || "Add-on",
+      expiresAt: item.expiresAt ? new Date(item.expiresAt).toISOString() : null,
+      features: Array.isArray(item.features) ? item.features : [],
+    }));
+
     const manualExpiresAtMs = user?.manualAccessExpiresAt
       ? new Date(user.manualAccessExpiresAt).getTime()
       : 0;
@@ -130,11 +149,16 @@ export async function GET(request: Request) {
         success: true,
         subscription: null,
         pendingSubscription,
+        addons,
         access: { granted: false, source: "none", expiresAt: null },
       });
       clearSubscriptionAccessCookie(response);
       return response;
     }
+
+    // Which features this account's running plans unlock (clients use it to show
+    // locks; the server re-checks on every protected request).
+    const features = Array.from(await getUserFeatures(String(decoded.userId)));
 
     const startedAt = subscription?.startedAt
       ? new Date(subscription.startedAt).toISOString()
@@ -197,6 +221,7 @@ export async function GET(request: Request) {
     const response = NextResponse.json({
       success: true,
       pendingSubscription,
+      addons,
       subscription: adminSubscription
         ? adminSubscription
         : subscription
@@ -222,6 +247,7 @@ export async function GET(request: Request) {
               ? "admin"
               : "subscription",
         expiresAt: new Date(effectiveAccessExpiresAtMs).toISOString(),
+        features,
       },
     });
 

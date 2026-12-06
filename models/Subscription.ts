@@ -38,6 +38,29 @@ const SubscriptionSchema = new Schema(
       index: true,
     },
 
+    // Snapshot of the plan's unlocked features (see app/_lib/subscriptionFeatures.ts),
+    // taken when the order is created. featuresSnapshot is true only for records
+    // created with this snapshot; older records (no snapshot) are treated as the
+    // legacy "all tools" set, so no existing customer loses access.
+    features: {
+      type: [String],
+      default: undefined,
+    },
+
+    featuresSnapshot: {
+      type: Boolean,
+      default: false,
+    },
+
+    // True when this order is an add-on pack (e.g. Print Media Premium). Add-ons add
+    // their own features and have their own expiry, but never count as base access
+    // and are never stacked onto (or under) a normal plan. Older records are false.
+    isAddon: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+
     months: {
       type: Number,
       required: true,

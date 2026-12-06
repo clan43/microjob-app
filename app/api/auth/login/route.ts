@@ -259,6 +259,7 @@ export async function POST(req: Request) {
       paymentStatus: "COMPLETED",
       accessStatus: "ACTIVE",
       expiresAt: { $gt: new Date() },
+      isAddon: { $ne: true },
     })
       .sort({ expiresAt: -1, startedAt: -1 })
       .select("expiresAt")

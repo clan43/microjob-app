@@ -109,6 +109,7 @@ async function findCurrentGrant(userId: string): Promise<GrantLookup> {
       paymentStatus: "COMPLETED",
       accessStatus: "ACTIVE",
       expiresAt: { $gt: nowDate },
+      isAddon: { $ne: true },
     })
       .sort({ startedAt: -1, expiresAt: -1 })
       .select("_id months planName startedAt expiresAt createdAt")

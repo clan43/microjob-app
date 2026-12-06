@@ -252,7 +252,7 @@ export async function verifyAndActivateSubscription(
   }
 
   // Stack on top of any paid access the customer already has (not only this record's own expiry).
-  const { startedAt: startsAt, expiresAt } = await computeStackedPeriod(subscription.userId, days, subscription._id);
+  const { startedAt: startsAt, expiresAt } = await computeStackedPeriod(subscription.userId, days, subscription._id, new Date(), (subscription as { isAddon?: boolean }).isAddon === true);
 
   subscription.invoiceId = normalizedInvoiceId;
   subscription.paymentStatus = "COMPLETED";

@@ -86,13 +86,16 @@ export async function POST(request: Request) {
       months: plan.months,
       planDays: plan.days,
       brandingUnlocked: plan.brandingUnlocked === true,
+      features: plan.features,
+      featuresSnapshot: true,
+      isAddon: plan.kind === "addon",
       amount: plan.price,
       paymentStatus: "COMPLETED",
       accessStatus: "ACTIVE",
       invoiceId: `MOCK-${Date.now()}`,
     });
 
-    const { startedAt, expiresAt } = await computeStackedPeriod(user._id, plan.days, subscription._id, now);
+    const { startedAt, expiresAt } = await computeStackedPeriod(user._id, plan.days, subscription._id, now, plan.kind === "addon");
 
     subscription.set({
       transactionId: `MOCK-TRX-${Date.now()}`,

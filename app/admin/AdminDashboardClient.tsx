@@ -34,6 +34,7 @@ import {
   Palette,
   Percent,
   Phone,
+  Printer,
   ReceiptText,
   RefreshCw,
   Search,
@@ -63,7 +64,7 @@ import SmtpSettingsPanel from "./_components/SmtpSettingsPanel";
 import MailCampaignPanel from "./_components/MailCampaignPanel";
 import WithdrawalCard from "./_components/WithdrawalCard";
 import SubscriptionPlansPanel from "./_components/SubscriptionPlansPanel";
-import SubscriptionActivityPanel from "./_components/SubscriptionActivityPanel";
+import PrintMediaAccessPanel from "./_components/PrintMediaAccessPanel";
 import ShopsPanel from "./_components/ShopsPanel";
 import BotStatusPanel from "./_components/BotStatusPanel";
 import UserAlertsPanel, { type AlertPrefill } from "./_components/UserAlertsPanel";
@@ -72,7 +73,7 @@ import "./admin-theme.css";
 import { visibleInterval } from "@/app/_lib/visiblePolling";
 import { ADMIN_CHAT_BADGE_POLL_MS } from "@/lib/presenceConstants";
 
-type TabKey = "overview" | "users" | "subscriptions" | "chats" | "generations" | "settings" | "payment-gateway" | "smtp" | "subscription-plans" | "subscription-activity" | "bot-status" | "user-alerts" | "shops";
+type TabKey = "overview" | "users" | "subscriptions" | "chats" | "generations" | "settings" | "payment-gateway" | "smtp" | "subscription-plans" | "bot-status" | "user-alerts" | "shops" | "print-media";
 // useLayoutEffect in the browser (before paint), useEffect on the server (no SSR warning).
 const useIsoLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
@@ -1401,12 +1402,6 @@ export default function AdminDashboardClient() {
         badgeCount: 0,
       },
       {
-        key: "subscription-activity" as const,
-        label: "Subscription Activity",
-        icon: Users,
-        badgeCount: 0,
-      },
-      {
         key: "bot-status" as const,
         label: "Bot Status",
         icon: Activity,
@@ -1422,6 +1417,12 @@ export default function AdminDashboardClient() {
         key: "shops" as const,
         label: "Public Shops",
         icon: Store,
+        badgeCount: 0,
+      },
+      {
+        key: "print-media" as const,
+        label: "Print Media",
+        icon: Printer,
         badgeCount: 0,
       },
     ],
@@ -1444,15 +1445,15 @@ export default function AdminDashboardClient() {
                 ? "Email & SMTP"
                 : tab === "subscription-plans"
                   ? "Subscription plan controls"
-                  : tab === "subscription-activity"
-                    ? "Subscription activity"
-                    : tab === "bot-status"
+                  : tab === "bot-status"
                       ? "Image bot status"
                       : tab === "user-alerts"
                         ? "User alerts & popups"
                         : tab === "shops"
                           ? "Public shop pages"
-                          : "Website settings";
+                          : tab === "print-media"
+                            ? "Print Media free / premium"
+                            : "Website settings";
 
   // Users -> "Send popup": jump to User Alerts with this user already selected
   const sendPopupTo = (user: { email?: string; fullName?: string }) => {
@@ -2998,7 +2999,7 @@ export default function AdminDashboardClient() {
           {tab === "payment-gateway" && <div className="space-y-6"><PaymentGatewaySettingsPanel /><UddoktaPaySettingsPanel /></div>}
           {tab === "smtp" && <div className="space-y-6"><SmtpSettingsPanel /><MailCampaignPanel /></div>}
           {tab === "subscription-plans" && <SubscriptionPlansPanel key={subscriptionPlansRefreshKey} />}
-          {tab === "subscription-activity" && <SubscriptionActivityPanel />}
+          {tab === "print-media" && <PrintMediaAccessPanel />}
           {tab === "bot-status" && <BotStatusPanel />}
           {tab === "user-alerts" && <UserAlertsPanel prefill={alertPrefill} onPrefillUsed={() => setAlertPrefill(null)} />}
           {tab === "shops" && <ShopsPanel />}

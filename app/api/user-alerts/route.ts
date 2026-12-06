@@ -72,6 +72,7 @@ export async function GET(request: Request) {
             paymentStatus: "COMPLETED",
             accessStatus: "ACTIVE",
             expiresAt: { $gt: now },
+            isAddon: { $ne: true },
           }),
         );
       }

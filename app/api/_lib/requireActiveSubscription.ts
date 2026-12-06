@@ -7,6 +7,12 @@ import { connectDB } from "@/lib/db";
 import Subscription from "@/models/Subscription";
 import User from "@/models/User";
 import { ENV_ADMIN_USER_ID, isCurrentAdminToken } from "@/lib/adminCredentials";
+import {
+  LEGACY_SUBSCRIPTION_FEATURES,
+  SUBSCRIPTION_FEATURE_KEYS,
+  sanitizeFeatures,
+  type SubscriptionFeature,
+} from "@/app/_lib/subscriptionFeatures";
 
 const JWT_SECRET = getJwtSecret();
 
@@ -148,7 +154,71 @@ export function getUserIdFromToken(token: string | null): string | null {
   }
 }
 
-export async function hasActiveSubscription(userId: string): Promise<boolean> {
+/**
+ * Everything this user may currently use, as a set of feature keys.
+ *
+ * - Administrators get every feature; banned (non-admin) accounts get none.
+ * - Each running, paid subscription adds the features snapshotted on it when it
+ *   was bought. A subscription created before the feature system existed has no
+ *   snapshot and counts as the legacy "all tools" set, so nobody loses access.
+ * - Admin-granted manual access also counts as the legacy "all tools" set.
+ * - Several subscriptions add up (union).
+ */
+export async function getUserFeatures(userId: string): Promise<Set<SubscriptionFeature>> {
+  const features = new Set<SubscriptionFeature>();
+  if (!mongoose.isValidObjectId(userId)) return features;
+
+  await connectDB();
+
+  const now = new Date();
+
+  const [subscriptions, user] = await Promise.all([
+    Subscription.find({
+      userId,
+      paymentStatus: "COMPLETED",
+      accessStatus: "ACTIVE",
+      expiresAt: { $gt: now },
+    })
+      .select("features featuresSnapshot")
+      .lean<Array<{ features?: string[]; featuresSnapshot?: boolean }>>(),
+    User.findById(userId)
+      .select("manualAccessEnabled manualAccessExpiresAt isBanned role")
+      .lean(),
+  ]);
+
+  if (user?.role === "admin") {
+    SUBSCRIPTION_FEATURE_KEYS.forEach((key) => features.add(key));
+    return features;
+  }
+  if (user?.isBanned === true) return features;
+
+  for (const subscription of subscriptions) {
+    const list =
+      subscription.featuresSnapshot === true
+        ? sanitizeFeatures(subscription.features)
+        : LEGACY_SUBSCRIPTION_FEATURES;
+    list.forEach((key) => features.add(key));
+  }
+
+  const manualExpiry = user?.manualAccessExpiresAt
+    ? new Date(user.manualAccessExpiresAt).getTime()
+    : 0;
+  if (user?.manualAccessEnabled === true && manualExpiry > now.getTime()) {
+    LEGACY_SUBSCRIPTION_FEATURES.forEach((key) => features.add(key));
+  }
+
+  return features;
+}
+
+/**
+ * True when the user has running access. With no `feature` this is the original
+ * "any active subscription / manual access" check (unchanged behaviour). With a
+ * `feature`, access is granted only if a running plan actually includes it.
+ */
+export async function hasActiveSubscription(
+  userId: string,
+  feature?: SubscriptionFeature,
+): Promise<boolean> {
   if (!mongoose.isValidObjectId(userId)) return false;
 
   await connectDB();
@@ -161,6 +231,8 @@ export async function hasActiveSubscription(userId: string): Promise<boolean> {
       paymentStatus: "COMPLETED",
       accessStatus: "ACTIVE",
       expiresAt: { $gt: now },
+      // An add-on pack alone is not base access to the paid tools.
+      isAddon: { $ne: true },
     })
       .select("_id")
       .lean(),
@@ -177,7 +249,12 @@ export async function hasActiveSubscription(userId: string): Promise<boolean> {
 
   if (user?.isBanned === true && user.role !== "admin") return false;
   if (user?.role === "admin") return true;
-  return Boolean(subscription || hasManualAccess);
+
+  const anyAccess = Boolean(subscription || hasManualAccess);
+  if (!anyAccess) return false;
+  if (!feature) return true;
+
+  return (await getUserFeatures(userId)).has(feature);
 }
 
 export type ToolAccessResult =
@@ -287,6 +364,7 @@ export async function requireToolAccess(request: Request): Promise<ToolAccessRes
  */
 export async function requireActiveSubscription(
   request: Request,
+  feature?: SubscriptionFeature,
 ): Promise<SubscriptionAuthResult> {
   const toolAccess = await requireToolAccess(request);
   if (!toolAccess.ok) return toolAccess;
@@ -297,6 +375,19 @@ export async function requireActiveSubscription(
 
   try {
     const active = await hasActiveSubscription(toolAccess.userId);
+    if (active && feature && !(await hasActiveSubscription(toolAccess.userId, feature))) {
+      return {
+        ok: false,
+        response: NextResponse.json(
+          {
+            success: false,
+            code: "FEATURE_NOT_IN_PLAN",
+            message: "Your current plan does not include this feature. Please choose a plan that includes it.",
+          },
+          { status: 403 },
+        ),
+      };
+    }
     if (!active) {
       return {
         ok: false,

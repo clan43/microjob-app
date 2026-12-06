@@ -16,12 +16,15 @@ export async function getStackBaseDate(
   userId: unknown,
   excludeSubscriptionId?: unknown,
   now: Date = new Date(),
+  isAddon = false,
 ): Promise<Date | null> {
   const filter: Record<string, unknown> = {
     userId,
     paymentStatus: "COMPLETED",
     accessStatus: "ACTIVE",
     expiresAt: { $gt: now },
+    // Add-on packs stack only on add-on packs; normal plans only on normal plans.
+    isAddon: isAddon ? true : { $ne: true },
   };
   if (excludeSubscriptionId) filter._id = { $ne: excludeSubscriptionId };
   const latest = await Subscription.findOne(filter).sort({ expiresAt: -1 }).select("expiresAt").lean<{ expiresAt?: Date }>();
@@ -34,8 +37,9 @@ export async function computeStackedPeriod(
   days: number,
   excludeSubscriptionId?: unknown,
   now: Date = new Date(),
+  isAddon = false,
 ): Promise<{ startedAt: Date; expiresAt: Date; carriedOverDays: number }> {
-  const base = await getStackBaseDate(userId, excludeSubscriptionId, now);
+  const base = await getStackBaseDate(userId, excludeSubscriptionId, now, isAddon);
   const startedAt = base && base.getTime() > now.getTime() ? base : now;
   const expiresAt = new Date(startedAt);
   expiresAt.setDate(expiresAt.getDate() + days);

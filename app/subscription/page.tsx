@@ -12,6 +12,8 @@ import Link from "next/link";
 import {
   ArrowLeft,
   BadgeCheck,
+  ChevronDown,
+  X,
   CalendarClock,
   Check,
   Clock3,
@@ -23,11 +25,19 @@ import {
   LoaderCircle,
   Lock,
   Palette,
+  Printer,
   Send,
   ShieldCheck,
   Sparkles,
   Wallet,
+  Wrench,
 } from "lucide-react";
+import {
+  SUBSCRIPTION_FEATURE_KEYS,
+  SUBSCRIPTION_FEATURE_META,
+  featuresOrLegacy,
+  type SubscriptionFeature,
+} from "@/app/_lib/subscriptionFeatures";
 import DashboardNavbar from "../dashboard/_components/DashboardNavbar";
 import { WalletLogo } from "@/app/payment/manual/_components/WalletLogos";
 import {
@@ -174,37 +184,31 @@ const UDDOKTA_PENDING_KEY = "uddokta_pending_checkout";
 /* ------------------------------------------------------------------ */
 /* Left side: premium features                                         */
 /* ------------------------------------------------------------------ */
-const TOOL_FEATURES: {
-  icon: typeof Sparkles;
-  title: string;
-  body: string;
-}[] = [
-  {
-    icon: Sparkles,
-    title: "AI Editor",
-    body: "AI দিয়ে ছবি এডিট ও প্রসেস করুন, কোনো ঝামেলা ছাড়াই।",
-  },
-  {
-    icon: LayoutTemplate,
-    title: "AI Template",
-    body: "রেডিমেড টেমপ্লেট দিয়ে দ্রুত ডিজাইন তৈরি করুন।",
-  },
-  {
-    icon: Images,
-    title: "Bulk Photo Edit",
-    body: "একসাথে অনেকগুলো ছবি এডিট করে সময় বাঁচান।",
-  },
-];
+const FEATURE_ICONS: Record<SubscriptionFeature, typeof Sparkles> = {
+  paid_tools: Wrench,
+  ai_editor: Sparkles,
+  ai_template: LayoutTemplate,
+  ai_design: Palette,
+  bulk_photo_edit: Images,
+  print_media_premium: Printer,
+};
 
 const PERKS: { icon: typeof Check; text: string }[] = [
-  { icon: BadgeCheck, text: "সব পেইড টুলে পূর্ণ অ্যাক্সেস" },
   { icon: Check, text: "সব টুলে একই অ্যাকাউন্ট ব্যবহার করুন" },
   { icon: Check, text: "একবারের পেমেন্ট, স্বয়ংক্রিয় নবায়ন নেই" },
   { icon: ShieldCheck, text: "যাচাই করা পেমেন্টের পরই অ্যাক্সেস চালু" },
   { icon: LifeBuoy, text: "সমস্যা হলে অ্যাডমিন সাপোর্ট" },
 ];
 
-function FeaturesPanel() {
+function FeaturesPanel({ plan }: { plan: SubscriptionPlan }) {
+  // What the selected plan actually unlocks (managed from the admin panel).
+  const planFeatures = featuresOrLegacy(plan.features);
+  const toolFeatures = planFeatures.map((key) => ({
+    key,
+    icon: FEATURE_ICONS[key],
+    title: SUBSCRIPTION_FEATURE_META[key].label,
+    body: SUBSCRIPTION_FEATURE_META[key].descriptionBn,
+  }));
   return (
     <section
       aria-label="প্রিমিয়াম সুবিধা"
@@ -220,14 +224,14 @@ function FeaturesPanel() {
           যা যা পাবেন
         </h2>
         <p className="mt-2 text-sm font-medium leading-6 text-red-100 sm:text-[15px]">
-          একটি প্ল্যানেই সব পেইড টুল আনলক হয়ে যাবে।
+          নির্বাচিত প্ল্যানে নিচের সুবিধাগুলো আনলক হবে।
         </p>
       </div>
 
       <div className="space-y-3 px-5 py-5">
-        {TOOL_FEATURES.map(({ icon: Icon, title, body }) => (
+        {toolFeatures.map(({ key, icon: Icon, title, body }) => (
           <div
-            key={title}
+            key={key}
             className="flex items-start gap-3.5 rounded-xl border border-[color:var(--k-EEE6D3)] bg-[#FCFAF5] px-4 py-3.5"
           >
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FEF2F2] text-[color:var(--t-accent)] ring-1 ring-inset ring-[#FECACA]">
@@ -260,12 +264,66 @@ function FeaturesPanel() {
   );
 }
 
+
+/* ------------------------------------------------------------------ */
+/* Per-plan benefits list (shown inside the plan's dropdown)           */
+/* ------------------------------------------------------------------ */
+function PlanFeatureList({ plan }: { plan: SubscriptionPlan }) {
+  const included = new Set(featuresOrLegacy(plan.features));
+  const rows = [
+    ...SUBSCRIPTION_FEATURE_KEYS.map((key) => ({
+      key: key as string,
+      on: included.has(key),
+      title: SUBSCRIPTION_FEATURE_META[key].label,
+      body: SUBSCRIPTION_FEATURE_META[key].descriptionBn,
+    })),
+    {
+      key: "branding",
+      on: plan.brandingUnlocked === true,
+      title: "ব্র্যান্ডিং আনলক",
+      body: "নিজের ব্র্যান্ডের নাম ও লোগো নিজের স্ক্রিন ও আউটপুটে বসানো।",
+    },
+  ];
+  return (
+    <ul className="space-y-2 border-t border-[color:var(--k-EEE6D3)] px-4 py-3.5">
+      {rows.map((row) => (
+        <li key={row.key} className="flex items-start gap-3">
+          <span
+            className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${row.on ? "bg-emerald-100 text-emerald-700" : "bg-gray-100 text-gray-400"}`}
+          >
+            {row.on ? <Check size={12} strokeWidth={3.5} /> : <X size={12} strokeWidth={3.5} />}
+          </span>
+          <div className={row.on ? "" : "opacity-60"}>
+            <p className="text-sm font-bold text-[color:var(--k-2B2116)]">
+              {row.title}
+              {!row.on ? <span className="ml-1.5 text-xs font-medium text-gray-500">(এই প্যাকেজে নেই)</span> : null}
+            </p>
+            <p className="text-[13px] leading-5 text-[color:var(--t-ink-2)]">{row.body}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /* ------------------------------------------------------------------ */
 /* Page                                                                */
 /* ------------------------------------------------------------------ */
 export default function SubscriptionPage() {
   const { t, locale } = useSubscriptionText();
   const isBn = Boolean(locale?.toLowerCase().startsWith("bn"));
+
+  // Set when the user arrives from a locked premium item (e.g. /subscription?need=print_media_premium)
+  const [needFeature, setNeedFeature] = useState<SubscriptionFeature | null>(null);
+  useEffect(() => {
+    const need = new URLSearchParams(window.location.search).get("need");
+    if (need && (SUBSCRIPTION_FEATURE_KEYS as readonly string[]).includes(need)) {
+      setNeedFeature(need as SubscriptionFeature);
+    }
+  }, []);
+
+  // Which plan's benefits dropdown is open
+  const [expandedId, setExpandedId] = useState<string | null>(null);
 
   // Plans
   const [plans, setPlans] = useState<SubscriptionPlan[]>(DEFAULT_PLANS);
@@ -275,10 +333,12 @@ export default function SubscriptionPage() {
   );
   const selected =
     plans.find((plan) => plan.id === selectedId) ??
+    plans.find((plan) => plan.kind !== "addon") ??
     plans[0] ??
     DEFAULT_PLANS[0];
 
   // Current / pending subscription
+  const [activeAddons, setActiveAddons] = useState<Array<{ planName: string; expiresAt: string | null }>>([]);
   const [currentSubscription, setCurrentSubscription] =
     useState<SubscriptionStatus | null>(null);
   const [pendingSubscription, setPendingSubscription] =
@@ -336,6 +396,7 @@ export default function SubscriptionPage() {
       }
       setCurrentSubscription(data?.subscription ?? null);
       setPendingSubscription(data?.pendingSubscription ?? null);
+      setActiveAddons(Array.isArray(data?.addons) ? data.addons : []);
       void fetch("/api/user/branding-access", {
         method: "GET",
         credentials: "include",
@@ -376,7 +437,7 @@ export default function SubscriptionPage() {
           setSelectedId((current) =>
             nextPlans.some((plan) => plan.id === current)
               ? current
-              : nextPlans[0].id,
+              : (nextPlans.find((plan) => plan.kind !== "addon") ?? nextPlans[0]).id,
           );
         }
       })
@@ -627,6 +688,85 @@ export default function SubscriptionPage() {
   /* ------------------------------------------------------------------ */
   /* Render                                                              */
   /* ------------------------------------------------------------------ */
+  const planOptions = plans.filter((plan) => plan.kind !== "addon");
+  const addonOptions = plans.filter((plan) => plan.kind === "addon");
+  const renderPlanOption = (plan: SubscriptionPlan) => {
+                    const isSelected = plan.id === selectedId;
+                    const savings = getDiscount(plan.price, plan.regularPrice);
+                    const isOpen = expandedId === plan.id;
+                    return (
+                      <div key={plan.id}>
+                      <button
+                        type="button"
+                        disabled={plansLoading}
+                        role="radio"
+                        aria-checked={isSelected}
+                        onClick={() => {
+                          handleSelectPlan(plan.id);
+                          setExpandedId(isSelected && isOpen ? null : plan.id);
+                        }}
+                        aria-expanded={isOpen}
+                        className={`flex w-full items-center gap-3 rounded-xl border-2 px-4 py-3 text-left outline-none transition-all duration-200 focus-visible:ring-4 focus-visible:ring-[color:var(--t-accent)]/30 ${isSelected ? "border-[color:var(--t-accent)] bg-[#FFF8F6] shadow-sm ring-4 ring-[color:var(--t-accent)]/10" : "border-[color:var(--k-E8DFCC)] bg-white hover:border-[color:var(--k-D6C7A5)]"}`}
+                      >
+                        <span
+                          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${isSelected ? "border-[color:var(--t-accent)] bg-[color:var(--t-accent)]" : "border-[color:var(--t-line-2)] bg-white"}`}
+                        >
+                          <Check
+                            size={12}
+                            strokeWidth={3.5}
+                            className={`text-white transition-all ${isSelected ? "scale-100 opacity-100" : "scale-50 opacity-0"}`}
+                          />
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                            <h3 className="text-base font-bold text-[color:var(--k-2B2116)]">
+                              <T>{plan.name}</T>
+                            </h3>
+                            <span className="text-xs font-medium text-[color:var(--t-muted)]">
+                              <T>{plan.duration}</T>
+                            </span>
+                            {plan.badge ? (
+                              <span className="rounded-full bg-[color:var(--t-accent)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                                <T>{plan.badge}</T>
+                              </span>
+                            ) : null}
+                            {plan.brandingUnlocked ? (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-[#EEF2FF] px-2 py-0.5 text-[10px] font-bold text-[#4338CA]">
+                                <Palette size={11} /> ব্র্যান্ডিং আনলক
+                              </span>
+                            ) : null}
+                          </div>
+                          {plan.regularPrice > plan.price ? (
+                            <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-[color:var(--t-muted)]">
+                              <span className="line-through decoration-[color:var(--k-9A8A6C)]">
+                                {formatPrice(plan.regularPrice)}
+                              </span>
+                              <span className="font-bold text-[color:var(--t-accent-dark)]">
+                                {isBn
+                                  ? `${toBnDigits(savings)}% ছাড়`
+                                  : `${savings}% OFF`}
+                              </span>
+                            </p>
+                          ) : null}
+                        </div>
+                        <p className="shrink-0 text-2xl font-extrabold leading-none tracking-tight text-[color:var(--t-accent)]">
+                          {formatPrice(plan.price)}
+                        </p>
+                        <ChevronDown
+                          size={18}
+                          className={`shrink-0 text-[color:var(--t-muted)] transition-transform ${isOpen ? "rotate-180" : ""}`}
+                        />
+                      </button>
+                      {isOpen ? (
+                        <div className="mt-1 overflow-hidden rounded-xl border border-[color:var(--k-E8DFCC)] bg-[#FCFAF5]">
+                          <PlanFeatureList plan={plan} />
+                        </div>
+                      ) : null}
+                      </div>
+                    );
+                  };
+  
+
   return (
     <div className="page-font flex min-h-screen flex-col bg-[color:var(--k-F0E6CF)] font-sans text-[color:var(--k-2B2116)] lg:h-dvh lg:overflow-hidden">
       <style>{`
@@ -735,6 +875,22 @@ export default function SubscriptionPage() {
             })()
           ) : null}
 
+          {/* ---------- Active add-on packs (e.g. Print Media Premium) ---------- */}
+          {activeAddons.length > 0 && (
+            <section
+              aria-label="অ্যাড-অন প্যাক"
+              className="flex flex-wrap items-center gap-x-5 gap-y-1.5 rounded-xl border border-[#F2D58A] bg-[#FFF6DB] px-4 py-2.5 text-sm font-semibold text-[#6B4A00] shadow-sm"
+            >
+              <span className="text-xs font-extrabold uppercase tracking-wider">অ্যাড-অন প্যাক</span>
+              {activeAddons.map((addon, index) => (
+                <span key={`${addon.planName}-${index}`}>
+                  <T>{addon.planName}</T>
+                  {addon.expiresAt ? ` · মেয়াদ শেষ হবে ${formatDate(addon.expiresAt)}` : ""}
+                </span>
+              ))}
+            </section>
+          )}
+
           {/* ---------- Pending review (compact) ---------- */}
           {pendingSubscription && (
             <section
@@ -769,10 +925,30 @@ export default function SubscriptionPage() {
             </section>
           )}
 
+          {needFeature ? (() => {
+            const withFeature = plans.filter(
+              (plan) => plan.active !== false && featuresOrLegacy(plan.features).includes(needFeature),
+            );
+            return (
+              <section className="flex items-start gap-3 rounded-xl border border-[#F2D58A] bg-[#FFF6DB] px-4 py-3 shadow-sm">
+                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#B45309] text-white">
+                  <Lock size={17} />
+                </span>
+                <p className="text-sm font-semibold leading-6 text-[#6B4A00]">
+                  <span className="font-extrabold">{SUBSCRIPTION_FEATURE_META[needFeature].labelBn}</span> আনলক করতে নিচের যেকোনো প্যাকেজ নিন:{" "}
+                  {withFeature.length > 0
+                    ? withFeature.map((plan) => `${plan.name} (${formatPrice(plan.price)})`).join(", ")
+                    : "এই সুবিধা এখনো কোনো প্যাকেজে যুক্ত হয়নি।"}
+                </p>
+              </section>
+            );
+          })() : null}
+
+
           {/* ---------- Main: features (left) + payment (right) ---------- */}
           <div className="grid items-start gap-5 lg:grid-cols-[1fr_1.08fr]">
             {/* LEFT: premium features */}
-            <FeaturesPanel />
+            <FeaturesPanel plan={selected} />
 
             {/* RIGHT: payment panel */}
             <section
@@ -794,67 +970,28 @@ export default function SubscriptionPage() {
                 aria-label="Subscription plans"
                 className="mt-3 flex flex-col gap-2.5"
               >
-                {plans.map((plan) => {
-                  const isSelected = plan.id === selectedId;
-                  const savings = getDiscount(plan.price, plan.regularPrice);
-                  return (
-                    <button
-                      key={plan.id}
-                      type="button"
-                      disabled={plansLoading}
-                      role="radio"
-                      aria-checked={isSelected}
-                      onClick={() => handleSelectPlan(plan.id)}
-                      className={`flex w-full items-center gap-3 rounded-xl border-2 px-4 py-3 text-left outline-none transition-all duration-200 focus-visible:ring-4 focus-visible:ring-[color:var(--t-accent)]/30 ${isSelected ? "border-[color:var(--t-accent)] bg-[#FFF8F6] shadow-sm ring-4 ring-[color:var(--t-accent)]/10" : "border-[color:var(--k-E8DFCC)] bg-white hover:border-[color:var(--k-D6C7A5)]"}`}
-                    >
-                      <span
-                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${isSelected ? "border-[color:var(--t-accent)] bg-[color:var(--t-accent)]" : "border-[color:var(--t-line-2)] bg-white"}`}
-                      >
-                        <Check
-                          size={12}
-                          strokeWidth={3.5}
-                          className={`text-white transition-all ${isSelected ? "scale-100 opacity-100" : "scale-50 opacity-0"}`}
-                        />
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                          <h3 className="text-base font-bold text-[color:var(--k-2B2116)]">
-                            <T>{plan.name}</T>
-                          </h3>
-                          <span className="text-xs font-medium text-[color:var(--t-muted)]">
-                            <T>{plan.duration}</T>
-                          </span>
-                          {plan.badge ? (
-                            <span className="rounded-full bg-[color:var(--t-accent)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
-                              <T>{plan.badge}</T>
-                            </span>
-                          ) : null}
-                          {plan.brandingUnlocked ? (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[#EEF2FF] px-2 py-0.5 text-[10px] font-bold text-[#4338CA]">
-                              <Palette size={11} /> ব্র্যান্ডিং আনলক
-                            </span>
-                          ) : null}
-                        </div>
-                        {plan.regularPrice > plan.price ? (
-                          <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-[color:var(--t-muted)]">
-                            <span className="line-through decoration-[color:var(--k-9A8A6C)]">
-                              {formatPrice(plan.regularPrice)}
-                            </span>
-                            <span className="font-bold text-[color:var(--t-accent-dark)]">
-                              {isBn
-                                ? `${toBnDigits(savings)}% ছাড়`
-                                : `${savings}% OFF`}
-                            </span>
-                          </p>
-                        ) : null}
-                      </div>
-                      <p className="shrink-0 text-2xl font-extrabold leading-none tracking-tight text-[color:var(--t-accent)]">
-                        {formatPrice(plan.price)}
-                      </p>
-                    </button>
-                  );
-                })}
+                {planOptions.length > 0 && (
+                  <>
+                    {addonOptions.length > 0 && (
+                      <p className="px-1 text-xs font-extrabold uppercase tracking-wider text-[color:var(--t-muted)]">প্ল্যান</p>
+                    )}
+                    {planOptions.map((plan) => renderPlanOption(plan))}
+                  </>
+                )}
+                {addonOptions.length > 0 && (
+                  <>
+                    <p className="mt-2 px-1 text-xs font-extrabold uppercase tracking-wider text-[color:var(--t-muted)]">অ্যাড-অন প্যাক</p>
+                    {addonOptions.map((plan) => renderPlanOption(plan))}
+                  </>
+                )}
               </div>
+
+              {selected?.kind === "addon" ? (
+                <div className="mt-3 rounded-xl border border-[#F2D58A] bg-[#FFF6DB] px-4 py-3 text-[13px] leading-5 text-[#6B4A00]">
+                  <span className="font-bold">অ্যাড-অন প্যাক:</span>{" "}
+                  এটি আপনার চলতি প্ল্যানের সাথে আলাদা মেয়াদে চলবে এবং চলতি প্ল্যানের মেয়াদ বদলাবে না। শুধু উপরের তালিকার সুবিধাগুলো যোগ হবে। সব পেইড টুল চালাতে একটা প্ল্যানও লাগবে।
+                </div>
+              ) : null}
 
               {selected?.brandingUnlocked ? (
                 <div className="mt-3 flex items-start gap-3 rounded-xl border border-[#C7D2FE] bg-[#EEF2FF] px-4 py-3">

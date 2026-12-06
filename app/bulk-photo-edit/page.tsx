@@ -480,6 +480,7 @@ export default function BulkPhotoEditPage() {
                 formData.append("prompt", prompt);
                 const response = await fetch("/api/image-generate", {
                     method: "POST",
+                    headers: { "x-seba-feature": "bulk_photo_edit" },
                     body: formData,
                 });
                 const raw = await response.text();
@@ -684,6 +685,7 @@ export default function BulkPhotoEditPage() {
             formData.append("prompt", prompt);
             const response = await fetch("/api/image-generate", {
                 method: "POST",
+                headers: { "x-seba-feature": "bulk_photo_edit" },
                 body: formData,
             });
             const raw = await response.text();

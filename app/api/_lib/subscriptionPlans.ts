@@ -5,6 +5,7 @@ import {
   type SubscriptionDurationUnit,
   type SubscriptionPlan,
 } from "@/app/_lib/subscriptionPlans";
+import { featuresOrLegacy } from "@/app/_lib/subscriptionFeatures";
 
 const MAX_DAYS = 36_500;
 const MAX_PRICE = 10_000_000;
@@ -65,6 +66,10 @@ function normalizePlan(value: any, index: number): SubscriptionPlan | null {
     sortOrder: Number.isFinite(Number(value.sortOrder)) ? Number(value.sortOrder) : index,
     // Plans saved before the branding feature have no flag, so they stay false.
     brandingUnlocked: value.brandingUnlocked === true,
+    // Plans saved before the feature system have no list: they keep the legacy
+    // "all tools" set so existing customers and plans are unaffected.
+    features: featuresOrLegacy(value.features),
+    kind: value.kind === "addon" ? "addon" : "plan",
   };
 }
 
@@ -82,6 +87,9 @@ export function validateSubscriptionPlans(input: unknown): { plans: Subscription
   }
   if (!validPlans.some((item: SubscriptionPlan) => item.active)) {
     return { plans: null, message: "At least one subscription plan must remain active." };
+  }
+  if (!validPlans.some((item: SubscriptionPlan) => item.active && item.kind !== "addon")) {
+    return { plans: null, message: "At least one normal (non add-on) plan must remain active." };
   }
   return { plans: validPlans.sort((a, b) => a.sortOrder - b.sortOrder) };
 }

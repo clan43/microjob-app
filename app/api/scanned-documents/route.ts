@@ -100,7 +100,7 @@ function serializeDocument(item: any) {
 
 export async function GET(request: Request) {
   try {
-    const access = await requireActiveSubscription(request);
+    const access = await requireActiveSubscription(request, "paid_tools");
     if (!access.ok) return access.response;
     const userId = access.userId;
     const { searchParams } = new URL(request.url);
@@ -174,7 +174,7 @@ export async function POST(request: Request) {
   let uploadedPublicId = "";
 
   try {
-    const access = await requireActiveSubscription(request);
+    const access = await requireActiveSubscription(request, "paid_tools");
     if (!access.ok) return access.response;
     const userId = access.userId;
 
@@ -262,7 +262,7 @@ export async function POST(request: Request) {
 
 export async function PUT(request: Request) {
   try {
-    const access = await requireActiveSubscription(request);
+    const access = await requireActiveSubscription(request, "paid_tools");
     if (!access.ok) return access.response;
     const userId = access.userId;
     const { searchParams } = new URL(request.url);
@@ -396,7 +396,7 @@ export async function PUT(request: Request) {
 
 export async function DELETE(request: Request) {
   try {
-    const access = await requireActiveSubscription(request);
+    const access = await requireActiveSubscription(request, "paid_tools");
     if (!access.ok) return access.response;
     const userId = access.userId;
 

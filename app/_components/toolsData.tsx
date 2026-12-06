@@ -841,7 +841,10 @@ export function loadSubscriptionAccess() {
             const active = manualOrCombinedAccess || (subscription?.accessStatus === "ACTIVE" &&
                 subscription?.paymentStatus === "COMPLETED" &&
                 expiresAt > Date.now());
-            return Boolean(active);
+            // These tiles are the paid tools: unlocked only if the plan includes them.
+            const includesPaidTools = !Array.isArray(data?.access?.features) ||
+                data.access.features.includes("paid_tools");
+            return Boolean(active) && includesPaidTools;
         })
             .catch((error) => {
             console.error("Failed to load subscription access:", error);
