@@ -147,6 +147,7 @@ export async function requestNidAiCrop(
     formData.append("prompt", prompt);
     response = await fetch("/api/image-generate", {
       method: "POST",
+      headers: { "x-seba-tool": "nid_ai" },
       body: formData,
       signal,
       cache: "no-store",

@@ -46,7 +46,8 @@ type Data = {
 type Detail = {
   days: { date: string; allowed: number; failed: number; blocked: number }[];
   ips: { ip: string; count: number; lastAt: string; userAgent: string }[];
-  recent: { id: string; route: string; ip: string; userAgent: string; outcome: "allowed" | "blocked"; createdAt: string }[];
+  recent: { id: string; route: string; tool: string; ip: string; userAgent: string; outcome: "allowed" | "blocked"; success: boolean | null; createdAt: string }[];
+  failures: { id: string; tool: string; reason: string; status: number | null; ip: string; createdAt: string; images: { label: string; url: string }[] }[];
 };
 
 const CARD =
@@ -91,11 +92,15 @@ function dayLabel(date: string) {
 }
 
 // One number plus a small red "N failed" when some of them failed.
-function DayCount({ value, failed }: { value: number; failed: number }) {
+function DayCount({ value, failed, onFailedClick }: { value: number; failed: number; onFailedClick?: () => void }) {
   return (
     <div>
       <div className="text-sm font-semibold tabular-nums text-[#3B2F1E]">{value}</div>
-      {failed > 0 && <div className="text-[11px] font-semibold text-rose-700">{failed} failed</div>}
+      {failed > 0 && (
+        <button type="button" onClick={onFailedClick} title="Click to see which tool / image failed" className="text-[11px] font-semibold text-rose-700 underline decoration-dotted underline-offset-2 hover:text-rose-900">
+          {failed} failed
+        </button>
+      )}
     </div>
   );
 }
@@ -405,8 +410,8 @@ export default function AdminGenerationPanel({ refreshKey = 0 }: { refreshKey?: 
                       {item.isBanned && <div className="mt-1 text-[11px] font-semibold text-rose-700">Tools blocked</div>}
                     </td>
                     <td className="px-4 py-3 text-sm font-semibold tabular-nums text-[#3B2F1E]">{item.lastHour}</td>
-                    <td className="px-4 py-3"><DayCount value={item.today} failed={item.todayFailed} /></td>
-                    <td className="px-4 py-3"><DayCount value={item.yesterday} failed={item.yesterdayFailed} /></td>
+                    <td className="px-4 py-3"><DayCount value={item.today} failed={item.todayFailed} onFailedClick={() => void openDetail(item)} /></td>
+                    <td className="px-4 py-3"><DayCount value={item.yesterday} failed={item.yesterdayFailed} onFailedClick={() => void openDetail(item)} /></td>
                     <td className="px-4 py-3 text-sm font-semibold tabular-nums text-[#3B2F1E]">{item.allowed}</td>
                     <td className={`px-4 py-3 text-sm tabular-nums ${item.failed > 0 ? "font-semibold text-rose-700" : "text-[#3B2F1E]"}`}>{item.failed}</td>
                     <td className="px-4 py-3 text-sm tabular-nums text-[#3B2F1E]">{item.blocked}</td>
@@ -618,6 +623,37 @@ export default function AdminGenerationPanel({ refreshKey = 0 }: { refreshKey?: 
                     </>
                   );
                 })()}
+                <h4 className="mt-5 text-sm font-semibold text-rose-700">Failed images ({(detail.failures || []).length})</h4>
+                {(detail.failures || []).length === 0 ? (
+                  <p className="mt-2 text-xs text-[#7A6A50]">No failed generations.</p>
+                ) : (
+                  <div className="mt-2 space-y-2">
+                    {(detail.failures || []).map((f) => (
+                      <div key={f.id} className="rounded-lg border border-rose-200 bg-rose-50/60 px-3 py-2.5">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+                          <span className="rounded-full bg-[#3B2F1E] px-2 py-0.5 font-semibold text-white">{f.tool}</span>
+                          <span className="text-[#7A6A50]">{fmt(f.createdAt)}</span>
+                          {f.status !== null && <span className="font-mono text-rose-700">status {f.status}</span>}
+                          <span className="font-mono text-[#A8987A]">{f.ip}</span>
+                        </div>
+                        <p className="mt-1.5 break-words text-xs text-rose-800">{f.reason || "No reason recorded (older failure)."}</p>
+                        {f.images.length > 0 ? (
+                          <div className="mt-2 flex flex-wrap gap-2">
+                            {f.images.map((img, i) => (
+                              <a key={`${f.id}-${i}`} href={img.url} target="_blank" rel="noopener noreferrer" className="block" title="Open full image">
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img src={img.url.replace("/upload/", "/upload/w_240,h_240,c_limit/")} alt={img.label} className="h-24 w-24 rounded-lg border border-[#E3D6B8] bg-white object-cover" loading="lazy" />
+                                <span className="mt-0.5 block max-w-24 truncate text-center text-[10px] text-[#7A6A50]">{img.label}</span>
+                              </a>
+                            ))}
+                          </div>
+                        ) : (
+                          <p className="mt-1.5 text-[11px] text-[#A8987A]">No picture saved (older failure, or the image was not readable / already deleted after 7 days).</p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
                 <h4 className="mt-5 text-sm font-semibold text-[#3B2F1E]">IP addresses (last 7 days)</h4>
                 <div className="mt-2 space-y-1.5">
                   {detail.ips.map((row) => (
@@ -636,8 +672,8 @@ export default function AdminGenerationPanel({ refreshKey = 0 }: { refreshKey?: 
                         <tr key={r.id} className="border-b border-[#EFE4C8]">
                           <td className="py-1.5 pr-3 text-[#7A6A50]">{fmt(r.createdAt)}</td>
                           <td className="py-1.5 pr-3 font-mono text-[#3B2F1E]">{r.ip}</td>
-                          <td className="py-1.5 pr-3 text-[#7A6A50]">{r.route}</td>
-                          <td className={`py-1.5 font-semibold ${r.outcome === "blocked" ? "text-rose-700" : "text-emerald-700"}`}>{r.outcome === "blocked" ? "Blocked (limit)" : "Generated"}</td>
+                          <td className="py-1.5 pr-3 text-[#7A6A50]">{r.tool}</td>
+                          <td className={`py-1.5 font-semibold ${r.outcome === "blocked" || r.success === false ? "text-rose-700" : "text-emerald-700"}`}>{r.outcome === "blocked" ? "Blocked (limit)" : r.success === false ? "Failed" : "Generated"}</td>
                         </tr>
                       ))}
                     </tbody>

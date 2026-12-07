@@ -5917,6 +5917,7 @@ export default function DocumentScanner() {
         formData.append("prompt", prompt);
         response = await fetch("/api/image-generate", {
           method: "POST",
+          headers: { "x-seba-tool": "document_scanner" },
           body: formData,
           signal: controller.signal,
           cache: "no-store",

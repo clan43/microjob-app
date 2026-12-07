@@ -7,7 +7,12 @@ import { hasActiveSubscription as hasActiveToolAccess } from "@/app/api/_lib/req
 import { requireToolAccess } from "@/app/api/_lib/requireActiveSubscription";
 import { takeBot } from "@/app/api/_lib/botUrl";
 import { acquireGenerationLock, generationBusyResponse } from "@/app/api/_lib/generationLock";
-import { enforceGenerationLimit, markGenerationResult } from "@/app/api/_lib/generationGuard";
+import {
+  enforceGenerationLimit,
+  markGenerationFailure,
+  markGenerationResult,
+  type FailedGenerationImage,
+} from "@/app/api/_lib/generationGuard";
 import { assertFileSizeOk, safeFetchImage } from "@/lib/safeRemoteImage";
 
 export const runtime = "nodejs";
@@ -266,9 +271,11 @@ export async function POST(req: Request) {
   if (!releaseLock) return generationBusyResponse();
 
   let generationLogId: string | null = null;
+  // The pictures sent - kept only if this generation fails, so the admin can see them.
+  const sentImages: FailedGenerationImage[] = [];
   try {
     // Per-account hourly/daily limit + IP/device log (applies to paid users too).
-    const guard = await enforceGenerationLimit(req, userId, "template-generate");
+    const guard = await enforceGenerationLimit(req, userId, "template-generate", "ai_template");
     if (guard.response) return guard.response;
     generationLogId = guard.logId;
 
@@ -288,10 +295,13 @@ export async function POST(req: Request) {
     }
 
     const userImage = await getUserImage(formData);
+    sentImages.push({ blob: userImage.blob, label: "User photo" });
     const templateImage = await getTemplateImage(formData, req.url);
+    sentImages.push({ blob: templateImage.blob, label: "Template" });
     const secondUserImage = formData.has("image2")
       ? await getUserImage(formData, "image2")
       : null;
+    if (secondUserImage) sentImages.push({ blob: secondUserImage.blob, label: "Second user photo" });
 
     const image = await callRenderService(
       userImage.blob,
@@ -312,7 +322,11 @@ export async function POST(req: Request) {
     });
   } catch (error) {
     console.error("Gemini template-generation route error:", error);
-    await markGenerationResult(generationLogId, false);
+    await markGenerationFailure(generationLogId, userId, {
+      reason: getErrorMessage(error),
+      status: 500,
+      images: sentImages,
+    });
 
     return NextResponse.json(
       {

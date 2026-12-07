@@ -9,7 +9,13 @@ import { hasActiveSubscription as hasActiveToolAccess } from "@/app/api/_lib/req
 import { requireToolAccess } from "@/app/api/_lib/requireActiveSubscription";
 import { takeBot } from "@/app/api/_lib/botUrl";
 import { acquireGenerationLock, generationBusyResponse } from "@/app/api/_lib/generationLock";
-import { enforceGenerationLimit, markGenerationResult } from "@/app/api/_lib/generationGuard";
+import {
+  enforceGenerationLimit,
+  imageGenerateToolFromRequest,
+  markGenerationFailure,
+  markGenerationResult,
+  type FailedGenerationImage,
+} from "@/app/api/_lib/generationGuard";
 
 export const runtime = "nodejs";
 
@@ -30,12 +36,15 @@ const REQUEST_TIMEOUT_MS = 290_000;
 class ServiceError extends Error {
   status: number;
   retryAfter: number;
+  // Technical reason for the admin "Generation activity" page (never shown to visitors).
+  detail: string;
 
-  constructor(message: string, status = 500, retryAfter = 0) {
+  constructor(message: string, status = 500, retryAfter = 0, detail = "") {
     super(message);
     this.name = "ServiceError";
     this.status = status;
     this.retryAfter = retryAfter;
+    this.detail = detail;
   }
 }
 
@@ -294,6 +303,8 @@ async function callRenderServiceAt(
       throw new ServiceError(
         "Image generation took too long. Please try again.",
         504,
+        0,
+        `Timeout: the image server did not answer within ${Math.round(REQUEST_TIMEOUT_MS / 1000)}s`,
       );
     }
 
@@ -325,6 +336,8 @@ async function callRenderServiceAt(
       throw new ServiceError(
         "We could not create this photo this time. This is not your fault, it sometimes happens. Please press Generate again.",
         422,
+        0,
+        `Gemini refused / could not make this image (GEMINI_REFUSED). ${detail}`,
       );
     }
 
@@ -357,6 +370,7 @@ async function callRenderServiceAt(
         : "Please wait a moment, the photo is taking longer than usual. Try again in a little while.",
       status,
       retryAfter,
+      `Image server error (status ${botStatus}): ${detail}`,
     );
   }
 
@@ -442,9 +456,11 @@ export async function POST(req: Request) {
   if (!releaseLock) return generationBusyResponse();
 
   let generationLogId: string | null = null;
+  // The picture(s) sent by the visitor - kept only if this generation fails, so the admin can see it.
+  const sentImages: FailedGenerationImage[] = [];
   try {
     // Per-account hourly/daily limit + IP/device log (applies to paid users too).
-    const guard = await enforceGenerationLimit(req, userId, "image-generate");
+    const guard = await enforceGenerationLimit(req, userId, "image-generate", imageGenerateToolFromRequest(req));
     if (guard.response) return guard.response;
     generationLogId = guard.logId;
 
@@ -464,12 +480,14 @@ export async function POST(req: Request) {
     }
 
     const source = await getSourceImage(formData, userId);
+    sentImages.push({ blob: source.blob, label: "Photo" });
 
     // Dual mode only: a second photo (image2 / imageUrl2) is sent alongside the first.
     const hasSecondImage = formData.has("image2") || formData.has("imageUrl2");
     const secondSource = hasSecondImage
       ? await getSourceImage(formData, userId, "image2", "imageUrl2")
       : null;
+    if (secondSource) sentImages.push({ blob: secondSource.blob, label: "Second photo" });
 
     // Let each authenticated request reach the image service immediately.
     // That service gives every request its own isolated browser context and
@@ -492,7 +510,13 @@ export async function POST(req: Request) {
     });
   } catch (error) {
     const status = error instanceof ServiceError ? error.status : 500;
-    if (status !== 499) await markGenerationResult(generationLogId, false);
+    if (status !== 499) {
+      await markGenerationFailure(generationLogId, userId, {
+        reason: error instanceof ServiceError ? error.detail || error.message : error instanceof Error ? error.message : String(error),
+        status,
+        images: sentImages,
+      });
+    }
 
     if (status === 499) {
       // The visitor left; nobody is waiting for a response.

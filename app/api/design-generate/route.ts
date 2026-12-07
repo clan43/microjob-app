@@ -8,7 +8,7 @@ import { hasActiveSubscription as hasActiveToolAccess } from "@/app/api/_lib/req
 import { requireToolAccess } from "@/app/api/_lib/requireActiveSubscription";
 import { takeBot } from "@/app/api/_lib/botUrl";
 import { acquireGenerationLock, generationBusyResponse } from "@/app/api/_lib/generationLock";
-import { enforceGenerationLimit, markGenerationResult } from "@/app/api/_lib/generationGuard";
+import { enforceGenerationLimit, markGenerationFailure, markGenerationResult } from "@/app/api/_lib/generationGuard";
 import { DESIGN_TYPES_BY_ID, buildDesignPrompt, sanitizeDesignForm, validateForm } from "@/app/ai-design/designData";
 
 /**
@@ -35,12 +35,14 @@ const REQUEST_TIMEOUT_MS = 290_000;
 class ServiceError extends Error {
   status: number;
   retryAfter: number;
+  detail: string;
 
-  constructor(message: string, status = 500, retryAfter = 0) {
+  constructor(message: string, status = 500, retryAfter = 0, detail = "") {
     super(message);
     this.name = "ServiceError";
     this.status = status;
     this.retryAfter = retryAfter;
+    this.detail = detail;
   }
 }
 
@@ -175,7 +177,7 @@ async function callRenderServiceAt(
     if (clientSignal?.aborted) throw new ServiceError("Request was cancelled.", 499);
 
     if (error instanceof Error && error.name === "TimeoutError") {
-      throw new ServiceError("Image generation took too long. Please try again.", 504);
+      throw new ServiceError("Image generation took too long. Please try again.", 504, 0, `Timeout: no answer within ${Math.round(REQUEST_TIMEOUT_MS / 1000)}s`);
     }
 
     throw error;
@@ -203,6 +205,8 @@ async function callRenderServiceAt(
       throw new ServiceError(
         "We could not create this design this time. This is not your fault, it sometimes happens. Please press Generate again.",
         422,
+        0,
+        `Gemini refused / could not make this design (GEMINI_REFUSED). ${detail}`,
       );
     }
 
@@ -224,6 +228,7 @@ async function callRenderServiceAt(
         : "Please wait a moment, the design is taking longer than usual. Try again in a little while.",
       status,
       retryAfter,
+      `Image server error (status ${botStatus}): ${detail}`,
     );
   }
 
@@ -329,7 +334,7 @@ export async function POST(req: Request) {
     const prompt = buildDesignPrompt(form);
 
     // 2) Per-account hourly/daily limit + IP/device log (applies to paid users too).
-    const guard = await enforceGenerationLimit(req, userId, "design-generate");
+    const guard = await enforceGenerationLimit(req, userId, "design-generate", "ai_design");
     if (guard.response) return guard.response;
     generationLogId = guard.logId;
 
@@ -352,7 +357,13 @@ export async function POST(req: Request) {
     });
   } catch (error) {
     const status = error instanceof ServiceError ? error.status : 500;
-    if (status !== 499) await markGenerationResult(generationLogId, false);
+    if (status !== 499) {
+      await markGenerationFailure(generationLogId, userId, {
+        reason: error instanceof ServiceError ? error.detail || error.message : error instanceof Error ? error.message : String(error),
+        status,
+        // AI Design sends only a blank canvas, so there is no customer picture to keep.
+      });
+    }
 
     if (status === 499) {
       // The visitor left; nobody is waiting for a response.

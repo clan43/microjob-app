@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import { connectDB } from "@/lib/db";
 import GenerationLog from "@/models/GenerationLog";
 import User from "@/models/User";
+import { v2 as cloudinary } from "cloudinary";
 
 // Per-account limits (paid users included). Change here or via .env.local:
 //   GENERATION_HOURLY_LIMIT=20   GENERATION_DAILY_LIMIT=100
@@ -99,6 +100,30 @@ export function getClientIp(request: Request): string {
  */
 export type GenerationGuardResult = { response: NextResponse | null; logId: string | null };
 
+/** The tools that can create a generation log row. */
+export type GenerationTool = "ai_editor" | "bulk_photo_edit" | "document_scanner" | "nid_ai" | "ai_template" | "ai_design";
+
+export const GENERATION_TOOL_LABELS: Record<GenerationTool, string> = {
+  ai_editor: "AI Editor",
+  bulk_photo_edit: "Bulk Photo Edit",
+  document_scanner: "Document Scanner",
+  nid_ai: "NID AI",
+  ai_template: "AI Template",
+  ai_design: "AI Design",
+};
+
+/**
+ * /api/image-generate is shared by several pages. The pages tell us who they are with the
+ * "x-seba-tool" header (only known names are accepted); the Bulk Photo Edit page uses the older
+ * "x-seba-feature" header. No header = AI Editor.
+ */
+export function imageGenerateToolFromRequest(request: Request): GenerationTool {
+  const tool = (request.headers.get("x-seba-tool") || "").trim();
+  if (tool === "document_scanner" || tool === "nid_ai") return tool;
+  if (request.headers.get("x-seba-feature") === "bulk_photo_edit") return "bulk_photo_edit";
+  return "ai_editor";
+}
+
 export async function markGenerationResult(logId: string | null, success: boolean): Promise<void> {
   if (!logId) return;
   try {
@@ -108,10 +133,101 @@ export async function markGenerationResult(logId: string | null, success: boolea
   }
 }
 
+const FAILED_IMAGE_KEEP_DAYS = 7;
+const FAILED_IMAGE_MAX_BYTES = 12 * 1024 * 1024;
+
+function configureCloudinary(): boolean {
+  const cloudName = process.env.CLOUDINARY_CLOUD_NAME || process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || "";
+  const apiKey = process.env.CLOUDINARY_API_KEY || "";
+  const apiSecret = process.env.CLOUDINARY_API_SECRET || "";
+  if (!cloudName || !apiKey || !apiSecret) return false;
+  cloudinary.config({ cloud_name: cloudName, api_key: apiKey, api_secret: apiSecret, secure: true });
+  return true;
+}
+
+export type FailedGenerationImage = { blob: Blob; label: string };
+
+async function uploadFailedImage(userId: string, image: FailedGenerationImage) {
+  if (!image.blob || !image.blob.size || image.blob.size > FAILED_IMAGE_MAX_BYTES) return null;
+  const buffer = Buffer.from(await image.blob.arrayBuffer());
+  const result = await new Promise<any>((resolve, reject) => {
+    cloudinary.uploader
+      .upload_stream(
+        {
+          folder: `seba-failed-generations/${userId}`,
+          resource_type: "image",
+          unique_filename: true,
+          // Keep the stored copy small - it is only for the admin to look at.
+          transformation: [{ width: 1400, height: 1400, crop: "limit", quality: "auto" }],
+        },
+        (error, res) => (error ? reject(error) : resolve(res)),
+      )
+      .end(buffer);
+  });
+  return { label: image.label, url: String(result.secure_url), publicId: String(result.public_id) };
+}
+
+// Failed pictures are only kept for a week (Cloudinary space). Runs now and then, never blocks.
+async function purgeOldFailedImages() {
+  try {
+    if (!configureCloudinary()) return;
+    const before = new Date(Date.now() - FAILED_IMAGE_KEEP_DAYS * DAY_MS);
+    const old = await GenerationLog.find({ "failImages.0": { $exists: true }, createdAt: { $lt: before } })
+      .select("failImages")
+      .limit(100)
+      .lean<{ _id: any; failImages: { publicId: string }[] }[]>();
+    if (old.length === 0) return;
+    const ids = old.flatMap((r) => r.failImages.map((i) => i.publicId)).filter(Boolean);
+    if (ids.length > 0) await cloudinary.api.delete_resources(ids.slice(0, 100));
+    await GenerationLog.updateMany({ _id: { $in: old.map((r) => r._id) } }, { $unset: { failImages: "" } });
+  } catch {
+    // housekeeping only
+  }
+}
+
+/**
+ * A generation failed: remember WHY (technical reason + HTTP status) and keep a copy of the
+ * picture(s) that were sent, so the admin can open the failed row and see which image caused it.
+ * Statistics only - never throws, never slows the answer to the visitor for long.
+ */
+export async function markGenerationFailure(
+  logId: string | null,
+  userId: string,
+  info: { reason?: string; status?: number; images?: FailedGenerationImage[] },
+): Promise<void> {
+  if (!logId) return;
+  try {
+    await GenerationLog.updateOne(
+      { _id: logId },
+      {
+        $set: {
+          success: false,
+          failReason: String(info.reason || "Unknown error").slice(0, 600),
+          failStatus: typeof info.status === "number" ? info.status : null,
+        },
+      },
+    );
+
+    const images = (info.images || []).filter(Boolean);
+    if (images.length > 0 && configureCloudinary()) {
+      const uploaded = await Promise.race([
+        Promise.all(images.map((img) => uploadFailedImage(userId, img).catch(() => null))),
+        new Promise<null>((resolve) => setTimeout(() => resolve(null), 20_000)),
+      ]);
+      const saved = (uploaded || []).filter(Boolean);
+      if (saved.length > 0) await GenerationLog.updateOne({ _id: logId }, { $set: { failImages: saved } });
+    }
+    if (Math.random() < 0.05) void purgeOldFailedImages();
+  } catch {
+    // statistics only
+  }
+}
+
 export async function enforceGenerationLimit(
   request: Request,
   userId: string,
   route: string,
+  tool: GenerationTool | "" = "",
 ): Promise<GenerationGuardResult> {
   try {
     if (!mongoose.isValidObjectId(userId)) return { response: null, logId: null };
@@ -139,7 +255,7 @@ export async function enforceGenerationLimit(
       const status = computeLimitStatus(recentLogs.map((l) => new Date(l.createdAt).getTime()), now);
 
       if (status.unlockAt !== null) {
-        await GenerationLog.create({ userId: userObjectId, route, ip, userAgent, outcome: "blocked" });
+        await GenerationLog.create({ userId: userObjectId, route, tool, ip, userAgent, outcome: "blocked" });
         const waitMs = Math.max(0, status.unlockAt - now);
         const wait = waitText(waitMs);
         const response = NextResponse.json(
@@ -158,7 +274,7 @@ export async function enforceGenerationLimit(
       }
     }
 
-    const created = await GenerationLog.create({ userId: userObjectId, route, ip, userAgent, outcome: "allowed" });
+    const created = await GenerationLog.create({ userId: userObjectId, route, tool, ip, userAgent, outcome: "allowed" });
     return { response: null, logId: String(created._id) };
   } catch (error) {
     console.error("Generation guard error (continuing without limit):", error);

@@ -4,7 +4,7 @@ import { connectDB } from "@/lib/db";
 import GenerationLog from "@/models/GenerationLog";
 import User from "@/models/User";
 import Subscription from "@/models/Subscription";
-import { GENERATION_DAILY_LIMIT, GENERATION_HOURLY_LIMIT, computeLimitStatus } from "@/app/api/_lib/generationGuard";
+import { GENERATION_DAILY_LIMIT, GENERATION_HOURLY_LIMIT, GENERATION_TOOL_LABELS, computeLimitStatus } from "@/app/api/_lib/generationGuard";
 import { requireAdmin } from "../_lib/adminAuth";
 
 export const dynamic = "force-dynamic";
@@ -45,7 +45,7 @@ export async function GET(request: Request) {
       const dayCount = 30;
       const todayStart = startOfDhakaDay(now);
       const daysSince = new Date(todayStart - (dayCount - 1) * DAY_MS);
-      const [ips, recent, dayRows] = await Promise.all([
+      const [ips, recent, dayRows, failures] = await Promise.all([
         GenerationLog.aggregate([
           { $match: { userId: uid, createdAt: { $gte: new Date(now - 168 * HOUR_MS) } } },
           { $group: { _id: "$ip", count: { $sum: 1 }, lastAt: { $max: "$createdAt" }, userAgent: { $last: "$userAgent" } } },
@@ -65,7 +65,12 @@ export async function GET(request: Request) {
             },
           },
         ]),
+        // Failed generations: which tool, why, and the picture(s) that were sent
+        GenerationLog.find({ userId: uid, outcome: "allowed", success: false }).sort({ createdAt: -1 }).limit(50).lean(),
       ]);
+      const toolLabel = (t: string, route: string) =>
+        (GENERATION_TOOL_LABELS as Record<string, string>)[t] ||
+        (route === "template-generate" ? "AI Template" : route === "design-generate" ? "AI Design" : route === "image-generate" ? "AI Editor" : route || "Unknown");
       const dayMap = new Map<string, { allowed: number; blocked: number; failed: number }>(
         dayRows.map((d: any) => [String(d._id), { allowed: Number(d.allowed) || 0, blocked: Number(d.blocked) || 0, failed: Number(d.failed) || 0 }]),
       );
@@ -78,7 +83,25 @@ export async function GET(request: Request) {
         success: true,
         days,
         ips: ips.map((r: any) => ({ ip: r._id, count: r.count, lastAt: r.lastAt, userAgent: r.userAgent || "" })),
-        recent: recent.map((r: any) => ({ id: String(r._id), route: r.route, ip: r.ip, userAgent: r.userAgent || "", outcome: r.outcome, createdAt: r.createdAt })),
+        recent: recent.map((r: any) => ({
+          id: String(r._id),
+          route: r.route,
+          tool: toolLabel(r.tool || "", r.route),
+          ip: r.ip,
+          userAgent: r.userAgent || "",
+          outcome: r.outcome,
+          success: r.success === false ? false : r.success === true ? true : null,
+          createdAt: r.createdAt,
+        })),
+        failures: failures.map((r: any) => ({
+          id: String(r._id),
+          tool: toolLabel(r.tool || "", r.route),
+          reason: r.failReason || "",
+          status: typeof r.failStatus === "number" ? r.failStatus : null,
+          ip: r.ip,
+          createdAt: r.createdAt,
+          images: (r.failImages || []).map((i: any) => ({ label: i.label || "Photo", url: i.url })),
+        })),
       });
     }
 
