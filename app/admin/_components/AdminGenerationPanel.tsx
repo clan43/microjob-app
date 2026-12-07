@@ -19,6 +19,10 @@ type Item = {
   planUntil: string | null;
   isAdminUser: boolean;
   lastHour: number;
+  today: number;
+  todayFailed: number;
+  yesterday: number;
+  yesterdayFailed: number;
   ipCount: number;
   lastAt: string | null;
   suspicious: boolean;
@@ -40,6 +44,7 @@ type Data = {
 };
 
 type Detail = {
+  days: { date: string; allowed: number; failed: number; blocked: number }[];
   ips: { ip: string; count: number; lastAt: string; userAgent: string }[];
   recent: { id: string; route: string; ip: string; userAgent: string; outcome: "allowed" | "blocked"; createdAt: string }[];
 };
@@ -78,9 +83,57 @@ const PLAN_BADGE: Record<Item["plan"], { text: string; cls: string }> = {
   free: { text: "Free", cls: "bg-stone-200 text-stone-700" },
 };
 
-type SortKey = "total" | "lastHour" | "failed" | "ips" | "recent";
+type SortKey = "total" | "today" | "lastHour" | "failed" | "ips" | "recent";
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+// "2026-12-07" -> "07 Dec"
+function dayLabel(date: string) {
+  return `${date.slice(8, 10)} ${MONTHS[Number(date.slice(5, 7)) - 1] || ""}`;
+}
+
+// One number plus a small red "N failed" when some of them failed.
+function DayCount({ value, failed }: { value: number; failed: number }) {
+  return (
+    <div>
+      <div className="text-sm font-semibold tabular-nums text-[#3B2F1E]">{value}</div>
+      {failed > 0 && <div className="text-[11px] font-semibold text-rose-700">{failed} failed</div>}
+    </div>
+  );
+}
+
+// Last 30 days for one user: small bar chart.
+function DayChart({ days }: { days: Detail["days"] }) {
+  const max = Math.max(1, ...days.map((d) => d.allowed + d.blocked));
+  return (
+    <div className="overflow-x-auto">
+      <div className="flex h-28 min-w-[520px] items-end gap-[3px]">
+        {days.map((d) => {
+          const h = Math.round((d.allowed / max) * 100);
+          const fh = d.allowed > 0 ? Math.round((d.failed / d.allowed) * 100) : 0;
+          return (
+            <div key={d.date} className="flex h-full flex-1 flex-col items-center justify-end" title={`${dayLabel(d.date)}: ${d.allowed} generated, ${d.failed} failed, ${d.blocked} blocked`}>
+              <span className="mb-0.5 text-[9px] tabular-nums text-[#7A6A50]">{d.allowed > 0 ? d.allowed : ""}</span>
+              <div className="flex w-full flex-col justify-end overflow-hidden rounded-t" style={{ height: `${h}%`, minHeight: d.allowed > 0 ? 3 : 0 }}>
+                {fh > 0 && <div className="bg-rose-500" style={{ height: `${fh}%` }} />}
+                <div className="flex-1 bg-emerald-500" />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <div className="mt-1 flex min-w-[520px] gap-[3px]">
+        {days.map((d, i) => (
+          <span key={`${d.date}-l`} className="flex-1 text-center text-[9px] text-[#A8987A]">
+            {i % 5 === 4 || i === days.length - 1 ? dayLabel(d.date).slice(0, 2) : ""}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 const SORT_LABEL: Record<SortKey, string> = {
   total: "Most images",
+  today: "Most today",
   lastHour: "Most in last hour",
   failed: "Most failed",
   ips: "Most IPs",
@@ -222,6 +275,7 @@ export default function AdminGenerationPanel({ refreshKey = 0 }: { refreshKey?: 
     });
     const time = (v: string | null) => (v ? new Date(v).getTime() : 0);
     return [...list].sort((a, b) => {
+      if (sortKey === "today") return b.today - a.today || b.allowed - a.allowed;
       if (sortKey === "lastHour") return b.lastHour - a.lastHour || b.allowed - a.allowed;
       if (sortKey === "failed") return b.failed - a.failed || b.allowed - a.allowed;
       if (sortKey === "ips") return b.ipCount - a.ipCount || b.allowed - a.allowed;
@@ -313,12 +367,14 @@ export default function AdminGenerationPanel({ refreshKey = 0 }: { refreshKey?: 
           </button>
         </div>
         <div className="hidden overflow-x-auto min-[1500px]:block">
-          <table className="w-full min-w-[1180px] border-collapse text-left">
+          <table className="w-full min-w-[1280px] border-collapse text-left">
             <thead>
               <tr className="border-b border-[#E3D6B8]">
                 <th className={TH}>User</th>
                 <th className={TH}>Last hour</th>
-                <th className={TH}>Total</th>
+                <th className={TH}>Today</th>
+                <th className={TH}>Yesterday</th>
+                <th className={TH}>{hours === 24 ? "Total (24h)" : "Total (7d)"}</th>
                 <th className={TH}>Failed</th>
                 <th className={TH}>Blocked</th>
                 <th className={TH}>Limit status</th>
@@ -330,9 +386,9 @@ export default function AdminGenerationPanel({ refreshKey = 0 }: { refreshKey?: 
             </thead>
             <tbody>
               {loading && !data ? (
-                <tr><td colSpan={10} className="px-5 py-10 text-center text-sm text-[#7A6A50]"><LoaderCircle className="mx-auto animate-spin" size={18} /></td></tr>
+                <tr><td colSpan={12} className="px-5 py-10 text-center text-sm text-[#7A6A50]"><LoaderCircle className="mx-auto animate-spin" size={18} /></td></tr>
               ) : visible.length === 0 ? (
-                <tr><td colSpan={10} className="px-5 py-10 text-center text-sm text-[#7A6A50]">{items.length === 0 ? "No generations recorded in this period yet." : "No account matches your search."}</td></tr>
+                <tr><td colSpan={12} className="px-5 py-10 text-center text-sm text-[#7A6A50]">{items.length === 0 ? "No generations recorded in this period yet." : "No account matches your search."}</td></tr>
               ) : (
                 visible.map((item) => (
                   <tr key={item.id} className={`border-b border-[#EFE4C8] ${item.suspicious ? "bg-rose-50/60" : ""}`}>
@@ -349,6 +405,8 @@ export default function AdminGenerationPanel({ refreshKey = 0 }: { refreshKey?: 
                       {item.isBanned && <div className="mt-1 text-[11px] font-semibold text-rose-700">Tools blocked</div>}
                     </td>
                     <td className="px-4 py-3 text-sm font-semibold tabular-nums text-[#3B2F1E]">{item.lastHour}</td>
+                    <td className="px-4 py-3"><DayCount value={item.today} failed={item.todayFailed} /></td>
+                    <td className="px-4 py-3"><DayCount value={item.yesterday} failed={item.yesterdayFailed} /></td>
                     <td className="px-4 py-3 text-sm font-semibold tabular-nums text-[#3B2F1E]">{item.allowed}</td>
                     <td className={`px-4 py-3 text-sm tabular-nums ${item.failed > 0 ? "font-semibold text-rose-700" : "text-[#3B2F1E]"}`}>{item.failed}</td>
                     <td className="px-4 py-3 text-sm tabular-nums text-[#3B2F1E]">{item.blocked}</td>
@@ -425,10 +483,12 @@ export default function AdminGenerationPanel({ refreshKey = 0 }: { refreshKey?: 
                     {item.suspicious && <div className="mt-1 text-[11px] font-semibold text-rose-700">⚠ {item.reasons.join(" · ")}</div>}
                     {item.isBanned && <div className="mt-1 text-[11px] font-semibold text-rose-700">Tools blocked</div>}
 
-                    <dl className="mt-3 grid grid-cols-4 gap-2 text-center">
+                    <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
                       {([
                         ["Last hour", item.lastHour, false],
-                        ["Total", item.allowed, false],
+                        ["Today", item.today, false],
+                        ["Yesterday", item.yesterday, false],
+                        [hours === 24 ? "Total (24h)" : "Total (7d)", item.allowed, false],
                         ["Failed", item.failed, item.failed > 0],
                         ["Blocked", item.blocked, false],
                       ] as const).map(([label, value, bad]) => (
@@ -503,6 +563,61 @@ export default function AdminGenerationPanel({ refreshKey = 0 }: { refreshKey?: 
               <div className="py-10 text-center"><LoaderCircle className="mx-auto animate-spin" size={18} /></div>
             ) : (
               <>
+                {(() => {
+                  const days = detail.days || [];
+                  const sum = (list: Detail["days"]) => list.reduce((n, d) => n + d.allowed, 0);
+                  const today = days[days.length - 1];
+                  const yesterday = days[days.length - 2];
+                  const cards: [string, number][] = [
+                    ["Today", today?.allowed || 0],
+                    ["Yesterday", yesterday?.allowed || 0],
+                    ["Last 7 days", sum(days.slice(-7))],
+                    ["Last 30 days", sum(days)],
+                  ];
+                  const active = [...days].reverse().filter((d) => d.allowed > 0 || d.blocked > 0);
+                  return (
+                    <>
+                      <h4 className="mt-5 text-sm font-semibold text-[#3B2F1E]">Day by day (Bangladesh time, 12 AM to 12 AM)</h4>
+                      <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                        {cards.map(([label, value]) => (
+                          <div key={label} className="rounded-lg border border-[#E3D6B8] bg-[#FFFDF6] px-3 py-2">
+                            <div className="text-[11px] font-medium text-[#7A6A50]">{label}</div>
+                            <div className="mt-0.5 text-lg font-semibold tabular-nums text-[#3B2F1E]">{value}</div>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="mt-3 rounded-lg border border-[#E3D6B8] bg-[#FFFDF6] p-3">
+                        <DayChart days={days} />
+                      </div>
+                      {active.length === 0 ? (
+                        <p className="mt-2 text-xs text-[#7A6A50]">No generations in the last 30 days.</p>
+                      ) : (
+                        <div className="mt-3 overflow-x-auto">
+                          <table className="w-full min-w-[360px] text-left text-xs">
+                            <thead>
+                              <tr className="border-b border-[#E3D6B8] text-[#7A6A50]">
+                                <th className="py-1.5 pr-3 font-semibold">Date</th>
+                                <th className="py-1.5 pr-3 font-semibold">Generated</th>
+                                <th className="py-1.5 pr-3 font-semibold">Failed</th>
+                                <th className="py-1.5 font-semibold">Blocked</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {active.map((d) => (
+                                <tr key={d.date} className="border-b border-[#EFE4C8]">
+                                  <td className="py-1.5 pr-3 text-[#3B2F1E]">{dayLabel(d.date)}{d === today ? " (today)" : ""}</td>
+                                  <td className="py-1.5 pr-3 font-semibold tabular-nums text-[#3B2F1E]">{d.allowed}</td>
+                                  <td className={`py-1.5 pr-3 tabular-nums ${d.failed > 0 ? "font-semibold text-rose-700" : "text-[#7A6A50]"}`}>{d.failed}</td>
+                                  <td className="py-1.5 tabular-nums text-[#7A6A50]">{d.blocked}</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      )}
+                    </>
+                  );
+                })()}
                 <h4 className="mt-5 text-sm font-semibold text-[#3B2F1E]">IP addresses (last 7 days)</h4>
                 <div className="mt-2 space-y-1.5">
                   {detail.ips.map((row) => (

@@ -10,6 +10,18 @@ import { requireAdmin } from "../_lib/adminAuth";
 export const dynamic = "force-dynamic";
 
 const HOUR_MS = 60 * 60 * 1000;
+const DAY_MS = 24 * HOUR_MS;
+const DHAKA_OFFSET_MS = 6 * HOUR_MS; // Bangladesh is UTC+6, no daylight saving
+
+// 12:00 AM (midnight) of the Bangladesh calendar day that contains `ms`.
+function startOfDhakaDay(ms: number) {
+  return Math.floor((ms + DHAKA_OFFSET_MS) / DAY_MS) * DAY_MS - DHAKA_OFFSET_MS;
+}
+
+// "2026-12-07" for a moment, in Bangladesh time.
+function dhakaDateKey(ms: number) {
+  return new Date(ms + DHAKA_OFFSET_MS).toISOString().slice(0, 10);
+}
 
 export async function GET(request: Request) {
   const authorization = await requireAdmin(request);
@@ -30,7 +42,10 @@ export async function GET(request: Request) {
         return NextResponse.json({ success: false, message: "Invalid user id." }, { status: 400 });
       }
       const uid = new mongoose.Types.ObjectId(detailUserId);
-      const [ips, recent] = await Promise.all([
+      const dayCount = 30;
+      const todayStart = startOfDhakaDay(now);
+      const daysSince = new Date(todayStart - (dayCount - 1) * DAY_MS);
+      const [ips, recent, dayRows] = await Promise.all([
         GenerationLog.aggregate([
           { $match: { userId: uid, createdAt: { $gte: new Date(now - 168 * HOUR_MS) } } },
           { $group: { _id: "$ip", count: { $sum: 1 }, lastAt: { $max: "$createdAt" }, userAgent: { $last: "$userAgent" } } },
@@ -38,9 +53,30 @@ export async function GET(request: Request) {
           { $limit: 20 },
         ]),
         GenerationLog.find({ userId: uid }).sort({ createdAt: -1 }).limit(60).lean(),
+        // Day by day (Bangladesh midnight to midnight), last 30 days
+        GenerationLog.aggregate([
+          { $match: { userId: uid, createdAt: { $gte: daysSince } } },
+          {
+            $group: {
+              _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt", timezone: "Asia/Dhaka" } },
+              allowed: { $sum: { $cond: [{ $eq: ["$outcome", "allowed"] }, 1, 0] } },
+              blocked: { $sum: { $cond: [{ $eq: ["$outcome", "blocked"] }, 1, 0] } },
+              failed: { $sum: { $cond: [{ $and: [{ $eq: ["$outcome", "allowed"] }, { $eq: ["$success", false] }] }, 1, 0] } },
+            },
+          },
+        ]),
       ]);
+      const dayMap = new Map<string, { allowed: number; blocked: number; failed: number }>(
+        dayRows.map((d: any) => [String(d._id), { allowed: Number(d.allowed) || 0, blocked: Number(d.blocked) || 0, failed: Number(d.failed) || 0 }]),
+      );
+      const days = Array.from({ length: dayCount }, (_, i) => {
+        const date = dhakaDateKey(todayStart + (i - (dayCount - 1)) * DAY_MS + 12 * HOUR_MS);
+        const v = dayMap.get(date) || { allowed: 0, blocked: 0, failed: 0 };
+        return { date, allowed: v.allowed, failed: v.failed, blocked: v.blocked };
+      });
       return NextResponse.json({
         success: true,
+        days,
         ips: ips.map((r: any) => ({ ip: r._id, count: r.count, lastAt: r.lastAt, userAgent: r.userAgent || "" })),
         recent: recent.map((r: any) => ({ id: String(r._id), route: r.route, ip: r.ip, userAgent: r.userAgent || "", outcome: r.outcome, createdAt: r.createdAt })),
       });
@@ -63,6 +99,28 @@ export async function GET(request: Request) {
       { $sort: { allowed: -1, blocked: -1 } },
       { $limit: 100 },
     ]);
+
+    // Today / Yesterday per user: Bangladesh midnight to midnight (not "last 24 hours")
+    const todayStart = startOfDhakaDay(now);
+    const yesterdayStart = todayStart - DAY_MS;
+    const dayCountRows = await GenerationLog.aggregate([
+      { $match: { createdAt: { $gte: new Date(yesterdayStart) }, outcome: "allowed" } },
+      {
+        $group: {
+          _id: "$userId",
+          today: { $sum: { $cond: [{ $gte: ["$createdAt", new Date(todayStart)] }, 1, 0] } },
+          todayFailed: { $sum: { $cond: [{ $and: [{ $gte: ["$createdAt", new Date(todayStart)] }, { $eq: ["$success", false] }] }, 1, 0] } },
+          yesterday: { $sum: { $cond: [{ $lt: ["$createdAt", new Date(todayStart)] }, 1, 0] } },
+          yesterdayFailed: { $sum: { $cond: [{ $and: [{ $lt: ["$createdAt", new Date(todayStart)] }, { $eq: ["$success", false] }] }, 1, 0] } },
+        },
+      },
+    ]);
+    const dayCountByUser = new Map<string, { today: number; todayFailed: number; yesterday: number; yesterdayFailed: number }>(
+      dayCountRows.map((r: any) => [
+        String(r._id),
+        { today: Number(r.today) || 0, todayFailed: Number(r.todayFailed) || 0, yesterday: Number(r.yesterday) || 0, yesterdayFailed: Number(r.yesterdayFailed) || 0 },
+      ]),
+    );
 
     const sharedIpRows = await GenerationLog.aggregate([
       { $match: { createdAt: { $gte: since }, ip: { $ne: "unknown" } } },
@@ -201,6 +259,10 @@ export async function GET(request: Request) {
         blocked: r.blocked,
         failed: r.failed,
         lastHour: r.lastHour,
+        today: dayCountByUser.get(id)?.today || 0,
+        todayFailed: dayCountByUser.get(id)?.todayFailed || 0,
+        yesterday: dayCountByUser.get(id)?.yesterday || 0,
+        yesterdayFailed: dayCountByUser.get(id)?.yesterdayFailed || 0,
         ipCount: realIps.length,
         lastAt: r.lastAt,
         suspicious: reasons.length > 0,
