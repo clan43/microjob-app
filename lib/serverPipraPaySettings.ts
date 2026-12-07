@@ -222,3 +222,71 @@ export function validatePipraPayBaseUrl(value: unknown): { ok: true; baseUrl: st
   }
   return { ok: true, baseUrl: `${parsed.origin}/api` };
 }
+
+/* ------------------------------------------------------------------ */
+/* Cyber Pay — same master key, separate HKDF context                  */
+/* ------------------------------------------------------------------ */
+const ENCRYPTION_CONTEXT_CYBERPAY_V1 = "sebalagbe:cyberpay:api-key:v1";
+
+function getCyberPayEncryptionKey(): Buffer {
+  const configuredKey = String(process.env.PIPRAPAY_ENCRYPTION_KEY || "").trim();
+  if (!/^[0-9a-fA-F]{64}$/.test(configuredKey)) {
+    throw new Error(
+      "PIPRAPAY_ENCRYPTION_KEY must be configured as exactly 64 hexadecimal characters (32 random bytes).",
+    );
+  }
+  return Buffer.from(
+    hkdfSync(
+      "sha256",
+      Buffer.from(configuredKey, "hex"),
+      ENCRYPTION_SALT,
+      Buffer.from(ENCRYPTION_CONTEXT_CYBERPAY_V1, "utf8"),
+      32,
+    ),
+  );
+}
+
+export function encryptCyberPayApiKey(value: string): EncryptedSecretV2 {
+  const apiKey = String(value || "").trim();
+  if (!apiKey) throw new Error("A Cyber Pay API key is required.");
+  return encryptWithKey(apiKey, getCyberPayEncryptionKey(), 2) as EncryptedSecretV2;
+}
+
+export function decryptCyberPayApiKey(value: unknown): string {
+  if (!value || typeof value !== "object") return "";
+  const encrypted = value as Partial<EncryptedSecret>;
+  if (encrypted.version !== 2 || !encrypted.iv || !encrypted.authTag || !encrypted.ciphertext) return "";
+  const decipher = createDecipheriv(
+    "aes-256-gcm",
+    getCyberPayEncryptionKey(),
+    Buffer.from(encrypted.iv, "base64"),
+  );
+  decipher.setAuthTag(Buffer.from(encrypted.authTag, "base64"));
+  return Buffer.concat([
+    decipher.update(Buffer.from(encrypted.ciphertext, "base64")),
+    decipher.final(),
+  ]).toString("utf8");
+}
+
+export function validateCyberPayBaseUrl(value: unknown): { ok: true; baseUrl: string } | { ok: false; message: string } {
+  const raw = String(value || "").trim();
+  if (!raw) return { ok: false, message: "Cyber Pay Gateway Base URL is required." };
+  let parsed: URL;
+  try {
+    parsed = new URL(raw);
+  } catch {
+    return { ok: false, message: "Enter a valid Cyber Pay HTTPS Base URL." };
+  }
+  if (parsed.protocol !== "https:") return { ok: false, message: "Cyber Pay Base URL must use HTTPS." };
+  if (parsed.username || parsed.password || parsed.search || parsed.hash) {
+    return { ok: false, message: "Base URL must not contain credentials, query strings or fragments." };
+  }
+  const hostname = parsed.hostname.toLowerCase();
+  if (!hostname || hostname === "localhost" || hostname.endsWith(".localhost") || hostname.endsWith(".local") || !hostname.includes(".") || isIP(hostname) !== 0) {
+    return { ok: false, message: "Use the public HTTPS domain of your Cyber Pay gateway." };
+  }
+  if (parsed.port && parsed.port !== "443") return { ok: false, message: "Cyber Pay Base URL must use the standard HTTPS port (443)." };
+  const path = parsed.pathname.replace(/\/+$/, "");
+  if (path && path !== "/api/v1" && path !== "/api") return { ok: false, message: "Enter only the Cyber Pay gateway base URL, without an API path." };
+  return { ok: true, baseUrl: parsed.origin };
+}

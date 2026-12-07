@@ -178,7 +178,7 @@ type ManualInfo = {
   paymentNumbers: Record<string, string>;
 };
 type PayMode = "auto" | "manual" | null;
-type GatewayKey = "uddokta" | "pipra";
+type GatewayKey = "cyberpay" | "uddokta" | "pipra";
 const UDDOKTA_PENDING_KEY = "uddokta_pending_checkout";
 
 /* ------------------------------------------------------------------ */
@@ -351,6 +351,7 @@ export default function SubscriptionPage() {
   const [mode, setMode] = useState<PayMode>(null);
   const [isPipraPayEnabled, setIsPipraPayEnabled] = useState(false);
   const [isUddoktaPayEnabled, setIsUddoktaPayEnabled] = useState(false);
+  const [isCyberPayEnabled, setIsCyberPayEnabled] = useState(false);
   const [gatewayStatusChecked, setGatewayStatusChecked] = useState(false);
   const [gatewayBusy, setGatewayBusy] = useState<GatewayKey | null>(null);
   const [paymentError, setPaymentError] = useState("");
@@ -481,7 +482,23 @@ export default function SubscriptionPage() {
           console.error("Failed to load UddoktaPay checkout status:", error);
       });
 
-    void Promise.all([pipra, uddokta]).finally(() => {
+    const cyberpay = fetch("/api/cyberpay/status", {
+      method: "GET",
+      credentials: "include",
+      cache: "no-store",
+      signal: controller.signal,
+    })
+      .then(async (response) => {
+        const data = await response.json().catch(() => ({}));
+        if (response.ok && data?.success)
+          setIsCyberPayEnabled(data.enabled === true);
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted)
+          console.error("Failed to load Cyber Pay checkout status:", error);
+      });
+
+    void Promise.all([pipra, uddokta, cyberpay]).finally(() => {
       if (!controller.signal.aborted) setGatewayStatusChecked(true);
     });
 
@@ -524,7 +541,8 @@ export default function SubscriptionPage() {
     return () => window.removeEventListener("pageshow", onPageShow);
   }, [loadCurrentSubscription]);
 
-  const autoAvailable = isUddoktaPayEnabled || isPipraPayEnabled;
+  const autoAvailable =
+    isCyberPayEnabled || isUddoktaPayEnabled || isPipraPayEnabled;
 
   // If online payment turns out to be off, fall back to manual automatically.
   useEffect(() => {
@@ -623,9 +641,11 @@ export default function SubscriptionPage() {
   const startGateway = async (gateway: GatewayKey) => {
     if (gatewayBusy || plansLoading) return;
     const cfg =
-      gateway === "uddokta"
-        ? { url: "/api/uddoktapay/checkout", name: "UddoktaPay" }
-        : { url: "/api/checkout", name: "PipraPay" };
+      gateway === "cyberpay"
+        ? { url: "/api/cyberpay/checkout", name: "Cyber Pay" }
+        : gateway === "uddokta"
+          ? { url: "/api/uddoktapay/checkout", name: "UddoktaPay" }
+          : { url: "/api/checkout", name: "PipraPay" };
     setGatewayBusy(gateway);
     setPaymentError("");
     try {
@@ -674,6 +694,8 @@ export default function SubscriptionPage() {
   };
 
   const gateways: { key: GatewayKey; label: string }[] = [];
+  if (isCyberPayEnabled)
+    gateways.push({ key: "cyberpay", label: "Cyber Pay" });
   if (isUddoktaPayEnabled)
     gateways.push({ key: "uddokta", label: "UddoktaPay" });
   if (isPipraPayEnabled) gateways.push({ key: "pipra", label: "PipraPay" });

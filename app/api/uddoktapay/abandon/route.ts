@@ -37,7 +37,7 @@ export async function POST(request: Request) {
 
     await connectDB();
     const result = await Subscription.updateOne(
-      { _id: subscriptionId, userId: decoded.userId, paymentProvider: { $in: ["UddoktaPay", "PipraPay"] }, paymentStatus: "PENDING", accessStatus: "PENDING" },
+      { _id: subscriptionId, userId: decoded.userId, paymentProvider: { $in: ["UddoktaPay", "PipraPay", "CyberPay"] }, paymentStatus: "PENDING", accessStatus: "PENDING" },
       { $set: { paymentStatus: "CANCELLED", accessStatus: "CANCELLED", reviewNote: "Customer left the payment checkout without paying." } },
     );
     return NextResponse.json({ success: true, cancelled: result.modifiedCount > 0 }, { headers: { "Cache-Control": "no-store, max-age=0" } });

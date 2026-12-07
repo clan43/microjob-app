@@ -5,6 +5,7 @@ import GenerationLog from "@/models/GenerationLog";
 import Otp from "@/models/Otp";
 import PipraPaySettings from "@/models/PipraPaySettings";
 import UddoktaPaySettings from "@/models/UddoktaPaySettings";
+import CyberPaySettings from "@/models/CyberPaySettings";
 import { AI_COST_PER_IMAGE_BDT } from "@/app/api/_lib/generationGuard";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -65,6 +66,7 @@ export async function buildInsights(ctx: Ctx) {
     dailyGenerations,
     piprapay,
     uddokta,
+    cyberpay,
     openChatIds,
     chatMessages,
     otpToday,
@@ -109,6 +111,7 @@ export async function buildInsights(ctx: Ctx) {
     safe(GenerationLog.aggregate([{ $match: { outcome: "allowed", createdAt: { $gte: seriesStart } } }, { $group: { _id: dateGroup, count: { $sum: 1 } } }]), [] as any[]),
     safe(PipraPaySettings.findOne({ key: "primary" }).select("+apiKeyEncrypted enabled updatedAt").lean(), null as any),
     safe(UddoktaPaySettings.findOne({ key: "primary" }).select("+apiKeyEncrypted enabled updatedAt").lean(), null as any),
+    safe(CyberPaySettings.findOne({ key: "primary" }).select("+apiKeyEncrypted enabled updatedAt").lean(), null as any),
     safe(ChatMessage.distinct("conversationId", { senderRole: "user", readByAdmin: false }), [] as any[]),
     safe(ChatMessage.find({ createdAt: { $gte: sevenDaysAgo } }).select("conversationId senderRole createdAt").sort({ conversationId: 1, createdAt: 1 }).limit(8000).lean(), [] as any[]),
     safe(Otp.countDocuments({ createdAt: { $gte: startOfToday } }), 0),
@@ -221,7 +224,7 @@ export async function buildInsights(ctx: Ctx) {
       aiCostMonth,
       generationsThisMonth: costMonthCount,
       unitCost: AI_COST_PER_IMAGE_BDT,
-      gateways: [gateway("PipraPay", piprapay), gateway("UddoktaPay", uddokta)],
+      gateways: [gateway("PipraPay", piprapay), gateway("UddoktaPay", uddokta), gateway("Cyber Pay", cyberpay)],
       support: { openChats: (openChatIds as any[]).length, avgReplyMinutes },
       security: { otpToday },
     },
