@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import { v2 as cloudinary } from "cloudinary";
 import { connectDB } from "@/lib/db";
 import ScannedDocument from "@/models/ScannedDocument";
+import { recordFileDeletions } from "@/app/_lib/fileDeletionTracking";
 import { requireActiveSubscription } from "@/app/api/_lib/requireActiveSubscription";
 
 export const runtime = "nodejs";
@@ -426,6 +427,7 @@ export async function DELETE(request: Request) {
 
     if (!document.publicId) {
       await ScannedDocument.deleteOne({ _id: document._id });
+    await recordFileDeletions("user", [{ userId, kind: "scannedDocuments", fileCreatedAt: (document as any).createdAt }]);
 
       return NextResponse.json({
         success: true,
@@ -458,6 +460,7 @@ export async function DELETE(request: Request) {
     }
 
     await ScannedDocument.deleteOne({ _id: document._id });
+    await recordFileDeletions("user", [{ userId, kind: "scannedDocuments", fileCreatedAt: (document as any).createdAt }]);
 
     return NextResponse.json({
       success: true,

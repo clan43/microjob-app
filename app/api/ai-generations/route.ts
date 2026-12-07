@@ -5,6 +5,7 @@ import mongoose from "mongoose";
 import { v2 as cloudinary } from "cloudinary";
 import { connectDB } from "@/lib/db";
 import AIGeneration from "@/models/AIGeneration";
+import { recordFileDeletions } from "@/app/_lib/fileDeletionTracking";
 import { getRetentionCutoff } from "@/app/_lib/retentionConfig";
 import { hasActiveSubscription as hasActiveToolAccess } from "@/app/api/_lib/requireActiveSubscription";
 import { requireToolAccess } from "@/app/api/_lib/requireActiveSubscription";
@@ -599,6 +600,7 @@ export async function DELETE(request: Request) {
     }
 
     await AIGeneration.deleteOne({ _id: generation._id });
+    await recordFileDeletions("user", [{ userId, kind: "aiGenerations", fileCreatedAt: (generation as any).createdAt }]);
 
     return NextResponse.json({
       success: true,

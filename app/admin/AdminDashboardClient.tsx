@@ -56,6 +56,7 @@ import {
 import { fetchAuthMe, getClientAuthHeaders, logoutClientSession } from "@/lib/clientAuth";
 import AdminChatsPanel from "./_components/AdminChatsPanel";
 import AdminGenerationPanel from "./_components/AdminGenerationPanel";
+import { UserFileFlowCard } from "./_components/FileFlowCard";
 import OverviewInsights, { type OverviewInsightsData } from "./_components/OverviewInsights";
 import SiteSettingsPanel from "./_components/SiteSettingsPanel";
 import PaymentGatewaySettingsPanel from "./_components/PaymentGatewaySettingsPanel";
@@ -176,6 +177,10 @@ type SubscriptionRow = {
   expiresAt?: string | null;
   createdAt?: string | null;
   imagesGenerated?: number | null;
+  /** Files the customer deleted themselves / the 30-day cron deleted / still saved now. */
+  imagesDeletedByUser?: number | null;
+  imagesAutoDeleted?: number | null;
+  imagesRemaining?: number | null;
   reminderSentAt?: string | null;
   user: null | {
     id: string;
@@ -402,6 +407,11 @@ function boughtAgoLabel(startedAt?: string | null) {
 }
 
 /** Extra lines that explain stacked plans: when it really starts, and where total access ends. */
+function fileFlowLabel(item: SubscriptionRow) {
+  const n = (v?: number | null) => Number(v ?? 0).toLocaleString("en-BD");
+  return `Deleted by user ${n(item.imagesDeletedByUser)} · Auto-deleted ${n(item.imagesAutoDeleted)} · Still saved ${n(item.imagesRemaining)}`;
+}
+
 function stackedNotes(item: SubscriptionRow) {
   const notes: { key: string; text: string; tone: "info" | "muted" }[] = [];
   if (item.isQueued && item.startedAt) {
@@ -2033,6 +2043,11 @@ export default function AdminDashboardClient() {
                         {item.imagesGenerated.toLocaleString("en-BD")} images generated
                       </div>
                     )}
+                    {item.imagesGenerated != null && item.imagesRemaining != null && (
+                      <div className="mt-0.5 max-w-[260px] text-xs leading-4 text-[#7A6A50]">
+                        {fileFlowLabel(item)}
+                      </div>
+                    )}
                   </td>
                   <td className="px-4 py-4">{subscriptionReviewActions(item)}</td>
                 </tr>
@@ -2094,6 +2109,9 @@ export default function AdminDashboardClient() {
                 {item.startedAt ? ` · Bought ${boughtAgoLabel(item.purchasedAt || item.startedAt)}` : ""}
                 {item.imagesGenerated != null
                   ? ` · ${item.imagesGenerated.toLocaleString("en-BD")} images`
+                  : ""}
+                {item.imagesGenerated != null && item.imagesRemaining != null
+                  ? ` · ${fileFlowLabel(item)}`
                   : ""}
                 {stackedNotes(item).map((note) => (
                   <div key={note.key} className="mt-0.5 font-semibold text-[#4338CA]">
@@ -2195,6 +2213,22 @@ export default function AdminDashboardClient() {
               {item.imagesGenerated == null ? "—" : item.imagesGenerated.toLocaleString("en-BD")}
             </dd>
           </div>
+          {item.imagesGenerated != null && item.imagesRemaining != null && (
+            <>
+              <div className="flex items-center justify-between gap-3">
+                <dt className="shrink-0 text-[#7A6A50]">Deleted by user</dt>
+                <dd className="text-right font-semibold text-[#3B2F1E] tabular-nums">{(item.imagesDeletedByUser ?? 0).toLocaleString("en-BD")}</dd>
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <dt className="shrink-0 text-[#7A6A50]">Auto-deleted (30 days)</dt>
+                <dd className="text-right font-semibold text-[#3B2F1E] tabular-nums">{(item.imagesAutoDeleted ?? 0).toLocaleString("en-BD")}</dd>
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <dt className="shrink-0 text-[#7A6A50]">Still saved</dt>
+                <dd className="text-right font-semibold text-[#3B2F1E] tabular-nums">{item.imagesRemaining.toLocaleString("en-BD")}</dd>
+              </div>
+            </>
+          )}
           <div className="flex items-center justify-between gap-3">
             <dt className="shrink-0 text-[#7A6A50]">Ends</dt>
             <dd className="text-right font-medium text-[#3B2F1E]">{formatDate(item.expiresAt, true)}</dd>
@@ -3040,6 +3074,8 @@ export default function AdminDashboardClient() {
                     {accessModalUser.email || accessModalUser.phoneNumber || accessModalUser.id}
                   </p>
                 </div>
+
+                <UserFileFlowCard userId={accessModalUser.id} className="mt-5" />
 
                 <div className="mt-5 rounded-xl border border-slate-200 bg-white p-4">
                   <div className="flex items-center gap-2">

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Ban, LoaderCircle, RefreshCw, Search, ShieldAlert, X } from "lucide-react";
 import { getClientAuthHeaders } from "@/lib/clientAuth";
+import { FileFlowCard, type FileFlow } from "./FileFlowCard";
 
 type Item = {
   id: string;
@@ -44,6 +45,7 @@ type Data = {
 };
 
 type Detail = {
+  fileFlow?: FileFlow | null;
   days: { date: string; allowed: number; failed: number; blocked: number }[];
   ips: { ip: string; count: number; lastAt: string; userAgent: string }[];
   recent: { id: string; route: string; tool: string; ip: string; userAgent: string; outcome: "allowed" | "blocked"; success: boolean | null; createdAt: string }[];
@@ -568,6 +570,7 @@ export default function AdminGenerationPanel({ refreshKey = 0 }: { refreshKey?: 
               <div className="py-10 text-center"><LoaderCircle className="mx-auto animate-spin" size={18} /></div>
             ) : (
               <>
+                <FileFlowCard flow={detail.fileFlow ?? null} className="mt-5" />
                 {(() => {
                   const days = detail.days || [];
                   const sum = (list: Detail["days"]) => list.reduce((n, d) => n + d.allowed, 0);

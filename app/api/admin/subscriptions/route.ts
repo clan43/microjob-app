@@ -3,6 +3,7 @@ import { connectDB } from "@/lib/db";
 import User from "@/models/User";
 import Subscription from "@/models/Subscription";
 import GenerationLog from "@/models/GenerationLog";
+import { getDeletionStats } from "@/app/_lib/fileDeletionTracking";
 import { requireAdmin } from "../_lib/adminAuth";
 import { syncPendingPipraPayOrder } from "@/app/api/payment/_lib/piprapay";
 import { getUserAccessEnds } from "@/app/api/_lib/subscriptionStacking";
@@ -131,6 +132,16 @@ export async function GET(request: Request) {
       }),
     );
 
+    // Deleted-file counts inside the same paid period: by the customer vs. by the 30-day auto cleanup.
+    const deletionStats = await getDeletionStats(
+      itemsRaw.flatMap((item: any, index: number) => {
+        const uid = item.userId && typeof item.userId === "object" ? item.userId._id : item.userId;
+        if (!uid || imageCounts[index] == null || !item.startedAt) return [];
+        const end = item.expiresAt && new Date(item.expiresAt) < now ? new Date(item.expiresAt) : now;
+        return [{ key: String(item._id), userId: uid, from: new Date(item.startedAt), to: end }];
+      }),
+    );
+
     const subscriptions = itemsRaw.map((item: any, index: number) => {
       const uid = String(item.userId && typeof item.userId === "object" ? item.userId._id : item.userId);
       const startedMs = item.startedAt ? new Date(item.startedAt).getTime() : NaN;
@@ -176,6 +187,9 @@ export async function GET(request: Request) {
       isRenewed,
       accessEndsAt: accessEnd ? accessEnd.toISOString() : null,
       imagesGenerated: imageCounts[index],
+      imagesDeletedByUser: deletionStats.get(String(item._id))?.userDeleted ?? null,
+      imagesAutoDeleted: deletionStats.get(String(item._id))?.autoDeleted ?? null,
+      imagesRemaining: deletionStats.get(String(item._id))?.remaining ?? null,
       reminderSentAt: item.expiryWarningSentAt || null,
       expiresAt: item.expiresAt || null,
       createdAt: item.createdAt || null,

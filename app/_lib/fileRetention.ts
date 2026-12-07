@@ -4,6 +4,7 @@ import AIGeneration from "@/models/AIGeneration";
 import ScannedDocument from "@/models/ScannedDocument";
 import SavedForm from "@/models/SavedForm";
 import { FILE_RETENTION_DAYS, getRetentionCutoff } from "./retentionConfig";
+import { recordFileDeletions, type DeletionKind } from "./fileDeletionTracking";
 
 export { FILE_RETENTION_DAYS, getRetentionCutoff };
 
@@ -108,7 +109,7 @@ async function destroyAsset(publicId: string): Promise<boolean> {
 }
 
 type Target = {
-  label: string;
+  label: DeletionKind | "savedFormsWithImages";
   model: any;
   /** Mongo filter (besides the date) that selects records to expire. */
   extraFilter?: Record<string, unknown>;
@@ -120,19 +121,19 @@ const TARGETS: Target[] = [
   {
     label: "aiGenerations", // AI Editor, Manual Editor, Bulk Photo Edit, AI Template results
     model: AIGeneration,
-    select: "_id publicId url",
+    select: "_id userId createdAt publicId url",
     getPublicId: (doc) => str(doc.publicId) || publicIdFromUrl(str(doc.url)),
   },
   {
     label: "scannedDocuments",
     model: ScannedDocument,
-    select: "_id publicId imageUrl",
+    select: "_id userId createdAt publicId imageUrl",
     getPublicId: (doc) => str(doc.publicId) || publicIdFromUrl(str(doc.imageUrl)),
   },
   {
     label: "userFiles", // files saved from tools / templates / bulk editor via /api/my-files
     model: UserFile,
-    select: "_id publicId url",
+    select: "_id userId createdAt publicId url",
     getPublicId: (doc) => str(doc.publicId) || publicIdFromUrl(str(doc.url)),
   },
   {
@@ -149,7 +150,7 @@ const TARGETS: Target[] = [
         { "formData.fileUrl": /res\.cloudinary\.com/ },
       ],
     },
-    select: "_id formData.publicId formData.cloudinaryPublicId formData.uploadedPublicId formData.url formData.imageUrl formData.fileUrl",
+    select: "_id userId createdAt formData.publicId formData.cloudinaryPublicId formData.uploadedPublicId formData.url formData.imageUrl formData.fileUrl",
     getPublicId: (doc) => {
       const data = doc.formData && typeof doc.formData === "object" ? doc.formData : {};
       return (
@@ -188,6 +189,7 @@ async function purgeExpiredRecords(
     if (!docs.length) return;
 
     const deletableIds: unknown[] = [];
+    const deletedDocs: any[] = [];
     for (const doc of docs) {
       if (Date.now() >= deadline) {
         report.timedOut = true;
@@ -195,7 +197,10 @@ async function purgeExpiredRecords(
       }
       try {
         const gone = await destroyAsset(target.getPublicId(doc));
-        if (gone) deletableIds.push(doc._id);
+        if (gone) {
+          deletableIds.push(doc._id);
+          deletedDocs.push(doc);
+        }
       } catch (error) {
         skipIds.push(doc._id);
         report.failedRecords[target.label] += 1;
@@ -208,6 +213,12 @@ async function purgeExpiredRecords(
     if (deletableIds.length) {
       await target.model.deleteMany({ _id: { $in: deletableIds } });
       report.deletedRecords[target.label] += deletableIds.length;
+      // Remember WHO lost WHAT to the 30-day auto cleanup, so admin can tell it apart from user deletes.
+      const kind: DeletionKind = target.label === "savedFormsWithImages" ? "savedForms" : target.label;
+      await recordFileDeletions(
+        "cron",
+        deletedDocs.map((doc) => ({ userId: doc.userId, kind, fileCreatedAt: doc.createdAt })),
+      );
     }
 
     if (report.timedOut) return;

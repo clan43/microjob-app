@@ -10,6 +10,7 @@ import SavedForm from "@/models/SavedForm";
 import QuestionPaper from "@/models/QuestionPaper";
 import { requireToolAccess } from "@/app/api/_lib/requireActiveSubscription";
 import { getRetentionCutoff } from "@/app/_lib/retentionConfig";
+import { recordFileDeletions } from "@/app/_lib/fileDeletionTracking";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -580,6 +581,7 @@ export async function DELETE(request: Request) {
       }
 
       await AIGeneration.deleteOne({ _id: generation._id });
+      await recordFileDeletions("user", [{ userId: userObjectId, kind: "aiGenerations", fileCreatedAt: ((generation) as any).createdAt }]);
 
       return NextResponse.json({
         success: true,
@@ -611,6 +613,7 @@ export async function DELETE(request: Request) {
       }
 
       await ScannedDocument.deleteOne({ _id: document._id });
+      await recordFileDeletions("user", [{ userId: userObjectId, kind: "scannedDocuments", fileCreatedAt: ((document) as any).createdAt }]);
 
       return NextResponse.json({
         success: true,
@@ -643,6 +646,7 @@ export async function DELETE(request: Request) {
       }
 
       await SavedForm.deleteOne({ _id: form._id });
+      await recordFileDeletions("user", [{ userId, kind: "savedForms", fileCreatedAt: (form as any).createdAt }]);
 
       return NextResponse.json({
         success: true,
@@ -692,6 +696,7 @@ export async function DELETE(request: Request) {
       }
 
       await UserFile.deleteOne({ _id: userFile._id });
+      await recordFileDeletions("user", [{ userId: userObjectId, kind: "userFiles", fileCreatedAt: ((userFile) as any).createdAt }]);
 
       return NextResponse.json({
         success: true,

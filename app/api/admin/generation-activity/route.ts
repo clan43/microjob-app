@@ -6,6 +6,7 @@ import User from "@/models/User";
 import Subscription from "@/models/Subscription";
 import { GENERATION_DAILY_LIMIT, GENERATION_HOURLY_LIMIT, GENERATION_TOOL_LABELS, computeLimitStatus } from "@/app/api/_lib/generationGuard";
 import { requireAdmin } from "../_lib/adminAuth";
+import { getUserFileFlow } from "@/app/_lib/fileDeletionTracking";
 
 export const dynamic = "force-dynamic";
 
@@ -45,7 +46,7 @@ export async function GET(request: Request) {
       const dayCount = 30;
       const todayStart = startOfDhakaDay(now);
       const daysSince = new Date(todayStart - (dayCount - 1) * DAY_MS);
-      const [ips, recent, dayRows, failures] = await Promise.all([
+      const [ips, recent, dayRows, failures, fileFlow] = await Promise.all([
         GenerationLog.aggregate([
           { $match: { userId: uid, createdAt: { $gte: new Date(now - 168 * HOUR_MS) } } },
           { $group: { _id: "$ip", count: { $sum: 1 }, lastAt: { $max: "$createdAt" }, userAgent: { $last: "$userAgent" } } },
@@ -67,6 +68,7 @@ export async function GET(request: Request) {
         ]),
         // Failed generations: which tool, why, and the picture(s) that were sent
         GenerationLog.find({ userId: uid, outcome: "allowed", success: false }).sort({ createdAt: -1 }).limit(50).lean(),
+        getUserFileFlow(uid),
       ]);
       const toolLabel = (t: string, route: string) =>
         (GENERATION_TOOL_LABELS as Record<string, string>)[t] ||
@@ -82,6 +84,7 @@ export async function GET(request: Request) {
       return NextResponse.json({
         success: true,
         days,
+        fileFlow,
         ips: ips.map((r: any) => ({ ip: r._id, count: r.count, lastAt: r.lastAt, userAgent: r.userAgent || "" })),
         recent: recent.map((r: any) => ({
           id: String(r._id),

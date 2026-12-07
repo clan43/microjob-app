@@ -4,6 +4,7 @@ import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
 import { connectDB } from "@/lib/db";
 import SavedForm from "@/models/SavedForm";
+import { recordFileDeletions } from "@/app/_lib/fileDeletionTracking";
 import { requireToolAccess } from "@/app/api/_lib/requireActiveSubscription";
 
 export const runtime = "nodejs";
@@ -192,6 +193,7 @@ export async function DELETE(request: Request) {
         { status: 404 },
       );
     }
+    await recordFileDeletions("user", [{ userId, kind: "savedForms", fileCreatedAt: (deleted as any).createdAt }]);
 
     return NextResponse.json({
       success: true,
