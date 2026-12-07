@@ -110,7 +110,7 @@ export async function GET(request: Request) {
       User.countDocuments({ ...databaseUserFilter, lastLoginAt: { $gte: startOfToday } }),
       Subscription.distinct("userId", activeSubscriptionFilter),
       Subscription.countDocuments(activeSubscriptionFilter),
-      Subscription.countDocuments({}),
+      Subscription.countDocuments({ paymentStatus: "COMPLETED" }),
       Subscription.countDocuments({ paymentStatus: "PENDING" }),
       Subscription.aggregate([
         { $match: realPaymentMatch },
