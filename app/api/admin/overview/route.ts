@@ -35,6 +35,29 @@ async function countExpiringCustomers(now: Date) {
   return { week, three, day: oneDay };
 }
 
+/**
+ * Renewed customers = customers who bought a paid plan more than once (real, completed,
+ * non-add-on orders). Returns how many ever renewed, and how many of those are active right now.
+ */
+async function countRenewedCustomers(activeSubscriberIds: unknown[]) {
+  const rows = await Subscription.aggregate([
+    {
+      $match: {
+        paymentStatus: "COMPLETED",
+        isAddon: { $ne: true },
+        invoiceId: { $not: /^MOCK-/i },
+        paymentMethod: { $not: /MOCK/i },
+      },
+    },
+    { $group: { _id: "$userId", orders: { $sum: 1 } } },
+    { $match: { orders: { $gte: 2 } } },
+  ]);
+  const activeSet = new Set(activeSubscriberIds.map((id) => String(id)));
+  const renewedEver = rows.length;
+  const renewedActive = rows.filter((row: any) => activeSet.has(String(row._id))).length;
+  return { renewedEver, renewedActive };
+}
+
 export const dynamic = "force-dynamic";
 
 function dayKey(date: Date) {
@@ -155,6 +178,13 @@ export async function GET(request: Request) {
       countExpiringCustomers(now),
     ]);
 
+    let renewedCounts = { renewedEver: 0, renewedActive: 0 };
+    try {
+      renewedCounts = await countRenewedCustomers(activeSubscriberIds);
+    } catch (renewError) {
+      console.error("Admin overview renewed error:", renewError);
+    }
+
     // Manual withdrawals recorded by the admin are subtracted from revenue.
     let totalWithdrawn = 0;
     try {
@@ -207,6 +237,8 @@ export async function GET(request: Request) {
           activeSubscribers: activeSubscriberIds.length,
           activeSubscriptions,
           totalSubscriptions,
+          renewedCustomers: renewedCounts.renewedEver,
+          renewedActiveCustomers: renewedCounts.renewedActive,
           pendingPayments,
           totalRevenue: Number(revenueRows[0]?.total || 0),
           totalWithdrawn,

@@ -197,6 +197,8 @@ type Overview = {
     activeSubscribers: number;
     activeSubscriptions: number;
     totalSubscriptions: number;
+    renewedCustomers?: number;
+    renewedActiveCustomers?: number;
     pendingPayments: number;
     totalRevenue: number;
     totalWithdrawn?: number;
@@ -2410,9 +2412,9 @@ export default function AdminDashboardClient() {
       tint: "bg-[#F2E8D2] text-[#5A4A32]",
     },
     {
-      title: "Total subscriptions",
-      value: num(stats?.totalSubscriptions),
-      detail: `${num(stats?.activeSubscriptions)} active now`,
+      title: "Active subscriptions",
+      value: num(stats?.activeSubscribers),
+      detail: `${num(stats?.renewedCustomers)} renewed · ${num(stats?.renewedActiveCustomers)} active + renewed`,
       icon: ReceiptText,
       tint: "bg-[#FEE9E9] text-[#B91C1C]",
     },
