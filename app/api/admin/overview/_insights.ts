@@ -3,7 +3,6 @@ import Subscription from "@/models/Subscription";
 import ChatMessage from "@/models/ChatMessage";
 import GenerationLog from "@/models/GenerationLog";
 import Otp from "@/models/Otp";
-import PipraPaySettings from "@/models/PipraPaySettings";
 import UddoktaPaySettings from "@/models/UddoktaPaySettings";
 import CyberPaySettings from "@/models/CyberPaySettings";
 import { AI_COST_PER_IMAGE_BDT } from "@/app/api/_lib/generationGuard";
@@ -64,7 +63,6 @@ export async function buildInsights(ctx: Ctx) {
     dailySignups,
     dailyPaid,
     dailyGenerations,
-    piprapay,
     uddokta,
     cyberpay,
     openChatIds,
@@ -109,7 +107,6 @@ export async function buildInsights(ctx: Ctx) {
     safe(User.aggregate([{ $match: { ...databaseUserFilter, createdAt: { $gte: seriesStart } } }, { $group: { _id: dateGroup, count: { $sum: 1 } } }]), [] as any[]),
     safe(Subscription.aggregate([{ $match: { ...realPaymentMatch, createdAt: { $gte: seriesStart } } }, { $group: { _id: dateGroup, count: { $sum: 1 }, revenue: { $sum: "$amount" } } }]), [] as any[]),
     safe(GenerationLog.aggregate([{ $match: { outcome: "allowed", createdAt: { $gte: seriesStart } } }, { $group: { _id: dateGroup, count: { $sum: 1 } } }]), [] as any[]),
-    safe(PipraPaySettings.findOne({ key: "primary" }).select("+apiKeyEncrypted enabled updatedAt").lean(), null as any),
     safe(UddoktaPaySettings.findOne({ key: "primary" }).select("+apiKeyEncrypted enabled updatedAt").lean(), null as any),
     safe(CyberPaySettings.findOne({ key: "primary" }).select("+apiKeyEncrypted enabled updatedAt").lean(), null as any),
     safe(ChatMessage.distinct("conversationId", { senderRole: "user", readByAdmin: false }), [] as any[]),
@@ -224,7 +221,7 @@ export async function buildInsights(ctx: Ctx) {
       aiCostMonth,
       generationsThisMonth: costMonthCount,
       unitCost: AI_COST_PER_IMAGE_BDT,
-      gateways: [gateway("PipraPay", piprapay), gateway("UddoktaPay", uddokta), gateway("Cyber Pay", cyberpay)],
+      gateways: [gateway("UddoktaPay", uddokta), gateway("Cyber Pay", cyberpay)],
       support: { openChats: (openChatIds as any[]).length, avgReplyMinutes },
       security: { otpToday },
     },

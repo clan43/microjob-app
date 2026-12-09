@@ -26,6 +26,7 @@ interface PhotoPreviewAreaProps {
     onDropFile?: (target: "single" | "left" | "right", file: File) => void;
     /** A photo from "Recent generations" was dragged onto an empty upload box. */
     onDropRecent?: (target: "single" | "left" | "right", url: string, payload?: { url?: string; id?: string | number }) => void;
+    onSwapPeople: () => void;
     enableDualMode: () => void;
     exitDualMode: () => void;
     activeBoxInfo: BoxInfo;
@@ -38,6 +39,8 @@ interface PhotoPreviewAreaProps {
     setIsDualPreviewActive: React.Dispatch<React.SetStateAction<boolean>>;
     /** Dual mode: the single combined image (left person | right person). */
     dualResultImage?: string | null;
+    /** Dual mode guide: the photo box the user is being asked to fill right now. */
+    highlightSide?: "left" | "right" | null;
     setDualResultImage?: React.Dispatch<React.SetStateAction<string | null>>;
     /** CSS filter string applied live to the generated photo (single or dual result) while it is being edited. */
     resultFilter?: string;
@@ -625,7 +628,7 @@ function ResultInfoChips({ info }: { info: { size: string; bgColor: string; clot
     </div>);
 }
 export default function PhotoPreviewArea({
-    isDualMode, dualBoxInfo, uploadedImage, setUploadedImage, leftImage, setLeftImage, rightImage, setRightImage, triggerUpload, onDropFile, onDropRecent, enableDualMode, exitDualMode, activeBoxInfo, currentBgColorValue, isGenerating, isDeleting, originalImageForDual, setOriginalImageForDual, isDualPreviewActive, setIsDualPreviewActive, dualResultImage = null, setDualResultImage, resultFilter, resultInfo = null,
+    isDualMode, dualBoxInfo, uploadedImage, setUploadedImage, leftImage, setLeftImage, rightImage, setRightImage, triggerUpload, onDropFile, onDropRecent, onSwapPeople, enableDualMode, exitDualMode, activeBoxInfo, currentBgColorValue, isGenerating, isDeleting, originalImageForDual, setOriginalImageForDual, isDualPreviewActive, setIsDualPreviewActive, dualResultImage = null, setDualResultImage, highlightSide = null, resultFilter, resultInfo = null,
 }: PhotoPreviewAreaProps) {
     const { t } = useAiEditorText();
     const handleRemoveSingle = () => {
@@ -722,7 +725,7 @@ export default function PhotoPreviewArea({
             <div className="flex min-w-0 flex-col gap-1.5 xl:min-h-0">
               <span className="shrink-0 text-center text-sm font-semibold uppercase tracking-wider text-[color:var(--t-ink)]"><AiT>{"Left Person\n              "}</AiT></span>
 
-              <FitFrame info={activeBoxInfo} imageSrc={leftImage} className="overflow-hidden rounded-2xl border-2 border-[color:var(--t-line)] shadow-xl">
+              <FitFrame info={activeBoxInfo} imageSrc={leftImage} className={`overflow-hidden rounded-2xl border-2 shadow-xl transition-all ${highlightSide === "left" ? "border-[color:var(--t-accent)] ring-4 ring-[color:var(--t-accent)]/30" : "border-[color:var(--t-line)]"}`}>
                 {leftImage ? (<SlotRecentDrop onRecent={onDropRecent && !isGenerating ? (url, payload) => onDropRecent("left", url, payload) : undefined}><div className="group relative h-full w-full" style={getBackgroundStyle(currentBgColorValue)}>
                     <img src={leftImage} alt="Left person" className="h-full w-full object-contain"/>
 
@@ -738,7 +741,7 @@ export default function PhotoPreviewArea({
             <div className="flex min-w-0 flex-col gap-1.5 xl:min-h-0">
               <span className="shrink-0 text-center text-sm font-semibold uppercase tracking-wider text-[color:var(--t-ink)]"><AiT>{"Right Person\n              "}</AiT></span>
 
-              <FitFrame info={activeBoxInfo} imageSrc={rightImage} className="overflow-hidden rounded-2xl border-2 border-[color:var(--t-line)] shadow-xl">
+              <FitFrame info={activeBoxInfo} imageSrc={rightImage} className={`overflow-hidden rounded-2xl border-2 shadow-xl transition-all ${highlightSide === "right" ? "border-[color:var(--t-accent)] ring-4 ring-[color:var(--t-accent)]/30" : "border-[color:var(--t-line)]"}`}>
                 {rightImage ? (<SlotRecentDrop onRecent={onDropRecent && !isGenerating ? (url, payload) => onDropRecent("right", url, payload) : undefined}><div className="group relative h-full w-full" style={getBackgroundStyle(currentBgColorValue)}>
                     <img src={rightImage} alt="Right person" className="h-full w-full object-contain"/>
 
@@ -753,10 +756,7 @@ export default function PhotoPreviewArea({
           </div>
 
           <div className="flex shrink-0 items-center gap-3">
-            <button type="button" onClick={() => {
-                setLeftImage(rightImage);
-                setRightImage(leftImage);
-            }} className="cursor-pointer rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-line)] p-2 text-[color:var(--t-ink)] transition hover:bg-[color:var(--t-line)]/80" title="Swap images" aria-label={t("Swap images")}>
+            <button type="button" onClick={onSwapPeople} disabled={isGenerating} className="cursor-pointer rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-line)] p-2 text-[color:var(--t-ink)] transition hover:bg-[color:var(--t-line)]/80" title="Swap images" aria-label={t("Swap images")}>
               <ArrowLeftRight size={16}/>
             </button>
 

@@ -8,7 +8,7 @@ export default async function PaymentSuccessPage({ searchParams }: { searchParam
     ppId={first(params.pp_id) || first(params.ppId)}
     invoiceId={first(params.invoice_id)}
     subscriptionId={first(params.subscription_id)}
-    provider={first(params.provider) === "cyberpay" ? "cyberpay" : first(params.provider) === "uddoktapay" ? "uddoktapay" : "piprapay"}
+    provider={first(params.provider) === "uddoktapay" ? "uddoktapay" : "cyberpay"}
     cancelled={first(params.cancelled) === "1"}
   />;
 }

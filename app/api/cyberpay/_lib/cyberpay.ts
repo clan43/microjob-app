@@ -7,12 +7,14 @@ import { decryptCyberPayApiKey } from "@/lib/serverPipraPaySettings";
 import { SUBSCRIPTION_PLAN_BY_ID } from "@/app/_lib/subscriptionPlans";
 
 /**
- * Cyber Pay (multi-brand MFS gateway) integration.
- *  - Create invoice : POST {base}/api/v1/create-invoice   (x-api-key)
- *  - Verify payment : GET  {base}/api/v1/verify-payment?invoice_id=...  (x-api-key)
- *  - Webhook        : POST to our webhook_url with X-DPG-Signature = hex HMAC-SHA256(rawBody, apiKey)
+ * Cyber Pay (self-hosted gateway) integration — official docs: https://pay.devprobd.top
+ *  - Create payment : POST {base}/api/create-payment   (Authorization: Bearer <API_KEY>)
+ *  - Verify payment : POST {base}/api/verify-payment   body { pp_id }
+ *  - Webhook        : POST to our webhook_url with X-PP-Timestamp + X-PP-Signature
+ *                     (= "sha256=" + hex HMAC-SHA256("<timestamp>.<rawBody>", apiKey)); reject if older than 5 minutes.
  * Subscription access is ONLY ever granted after a server-side verify call returns
- * status === "completed" and the invoice / owner / amount all match our own order.
+ * status === "completed" and the pp_id / owner / amount / currency all match our own order.
+ * NOTE: the order's `invoiceId` field stores the Cyber Pay `pp_id`.
  */
 
 type ProviderRecord = Record<string, any>;
@@ -21,6 +23,7 @@ type RuntimeConfig = { baseUrl: string; apiKey: string; configured: boolean; ena
 export type CyberPayCheckoutInput = {
   fullName: string;
   email: string;
+  mobile?: string;
   amount: number;
   planName: string;
   metadata: ProviderRecord;
@@ -104,10 +107,18 @@ function parseMetadata(value: unknown): ProviderRecord {
   return {};
 }
 
-/** Constant-time check of X-DPG-Signature (hex HMAC-SHA256 of the raw JSON body, keyed with the API key). */
-export function verifyCyberPaySignature(rawBody: string, signature: string | null, apiKey: string): boolean {
-  if (!signature || !apiKey) return false;
-  const expected = createHmac("sha256", apiKey).update(rawBody).digest("hex");
+/**
+ * Constant-time check of the Cyber Pay webhook signature:
+ *   X-PP-Signature = "sha256=" + hex HMAC-SHA256("<X-PP-Timestamp>.<rawBody>", apiKey)
+ * Stale timestamps (> 5 minutes) are rejected to stop replays.
+ */
+export function verifyCyberPaySignature(rawBody: string, timestamp: string | null, signature: string | null, apiKey: string): boolean {
+  if (!signature || !timestamp || !apiKey) return false;
+  const ts = timestamp.trim();
+  if (!/^\d{9,13}$/.test(ts)) return false;
+  const tsSeconds = ts.length > 10 ? Math.floor(Number(ts) / 1000) : Number(ts);
+  if (!Number.isFinite(tsSeconds) || Math.abs(Math.floor(Date.now() / 1000) - tsSeconds) > 300) return false;
+  const expected = "sha256=" + createHmac("sha256", apiKey).update(`${ts}.${rawBody}`).digest("hex");
   const received = Buffer.from(signature.trim().toLowerCase());
   const expectedBuf = Buffer.from(expected);
   return received.length === expectedBuf.length && timingSafeEqual(received, expectedBuf);
@@ -125,27 +136,28 @@ export async function createCyberPayInvoice(input: CyberPayCheckoutInput): Promi
 
   const customerName = String(input.fullName || "").trim();
   const customerEmail = String(input.email || "").trim();
-  const response = await fetch(`${config.baseUrl}/api/v1/create-invoice`, {
+  const customerMobile = String(input.mobile || "").trim();
+  const body: Record<string, unknown> = {
+    amount: Number(input.amount),
+    currency: "BDT",
+    return_url: input.redirectUrl,
+    webhook_url: input.webhookUrl,
+    metadata: { ...input.metadata, plan_name: input.planName },
+  };
+  if (customerName) body.full_name = customerName;
+  if (customerEmail) body.email_address = customerEmail;
+  if (customerMobile) body.mobile_number = customerMobile;
+
+  const response = await fetch(`${config.baseUrl}/api/create-payment`, {
     method: "POST",
-    headers: { Accept: "application/json", "Content-Type": "application/json", "x-api-key": config.apiKey },
-    body: JSON.stringify({
-      amount: Number(input.amount),
-      plan_name: input.planName,
-      customer_name: customerName,
-      customer_email: customerEmail,
-      collect_profile: !customerName || !customerEmail,
-      redirect_url: input.redirectUrl,
-      cancel_url: input.cancelUrl,
-      webhook_url: input.webhookUrl,
-      expires_minutes: 30,
-      metadata: input.metadata,
-    }),
+    headers: { Accept: "application/json", "Content-Type": "application/json", Authorization: `Bearer ${config.apiKey}` },
+    body: JSON.stringify(body),
     cache: "no-store",
     signal: AbortSignal.timeout(20_000),
   });
   const payload = await parseJson(response);
-  const invoiceId = String(payload.invoice_id || "").trim();
-  const rawUrl = String(payload.payment_url || "").trim();
+  const invoiceId = String(payload.pp_id || "").trim();
+  const rawUrl = String(payload.checkout_url || payload.pp_url || "").trim();
 
   let checkoutUrl = "";
   if (isHttpsUrl(rawUrl)) {
@@ -154,7 +166,7 @@ export async function createCyberPayInvoice(input: CyberPayCheckoutInput): Promi
       if (new URL(rawUrl).hostname.toLowerCase() === new URL(config.baseUrl).hostname.toLowerCase()) checkoutUrl = new URL(rawUrl).toString();
     } catch { /* keep blank */ }
   }
-  const accepted = payload.success === true;
+  const accepted = payload.status === true;
   const providerOk = response.ok && accepted && Boolean(checkoutUrl) && Boolean(invoiceId);
   const apiMessage = String(payload.message || payload.error || "").trim();
   return {
@@ -162,12 +174,11 @@ export async function createCyberPayInvoice(input: CyberPayCheckoutInput): Promi
     httpStatus: response.status,
     checkoutUrl,
     invoiceId,
-    message: apiMessage ||
-      (response.status === 403 ? "Cyber Pay rejected the API key." :
+    message: providerOk ? "Cyber Pay payment created." : apiMessage ||
+      (response.status === 401 || response.status === 403 ? "Cyber Pay rejected the API key (check its scopes: Create Payment, Verify Payment)." :
         !response.ok ? `Cyber Pay checkout request failed (${response.status}).` :
         !accepted ? "Cyber Pay did not accept the checkout request." :
-        !checkoutUrl ? "Cyber Pay did not return a secure payment URL on its configured host." :
-        "Cyber Pay invoice created."),
+        "Cyber Pay did not return a secure payment URL on its configured host."),
   };
 }
 
@@ -175,23 +186,26 @@ export async function verifyCyberPayPayment(invoiceId: string): Promise<CyberPay
   const config = await getCyberPayConfig();
   if (!config.configured) return { providerOk: false, httpStatus: 503, payment: null, message: "Cyber Pay is not configured." };
   const normalized = String(invoiceId || "").trim();
-  if (!normalized || normalized.length > 120) return { providerOk: false, httpStatus: 400, payment: null, message: "A valid Cyber Pay invoice_id is required." };
+  if (!normalized || normalized.length > 120) return { providerOk: false, httpStatus: 400, payment: null, message: "A valid Cyber Pay pp_id is required." };
 
-  const response = await fetch(`${config.baseUrl}/api/v1/verify-payment?invoice_id=${encodeURIComponent(normalized)}`, {
-    method: "GET",
-    headers: { Accept: "application/json", "x-api-key": config.apiKey },
+  const response = await fetch(`${config.baseUrl}/api/verify-payment`, {
+    method: "POST",
+    headers: { Accept: "application/json", "Content-Type": "application/json", Authorization: `Bearer ${config.apiKey}` },
+    body: JSON.stringify({ pp_id: normalized }),
     cache: "no-store",
     signal: AbortSignal.timeout(20_000),
   });
   const payload = await parseJson(response);
   const message = String(payload.message || payload.error || "").trim();
+  // A real verify response carries the pp_id back; error bodies have status:false / a message instead.
+  const providerOk = response.ok && payload.status !== false && Boolean(String(payload.pp_id || "").trim());
   return {
-    providerOk: response.ok && payload.success === true,
+    providerOk,
     httpStatus: response.status,
     payment: payload,
     message: message || (response.ok ? "Cyber Pay verification response received." :
-      response.status === 404 ? "Cyber Pay could not find this invoice (it may have expired)." :
-      response.status === 403 ? "Cyber Pay rejected the API key." :
+      response.status === 404 ? "Cyber Pay could not find this payment (it may have expired)." :
+      response.status === 401 || response.status === 403 ? "Cyber Pay rejected the API key." :
       `Cyber Pay verification failed (${response.status}).`),
   };
 }
@@ -217,11 +231,8 @@ function asSubscription(subscription: any) {
 
 /** Amount actually credited to the merchant for the plan (base amount, gateway charge excluded). */
 function paidBaseAmount(payment: ProviderRecord): number {
-  const base = Number(payment.amount);
-  if (Number.isFinite(base)) return base;
-  const payable = Number(payment.payable_amount);
-  const charge = Number(payment.charge_amount || 0);
-  return Number.isFinite(payable) ? payable - (Number.isFinite(charge) ? charge : 0) : NaN;
+  // Cyber Pay returns the invoice amount in `amount` (fee/total are separate fields).
+  return Number(payment.amount);
 }
 
 /**
@@ -230,9 +241,9 @@ function paidBaseAmount(payment: ProviderRecord): number {
  */
 async function savePendingCyberPayDetails(payment: ProviderRecord, invoiceId: string) {
   try {
-    const transactionId = String(payment.trx_id || "").trim().slice(0, 64);
-    const senderNumber = String(payment.sender_phone || "").trim().slice(0, 32);
-    const paymentMethod = String(payment.payment_method || payment.method || "").trim().slice(0, 64);
+    const transactionId = String(payment.transaction_id || "").trim().slice(0, 64);
+    const senderNumber = String(payment.sender || "").trim().slice(0, 32);
+    const paymentMethod = String(payment.gateway || "").trim().slice(0, 64);
     const set: Record<string, any> = {};
     if (transactionId) { set.transactionId = transactionId; set.submittedAt = new Date(); }
     if (senderNumber) set.senderNumber = senderNumber;
@@ -255,7 +266,7 @@ export async function verifyAndActivateCyberPaySubscription(
 ): Promise<CyberPayActivationResult> {
   const normalizedInvoiceId = String(invoiceId || "").trim();
   if (!normalizedInvoiceId || normalizedInvoiceId.length > 120) {
-    return { ok: false, httpStatus: 400, message: "A valid Cyber Pay invoice_id is required." };
+    return { ok: false, httpStatus: 400, message: "A valid Cyber Pay pp_id is required." };
   }
 
   const provider = await verifyCyberPayPayment(normalizedInvoiceId);
@@ -277,9 +288,9 @@ export async function verifyAndActivateCyberPaySubscription(
     };
   }
 
-  const returnedInvoiceId = String(payment.invoice_id || "").trim();
+  const returnedInvoiceId = String(payment.pp_id || "").trim();
   if (!returnedInvoiceId || returnedInvoiceId !== normalizedInvoiceId) {
-    return { ok: false, httpStatus: 409, message: "Verified Cyber Pay invoice_id does not match the submitted invoice_id.", payment };
+    return { ok: false, httpStatus: 409, message: "Verified Cyber Pay pp_id does not match the submitted pp_id.", payment };
   }
 
   await connectDB();
@@ -321,6 +332,11 @@ export async function verifyAndActivateCyberPaySubscription(
     return { ok: false, httpStatus: 409, message: "Verified Cyber Pay amount does not match the selected subscription price.", payment };
   }
 
+  const paidCurrency = String(payment.currency || "BDT").trim().toUpperCase();
+  if (paidCurrency !== "BDT") {
+    return { ok: false, httpStatus: 409, message: "Verified Cyber Pay currency does not match the subscription currency.", payment };
+  }
+
   if (subscription.paymentStatus === "COMPLETED" && subscription.accessStatus === "ACTIVE") {
     return { ok: true, httpStatus: 200, alreadyCompleted: true, message: "This Cyber Pay payment has already been verified and subscription access is active.", payment, subscription: asSubscription(subscription) };
   }
@@ -349,9 +365,9 @@ export async function verifyAndActivateCyberPaySubscription(
   const expiresAt = new Date(startedAt);
   expiresAt.setDate(expiresAt.getDate() + days);
 
-  const transactionId = String(payment.trx_id || "").trim();
-  const paymentMethod = String(payment.payment_method || payment.method || "CyberPay").trim();
-  const senderNumber = String(payment.sender_phone || "").trim();
+  const transactionId = String(payment.transaction_id || "").trim();
+  const paymentMethod = String(payment.gateway || "CyberPay").trim();
+  const senderNumber = String(payment.sender || "").trim();
 
   // Atomic, idempotent transition: a repeated webhook/return can never activate (or extend) twice.
   const activated = await Subscription.findOneAndUpdate(
@@ -389,7 +405,7 @@ export async function verifyAndActivateCyberPaySubscription(
 }
 
 /**
- * Read-only probe: verify-payment with an unknown invoice id.
+ * Read-only probe: verify-payment with an unknown pp_id.
  * Valid key  -> 404 (invoice not found). Bad key -> 401/403. No charge is ever created.
  */
 export async function testCyberPayConnection() {
@@ -399,16 +415,17 @@ export async function testCyberPayConnection() {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 18_000);
   try {
-    const response = await fetch(`${config.baseUrl}/api/v1/verify-payment?invoice_id=${encodeURIComponent("INV-SEBALAGBE-TEST")}`, {
-      method: "GET",
-      headers: { Accept: "application/json", "x-api-key": config.apiKey },
+    const response = await fetch(`${config.baseUrl}/api/verify-payment`, {
+      method: "POST",
+      headers: { Accept: "application/json", "Content-Type": "application/json", Authorization: `Bearer ${config.apiKey}` },
+      body: JSON.stringify({ pp_id: "SEBALAGBE-TEST-PROBE" }),
       cache: "no-store",
       signal: controller.signal,
     });
     const payload = await parseJson(response);
     const message = String(payload.message || payload.error || "").trim();
     if (response.status === 401 || response.status === 403) {
-      return { success: false, status: "auth-denied", httpStatus: response.status, message: "Cyber Pay rejected the API key. Check that the key is correct and active for this brand." };
+      return { success: false, status: "auth-denied", httpStatus: response.status, message: "Cyber Pay rejected the API key. Check that the key is correct and has the Create Payment + Verify Payment scopes enabled." };
     }
     if (response.status === 429) {
       return { success: false, status: "rate-limited", httpStatus: response.status, message: "Cyber Pay rate limit hit. Wait 60 seconds and test again." };

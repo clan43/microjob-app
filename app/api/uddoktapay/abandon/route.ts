@@ -18,7 +18,7 @@ function getToken(request: Request) {
   try { return decodeURIComponent(pair.slice("token=".length)); } catch { return null; }
 }
 
-// Called when a customer comes back from the UddoktaPay / PipraPay checkout with the browser back arrow.
+// Called when a customer comes back from the UddoktaPay / Cyber Pay checkout with the browser back arrow.
 // The gateway never calls our cancel URL in that case, so the order would stay "Pending" forever.
 // Only the owner's own still-unpaid UddoktaPay order is touched. If the customer really paid,
 // the webhook / verify flow can still activate a CANCELLED order, so nothing is lost.
@@ -37,7 +37,7 @@ export async function POST(request: Request) {
 
     await connectDB();
     const result = await Subscription.updateOne(
-      { _id: subscriptionId, userId: decoded.userId, paymentProvider: { $in: ["UddoktaPay", "PipraPay", "CyberPay"] }, paymentStatus: "PENDING", accessStatus: "PENDING" },
+      { _id: subscriptionId, userId: decoded.userId, paymentProvider: { $in: ["UddoktaPay", "CyberPay"] }, paymentStatus: "PENDING", accessStatus: "PENDING" },
       { $set: { paymentStatus: "CANCELLED", accessStatus: "CANCELLED", reviewNote: "Customer left the payment checkout without paying." } },
     );
     return NextResponse.json({ success: true, cancelled: result.modifiedCount > 0 }, { headers: { "Cache-Control": "no-store, max-age=0" } });

@@ -27,7 +27,7 @@ export async function POST(request: Request) {
     if (!decoded.userId) return NextResponse.json({ success: false, message: "Invalid login token." }, { status: 401 });
 
     const body = await request.json().catch(() => null);
-    let invoiceId = String(body?.invoice_id || body?.invoiceId || "").trim();
+    let invoiceId = String(body?.invoice_id || body?.invoiceId || body?.pp_id || "").trim();
     const subscriptionId = String(body?.subscription_id || body?.subscriptionId || "").trim();
     if (subscriptionId && !mongoose.isValidObjectId(subscriptionId)) return NextResponse.json({ success: false, message: "Invalid subscription reference." }, { status: 400 });
 
@@ -45,7 +45,7 @@ export async function POST(request: Request) {
       }
       if (order.invoiceId && invoiceId && String(order.invoiceId) !== invoiceId) return NextResponse.json({ success: false, message: "This invoice does not match the selected subscription." }, { status: 409 });
     }
-    if (!invoiceId) return NextResponse.json({ success: false, paymentStatus: "PENDING", message: "Cyber Pay has not returned an invoice_id yet. This page will check again automatically." }, { status: 202 });
+    if (!invoiceId) return NextResponse.json({ success: false, paymentStatus: "PENDING", message: "Cyber Pay has not returned a pp_id yet. This page will check again automatically." }, { status: 202 });
 
     const result = await verifyAndActivateCyberPaySubscription(invoiceId, { expectedUserId: String(decoded.userId), expectedSubscriptionId: subscriptionId || undefined });
     const response = NextResponse.json({
@@ -54,10 +54,10 @@ export async function POST(request: Request) {
       paymentStatus: result.paymentStatus || null,
       message: result.message,
       payment: result.payment ? {
-        invoice_id: result.payment.invoice_id || invoiceId,
-        trx_id: result.payment.trx_id || null,
-        sender_phone: result.payment.sender_phone || null,
-        payment_method: result.payment.payment_method || result.payment.method || "CyberPay",
+        invoice_id: result.payment.pp_id || invoiceId,
+        trx_id: result.payment.transaction_id || null,
+        sender_phone: result.payment.sender || null,
+        payment_method: result.payment.gateway || "CyberPay",
         status: result.payment.status || null,
         amount: result.payment.amount ?? null,
       } : null,

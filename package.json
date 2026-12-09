@@ -8,8 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test:auth": "tsx --test tests/*.test.ts",
-    "restore:env-admin": "node scripts/restore-env-admin.mjs",
-    "test:piprapay": "tsx --test tests/piprapay-encryption.test.ts"
+    "restore:env-admin": "node scripts/restore-env-admin.mjs"
   },
   "dependencies": {
     "@emailjs/browser": "^4.4.1",

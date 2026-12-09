@@ -35,7 +35,7 @@ export async function POST(request: Request, context: RouteContext) {
       return NextResponse.json({ success: false, message: "This payment has already been reviewed." }, { status: 409 });
     }
     // Any still-pending payment that carries a customer-submitted TrxID can be reviewed:
-    // manual bKash/Nagad submissions and gateway (UddoktaPay/PipraPay) payments that could
+    // manual bKash/Nagad submissions and gateway (Cyber Pay/UddoktaPay) payments that could
     // not be auto-verified (for example the merchant phone had no internet).
     if (!String(subscription.transactionId || "").trim()) {
       return NextResponse.json(

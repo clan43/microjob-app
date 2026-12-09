@@ -59,7 +59,6 @@ import AdminGenerationPanel from "./_components/AdminGenerationPanel";
 import { UserFileFlowCard } from "./_components/FileFlowCard";
 import OverviewInsights, { type OverviewInsightsData } from "./_components/OverviewInsights";
 import SiteSettingsPanel from "./_components/SiteSettingsPanel";
-import PaymentGatewaySettingsPanel from "./_components/PaymentGatewaySettingsPanel";
 import UddoktaPaySettingsPanel from "./_components/UddoktaPaySettingsPanel";
 import CyberPaySettingsPanel from "./_components/CyberPaySettingsPanel";
 import SmtpSettingsPanel from "./_components/SmtpSettingsPanel";
@@ -3033,7 +3032,7 @@ export default function AdminDashboardClient() {
           {tab === "chats" && <AdminChatsPanel refreshKey={chatRefreshKey} />}
           {tab === "generations" && <AdminGenerationPanel />}
           {tab === "settings" && <SiteSettingsPanel />}
-          {tab === "payment-gateway" && <div className="space-y-6"><CyberPaySettingsPanel /><PaymentGatewaySettingsPanel /><UddoktaPaySettingsPanel /></div>}
+          {tab === "payment-gateway" && <div className="space-y-6"><CyberPaySettingsPanel /><UddoktaPaySettingsPanel /></div>}
           {tab === "smtp" && <div className="space-y-6"><SmtpSettingsPanel /><MailCampaignPanel /></div>}
           {tab === "subscription-plans" && <SubscriptionPlansPanel key={subscriptionPlansRefreshKey} />}
           {tab === "print-media" && <PrintMediaAccessPanel />}

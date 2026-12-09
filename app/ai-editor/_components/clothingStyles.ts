@@ -56,5 +56,65 @@ export const CLOTHING_STYLES: ClothingStyle[] = [
   { name: "Barong Tagalog", prompt: "a Filipino barong tagalog with delicate embroidery" },
   { name: "Kaftan", prompt: "a loose, flowing kaftan" },
   { name: "Dashiki", prompt: "a colorful West African dashiki with embroidered neckline" },
+  { name: "Bengali Groom", prompt: "a cream-and-gold Bengali groom's sherwani with intricate zari embroidery, a matching embroidered stole draped over the shoulders, and a traditional white toupor headpiece" },
+  { name: "Bridal Saree", prompt: "a rich red bridal saree with a heavy gold zari border, the pallu draped over the shoulder, and an embroidered blouse" },
+  { name: "Jamdani Saree", prompt: "a fine handwoven Jamdani saree with delicate floral motifs, the pallu draped neatly over the shoulder" },
+  { name: "Nakshi Kantha Jacket", prompt: "a jacket made of colorful hand-embroidered Nakshi Kantha patchwork over a plain shirt" },
+  { name: "Baul Robe", prompt: "a saffron Baul-style long robe with a patchwork waistcoat and a simple beaded necklace" },
+  { name: "Nawab Attire", prompt: "a royal Nawab-era achkan in deep maroon velvet with gold buttons, a jeweled brooch and a pearl necklace" },
+  { name: "Mughal Emperor", prompt: "a regal Mughal emperor's brocade coat (jama) with gold embroidery, layered jeweled necklaces and a silk sash" },
+  { name: "Pagri Turban", prompt: "a Rajasthani-style silk pagri turban with a fitted bandhgala jacket with a mandarin collar" },
+  { name: "Royal Queen Gown", prompt: "a majestic royal gown with a jeweled collar, a velvet cape trimmed with white fur and a pearl choker" },
+  { name: "Royal King Robe", prompt: "a royal velvet robe with a white ermine-style fur collar and gold embroidery over a gold-trimmed tunic" },
+  { name: "Astronaut Suit", prompt: "a white astronaut flight suit with a neck ring, zipper and plain patches (no logos or real agency insignia)" },
+  { name: "Firefighter Gear", prompt: "a firefighter turnout jacket with reflective yellow stripes and a high collar (no logos)" },
+  { name: "Judge Robe", prompt: "a black judicial robe with a white jabot collar" },
+  { name: "Advocate Gown", prompt: "a black advocate's gown over a white shirt with white neck bands" },
+  { name: "Safety Vest", prompt: "a hi-visibility orange safety vest with reflective stripes over a collared shirt" },
+  { name: "Ship Captain", prompt: "a navy ship captain's uniform jacket with gold braided epaulettes, gold sleeve stripes and a white shirt with black tie" },
+  { name: "Cricket Jersey", prompt: "a plain green and red collared cricket jersey with no logos, numbers or text" },
+  { name: "Football Jersey", prompt: "a plain striped football jersey with a ribbed collar and no logos, numbers or text" },
+  { name: "Martial Arts Gi", prompt: "a white martial arts gi with a crossed collar and a black belt" },
+  { name: "Tailcoat", prompt: "a black formal tailcoat with a white waistcoat, a white shirt and a bow tie" },
+  { name: "Velvet Dinner Jacket", prompt: "a deep burgundy velvet dinner jacket with black satin shawl lapels, a white shirt and a bow tie" },
+  { name: "Double-Breasted Suit", prompt: "a sharp double-breasted pinstripe suit with a silk tie and a pocket square" },
+  { name: "Highland Tartan", prompt: "a traditional Scottish Highland jacket with a tartan sash over a white jabot shirt" },
+  { name: "Roman Toga", prompt: "a white Roman toga with a purple border draped over one shoulder" },
+  { name: "Samurai Armor", prompt: "ornate lacquered samurai armor shoulder plates (o-sode) with colored silk cord lacing" },
+  { name: "Knight Armor", prompt: "polished steel knight armor with shoulder plates and a chainmail collar" },
+  { name: "Victorian Gown", prompt: "an elegant Victorian high-collar lace gown with a cameo brooch" },
+  { name: "Pharaoh Collar", prompt: "an Egyptian pharaoh's broad gold usekh collar necklace over a white linen tunic" },
+  { name: "Cowboy Shirt", prompt: "a western denim shirt with pearl snap buttons and a knotted bandana at the neck" },
+  { name: "Hero Cape", prompt: "a sleek dark hero suit with a flowing cape clasped at the collar, with no logos or emblems" },
 ];
 export const CLOTHING_NAMES = CLOTHING_STYLES.map((c) => c.name);
+
+// Category tabs for the "Clothing Library" popup. Tabs only FILTER; they never change the array order
+// (the array order is the icon index). A style may be in several tabs. To add a style to a tab, add its name here.
+export type ClothingCategoryId = "all" | "winter" | "wedding";
+export const CLOTHING_CATEGORIES: { id: ClothingCategoryId; label: string; names: string[] | null }[] = [
+  { id: "all", label: "All", names: null },
+  {
+    id: "winter",
+    label: "❄️ Winter",
+    names: [
+      "Jacket", "Turtleneck", "Sweater", "Cardigan", "Hoodie", "Denim Jacket", "Leather Jacket", "Bomber Jacket",
+      "Trench Coat", "Overcoat", "Waistcoat", "Nehru Jacket", "Nakshi Kantha Jacket", "Velvet Dinner Jacket",
+    ],
+  },
+  {
+    id: "wedding",
+    label: "💍 Wedding",
+    names: [
+      "Sherwani", "Bengali Groom", "Panjabi", "Pathani Suit", "Fatua", "Nehru Jacket", "Nawab Attire", "Pagri Turban",
+      "Tuxedo", "Three-Piece Suit", "Bridal Saree", "Saree", "Jamdani Saree", "Lehenga Choli", "Anarkali",
+    ],
+  },
+];
+/** Indexes (into CLOTHING_STYLES) shown in a tab, in the original order. null = every style. */
+export function clothingIndexesFor(id: ClothingCategoryId): number[] {
+  const cat = CLOTHING_CATEGORIES.find((c) => c.id === id);
+  if (!cat || !cat.names) return CLOTHING_NAMES.map((_, i) => i);
+  const set = new Set(cat.names);
+  return CLOTHING_NAMES.map((n, i) => (set.has(n) ? i : -1)).filter((i) => i >= 0);
+}

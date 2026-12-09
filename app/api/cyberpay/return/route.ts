@@ -8,9 +8,9 @@ function handle(request: Request) {
   // Tolerate gateways that append "?invoice_id=..." to a URL that already has a query string.
   const rawSubscription = first(url.searchParams.get("subscription_id"));
   const subscriptionId = rawSubscription.match(/[a-f0-9]{24}/i)?.[0] || url.search.match(/subscription_id=([a-f0-9]{24})/i)?.[1] || "";
-  let invoiceId = first(url.searchParams.get("invoice_id"), url.searchParams.get("invoiceId"));
+  let invoiceId = first(url.searchParams.get("pp_id"), url.searchParams.get("invoice_id"), url.searchParams.get("invoiceId"));
   if (!invoiceId) {
-    const embedded = rawSubscription.match(/invoice_id=([^&?#]+)/i)?.[1] || url.search.match(/invoice_id=([^&?#]+)/i)?.[1] || "";
+    const embedded = rawSubscription.match(/(?:pp_id|invoice_id)=([^&?#]+)/i)?.[1] || url.search.match(/(?:pp_id|invoice_id)=([^&?#]+)/i)?.[1] || "";
     try { invoiceId = decodeURIComponent(embedded).trim(); } catch { invoiceId = embedded.trim(); }
   }
   const site = (process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXT_PUBLIC_APP_URL || process.env.APP_URL || "").trim();

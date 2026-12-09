@@ -5,7 +5,6 @@ import Subscription from "@/models/Subscription";
 import GenerationLog from "@/models/GenerationLog";
 import { getDeletionStats } from "@/app/_lib/fileDeletionTracking";
 import { requireAdmin } from "../_lib/adminAuth";
-import { syncPendingPipraPayOrder } from "@/app/api/payment/_lib/piprapay";
 import { getUserAccessEnds } from "@/app/api/_lib/subscriptionStacking";
 
 export const dynamic = "force-dynamic";
@@ -58,16 +57,6 @@ export async function GET(request: Request) {
       } else {
         filter.userId = { $in: ids };
       }
-    }
-
-    // Refresh recent pending PipraPay orders first so their TrxID / sender number appear for manual
-    // approval, and abandoned checkouts (no TrxID after 20 min) show as Cancelled instead of Pending.
-    if (status === "pending" || status === "all" || status === "cancelled") {
-      const pendingPipra = await Subscription.find({
-        paymentProvider: "PipraPay", paymentStatus: "PENDING", accessStatus: "PENDING",
-        createdAt: { $gt: new Date(now.getTime() - 7 * 86_400_000) },
-      }).sort({ createdAt: -1 }).limit(15).select("_id").lean();
-      await Promise.allSettled(pendingPipra.map((row: any) => syncPendingPipraPayOrder(String(row._id), { staleAfterMinutes: 20 })));
     }
 
     const isExpiringView = status.startsWith("expiring");

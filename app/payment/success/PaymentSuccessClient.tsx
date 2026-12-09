@@ -7,11 +7,11 @@ import DashboardNavbar from "@/app/dashboard/_components/DashboardNavbar";
 
 type Phase = "loading" | "success" | "pending" | "error";
 
-export default function PaymentSuccessClient({ ppId, invoiceId, subscriptionId, provider = "piprapay", cancelled = false }: { ppId: string; invoiceId: string; subscriptionId: string; provider?: "piprapay" | "uddoktapay" | "cyberpay"; cancelled?: boolean }) {
-  const providerName = provider === "cyberpay" ? "Cyber Pay" : provider === "uddoktapay" ? "UddoktaPay" : "PipraPay";
+export default function PaymentSuccessClient({ ppId, invoiceId, subscriptionId, provider = "cyberpay", cancelled = false }: { ppId: string; invoiceId: string; subscriptionId: string; provider?: "uddoktapay" | "cyberpay"; cancelled?: boolean }) {
+  const providerName = provider === "uddoktapay" ? "UddoktaPay" : "Cyber Pay";
   const [status, setStatus] = useState(`${providerName} payment যাচাই করা হচ্ছে...`);
   const [phase, setPhase] = useState<Phase>("loading");
-  const [reference, setReference] = useState(provider === "uddoktapay" || provider === "cyberpay" ? invoiceId : ppId);
+  const [reference, setReference] = useState(invoiceId || ppId);
   const [retryKey, setRetryKey] = useState(0);
   const [cancelledByServer, setCancelledByServer] = useState(false);
 
@@ -28,24 +28,20 @@ export default function PaymentSuccessClient({ ppId, invoiceId, subscriptionId, 
     }
 
     try {
-      const response = await fetch(provider === "cyberpay" ? "/api/cyberpay/verify" : provider === "uddoktapay" ? "/api/uddoktapay/verify" : "/api/payment/verify", {
+      const response = await fetch(provider === "uddoktapay" ? "/api/uddoktapay/verify" : "/api/cyberpay/verify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
         cache: "no-store",
         signal,
-        body: JSON.stringify(provider === "uddoktapay" || provider === "cyberpay"
-          ? { invoice_id: invoiceId || undefined, subscription_id: subscriptionId || undefined }
-          : { pp_id: ppId || undefined, subscription_id: subscriptionId || undefined }),
+        body: JSON.stringify({ invoice_id: invoiceId || ppId || undefined, subscription_id: subscriptionId || undefined }),
       });
       const data = await response.json().catch(() => ({}));
       if (signal?.aborted) return false;
       if (response.ok && data?.success) {
         setPhase("success");
         setStatus("পেমেন্ট সফলভাবে যাচাই হয়েছে। আপনার Premium Access চালু করা হয়েছে।");
-        const verifiedReference = provider === "uddoktapay" || provider === "cyberpay"
-          ? (data?.payment?.invoice_id || invoiceId)
-          : (data?.payment?.pp_id || ppId);
+        const verifiedReference = data?.payment?.invoice_id || invoiceId || ppId;
         setReference(String(verifiedReference || ""));
         return true;
       }

@@ -73,6 +73,7 @@ export async function POST(request: Request) {
     const provider = await createCyberPayInvoice({
       fullName: String(user.fullName || "").trim(),
       email: String(user.email || "").trim(),
+      mobile: String((user as any).phoneNumber || "").trim(),
       amount: plan.price,
       planName: plan.name,
       metadata: {

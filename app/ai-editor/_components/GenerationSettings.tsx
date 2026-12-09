@@ -18,7 +18,9 @@ import TiePicker, { canHaveTie, getTieFromGuides, withTie } from "./TiePicker";
 import GuideIcon from "./GuideIcon";
 import PhotoSizeIcon from "./PhotoSizeIcon";
 import AdmissionPicker from "./AdmissionPicker";
-import { CLOTHING_NAMES } from "./clothingStyles";
+import { CLOTHING_NAMES, CLOTHING_CATEGORIES, clothingIndexesFor, type ClothingCategoryId } from "./clothingStyles";
+import { JerseyOptionsPanel } from "./JerseyOptionsPanel";
+import { EMPTY_JERSEY, jerseySportOf, type JerseyOptions } from "./jerseyData";
 import AiEditorVideoGuide from "./AiEditorVideoGuide";
 import { DEFAULT_DUAL_SIZE, DUAL_CUSTOM_ID, DUAL_SIZE_PRESETS, buildCustomDualLabel, isPresetDualLabel, type DualUnit } from "./dualSizes";
 import { DEFAULT_PASSPORT_SIZE, PASSPORT_CUSTOM_ID, PASSPORT_SIZE_PRESETS, buildCustomPassportLabel, isPresetPassportLabel, type PassportUnit } from "./passportSizes";
@@ -57,6 +59,11 @@ export interface GenerationSettingsProps {
   /** Dual mode: size label of the whole two-person photo (e.g. "90×55 mm"). */
   dualSizeLabel?: string;
   setDualSizeLabel?: (label: string) => void;
+  /** Dual mode: whether the left / right person's photo has been uploaded (drives the step guide + checklist). */
+  hasLeftImage?: boolean;
+  hasRightImage?: boolean;
+  /** Dual mode: tells the page which guide step is open (so it can highlight the matching photo box). */
+  onDualStepChange?: (step: number) => void;
   backgroundColors?: BgColorOption[];
   selectedBg?: number;
   setSelectedBg?: (bg: number) => void;
@@ -68,10 +75,16 @@ export interface GenerationSettingsProps {
   setSelectedClothing?: (clothing: number) => void;
   selectedClothingColor?: string;
   setSelectedClothingColor?: (color: string) => void;
+  /** Country jersey choices (country, home/away, name, number) for the Football / Cricket Jersey. */
+  jerseyOptions?: JerseyOptions;
+  setJerseyOptions?: (value: JerseyOptions) => void;
   leftClothing?: number;
   setLeftClothing?: (clothing: number) => void;
   rightClothing?: number;
   setRightClothing?: (clothing: number) => void;
+  /** Readymade couple picked: left clothing = the man's outfit, right clothing = the woman's outfit (by gender, not by side). */
+  coupleByRole?: boolean;
+  setCoupleByRole?: (value: boolean) => void;
   leftClothingColor?: string;
   setLeftClothingColor?: (color: string) => void;
   rightClothingColor?: string;
@@ -191,6 +204,36 @@ const RECOLOR_PALETTE: Record<number, string[]> = {
   51: ["#D6C39A", "#F3E8D0"],
   52: ["#0D9488", "#115E59"],
   53: ["#9A3412", "#EA580C"],
+  54: ["#F3E5C0"],
+  55: ["#B3121E", "#7E0C14"],
+  56: ["#F4F1EA"],
+  57: ["#2E7D8C"],
+  58: ["#E58A1F", "#B5600E"],
+  59: ["#6A0F25", "#3F0716"],
+  60: ["#C9971F", "#7A5A0E"],
+  61: ["#2F6DB5", "#16406F"],
+  62: ["#6D1B7B", "#3E0F47"],
+  63: ["#16418C", "#0A2559"],
+  64: ["#F4F6F8", "#C3CAD3"],
+  65: ["#C9301C", "#8C1B0D"],
+  66: ["#1B1B22"],
+  67: ["#0F0F14"],
+  68: ["#F97316", "#C2570C"],
+  69: ["#13294B", "#0B1B33"],
+  70: ["#0E8A4F"],
+  71: ["#1D4ED8"],
+  72: ["#F8F8F5", "#D5D5CE"],
+  73: ["#101018"],
+  74: ["#7A1030"],
+  75: ["#3C4658", "#2A3140"],
+  76: ["#2E5D3A"],
+  77: ["#F2EEE3"],
+  78: ["#9E1B1B", "#5B0F0F"],
+  79: ["#B8C2CC", "#7E8A96"],
+  80: ["#2B1B3A"],
+  81: ["#F5F1E6"],
+  82: ["#4F7FB0", "#2F5A85"],
+  83: ["#1B1B2E", "#B3122A"],
   0: [
     "#A0B7D8",
     "#6F86AE",
@@ -492,6 +535,9 @@ export default function GenerationSettings({
   exitDualMode = () => {},
   dualSizeLabel = DEFAULT_DUAL_SIZE,
   setDualSizeLabel = () => {},
+  hasLeftImage = true,
+  hasRightImage = true,
+  onDualStepChange,
   backgroundColors = [],
   selectedBg = 0,
   setSelectedBg = () => {},
@@ -503,10 +549,14 @@ export default function GenerationSettings({
   setSelectedClothing = () => {},
   selectedClothingColor = "#EF4444",
   setSelectedClothingColor,
+  jerseyOptions = EMPTY_JERSEY,
+  setJerseyOptions,
   leftClothing = 0,
   setLeftClothing = () => {},
   rightClothing = 0,
   setRightClothing = () => {},
+  coupleByRole = false,
+  setCoupleByRole = () => {},
   leftClothingColor = "#EF4444",
   setLeftClothingColor,
   rightClothingColor = "#EF4444",
@@ -563,6 +613,7 @@ export default function GenerationSettings({
   const [showEditingGuideLibrary, setShowEditingGuideLibrary] = useState(false);
   // "Browse all clothing" popup (used when the panel is too short to show every clothing tile).
   const [clothModal, setClothModal] = useState<null | "single" | "left" | "right">(null);
+  const [clothTab, setClothTab] = useState<ClothingCategoryId>("all");
   const [guideSearch, setGuideSearch] = useState("");
   const [guideCategory, setGuideCategory] = useState<string>("all");
   const filteredEditingGuides = useMemo(() => {
@@ -652,9 +703,111 @@ export default function GenerationSettings({
       ? leftClothing
       : rightClothing
     : selectedClothing;
+  // Dual mode: which person the one clothing grid edits.
+  const [dualTarget, setDualTarget] = useState<"left" | "right" | "both">("left");
+  // Dual mode step-by-step guide: 0 size, 1 background, 2 left person, 3 right person, 4 review + generate.
+  const [dualStep, setDualStep] = useState(0);
+  const [sameDress, setSameDress] = useState(false);
+  const [showDualExtras, setShowDualExtras] = useState(false);
+  // Dual mode: the user must pick (or confirm) a dress for each person on purpose.
+  const [dressChosen, setDressChosen] = useState({ left: false, right: false });
+  useEffect(() => {
+    if (!isDualMode) {
+      setDualStep(0);
+      setShowDualExtras(false);
+      setSameDress(false);
+      setCoupleByRole(false);
+      setDressChosen({ left: false, right: false });
+      return;
+    }
+    if (dualStep === 2) {
+      setDualTarget(sameDress ? "both" : "left");
+      setDualColorTarget("left");
+    } else if (dualStep === 3) {
+      setDualTarget(sameDress ? "both" : "right");
+      setDualColorTarget("right");
+    }
+  }, [isDualMode, dualStep, sameDress]);
+  useEffect(() => {
+    onDualStepChange?.(isDualMode ? dualStep : 0);
+  }, [dualStep, isDualMode]);
+  // The dress popup opens by itself: step 3 = left person, step 4 = right person.
+  useEffect(() => {
+    if (!isDualMode) return;
+    if (dualStep === 2) setClothModal("left");
+    else if (dualStep === 3) {
+      if (!sameDress && !coupleByRole) setClothModal("right");
+    } else setClothModal((prev) => (prev === "left" || prev === "right" ? null : prev));
+  }, [isDualMode, dualStep]);
+  const dualBgChosen = selectedBg >= 0;
+  const dualMissing: string[] = [];
+  if (isDualMode) {
+    if (!dualBgChosen) dualMissing.push("ব্যাকগ্রাউন্ডের রং বাছা বাকি");
+    if (!dressChosen.left) dualMissing.push("বাম পাশের পোশাক বাছা বাকি");
+    if (!dressChosen.right) dualMissing.push("ডান পাশের পোশাক বাছা বাকি");
+    if (!hasLeftImage) dualMissing.push("বাম পাশের ছবি আপলোড বাকি");
+    if (!hasRightImage) dualMissing.push("ডান পাশের ছবি আপলোড বাকি");
+  }
+  // The furthest step the user may open right now (a step must be finished before the next one).
+  const dualMaxStep = !dualBgChosen ? 1 : !dressChosen.left ? 2 : !dressChosen.right ? 3 : 4;
+  const goDualStep = (target: number) => setDualStep(Math.max(0, Math.min(target, dualMaxStep)));
+  const dualBlocked = isDualMode && dualMissing.length > 0;
+  const DUAL_STEPS = [
+    { label: "মাপ", title: "ছবির মাপ বাছুন", hint: "পুরো দুই জনের ছবির মাপ ঠিক করুন। না বুঝলে যেটা দেওয়া আছে সেটাই রাখুন।" },
+    { label: "রং", title: "ব্যাকগ্রাউন্ডের রং বাছুন", hint: "পছন্দের রঙে একবার চাপ দিন। এই রঙেই দুজনের ছবির পেছনটা হবে। রং না বাছলে পরের ধাপে যাওয়া যাবে না।" },
+    { label: "বাম", title: "বাম পাশের ব্যক্তি", hint: "মাঝের বাম বক্সে ছবি দিন, আর পোশাকের পপআপ থেকে পোশাক বাছুন।" },
+    { label: "ডান", title: "ডান পাশের ব্যক্তি", hint: "মাঝের ডান বক্সে ছবি দিন, আর পোশাকের পপআপ থেকে পোশাক বাছুন।" },
+    { label: "তৈরি", title: "সব ঠিক আছে? ছবি তৈরি করুন", hint: "নিচের সারাংশ দেখে নিন, তারপর লাল বাটনে চাপ দিন।" },
+  ];
+  const dualStepDone = (i: number) =>
+    i < dualStep &&
+    !(i === 1 && !dualBgChosen) &&
+    !(i === 2 && (!hasLeftImage || !dressChosen.left)) &&
+    !(i === 3 && (!hasRightImage || !dressChosen.right));
+  const setBothColors = (hex: string) => {
+    (setLeftClothingColor ?? setInternalLeftColor)(hex);
+    (setRightClothingColor ?? setInternalRightColor)(hex);
+  };
+  const pickDualClothing = (idx: number, tile?: HTMLElement) => {
+    setCoupleByRole(false);
+    if (dualTarget === "both") {
+      setLeftClothing(idx);
+      setRightClothing(idx);
+      setDualColorTarget("left");
+      setShowClothingColorPicker(false);
+    } else if (idx < 0) {
+      (dualTarget === "left" ? setLeftClothing : setRightClothing)(-1);
+      setShowClothingColorPicker(false);
+    } else {
+      handleClothingClick(idx, tile, dualTarget);
+    }
+  };
+  // One click dresses both people. "left" = the MAN's outfit, "right" = the WOMAN's outfit.
+  // They are given by gender, not by side: the user's photos may have the woman on the left or the right.
+  const coupleSets = [
+    { label: "Wedding", bn: "বিয়ে", left: "Bengali Groom", right: "Bridal Saree", leftColor: "#E5E7EB", rightColor: "#EF4444" },
+    { label: "Reception", bn: "রিসেপশন", left: "Sherwani", right: "Lehenga Choli", leftColor: "#881337", rightColor: "#881337" },
+    { label: "Traditional", bn: "ঐতিহ্যবাহী", left: "Panjabi", right: "Jamdani Saree", leftColor: "#FFFFFF", rightColor: "#EF4444" },
+    { label: "Formal", bn: "আনুষ্ঠানিক", left: "Suit", right: "Blazer", leftColor: "#1F2937", rightColor: "#7F1D1D" },
+    { label: "Casual", bn: "ক্যাজুয়াল", left: "Shirt", right: "Kurti", leftColor: "#3B82F6", rightColor: "#EC4899" },
+    { label: "Family", bn: "পারিবারিক", left: "Panjabi", right: "Saree", leftColor: "#1E3A8A", rightColor: "#059669" },
+  ];
+  const applyCoupleSet = (set: (typeof coupleSets)[number]) => {
+    setDressChosen({ left: true, right: true });
+    setCoupleByRole(true);
+    setLeftClothing(CLOTHING_NAMES.indexOf(set.left));
+    setRightClothing(CLOTHING_NAMES.indexOf(set.right));
+    (setLeftClothingColor ?? setInternalLeftColor)(set.leftColor);
+    (setRightClothingColor ?? setInternalRightColor)(set.rightColor);
+    setShowClothingColorPicker(false);
+  };
   const handleColorChange = (hex: string) => {
     const normalized = hex.toUpperCase();
     if (isDualMode) {
+      if (dualTarget === "both") {
+        setBothColors(normalized);
+        return;
+      }
       if (dualColorTarget === "left") {
         if (setLeftClothingColor) setLeftClothingColor(normalized);
         else setInternalLeftColor(normalized);
@@ -808,6 +961,41 @@ export default function GenerationSettings({
   // Layout is pure CSS now (see the <style> block below): fluid sizes + auto-fill grids.
   // The panel scrolls by itself when the screen is too short; nothing is hidden or zoomed by JS.
   const panelRootRef = useRef<HTMLDivElement | null>(null);
+  // Category tabs (All / Winter / Wedding). Shared by the inline clothing grid and the "Browse all" popup.
+  const clothVisible = clothingIndexesFor(clothTab).map((i) => [CLOTHING_NAMES[i], i] as const);
+  // Dual mode shows only the first few styles (plus anything already picked); the rest are behind "all clothing".
+  const dualShownClothes = (() => {
+    const base = clothVisible.slice(0, 11);
+    clothVisible.forEach((entry) => {
+      if ((entry[1] === leftClothing || entry[1] === rightClothing) && !base.includes(entry)) base.push(entry);
+    });
+    return base;
+  })();
+  const clothTabBar = (wrapClass: string) => (
+    <div role="tablist" aria-label={t("Clothing categories")} data-no-drag className={`flex gap-1.5 overflow-x-auto ${wrapClass}`}>
+      {CLOTHING_CATEGORIES.map((cat) => {
+        const active = clothTab === cat.id;
+        const count = clothingIndexesFor(cat.id).length;
+        return (
+          <button
+            key={cat.id}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            onClick={() => { setClothTab(cat.id); setShowClothingColorPicker(false); }}
+            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-[13px] font-semibold transition-colors cursor-pointer ${
+              active
+                ? "border-[color:var(--t-accent)] bg-[color:var(--t-accent)] text-white"
+                : "border-[color:var(--t-line)] bg-[color:var(--t-card)] text-stone-700 hover:bg-[color:var(--t-hover)]"
+            }`}
+          >
+            <AiT>{cat.label}</AiT>
+            <span className={`rounded-full px-1.5 text-[11px] tabular-nums ${active ? "bg-white/25" : "bg-stone-100"}`}>{count}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
   const clothMoreButton = (side: "single" | "left" | "right") => (
     <button
       type="button"
@@ -823,23 +1011,72 @@ export default function GenerationSettings({
       <span className="rounded-full bg-white/80 px-1.5 py-0.5 tabular-nums">{CLOTHING_NAMES.length}</span>
     </button>
   );
+  const couplePresetsBlock = (
+                <div>
+                  <p className="mb-1 text-[13.5px] font-bold text-[color:var(--t-ink)]">
+                    রেডিমেড জুটি <span className="font-normal text-stone-600">(এক ক্লিকে দুজনের পোশাক)</span>
+                  </p>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {coupleSets.map((set) => {
+                      const li = CLOTHING_NAMES.indexOf(set.left);
+                      const ri = CLOTHING_NAMES.indexOf(set.right);
+                      const active = leftClothing === li && rightClothing === ri;
+                      return (
+                        <button key={set.label} type="button" data-no-drag aria-pressed={active}
+                          onClick={() => {
+                            applyCoupleSet(set);
+                            setSameDress(false);
+                          }}
+                          title={`${t(set.left)} + ${t(set.right)}`}
+                          className={`relative flex flex-col items-center gap-0.5 rounded-xl border px-1 py-1.5 cursor-pointer transition-all ${active ? "border-[color:var(--t-accent)] ring-2 ring-[color:var(--t-accent)]/40 bg-[color:var(--t-highlight)]" : "border-[color:var(--t-line)] bg-[color:var(--t-card)] hover:bg-[color:var(--t-hover)]"}`}>
+                          <span className="flex items-center justify-center gap-0.5">
+                            {li >= 0 && <span className="block h-9 w-9"><RawSvgClothingPreview index={li} selected={active} color={set.leftColor} alt={t(set.left)} /></span>}
+                            {ri >= 0 && <span className="block h-9 w-9"><RawSvgClothingPreview index={ri} selected={active} color={set.rightColor} alt={t(set.right)} /></span>}
+                          </span>
+                          <span className="text-[12.5px] font-semibold leading-tight text-[color:var(--t-ink)]">{set.bn}</span>
+                          {active && (
+                            <span className="absolute top-1 right-1 rounded-full bg-[color:var(--t-accent)] p-0.5 text-white"><Check size={9} strokeWidth={3} /></span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="mt-1 text-[12px] text-stone-600">পছন্দ না হলে নিচ থেকে নিজে বেছে নিতে পারবেন।</p>
+                </div>
+  );
+  const modalGuided = isDualMode && ((clothModal === "left" && dualStep === 2) || (clothModal === "right" && dualStep === 3));
   const modalSelected = clothModal === "left" ? leftClothing : clothModal === "right" ? rightClothing : selectedClothing;
   const modalColor = clothModal === "left" ? dualLeftColor : clothModal === "right" ? dualRightColor : currentColor;
   const pickClothingInModal = (idx: number) => {
-    if (clothModal === "left") {
+    if (isDualMode) {
+      setCoupleByRole(false);
+      setDressChosen((prev) =>
+        dualTarget === "both" ? { left: true, right: true } : clothModal === "left" ? { ...prev, left: true } : clothModal === "right" ? { ...prev, right: true } : prev,
+      );
+    }
+    if (isDualMode && dualTarget === "both") {
+      setLeftClothing(idx);
+      setRightClothing(idx);
+    } else if (clothModal === "left") {
       setDualColorTarget("left");
       setLeftClothing(idx);
     } else if (clothModal === "right") {
       setDualColorTarget("right");
       setRightClothing(idx);
     } else {
+      // A country picked for one sport must not follow the user to another clothing.
+      const previousSport = selectedClothing >= 0 ? jerseySportOf(CLOTHING_NAMES[selectedClothing] || "") : null;
+      const nextSport = idx >= 0 ? jerseySportOf(CLOTHING_NAMES[idx] || "") : null;
+      if (previousSport !== nextSport && setJerseyOptions) setJerseyOptions({ ...EMPTY_JERSEY });
       setSelectedClothing(idx);
     }
     setShowClothingColorPicker(false);
   };
   const pickColorInModal = (hex: string) => {
     const normalized = hex.toUpperCase();
-    if (clothModal === "left") {
+    if (isDualMode && dualTarget === "both") {
+      setBothColors(normalized);
+    } else if (clothModal === "left") {
       setDualColorTarget("left");
       if (setLeftClothingColor) setLeftClothingColor(normalized);
       else setInternalLeftColor(normalized);
@@ -982,9 +1219,117 @@ export default function GenerationSettings({
           <AiEditorVideoGuide />
         </div>
 
+        {isDualMode && (
+          <div className="gs-sec mb-3 rounded-2xl border-2 border-[color:var(--t-accent)]/40 bg-[color:var(--t-card)] p-2.5">
+            <div className="flex items-start justify-between gap-1">
+              {DUAL_STEPS.map((st, i) => {
+                const active = dualStep === i;
+                const done = dualStepDone(i);
+                const warn = i < dualStep && !done;
+                return (
+                  <button
+                    key={st.label}
+                    type="button"
+                    onClick={() => goDualStep(i)}
+                    aria-current={active ? "step" : undefined}
+                    className="flex flex-1 flex-col items-center gap-1 cursor-pointer"
+                  >
+                    <span
+                      className={`flex h-8 w-8 items-center justify-center rounded-full border-2 text-[14px] font-bold transition-colors ${
+                        active
+                          ? "border-[color:var(--t-accent)] bg-[color:var(--t-accent)] text-white"
+                          : warn
+                            ? "border-amber-500 bg-amber-100 text-amber-700"
+                            : done
+                              ? "border-emerald-500 bg-emerald-500 text-white"
+                              : "border-[color:var(--t-line)] bg-[color:var(--t-card)] text-stone-500"
+                      }`}
+                    >
+                      {warn ? "!" : done ? <Check size={16} strokeWidth={3} /> : i + 1}
+                    </span>
+                    <span className={`text-[12px] leading-none ${active ? "font-bold text-[color:var(--t-accent)]" : "text-stone-600"}`}>{st.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <p className="mt-2 text-[15px] font-bold leading-tight text-[color:var(--t-ink)]">
+              ধাপ {dualStep + 1}/{DUAL_STEPS.length}: {DUAL_STEPS[dualStep].title}
+            </p>
+            <p className="mt-0.5 text-[12.5px] leading-snug text-stone-600">{DUAL_STEPS[dualStep].hint}</p>
+          </div>
+        )}
+
+        {isDualMode && (dualStep === 2 || dualStep === 3) && (() => {
+          const side = dualStep === 2 ? "left" : "right";
+          const sideBn = dualStep === 2 ? "বাম" : "ডান";
+          const has = dualStep === 2 ? hasLeftImage : hasRightImage;
+          const idx = dualStep === 2 ? leftClothing : rightClothing;
+          const color = dualStep === 2 ? dualLeftColor : dualRightColor;
+          const chosen = dressChosen[side];
+          return (
+            <div className="gs-sec mb-3 space-y-2">
+              <div className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-[13.5px] font-semibold ${has ? "border-emerald-300 bg-emerald-50 text-emerald-800" : "border-amber-300 bg-amber-50 text-amber-800"}`}>
+                <span className="text-[16px]">{has ? "✓" : "⚠"}</span>
+                <span>{has ? `${sideBn} পাশের ছবি দেওয়া হয়েছে` : `মাঝের "${sideBn} পাশের ব্যক্তি" বক্সে ছবি আপলোড করুন`}</span>
+              </div>
+              {coupleByRole ? (
+                <div className="flex items-center gap-3 rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] p-3">
+                  <span className="flex shrink-0 items-center gap-1">
+                    {leftClothing >= 0 && <span className="block h-12 w-12 rounded-xl bg-[color:var(--k-F5EDD8)]"><RawSvgClothingPreview index={leftClothing} selected color={dualLeftColor} alt={t(CLOTHING_NAMES[leftClothing] || "")} /></span>}
+                    {rightClothing >= 0 && <span className="block h-12 w-12 rounded-xl bg-[color:var(--k-F5EDD8)]"><RawSvgClothingPreview index={rightClothing} selected color={dualRightColor} alt={t(CLOTHING_NAMES[rightClothing] || "")} /></span>}
+                  </span>
+                  <span className="min-w-0 flex-1 text-[13px] leading-snug text-stone-700">
+                    <span className="block text-[12px] text-stone-600">জুটির পোশাক বাছা আছে</span>
+                    <span className="block font-bold text-[color:var(--t-ink)]">ছেলে: {t(CLOTHING_NAMES[leftClothing] || "No clothing")} · মেয়ে: {t(CLOTHING_NAMES[rightClothing] || "No clothing")}</span>
+                    <span className="block text-[12px] text-stone-600">ছবি বাম-ডান যেদিকেই থাকুক, পোশাক ঠিক জনের গায়ে বসবে।</span>
+                  </span>
+                  <button type="button" onClick={() => setClothModal("left")} className="shrink-0 rounded-xl bg-[color:var(--t-accent)] px-3 py-2 text-[13.5px] font-bold text-white cursor-pointer">বদলান</button>
+                </div>
+              ) : dualStep === 3 && sameDress ? (
+                <div className="rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] px-3 py-2 text-[13.5px] text-stone-700">
+                  দুজনের জন্য একই পোশাক বাছা আছে।{" "}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSameDress(false);
+                      setClothModal("right");
+                    }}
+                    className="font-bold text-[color:var(--t-accent)] underline cursor-pointer"
+                  >
+                    আলাদা পোশাক বাছুন
+                  </button>
+                </div>
+              ) : (
+                <div className="flex items-center gap-3 rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] p-3">
+                  <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[color:var(--k-F5EDD8)]">
+                    {chosen && idx >= 0 ? (
+                      <span className="block h-full w-full"><RawSvgClothingPreview index={idx} selected color={color} alt={t(CLOTHING_NAMES[idx] || "")} /></span>
+                    ) : (
+                      <Ban size={26} className="text-stone-400" />
+                    )}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[12px] text-stone-600">{sideBn} পাশের পোশাক</span>
+                    <span className="block truncate text-[15px] font-bold text-[color:var(--t-ink)]">
+                      {chosen ? (idx >= 0 ? t(CLOTHING_NAMES[idx]) : t("No clothing")) : "এখনো বাছা হয়নি"}
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setClothModal(side)}
+                    className="shrink-0 rounded-xl bg-[color:var(--t-accent)] px-3 py-2 text-[13.5px] font-bold text-white cursor-pointer"
+                  >
+                    {chosen ? "বদলান" : "পোশাক বাছুন"}
+                  </button>
+                </div>
+              )}
+            </div>
+          );
+        })()}
+
         {/* PHOTO SIZE SECTION */}
         <div
-          className="gs-sec mb-6 xl:mb-[clamp(6px,1.3vh,20px)] relative"
+          className={`gs-sec mb-6 xl:mb-[clamp(6px,1.3vh,20px)] relative ${isDualMode && dualStep !== 0 ? "hidden" : ""}`}
           ref={visaPopupRef}
         >
           <div className="gs-label flex justify-between items-center text-sm text-stone-500 xl:text-[length:1.0625rem] xl:font-bold xl:text-[color:var(--t-ink)] mb-2">
@@ -1286,12 +1631,27 @@ export default function GenerationSettings({
 
         {/* BACKGROUND SECTION */}
         <div
-          className="gs-sec gs-bg-sec mb-6 xl:mb-[clamp(6px,1.3vh,20px)] relative"
+          className={`gs-sec gs-bg-sec mb-6 xl:mb-[clamp(6px,1.3vh,20px)] relative ${isDualMode && dualStep !== 1 ? "hidden" : ""}`}
           ref={colorPickerRef}
         >
           <div className="gs-label text-sm text-stone-500 xl:text-[length:1.0625rem] xl:font-bold xl:text-[color:var(--t-ink)] mb-2">
             <AiT>{"BACKGROUND"}</AiT>
           </div>
+          {isDualMode && (
+            <div className={`mb-2 flex items-center gap-2 rounded-xl border px-3 py-2 text-[13.5px] font-semibold ${dualBgChosen ? "border-emerald-300 bg-emerald-50 text-emerald-800" : "border-amber-300 bg-amber-50 text-amber-800"}`}>
+              {dualBgChosen ? (
+                <>
+                  <span className="text-[16px]">✓</span>
+                  <span>ব্যাকগ্রাউন্ড বাছা হয়েছে, পছন্দ বদলাতে চাইলে অন্য রঙে চাপ দিন</span>
+                </>
+              ) : (
+                <>
+                  <span className="text-[16px]">⚠</span>
+                  <span>একটা রং বাছুন। এই রঙে দুজনের ছবির পেছনটা ভরে যাবে। রং না বাছলে পরের ধাপে যাওয়া যাবে না।</span>
+                </>
+              )}
+            </div>
+          )}
 
           <div className="gs-bgs grid grid-cols-5 xl:grid-cols-10 gap-x-2 gap-y-3 xl:gap-y-[clamp(4px,0.8vh,12px)] justify-items-center">
             {backgroundColors.map((bg, idx) => {
@@ -1302,7 +1662,7 @@ export default function GenerationSettings({
                     key={idx}
                     type="button"
                     onClick={() => {
-                      setSelectedBg(isSelected ? -1 : idx);
+                      setSelectedBg(isSelected && !isDualMode ? -1 : idx);
                       setShowColorPicker(false);
                     }}
                     title={t("Transparent background")}
@@ -1333,7 +1693,7 @@ export default function GenerationSettings({
                     key={idx}
                     type="button"
                     onClick={() => {
-                      if (isSelected && showColorPicker) {
+                      if (isSelected && showColorPicker && !isDualMode) {
                         // Second click while the picker is open clears the choice.
                         setSelectedBg(-1);
                         setShowColorPicker(false);
@@ -1365,7 +1725,7 @@ export default function GenerationSettings({
                   key={idx}
                   type="button"
                   onClick={() => {
-                    setSelectedBg(isSelected ? -1 : idx);
+                    setSelectedBg(isSelected && !isDualMode ? -1 : idx);
                     setShowColorPicker(false);
                   }}
                   className={`w-full max-w-[40px] aspect-square rounded-full ${bg.className || ""} relative flex items-center justify-center transition-transform hover:scale-110 cursor-pointer shadow-[0_2px_6px_rgba(60,40,10,0.25)] ${isSelected ? "ring-2 ring-[color:var(--t-accent)] ring-offset-2 ring-offset-[color:var(--t-bg-3)]" : ""}`}
@@ -1435,7 +1795,7 @@ export default function GenerationSettings({
 
         {/* CLOTHING STYLE SECTION */}
         <div
-          className="gs-sec mb-6 xl:mb-[clamp(6px,1.3vh,20px)] relative flex flex-col xl:flex-none"
+          className={`gs-sec mb-6 xl:mb-[clamp(6px,1.3vh,20px)] relative flex flex-col xl:flex-none ${isDualMode ? "hidden" : ""}`}
           ref={clothingColorPopupRef}
         >
           <div className="gs-label flex justify-between items-center text-sm text-stone-500 xl:text-[length:1.0625rem] xl:font-bold xl:text-[color:var(--t-ink)] mb-2">
@@ -1444,10 +1804,11 @@ export default function GenerationSettings({
             </span>
 
             <span className="text-[12px] xl:text-[length:0.875rem] bg-[color:var(--t-line)] text-[color:var(--t-ink)] px-1.5 py-0.5 rounded font-semibold">
-              {CLOTHING_NAMES.length}/{CLOTHING_NAMES.length}
+              {clothVisible.length}/{CLOTHING_NAMES.length}
             </span>
           </div>
 
+          {clothTabBar("mb-2 pb-0.5")}
           <div
             data-scroller
             data-grab
@@ -1479,7 +1840,7 @@ export default function GenerationSettings({
                   <span className="gs-cloth-label w-full truncate text-center text-[12px] xl:text-[length:0.75rem] leading-tight font-semibold text-stone-700">{t("No clothing")}</span>
                 </button>
 
-                {CLOTHING_NAMES.map((name, idx) => {
+                {clothVisible.map(([name, idx]) => {
                   const isSelected = selectedClothing === idx;
                   return (
                     <button
@@ -1512,112 +1873,46 @@ export default function GenerationSettings({
               {clothMoreButton("single")}
               </>
             ) : (
-              <div className="space-y-4 xl:space-y-0 xl:flex xl:flex-col xl:gap-[var(--gs-dual-gap,16px)]">
-                <div>
-                  <p className="text-[13px] xl:text-[length:0.875rem] font-semibold text-stone-700 mb-1.5">
-                    <AiT>{"Left Person\n                  "}</AiT>
-                  </p>
-
-                  <div className="gs-cloth-grid grid gap-2 xl:gap-1.5 justify-items-stretch">
-                    <button
-                      type="button"
+              <div className="space-y-2">
+                <div className="hidden">
+                  {([["left", "Left"], ["right", "Right"], ["both", "Both"]] as const).map(([id, label]) => (
+                    <button key={id} type="button" data-no-drag aria-pressed={dualTarget === id}
                       onClick={() => {
-                        setLeftClothing(-1);
+                        setDualTarget(id);
+                        setDualColorTarget(id === "right" ? "right" : "left");
                         setShowClothingColorPicker(false);
                       }}
-                      className={`w-full rounded-xl border flex flex-col items-center justify-start gap-1 relative bg-[color:var(--t-card)] cursor-pointer transition-all hover:bg-[color:var(--t-hover)] hover:shadow-sm hover:-translate-y-0.5 px-1 pt-1.5 pb-1 ${
-                        leftClothing === -1
-                          ? "border-[color:var(--t-accent)] ring-2 ring-[color:var(--t-accent)]/40 bg-[color:var(--t-highlight)]"
-                          : "border-[color:var(--t-line)]"
-                      }`}
-                      aria-label={t("No clothing")}
-                  title={t("No clothing")}
-                    >
-                      <span className="flex w-full aspect-square items-center justify-center"><Ban size={28} className="text-stone-400" /></span>
-                      <span className="gs-cloth-label w-full truncate text-center text-[12px] xl:text-[length:0.75rem] leading-tight font-semibold text-stone-700">{t("No clothing")}</span>
+                      className={`rounded-lg py-1.5 text-[13px] font-semibold cursor-pointer ${dualTarget === id ? "bg-[color:var(--t-accent)] text-white" : "text-stone-700"}`}>
+                      {t(label)}
                     </button>
-
-                    {CLOTHING_NAMES.map((name, idx) => (
-                      <button
-                        key={`left-${idx}`}
-                        type="button"
-                        onClick={(e) => handleClothingClick(idx, e.currentTarget, "left")}
-                        className={`w-full rounded-xl border flex flex-col items-center justify-start gap-1 relative bg-[color:var(--t-card)] cursor-pointer transition-all hover:bg-[color:var(--t-hover)] hover:shadow-sm hover:-translate-y-0.5 px-1 pt-1.5 pb-1 overflow-hidden ${
-                          leftClothing === idx
-                            ? "border-[color:var(--t-accent)] ring-2 ring-[color:var(--t-accent)]/40 bg-[color:var(--t-highlight)]"
-                            : "border-[color:var(--t-line)]"
-                        }`}
-                      >
-                        <span className="block w-full aspect-square"><RawSvgClothingPreview
-                          index={idx}
-                          selected={leftClothing === idx}
-                          color={leftClothing === idx ? dualLeftColor : undefined}
-                          alt={t(`${name} left person`)}
-                        /></span>
-
-                        {leftClothing === idx && (
-                          <span className="gs-sel-badge absolute top-1 right-1 bg-[color:var(--t-accent)] text-white rounded-full p-0.5 shadow-sm z-10">
-                            <Check size={10} strokeWidth={3} />
-                          </span>
+                  ))}
+                </div>
+                <p className="text-[12px] text-stone-600">
+                  {t("Left")}: {t(CLOTHING_NAMES[leftClothing] || "No clothing")} · {t("Right")}: {t(CLOTHING_NAMES[rightClothing] || "No clothing")}
+                </p>
+                <div className={`gs-cloth-grid grid gap-2 xl:gap-1.5 justify-items-stretch ${dualStep === 3 && sameDress ? "hidden" : ""}`}>
+                  {[["No clothing", -1] as const, ...dualShownClothes].map(([name, idx]) => {
+                    const onLeft = leftClothing === idx;
+                    const onRight = rightClothing === idx;
+                    const selected = dualTarget === "left" ? onLeft : dualTarget === "right" ? onRight : onLeft && onRight;
+                    return (
+                      <button key={`dual-${idx}`} type="button" title={t(name)} aria-label={t(name)} aria-pressed={selected}
+                        onClick={(e) => pickDualClothing(idx, e.currentTarget)}
+                        className={`w-full rounded-xl border flex flex-col items-center justify-start gap-1 relative cursor-pointer transition-all hover:bg-[color:var(--t-hover)] px-1 pt-1.5 pb-1 overflow-hidden ${selected ? "border-[color:var(--t-accent)] ring-2 ring-[color:var(--t-accent)]/40 bg-[color:var(--t-highlight)]" : "border-[color:var(--t-line)] bg-[color:var(--t-card)]"}`}>
+                        {idx < 0 ? (
+                          <span className="flex w-full aspect-square items-center justify-center"><Ban size={28} className="text-stone-400" /></span>
+                        ) : (
+                          <span className="block w-full aspect-square"><RawSvgClothingPreview index={idx} selected={selected}
+                            color={selected ? (dualTarget === "right" ? dualRightColor : dualLeftColor) : undefined} alt={t(name)} /></span>
+                        )}
+                        {selected && (
+                          <span className="gs-sel-badge absolute top-1 right-1 bg-[color:var(--t-accent)] text-white rounded-full p-0.5 shadow-sm z-10"><Check size={10} strokeWidth={3} /></span>
                         )}
                       </button>
-                    ))}
-                  </div>
-                  {clothMoreButton("left")}
+                    );
+                  })}
                 </div>
-
-                <div>
-                  <p className="text-[13px] xl:text-[length:0.875rem] font-semibold text-stone-700 mb-1.5">
-                    <AiT>{"Right Person\n                  "}</AiT>
-                  </p>
-
-                  <div className="gs-cloth-grid grid gap-2 xl:gap-1.5 justify-items-stretch">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setRightClothing(-1);
-                        setShowClothingColorPicker(false);
-                      }}
-                      className={`w-full rounded-xl border flex flex-col items-center justify-start gap-1 relative bg-[color:var(--t-card)] cursor-pointer transition-all hover:bg-[color:var(--t-hover)] hover:shadow-sm hover:-translate-y-0.5 px-1 pt-1.5 pb-1 ${
-                        rightClothing === -1
-                          ? "border-[color:var(--t-accent)] ring-2 ring-[color:var(--t-accent)]/40 bg-[color:var(--t-highlight)]"
-                          : "border-[color:var(--t-line)]"
-                      }`}
-                      aria-label={t("No clothing")}
-                  title={t("No clothing")}
-                    >
-                      <span className="flex w-full aspect-square items-center justify-center"><Ban size={28} className="text-stone-400" /></span>
-                      <span className="gs-cloth-label w-full truncate text-center text-[12px] xl:text-[length:0.75rem] leading-tight font-semibold text-stone-700">{t("No clothing")}</span>
-                    </button>
-
-                    {CLOTHING_NAMES.map((name, idx) => (
-                      <button
-                        key={`right-${idx}`}
-                        type="button"
-                        onClick={(e) => handleClothingClick(idx, e.currentTarget, "right")}
-                        className={`w-full rounded-xl border flex flex-col items-center justify-start gap-1 relative bg-[color:var(--t-card)] cursor-pointer transition-all hover:bg-[color:var(--t-hover)] hover:shadow-sm hover:-translate-y-0.5 px-1 pt-1.5 pb-1 overflow-hidden ${
-                          rightClothing === idx
-                            ? "border-[color:var(--t-accent)] ring-2 ring-[color:var(--t-accent)]/40 bg-[color:var(--t-highlight)]"
-                            : "border-[color:var(--t-line)]"
-                        }`}
-                      >
-                        <span className="block w-full aspect-square"><RawSvgClothingPreview
-                          index={idx}
-                          selected={rightClothing === idx}
-                          color={rightClothing === idx ? dualRightColor : undefined}
-                          alt={t(`${name} right person`)}
-                        /></span>
-
-                        {rightClothing === idx && (
-                          <span className="gs-sel-badge absolute top-1 right-1 bg-[color:var(--t-accent)] text-white rounded-full p-0.5 shadow-sm z-10">
-                            <Check size={10} strokeWidth={3} />
-                          </span>
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                  {clothMoreButton("right")}
-                </div>
+                <div className={dualStep === 3 && sameDress ? "hidden" : ""}>{clothMoreButton(dualTarget === "right" ? "right" : "left")}</div>
               </div>
             )}
           </div>
@@ -1704,8 +1999,40 @@ export default function GenerationSettings({
           )}
         </div>
 
+        {isDualMode && dualStep === 4 && (
+          <div className="gs-sec mb-3 space-y-2">
+            <div className="rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] p-3 text-[13.5px]">
+              <p className="mb-1.5 text-[14px] font-bold text-[color:var(--t-ink)]">আপনার পছন্দ</p>
+              {[
+                { label: "মাপ", value: dualSizeLabel, step: 0 },
+                { label: coupleByRole ? "ছেলের পোশাক" : "বাম পাশের পোশাক", value: t(CLOTHING_NAMES[leftClothing] || "No clothing"), step: 2 },
+                { label: coupleByRole ? "মেয়ের পোশাক" : "ডান পাশের পোশাক", value: t(CLOTHING_NAMES[rightClothing] || "No clothing"), step: coupleByRole ? 2 : 3 },
+              ].map((row) => (
+                <div key={row.label} className="flex items-center justify-between gap-2 border-t border-[color:var(--t-line)] py-1.5 first:border-t-0">
+                  <span className="text-stone-600">{row.label}</span>
+                  <span className="flex items-center gap-2">
+                    <span className="font-semibold text-[color:var(--t-ink)]">{row.value}</span>
+                    <button type="button" onClick={() => setDualStep(row.step)} className="text-[12px] font-bold text-[color:var(--t-accent)] underline cursor-pointer">বদলান</button>
+                  </span>
+                </div>
+              ))}
+              <div className="flex items-center justify-between gap-2 border-t border-[color:var(--t-line)] py-1.5">
+                <span className="text-stone-600">ব্যাকগ্রাউন্ড</span>
+                <button type="button" onClick={() => setDualStep(1)} className="text-[12px] font-bold text-[color:var(--t-accent)] underline cursor-pointer">বদলান</button>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowDualExtras((v) => !v)}
+              className="w-full rounded-xl border border-[color:var(--t-accent-border)] bg-[color:var(--t-accent-soft)] px-3 py-2 text-[13.5px] font-semibold text-[color:var(--t-accent-dark)] cursor-pointer"
+            >
+              {showDualExtras ? "অতিরিক্ত সম্পাদনা লুকান ▲" : "অতিরিক্ত সম্পাদনা (ঐচ্ছিক) ▼"}
+            </button>
+          </div>
+        )}
+
         {/* EXTRA EDITING GUIDE */}
-        <div className="gs-sec mb-4 xl:mb-[clamp(4px,0.8vh,12px)] relative shrink-0">
+        <div className={`gs-sec mb-4 xl:mb-[clamp(4px,0.8vh,12px)] relative shrink-0 ${isDualMode && (dualStep !== 4 || !showDualExtras) ? "hidden" : ""}`}>
           <div className="gs-label flex justify-between items-center text-sm text-stone-500 xl:text-[length:1.0625rem] xl:font-bold xl:text-[color:var(--t-ink)] mb-2 pt-1">
             <span className="font-semibold">
               <AiT>{"EXTRA EDITING GUIDE"}</AiT>
@@ -1773,6 +2100,35 @@ export default function GenerationSettings({
       </div>
 
       <div className="pt-2 mt-auto">
+        {isDualMode && (
+          <div className="mb-2 space-y-2">
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                disabled={dualStep === 0}
+                onClick={() => goDualStep(dualStep - 1)}
+                className="rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] py-2 text-[14px] font-semibold text-[color:var(--t-ink)] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                ← আগের ধাপ
+              </button>
+              <button
+                type="button"
+                disabled={dualStep === DUAL_STEPS.length - 1 || dualStep >= dualMaxStep}
+                onClick={() => goDualStep(dualStep + 1)}
+                className="rounded-xl bg-[color:var(--t-accent)] py-2 text-[14px] font-bold text-white cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                পরের ধাপ →
+              </button>
+            </div>
+            {dualMissing.length > 0 && (
+              <ul className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[13px] font-semibold text-amber-800">
+                {dualMissing.map((m) => (
+                  <li key={m}>⚠ {m}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
         {onOpenSetupWizard && (
           <button
             type="button"
@@ -1792,11 +2148,13 @@ export default function GenerationSettings({
         <button
           type="button"
           onClick={onGenerate}
-          disabled={isGenerating}
+          disabled={isGenerating || dualBlocked}
           className={`gs-gen w-full font-medium py-3 xl:py-[clamp(7px,1.2vh,12px)] rounded-xl shadow-md transition-all text-base xl:text-[length:1.125rem] flex items-center justify-center gap-2 ${
             isGenerating
               ? "bg-[color:var(--k-D42020)]/70 text-white cursor-not-allowed opacity-90"
-              : "bg-[color:var(--k-D42020)] hover:bg-[#AE1717] text-white cursor-pointer active:scale-[0.98]"
+              : dualBlocked
+                ? "bg-stone-300 text-stone-500 cursor-not-allowed"
+                : "bg-[color:var(--k-D42020)] hover:bg-[#AE1717] text-white cursor-pointer active:scale-[0.98]"
           }`}
         >
           {isGenerating ? (
@@ -1833,15 +2191,24 @@ export default function GenerationSettings({
               <div className="flex items-start gap-4 border-b border-stone-100 px-5 py-4 sm:px-7 sm:py-5">
                 <div className="min-w-0 flex-1">
                   <h2 id="clothing-library-title" className="text-lg sm:text-xl font-semibold tracking-tight text-stone-900">
-                    <AiT>{"Clothing Library"}</AiT>
-                    {isDualMode && (
-                      <span className="ml-2 text-base font-semibold text-[color:var(--t-accent)]">
-                        — <AiT>{clothModal === "left" ? "Left Person" : "Right Person"}</AiT>
+                    {modalGuided ? (
+                      <span>
+                        ধাপ {dualStep + 1}/{DUAL_STEPS.length}:{" "}
+                        <span className="text-[color:var(--t-accent)]">{coupleByRole ? "জুটির পোশাক বাছা হয়েছে" : `${clothModal === "left" ? "বাম" : "ডান"} পাশের ব্যক্তির পোশাক বাছুন`}</span>
                       </span>
+                    ) : (
+                      <>
+                        <AiT>{"Clothing Library"}</AiT>
+                        {isDualMode && (
+                          <span className="ml-2 text-base font-semibold text-[color:var(--t-accent)]">
+                            — <AiT>{clothModal === "left" ? "Left Person" : "Right Person"}</AiT>
+                          </span>
+                        )}
+                      </>
                     )}
                   </h2>
                   <p className="mt-1 text-sm sm:text-base leading-5 text-stone-500">
-                    <AiT>{"Choose a clothing style and its color."}</AiT>
+                    {modalGuided ? (coupleByRole ? "মেয়ের ছবিতে মেয়ের পোশাক আর ছেলের ছবিতে ছেলের পোশাক নিজে থেকেই বসবে। ছবি বাম বা ডান যেদিকেই থাকুক, কোনো সমস্যা নেই।" : "পোশাকে একবার চাপ দিন, তারপর নিচ থেকে পছন্দের রং বেছে নিন।") : <AiT>{"Choose a clothing style and its color."}</AiT>}
                   </p>
                 </div>
                 <button
@@ -1854,7 +2221,36 @@ export default function GenerationSettings({
                 </button>
               </div>
 
+              {clothTabBar("px-4 py-2.5 sm:px-6 border-b border-stone-100")}
+
               <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6">
+                {modalGuided && clothModal === "left" && (
+                  <div className="mb-4 space-y-2">
+                    {couplePresetsBlock}
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={sameDress}
+                      onClick={() => {
+                        const next = !sameDress;
+                        setSameDress(next);
+                        if (next) {
+                          setCoupleByRole(false);
+                          setRightClothing(leftClothing);
+                          (setRightClothingColor ?? setInternalRightColor)(dualLeftColor);
+                          setDressChosen((prev) => ({ ...prev, right: prev.left }));
+                        }
+                      }}
+                      className="flex w-full items-center justify-between gap-2 rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] px-3 py-2 text-left cursor-pointer"
+                    >
+                      <span className="text-[13.5px] font-semibold text-[color:var(--t-ink)]">দুজনের একই পোশাক (একবার বাছলেই হবে)</span>
+                      <span className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${sameDress ? "bg-[color:var(--t-accent)]" : "bg-stone-300"}`}>
+                        <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${sameDress ? "left-[22px]" : "left-0.5"}`} />
+                      </span>
+                    </button>
+                    <p className="pt-1 text-[13.5px] font-bold text-[color:var(--t-ink)]">অথবা নিজে বাছুন</p>
+                  </div>
+                )}
                 <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10">
                   <button
                     type="button"
@@ -1868,7 +2264,8 @@ export default function GenerationSettings({
                     <span className="flex w-full aspect-square items-center justify-center"><Ban size={26} className="text-stone-400" /></span>
                     <span className="w-full truncate text-center text-[12px] leading-tight font-semibold text-stone-700">{t("No clothing")}</span>
                   </button>
-                  {CLOTHING_NAMES.map((name, idx) => {
+                  {clothingIndexesFor(clothTab).map((idx) => {
+                    const name = CLOTHING_NAMES[idx];
                     const picked = modalSelected === idx;
                     return (
                       <button
@@ -1896,7 +2293,16 @@ export default function GenerationSettings({
               </div>
 
               <div className="border-t border-stone-100 bg-stone-50/70 px-4 py-3 sm:px-6">
-                {modalSelected >= 0 && (
+                {clothModal === "single" && modalSelected >= 0 && setJerseyOptions && jerseySportOf(CLOTHING_NAMES[modalSelected] || "") && (
+                  <div className="max-h-[42dvh] overflow-y-auto overscroll-contain">
+                    <JerseyOptionsPanel
+                      sport={jerseySportOf(CLOTHING_NAMES[modalSelected] || "") as "football" | "cricket"}
+                      value={jerseyOptions}
+                      onChange={setJerseyOptions}
+                    />
+                  </div>
+                )}
+                {modalSelected >= 0 && !(clothModal === "single" && jerseyOptions.teamId && jerseySportOf(CLOTHING_NAMES[modalSelected] || "")) && (
                   <div className="mb-3">
                     <p className="mb-2 text-sm font-semibold text-[color:var(--t-ink)]">
                       <AiT>{CLOTHING_NAMES[modalSelected] || "Clothing"}</AiT> <AiT>{"— Pick a Color"}</AiT>
@@ -1925,6 +2331,24 @@ export default function GenerationSettings({
                     </div>
                   </div>
                 )}
+                {modalGuided ? (
+                  <button
+                    type="button"
+                    disabled={!dressChosen[clothModal === "right" ? "right" : "left"]}
+                    onClick={() => {
+                      const from = clothModal;
+                      setClothModal(null);
+                      setDualStep(from === "left" ? (sameDress || coupleByRole ? 4 : 3) : 4);
+                    }}
+                    className="w-full cursor-pointer rounded-xl bg-[color:var(--t-accent)] px-4 py-2.5 text-base font-bold text-white transition hover:bg-[color:var(--t-accent-dark)] disabled:cursor-not-allowed disabled:bg-stone-300 disabled:text-stone-500"
+                  >
+                    {dressChosen[clothModal === "right" ? "right" : "left"]
+                      ? clothModal === "left" && !sameDress && !coupleByRole
+                        ? "ঠিক আছে, ডান পাশের ব্যক্তির ধাপে যান →"
+                        : "ঠিক আছে, শেষ ধাপে যান →"
+                      : "আগে একটা পোশাক বাছুন"}
+                  </button>
+                ) : (
                 <button
                   type="button"
                   onClick={() => setClothModal(null)}
@@ -1932,6 +2356,7 @@ export default function GenerationSettings({
                 >
                   <AiT>{"Done"}</AiT>
                 </button>
+                )}
               </div>
             </section>
           </div>,

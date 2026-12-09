@@ -11,17 +11,17 @@ export async function POST(request: Request) {
 
     // The HMAC is computed over the exact raw body, so read text first and parse afterwards.
     const rawBody = await request.text();
-    if (!verifyCyberPaySignature(rawBody, request.headers.get("x-dpg-signature"), config.apiKey)) {
-      console.warn("[CyberPay Webhook] Invalid X-DPG-Signature; request rejected.");
+    if (!verifyCyberPaySignature(rawBody, request.headers.get("x-pp-timestamp"), request.headers.get("x-pp-signature"), config.apiKey)) {
+      console.warn("[CyberPay Webhook] Invalid or stale X-PP-Signature; request rejected.");
       return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
     }
 
     let payload: Record<string, any> = {};
     try { const parsed = rawBody ? JSON.parse(rawBody) : {}; if (parsed && typeof parsed === "object") payload = parsed; } catch { /* handled below */ }
-    const invoiceId = String(payload.invoice_id || "").trim();
-    if (!invoiceId) return NextResponse.json({ success: false, message: "Webhook received without an invoice_id." }, { status: 400 });
+    const invoiceId = String(payload.pp_id || "").trim();
+    if (!invoiceId) return NextResponse.json({ success: false, message: "Webhook received without a pp_id." }, { status: 400 });
 
-    // Only payment.completed events matter. Acknowledge everything else so Cyber Pay stops retrying.
+    // Only completed payments matter. Acknowledge everything else with 200 so Cyber Pay stops retrying.
     if (String(payload.status || "").toLowerCase() !== "completed") {
       return NextResponse.json({ received: true });
     }

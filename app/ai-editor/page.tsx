@@ -26,6 +26,7 @@ import "react-image-crop/dist/ReactCrop.css";
 import { X, Check, Crop as CropIcon, Minus, Plus, Ruler, RotateCw, Loader2 } from "lucide-react";
 import { getClientSession } from "@/lib/clientAuth";
 import { CLOTHING_NAMES, CLOTHING_STYLES } from "./_components/clothingStyles";
+import { EMPTY_JERSEY, buildJerseyPrompt, type JerseyOptions } from "./_components/jerseyData";
 import ConfirmDeleteModal from "./_components/ConfirmDeleteModal";
 import GenerationLimitAlert from "./_components/GenerationLimitAlert";
 import useWarmPing from "./_components/useWarmPing";
@@ -50,12 +51,18 @@ export default function PhotoEditorPage() {
     const [rightClothing, setRightClothing] = useState(2);
     const [leftClothingColor, setLeftClothingColor] = useState("#EF4444");
     const [rightClothingColor, setRightClothingColor] = useState("#EF4444");
+  // Dual mode: a "Readymade couple" is picked. Then clothing belongs to the MAN / WOMAN (not to left / right):
+  // leftClothing = the man's outfit, rightClothing = the woman's outfit, whichever side each person stands on.
+  const [coupleByRole, setCoupleByRole] = useState(false);
     const [selectedClothingColor, setSelectedClothingColor] = useState("#EF4444");
+    const [jerseyOptions, setJerseyOptions] = useState<JerseyOptions>(EMPTY_JERSEY);
     const [editingGuides, setEditingGuides] = useState<string[]>([]);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
     // Red alert popup, shown only when the image-generation limit is used up.
     const [limitAlert, setLimitAlert] = useState<{ unlockAt: string | null } | null>(null);
     const [isDualMode, setIsDualMode] = useState(false);
+    // Which step of the dual-mode guide is open (2 = left person, 3 = right person) so the matching photo box can be highlighted.
+    const [dualGuideStep, setDualGuideStep] = useState(0);
     const [uploadedImage, setUploadedImage] = useState<string | null>(null);
     const [leftImage, setLeftImage] = useState<string | null>(null);
     const [rightImage, setRightImage] = useState<string | null>(null);
@@ -1087,6 +1094,8 @@ export default function PhotoEditorPage() {
             setOriginalImageForDual(item.originalUrl || url);
             setUploadedImage(url);
             setIsDualPreviewActive(false);
+            // Same as a fresh upload: open the step-by-step guide for this photo too.
+            setShowSetupWizard(true);
         }
         showGeneratedResult({ ...item, url, rawUrl: url } as GeneratedResultItem, url);
     };
@@ -1181,6 +1190,19 @@ export default function PhotoEditorPage() {
             setLeftImage(sourceForLeft);
             setOriginalLeftImage(sourceForLeft);
         }
+    };
+    // Swapping moves the whole person: shown photo, photo sent to the AI, clothing and color.
+    const swapDualPeople = () => {
+        setLeftImage(rightImage);
+        setRightImage(leftImage);
+        setOriginalLeftImage(originalRightImage);
+        setOriginalRightImage(originalLeftImage);
+        // Readymade couple: outfits belong to the man / woman, not to a side, so swapping the photos must not swap them.
+        if (coupleByRole) return;
+        setLeftClothing(rightClothing);
+        setRightClothing(leftClothing);
+        setLeftClothingColor(rightClothingColor);
+        setRightClothingColor(leftClothingColor);
     };
     const exitDualMode = (nextSize = "") => {
         setIsDualMode(false);
@@ -1395,6 +1417,7 @@ export default function PhotoEditorPage() {
         const dualCanvasW = Math.round(dualCanvasMm.widthMm * 10) / 10;
         const dualCanvasH = Math.round(dualCanvasMm.heightMm * 10) / 10;
         const dualCanvasRatio = (dualCanvasMm.widthMm / dualCanvasMm.heightMm).toFixed(2);
+        const byRole = payload.coupleByRole === true;
         const transparentBackground = payload.transparentBackground === true;
         const keepOriginalBackground = payload.keepOriginalBackground === true && !transparentBackground;
         const bgColor = typeof payload.bgColor === "string" ? payload.bgColor.toUpperCase() : "#FFFFFF";
@@ -1437,9 +1460,11 @@ export default function PhotoEditorPage() {
             "FRAMING: Person A is centered in the left half and Person B is centered in the right half, sitting close together so their shoulders almost touch (a very slight overlap of shoulders is fine) with no faces overlapping or hidden. Both people are at exactly the same scale, with their eyes on the same horizontal line and the tops of their heads at the same height, with a small even headroom above. Show each person from the top of the head down to the upper chest. Both are fully inside the frame with nothing cut off.",
             backgroundRule,
             "LIGHTING: soft, even, frontal studio lighting on both faces, identical color temperature and exposure for both people, no harsh shadows on faces, no shadow cast on the backdrop, no color cast. Clean, bright, natural-looking skin, sharp focus, realistic DSLR photo quality.",
-            `CLOTHING: Person A (left): ${describeClothing(payload.leftClothing, payload.leftClothingColor)}. Person B (right): ${describeClothing(payload.rightClothing, payload.rightClothingColor)}.`,
+            byRole
+                ? `CLOTHING (a matching couple outfit, assigned by WHO the person is, NOT by left or right): First look at the two attached photos and decide which person is the woman (girl) and which is the man (boy). The MAN (boy): ${describeClothing(payload.leftClothing, payload.leftClothingColor)}. The WOMAN (girl): ${describeClothing(payload.rightClothing, payload.rightClothingColor)}. The woman may be Person A on the left or Person B on the right, and the man may be on either side too. Wherever she stands, the woman always gets the woman's outfit, and wherever he stands, the man always gets the man's outfit. Never put the man's outfit on the woman or the woman's outfit on the man. Each person stays on the side where their own photo was placed; only the clothing follows the person. If both people look like the same gender, give Person A (left) the first outfit and Person B (right) the second.`
+                : `CLOTHING: Person A (left): ${describeClothing(payload.leftClothing, payload.leftClothingColor)}. Person B (right): ${describeClothing(payload.rightClothing, payload.rightClothingColor)}.`,
             "STRICTLY FORBIDDEN: extra people, text, letters, logos, watermarks, frames, borders, dividing lines, props, jewelry or accessories that are not in the original photos, changed hijab/head covering, changed hair, eyebrows or facial hair (unless such an edit is requested below), changed face structure, a different ethnicity or unnaturally pale/gray/orange skin, cartoon or painted or AI-art look, and any stylization.",
-            "BEFORE ANSWERING, silently verify: (1) exactly one image with both people in the same frame; (2) Person A is left and Person B is right; (3) both faces have the same structure as their own photos, with clean, bright, even, spot-free skin; (4) both sit upright facing the camera at the same size and height; (5) one uniform backdrop fills the whole canvas with no strip or seam; (6) clothing matches the instructions. Fix anything that fails before you answer.",
+            `BEFORE ANSWERING, silently verify: (1) exactly one image with both people in the same frame; (2) Person A is left and Person B is right; (3) both faces have the same structure as their own photos, with clean, bright, even, spot-free skin; (4) both sit upright facing the camera at the same size and height; (5) one uniform backdrop fills the whole canvas with no strip or seam; (6) clothing matches the instructions${byRole ? ", with the woman wearing the woman's outfit and the man wearing the man's outfit, on whichever side each of them stands" : ""}. Fix anything that fails before you answer.`,
         ];
         if (!plan.appliedLabels.includes("Keep Marks")) {
             const lockIndex = rules.findIndex((rule) => rule.startsWith("IDENTITY LOCK"));
@@ -1530,12 +1555,15 @@ export default function PhotoEditorPage() {
         const clothingIndex = typeof payload.clothing === "number" ? payload.clothing : -1;
         if (clothingIndex >= 0 && CLOTHING_NAMES[clothingIndex]) {
             const clothingName = CLOTHING_NAMES[clothingIndex];
-            const clothingPrompt = CLOTHING_STYLES[clothingIndex]?.prompt || `a ${clothingName.toLowerCase()}`;
+            const jerseyPrompt = buildJerseyPrompt(clothingName, payload.jersey as Partial<JerseyOptions> | undefined);
+            const clothingPrompt = jerseyPrompt || CLOTHING_STYLES[clothingIndex]?.prompt || `a ${clothingName.toLowerCase()}`;
             const colorHex = typeof payload.clothingColor === "string"
                 ? payload.clothingColor.toUpperCase()
                 : "";
-            const colorName = CLOTHING_COLOR_NAMES[colorHex] ||
-                (colorHex ? `the selected color (${colorHex})` : "a natural color");
+            const colorName = jerseyPrompt
+                ? "exactly the team colors described above (the colors in that description override any other color)"
+                : CLOTHING_COLOR_NAMES[colorHex] ||
+                    (colorHex ? `the selected color (${colorHex})` : "a natural color");
             instructions.push(`Change only the visible clothing to ${clothingPrompt}, professionally styled, in ${colorName}. ${studioPose ? "Keep the face, ears, neck, and body proportions natural (the pose follows the studio pose rule)" : "Keep the face, ears, neck, body proportions, and pose natural"}, and keep the hair as it is unless a hair edit is requested below. Make the clothing edges realistic and properly fitted to the body. ${plan.skinTone ? "Changing the clothing must NOT tint the skin: the clothing color must cast no color onto the face, neck or hands, and the skin color follows the chosen skin color rule above." : "Changing the clothing must NOT change the skin: keep the face, neck and hands in exactly the same skin color and shade as the original photo, never darker, redder or tinted by the clothing color."}`);
             if (plan.tie && TIE_STYLES.includes(clothingName)) {
                 const tieColor = TIE_COLORS.find((c) => c.name === plan.tie);
@@ -1870,6 +1898,7 @@ export default function PhotoEditorPage() {
                 keepOriginalBackground: isKeepOriginalBackground(),
                 clothing: selectedClothing,
                 clothingColor: selectedClothingColor,
+                jersey: jerseyOptions,
                 editingGuides,
                 widthPx: generationExport?.widthPx ?? 0,
                 heightPx: generationExport?.heightPx ?? 0,
@@ -1895,6 +1924,7 @@ export default function PhotoEditorPage() {
                     rightClothing,
                     leftClothingColor,
                     rightClothingColor,
+                    coupleByRole,
                     widthPx: dualExport.widthPx,
                     heightPx: dualExport.heightPx,
                 });
@@ -2189,6 +2219,7 @@ export default function PhotoEditorPage() {
         }
         setSelectedClothing(result.clothing);
         setSelectedClothingColor(result.clothingColor);
+        setJerseyOptions(result.jersey ?? EMPTY_JERSEY);
         // Keep any custom instruction the user already typed; the wizard only manages preset guides.
         const mergedGuides = [
             ...result.guides,
@@ -2220,6 +2251,7 @@ export default function PhotoEditorPage() {
         setCustomBgColor("#8B1E1E");
         setSelectedClothing(-1);
         setSelectedClothingColor("#EF4444");
+        setJerseyOptions(EMPTY_JERSEY);
         setLeftClothing(2);
         setRightClothing(2);
         setLeftClothingColor("#EF4444");
@@ -2538,14 +2570,14 @@ export default function PhotoEditorPage() {
             Middle + QR = row 1 (fixed viewport-based height). "Recent photos" = row 2, aligned under the upload box + QR. */}
         <div className="ai-row relative flex flex-col lg:flex-row lg:flex-wrap xl:grid xl:grid-cols-[var(--ai-left-w)_minmax(0,1fr)] xl:grid-rows-[minmax(0,1fr)_auto] xl:flex-1 xl:min-h-0 w-full max-w-[1400px] xl:max-w-none gap-3 sm:gap-4 items-center lg:items-start xl:items-stretch min-w-0">
           <div className="w-full lg:w-[var(--ai-left-w-lg)] lg:shrink-0 xl:w-full xl:row-span-2 xl:min-h-0 xl:overflow-hidden flex flex-col [&>*]:flex-1 xl:[&>*]:min-h-0">
-            <GenerationSettings photoSizes={photoSizes} selectedSize={selectedSize} handleSizeClick={handleSizeClick} showVisaPopup={showVisaPopup} setShowVisaPopup={setShowVisaPopup} visaSizesList={visaSizesList} showAdmissionPopup={showAdmissionPopup} setShowAdmissionPopup={setShowAdmissionPopup} selectedAdmissionLabel={selectedAdmissionLabel} setSelectedAdmissionLabel={setSelectedAdmissionLabel} selectedVisaSize={selectedVisaSize} setSelectedVisaSize={setSelectedVisaSize} selectedPassportSize={selectedPassportSize} setSelectedPassportSize={setSelectedPassportSize} setSelectedSize={setSelectedSize} isDualMode={isDualMode} exitDualMode={exitDualMode} dualSizeLabel={dualSizeLabel} setDualSizeLabel={setDualSizeLabel} backgroundColors={backgroundColors} selectedBg={selectedBg} setSelectedBg={setSelectedBg} setShowColorPicker={setShowColorPicker} showColorPicker={showColorPicker} customBgColor={customBgColor} setCustomBgColor={setCustomBgColor} selectedClothing={selectedClothing} setSelectedClothing={handleClothingSelectionChange} selectedClothingColor={selectedClothingColor} setSelectedClothingColor={setSelectedClothingColor} onEditingGuidesChange={handleEditingGuidesChange} applyGuidesSignal={applyGuidesSignal} onResetSettings={handleResetSettings} leftClothing={leftClothing} setLeftClothing={setLeftClothing} rightClothing={rightClothing} setRightClothing={setRightClothing} leftClothingColor={leftClothingColor} setLeftClothingColor={setLeftClothingColor} rightClothingColor={rightClothingColor} setRightClothingColor={setRightClothingColor} colorPickerRef={colorPickerRef} visaPopupRef={visaPopupRef} onGenerate={handleGeneratePhoto} onOpenSetupWizard={isDualMode ? undefined : openSetupWizardFromButton} isGenerating={isGenerating}/>
+            <GenerationSettings coupleByRole={coupleByRole} setCoupleByRole={setCoupleByRole} photoSizes={photoSizes} selectedSize={selectedSize} handleSizeClick={handleSizeClick} showVisaPopup={showVisaPopup} setShowVisaPopup={setShowVisaPopup} visaSizesList={visaSizesList} showAdmissionPopup={showAdmissionPopup} setShowAdmissionPopup={setShowAdmissionPopup} selectedAdmissionLabel={selectedAdmissionLabel} setSelectedAdmissionLabel={setSelectedAdmissionLabel} selectedVisaSize={selectedVisaSize} setSelectedVisaSize={setSelectedVisaSize} selectedPassportSize={selectedPassportSize} setSelectedPassportSize={setSelectedPassportSize} setSelectedSize={setSelectedSize} isDualMode={isDualMode} exitDualMode={exitDualMode} dualSizeLabel={dualSizeLabel} setDualSizeLabel={setDualSizeLabel} hasLeftImage={!!leftImage} hasRightImage={!!rightImage} onDualStepChange={setDualGuideStep} backgroundColors={backgroundColors} selectedBg={selectedBg} setSelectedBg={setSelectedBg} setShowColorPicker={setShowColorPicker} showColorPicker={showColorPicker} customBgColor={customBgColor} setCustomBgColor={setCustomBgColor} selectedClothing={selectedClothing} setSelectedClothing={handleClothingSelectionChange} selectedClothingColor={selectedClothingColor} setSelectedClothingColor={setSelectedClothingColor} jerseyOptions={jerseyOptions} setJerseyOptions={setJerseyOptions} onEditingGuidesChange={handleEditingGuidesChange} applyGuidesSignal={applyGuidesSignal} onResetSettings={handleResetSettings} leftClothing={leftClothing} setLeftClothing={setLeftClothing} rightClothing={rightClothing} setRightClothing={setRightClothing} leftClothingColor={leftClothingColor} setLeftClothingColor={setLeftClothingColor} rightClothingColor={rightClothingColor} setRightClothingColor={setRightClothingColor} colorPickerRef={colorPickerRef} visaPopupRef={visaPopupRef} onGenerate={handleGeneratePhoto} onOpenSetupWizard={isDualMode ? undefined : openSetupWizardFromButton} isGenerating={isGenerating}/>
           </div>
 
           <div className="w-full min-w-0 lg:flex-1 lg:basis-0 xl:flex-1 flex flex-col [&>*]:flex-1 xl:min-h-0 xl:[&>*]:min-h-0">
             <div className="flex flex-col xl:flex-row gap-3 xl:min-h-0 min-w-0">
               {/* Photo preview (kept mounted, hidden while the print section is open) */}
               <div className="flex flex-col flex-1 min-w-0 xl:min-h-0 [&>*]:flex-1 xl:[&>*]:min-h-0">
-                <PhotoPreviewArea onDropFile={handleDropFile} onDropRecent={(target, url, payload) => { if (target === "left" || target === "right") handleDropRecentToSlot(target, url, payload); }} isDualMode={isDualMode} uploadedImage={uploadedImage} setUploadedImage={setUploadedImage} leftImage={leftImage} setLeftImage={setLeftImage} rightImage={rightImage} setRightImage={setRightImage} triggerUpload={triggerUpload} enableDualMode={enableDualMode} exitDualMode={exitDualMode} activeBoxInfo={getCurrentBoxDimensions()} dualBoxInfo={dualBoxInfo} currentBgColorValue={getSelectedBgColorValue()} isGenerating={isGenerating} isDeleting={isDeleting} originalImageForDual={originalImageForDual} setOriginalImageForDual={setOriginalImageForDual} isDualPreviewActive={isDualPreviewActive} setIsDualPreviewActive={setIsDualPreviewActive} dualResultImage={dualResultImage} setDualResultImage={setDualResultImage} resultFilter={liveResultFilter} resultInfo={resultInfo}/>
+                <PhotoPreviewArea onSwapPeople={swapDualPeople} onDropFile={handleDropFile} onDropRecent={(target, url, payload) => { if (target === "left" || target === "right") handleDropRecentToSlot(target, url, payload); }} isDualMode={isDualMode} uploadedImage={uploadedImage} setUploadedImage={setUploadedImage} leftImage={leftImage} setLeftImage={setLeftImage} rightImage={rightImage} setRightImage={setRightImage} triggerUpload={triggerUpload} enableDualMode={enableDualMode} exitDualMode={exitDualMode} activeBoxInfo={getCurrentBoxDimensions()} dualBoxInfo={dualBoxInfo} currentBgColorValue={getSelectedBgColorValue()} isGenerating={isGenerating} isDeleting={isDeleting} originalImageForDual={originalImageForDual} setOriginalImageForDual={setOriginalImageForDual} isDualPreviewActive={isDualPreviewActive} setIsDualPreviewActive={setIsDualPreviewActive} dualResultImage={dualResultImage} setDualResultImage={setDualResultImage} highlightSide={isDualMode ? (dualGuideStep === 2 ? "left" : dualGuideStep === 3 ? "right" : null) : null} resultFilter={liveResultFilter} resultInfo={resultInfo}/>
               </div>
               {/* Options appear right beside the generated photo */}
               {resultItem && !printSession && !bulkPrintSources && (<div className="flex justify-center xl:block xl:shrink-0">
@@ -2579,6 +2611,7 @@ export default function PhotoEditorPage() {
         customBg: customBgColor,
         clothing: selectedClothing,
         clothingColor: selectedClothingColor,
+        jersey: jerseyOptions,
         guides: editingGuides.filter((g) => !g.startsWith("Custom Instruction:")),
     }} photoSizes={photoSizes} visaSizesList={visaSizesList} backgroundColors={backgroundColors} onApply={applySetupWizard} onClose={closeSetupWizard}/>
       <ConfirmDeleteModal open={!!deleteTarget} imageUrl={deleteTarget?.url} onCancel={() => setDeleteTarget(null)} onConfirm={() => performDeleteImage(deleteTarget)}/>

@@ -7,6 +7,8 @@ import { useAiEditorText } from "./aiEditorI18n";
 import PhotoSizeIcon from "./PhotoSizeIcon";
 import GuideIcon from "./GuideIcon";
 import { CLOTHING_NAMES } from "./clothingStyles";
+import { JerseyOptionsPanel } from "./JerseyOptionsPanel";
+import { EMPTY_JERSEY, findTeam, jerseySportOf, type JerseyOptions } from "./jerseyData";
 import { EDITING_GUIDE_CATEGORIES, EDITING_GUIDE_META, AUTO_APPLIED_GUIDES, EDITING_GUIDES, EXPRESSIONS, EXPRESSION_PREFIX, LIPSTICK_COLORS, LIPSTICK_COLOR_PREFIX, SKIN_TONES, isOptionEntry } from "./editingGuides";
 import TiePicker, { canHaveTie, getTieFromGuides, withTie } from "./TiePicker";
 import SkinTonePicker, { getSkinToneFromGuides, withSkinTone } from "./SkinTonePicker";
@@ -25,6 +27,8 @@ export interface WizardResult {
   customBg: string;
   clothing: number;
   clothingColor: string;
+  /** Country, home/away, name and number for the Football / Cricket Jersey. */
+  jersey: JerseyOptions;
   guides: string[];
 }
 
@@ -520,10 +524,21 @@ export default function PhotoSetupWizard({
           ? `কাস্টম ${draft.customBg.toUpperCase()}`
           : (bgOption.value || "").toUpperCase();
   const clothingColorName = CLOTHING_COLORS.find((c) => c.hex.toUpperCase() === draft.clothingColor.toUpperCase())?.name;
+  const wizardJerseySport = draft.clothing >= 0 ? jerseySportOf(CLOTHING_NAMES[draft.clothing] || "") : null;
+  const wizardJerseyTeam = wizardJerseySport ? findTeam(wizardJerseySport, draft.jersey.teamId) : undefined;
+  const wizardJerseyKit = wizardJerseyTeam ? (draft.jersey.kit === "away" ? wizardJerseyTeam.away : wizardJerseyTeam.home) : null;
+  // Picking another sport (or a non-jersey) clears the country that belonged to the old one.
+  const pickWizardClothing = (idx: number) => {
+    const prevSport = draft.clothing >= 0 ? jerseySportOf(CLOTHING_NAMES[draft.clothing] || "") : null;
+    const nextSport = idx >= 0 ? jerseySportOf(CLOTHING_NAMES[idx] || "") : null;
+    update(prevSport === nextSport ? { clothing: idx } : { clothing: idx, jersey: { ...EMPTY_JERSEY } });
+  };
   const clothingLabel =
     draft.clothing < 0
       ? "পোশাক অপরিবর্তিত"
-      : `${t(CLOTHING_NAMES[draft.clothing] || "Clothing")}${clothingColorName ? ` · ${t(clothingColorName)}` : ""}`;
+      : wizardJerseyTeam
+        ? `${t(CLOTHING_NAMES[draft.clothing] || "Clothing")} · ${wizardJerseyTeam.bn}${draft.jersey.number ? ` · ${draft.jersey.number}` : ""}`
+        : `${t(CLOTHING_NAMES[draft.clothing] || "Clothing")}${clothingColorName ? ` · ${t(clothingColorName)}` : ""}`;
 
   const swatchStyle = (bg: WizardBg): React.CSSProperties =>
     bg.type === "transparent" ? TRANSPARENT_STYLE : { backgroundColor: bg.value };
@@ -688,7 +703,7 @@ export default function PhotoSetupWizard({
             <button
               type="button"
               aria-pressed={draft.clothing < 0}
-              onClick={() => update({ clothing: -1 })}
+              onClick={() => pickWizardClothing(-1)}
               className={`${optionBase} ${draft.clothing < 0 ? optionOn : optionOff} flex flex-col items-center justify-start gap-1 px-1 pt-2 pb-1.5`}
             >
               {draft.clothing < 0 && <CheckBadge />}
@@ -704,7 +719,7 @@ export default function PhotoSetupWizard({
                   key={idx}
                   type="button"
                   aria-pressed={on}
-                  onClick={() => update({ clothing: idx })}
+                  onClick={() => pickWizardClothing(idx)}
                   title={t(name)}
                   className={`${optionBase} ${on ? optionOn : optionOff} flex flex-col items-center justify-start gap-1 px-1 pt-2 pb-1.5 overflow-hidden`}
                 >
@@ -727,13 +742,21 @@ export default function PhotoSetupWizard({
             <TiePicker value={getTieFromGuides(draft.guides)} onChange={(name) => setDraft((d) => ({ ...d, guides: withTie(d.guides, name) }))} />
           )}
 
+          {wizardJerseySport && (
+            <JerseyOptionsPanel
+              sport={wizardJerseySport}
+              value={draft.jersey}
+              onChange={(jersey) => update({ jersey })}
+            />
+          )}
+
           {quick && (
             <p className="rounded-xl border border-[#059669]/40 bg-[#ECFDF5] px-3 py-2 text-[14px] font-semibold text-[#065F46]">
               ✓ পোশাক বাছা হলে নিচের “পরবর্তী” চাপুন। এরপর শুধু ছবির পোজ নিয়ে একটা প্রশ্ন আছে। মুখ ক্লিন, চোখ, চুল ও আলো নিজে থেকেই ঠিক হয়ে যাবে।
             </p>
           )}
 
-          {draft.clothing >= 0 && (
+          {draft.clothing >= 0 && !(wizardJerseySport && draft.jersey.teamId) && (
             <div className="sticky bottom-0 rounded-xl border-2 border-[color:var(--t-accent)]/60 bg-[color:var(--t-pop)] p-3 shadow-lg">
               <p className="text-sm font-semibold mb-2">
                 {t(CLOTHING_NAMES[draft.clothing] || "Clothing")} — কোন রঙের চান?
@@ -1396,7 +1419,7 @@ export default function PhotoSetupWizard({
                     set: draft.clothing >= 0,
                     swatch:
                       draft.clothing >= 0 ? (
-                        <span className="h-3.5 w-3.5 shrink-0 rounded-full border border-black/15" style={{ backgroundColor: draft.clothingColor }} />
+                        <span className="h-3.5 w-3.5 shrink-0 rounded-full border border-black/15" style={{ backgroundColor: wizardJerseyKit ? wizardJerseyKit.swatch[0] : draft.clothingColor }} />
                       ) : null,
                   },
                   ...(quick
@@ -1501,7 +1524,7 @@ export default function PhotoSetupWizard({
                     type="button"
                     onClick={() => {
                       if (step === 1) update({ bg: -1 });
-                      if (step === 2) update({ clothing: -1 });
+                      if (step === 2) update({ clothing: -1, jersey: { ...EMPTY_JERSEY } });
                       goNext();
                     }}
                     className="rounded-xl bg-[color:var(--t-card-3)] px-4 py-3 text-center text-[14px] sm:text-[15px] font-bold text-[color:var(--t-ink-2)] hover:bg-[color:var(--t-line)] cursor-pointer max-sm:order-first max-sm:w-full"

@@ -13,7 +13,7 @@ import CtaBanner from "@/components/CtaBanner";
 import Footer from "@/components/Footer";
 import { SUBSCRIPTION_PLANS as DEFAULT_PLANS, SUBSCRIPTION_PLAN_FEATURES as features, type SubscriptionPlan } from "@/app/_lib/subscriptionPlans";
 
-/* Subscription plan details are shared with PipraPay checkout via app/_lib/subscriptionPlans.ts. */
+/* Subscription plan details are shared with the payment checkout via app/_lib/subscriptionPlans.ts. */
 const formatPrice = (value: number) => `৳${Math.round(value).toLocaleString("en-US")}`;
 const getDiscount = (price: number, regularPrice: number) =>
   Math.max(0, Math.round((1 - price / regularPrice) * 100));
@@ -469,7 +469,27 @@ export default function PricingPage() {
         throw new Error("Unable to verify your login session. Please try again.");
       }
 
-      const checkoutResponse = await fetch("/api/checkout", {
+      // Pick the live gateway: Cyber Pay first, UddoktaPay as the backup.
+      const isLive = async (url: string) => {
+        try {
+          const res = await fetch(url, { credentials: "include", cache: "no-store" });
+          const data = await res.json().catch(() => ({}));
+          return res.ok && data?.enabled === true;
+        } catch {
+          return false;
+        }
+      };
+      const checkoutUrl = (await isLive("/api/cyberpay/status"))
+        ? "/api/cyberpay/checkout"
+        : (await isLive("/api/uddoktapay/status"))
+          ? "/api/uddoktapay/checkout"
+          : "";
+      if (!checkoutUrl) {
+        window.location.href = `/subscription?plan=${encodeURIComponent(selected.id)}`;
+        return;
+      }
+
+      const checkoutResponse = await fetch(checkoutUrl, {
         method: "POST",
         credentials: "include",
         headers: {
@@ -481,7 +501,7 @@ export default function PricingPage() {
       });
       const checkoutData = await checkoutResponse.json().catch(() => ({}));
       if (!checkoutResponse.ok || !checkoutData?.success || typeof checkoutData?.payment_url !== "string") {
-        throw new Error(checkoutData?.message || "PipraPay checkout could not be started. Please try again.");
+        throw new Error(checkoutData?.message || "Payment checkout could not be started. Please try again.");
       }
       window.location.assign(checkoutData.payment_url);
       return;
