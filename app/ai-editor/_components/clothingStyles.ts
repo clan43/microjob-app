@@ -1,6 +1,6 @@
 // Single source of truth for clothing styles.
 // Array order = icon index: /icons/clothing-{index+1}.svg. Only append new items at the end.
-export type ClothingStyle = { name: string; prompt: string };
+export type ClothingStyle = { name: string; prompt: string; /** Extra jewelry/accessories added together with the outfit. */ accessories?: string };
 export const CLOTHING_STYLES: ClothingStyle[] = [
   { name: "Shirt", prompt: "a shirt" },
   { name: "Polo", prompt: "a polo shirt" },
@@ -86,6 +86,16 @@ export const CLOTHING_STYLES: ClothingStyle[] = [
   { name: "Pharaoh Collar", prompt: "an Egyptian pharaoh's broad gold usekh collar necklace over a white linen tunic" },
   { name: "Cowboy Shirt", prompt: "a western denim shirt with pearl snap buttons and a knotted bandana at the neck" },
   { name: "Hero Cape", prompt: "a sleek dark hero suit with a flowing cape clasped at the collar, with no logos or emblems" },
+  {
+    name: "Bengali Bride Full",
+    prompt: "a rich red Banarasi bridal saree with a heavy gold zari border and an embroidered blouse, the pallu draped over the shoulder",
+    accessories: "complete Bengali bridal jewelry in antique gold, all sitting naturally and symmetrically: (1) a delicate gold chain headpiece (tikli / mathapatti) running along the hair parting with a small pendant resting at the center of the forehead; (2) gold jhumka drop earrings in both ears; (3) a layered gold necklace (a close choker plus a longer haar) around the neck; (4) stacks of gold bangles on the wrists, only if the wrists are visible in the frame; (5) a small gold nose ring (nath) with a fine gold chain running from the nostril up and back to the ear and attached to the earring; (6) a garland of fresh white jasmine (bel / beli phool) woven into the hair at the back of the head; (7) a thin, sheer, red-and-gold ghomta (bridal veil) resting on the back of the head, sitting just above and slightly behind the flower garland, leaving the whole face, forehead and parting fully uncovered and visible",
+  },
+  {
+    name: "Bengali Groom Full",
+    prompt: "an ornate cream-and-gold sherwani with a mandarin collar and fine zari embroidery, with a matching cream-and-gold silk pagri turban with a small jeweled brooch (kalgi) at the front",
+    accessories: "layered gold chains and a long pearl mala around the neck, lying neatly over the sherwani, and an embroidered silk stole draped over the shoulders",
+  },
 ];
 export const CLOTHING_NAMES = CLOTHING_STYLES.map((c) => c.name);
 
@@ -107,7 +117,7 @@ export const CLOTHING_CATEGORIES: { id: ClothingCategoryId; label: string; names
     label: "💍 Wedding",
     names: [
       "Sherwani", "Bengali Groom", "Panjabi", "Pathani Suit", "Fatua", "Nehru Jacket", "Nawab Attire", "Pagri Turban",
-      "Tuxedo", "Three-Piece Suit", "Bridal Saree", "Saree", "Jamdani Saree", "Lehenga Choli", "Anarkali",
+      "Tuxedo", "Three-Piece Suit", "Bridal Saree", "Saree", "Jamdani Saree", "Lehenga Choli", "Anarkali", "Bengali Bride Full", "Bengali Groom Full",
     ],
   },
 ];

@@ -12,6 +12,7 @@ import {
   Ban,
   Search,
   ListChecks,
+  ChevronDown,
 } from "lucide-react";
 import { EDITING_GUIDE_CATEGORIES, EDITING_GUIDES, isOptionEntry } from "./editingGuides";
 import TiePicker, { canHaveTie, getTieFromGuides, withTie } from "./TiePicker";
@@ -67,6 +68,9 @@ export interface GenerationSettingsProps {
   backgroundColors?: BgColorOption[];
   selectedBg?: number;
   setSelectedBg?: (bg: number) => void;
+  /** Optional free-text scene backdrop (e.g. warm home with golden fairy lights). */
+  sceneBackground?: string;
+  setSceneBackground?: (text: string) => void;
   setShowColorPicker?: React.Dispatch<React.SetStateAction<boolean>>;
   showColorPicker?: boolean;
   customBgColor?: string;
@@ -465,6 +469,111 @@ async function getRecoloredSvgUrl(clothingIndex: number, targetColor: string) {
   recoloredSvgCache.set(cacheKey, objectUrl);
   return objectUrl;
 }
+
+/* ---- Background scene picker: options + SVG artwork (no emoji) ---- */
+const SCENE_OPTIONS: { id: string; bn: string; text: string }[] = [
+  { id: "studio", bn: "স্টুডিও আলো", text: "a professional photo studio with a soft warm-grey backdrop, gentle light falloff and a smooth blurred studio glow" },
+  { id: "fairy", bn: "ফেয়ারি লাইট", text: "a cozy warm living room at golden hour with soft golden fairy lights and warm bokeh glowing in the background, with a blurred sofa and a small round table" },
+  { id: "wedding", bn: "বিয়ের মঞ্চ", text: "an elegant Bengali wedding stage decorated with marigold and jasmine flowers and warm golden string lights, softly blurred" },
+  { id: "flowerwall", bn: "ফুলের দেয়াল", text: "a beautiful wall covered with fresh pink and white flowers and green leaves, softly blurred" },
+  { id: "garden", bn: "সবুজ বাগান", text: "a lush green garden in soft morning light with gently blurred trees and flowers" },
+  { id: "sunset", bn: "সূর্যাস্ত", text: "a romantic sunset sky in warm orange and pink tones with a softly blurred horizon" },
+  { id: "sky", bn: "নীল আকাশ", text: "a bright clear blue sky with soft white clouds and gentle daylight, softly blurred" },
+  { id: "river", bn: "নদীর ধার", text: "a calm riverside in soft golden afternoon light with gently blurred water, green banks and trees" },
+];
+
+function SceneArt({ id }: { id: string }) {
+  const common = { viewBox: "0 0 120 74", width: "100%", height: "100%", preserveAspectRatio: "xMidYMid slice", "aria-hidden": true } as const;
+  switch (id) {
+    case "studio":
+      return (
+        <svg {...common}>
+          <defs><radialGradient id="sc-studio" cx="50%" cy="40%" r="70%"><stop offset="0" stopColor="#f3ece1" /><stop offset="1" stopColor="#b9b0a3" /></radialGradient></defs>
+          <rect width="120" height="74" fill="url(#sc-studio)" />
+          <ellipse cx="60" cy="74" rx="55" ry="10" fill="#9d9488" opacity=".35" />
+          <circle cx="60" cy="30" r="12" fill="#d9cfc0" /><path d="M36 74c2-20 14-26 24-26s22 6 24 26z" fill="#d9cfc0" />
+        </svg>
+      );
+    case "fairy":
+      return (
+        <svg {...common}>
+          <rect width="120" height="74" fill="#5a3b25" />
+          <rect width="120" height="74" fill="#8a5a33" opacity=".55" />
+          <path d="M0 14 Q30 30 60 14 T120 14" fill="none" stroke="#3a2415" strokeWidth="1.2" />
+          {[8, 24, 40, 56, 72, 88, 104].map((x, i) => (
+            <g key={x}><circle cx={x} cy={i % 2 ? 26 : 22} r="9" fill="#ffd36b" opacity=".25" /><circle cx={x} cy={i % 2 ? 26 : 22} r="3.4" fill="#ffe08a" /></g>
+          ))}
+          <rect x="6" y="48" width="44" height="26" rx="6" fill="#3d2514" opacity=".8" />
+          <circle cx="92" cy="54" r="12" fill="#3d2514" opacity=".8" />
+        </svg>
+      );
+    case "wedding":
+      return (
+        <svg {...common}>
+          <rect width="120" height="74" fill="#7a1f2b" />
+          <path d="M20 74V30a40 40 0 0 1 80 0v44" fill="none" stroke="#f4b63e" strokeWidth="4" />
+          <path d="M30 74V32a30 30 0 0 1 60 0v42" fill="#a52a3a" />
+          {Array.from({ length: 13 }).map((_, i) => (
+            <circle key={i} cx={20 + i * 6.7} cy={i < 6 ? 52 - i * 7 : 10 + (i - 6) * 7} r="3.4" fill="#ffb627" />
+          ))}
+          <rect x="0" y="62" width="120" height="12" fill="#f4b63e" opacity=".85" />
+        </svg>
+      );
+    case "flowerwall":
+      return (
+        <svg {...common}>
+          <rect width="120" height="74" fill="#6aa56a" />
+          {[[12,12],[34,8],[58,14],[82,8],[106,14],[22,34],[46,30],[70,36],[94,30],[10,56],[34,58],[58,54],[82,60],[108,54]].map(([x,y],i)=> (
+            <g key={i}>
+              {[0,72,144,216,288].map((a)=> <ellipse key={a} cx={x} cy={y-6} rx="3.6" ry="5.6" fill={i%2? "#fff4f6":"#f7a8c0"} transform={`rotate(${a} ${x} ${y})`} />)}
+              <circle cx={x} cy={y} r="2.6" fill="#f6c84c" />
+            </g>
+          ))}
+        </svg>
+      );
+    case "garden":
+      return (
+        <svg {...common}>
+          <defs><linearGradient id="sc-garden" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#bfe3f2" /><stop offset=".55" stopColor="#dff0c8" /></linearGradient></defs>
+          <rect width="120" height="74" fill="url(#sc-garden)" />
+          <circle cx="30" cy="30" r="20" fill="#4e9a52" /><rect x="28" y="40" width="4" height="22" fill="#6b4a2b" />
+          <circle cx="86" cy="26" r="24" fill="#3f8a47" /><rect x="84" y="40" width="4" height="24" fill="#6b4a2b" />
+          <rect y="58" width="120" height="16" fill="#5fae5a" />
+          {[14,36,58,78,100].map((x)=> <circle key={x} cx={x} cy="66" r="2.6" fill="#f06a8f" />)}
+        </svg>
+      );
+    case "sunset":
+      return (
+        <svg {...common}>
+          <defs><linearGradient id="sc-sunset" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#6a4c93" /><stop offset=".5" stopColor="#f58a5b" /><stop offset="1" stopColor="#ffd38a" /></linearGradient></defs>
+          <rect width="120" height="74" fill="url(#sc-sunset)" />
+          <circle cx="60" cy="52" r="15" fill="#fff0b8" />
+          <rect y="54" width="120" height="20" fill="#3a2a4d" opacity=".85" />
+        </svg>
+      );
+    case "sky":
+      return (
+        <svg {...common}>
+          <defs><linearGradient id="sc-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2f7fd1" /><stop offset="1" stopColor="#a9d8f5" /></linearGradient></defs>
+          <rect width="120" height="74" fill="url(#sc-sky)" />
+          <g fill="#fff"><ellipse cx="30" cy="30" rx="18" ry="8" /><ellipse cx="44" cy="26" rx="12" ry="8" /><ellipse cx="86" cy="48" rx="22" ry="9" /><ellipse cx="100" cy="43" rx="12" ry="8" /></g>
+        </svg>
+      );
+    case "river":
+      return (
+        <svg {...common}>
+          <defs><linearGradient id="sc-river" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffe6a8" /><stop offset="1" stopColor="#bfe0ee" /></linearGradient></defs>
+          <rect width="120" height="74" fill="url(#sc-river)" />
+          <path d="M0 30 L22 18 L44 30 L70 14 L96 30 L120 20 V40 H0z" fill="#6fae7a" />
+          <rect y="38" width="120" height="36" fill="#6db7d6" />
+          <path d="M8 50h28M52 58h40M20 66h24M76 48h30" stroke="#e8f6fb" strokeWidth="2" strokeLinecap="round" />
+        </svg>
+      );
+    default:
+      return <svg {...common}><rect width="120" height="74" fill="#e7e0d5" /></svg>;
+  }
+}
+
 export function RawSvgClothingPreview({
   index,
   selected,
@@ -541,6 +650,8 @@ export default function GenerationSettings({
   backgroundColors = [],
   selectedBg = 0,
   setSelectedBg = () => {},
+  sceneBackground = "",
+  setSceneBackground = () => {},
   setShowColorPicker = () => {},
   showColorPicker = false,
   customBgColor = "#FFFFFF",
@@ -583,6 +694,7 @@ export default function GenerationSettings({
     return { left, top: btn.offsetTop + btn.offsetHeight + 8, width, arrow: center - left };
   };
   const [showClothingColorPicker, setShowClothingColorPicker] = useState(false);
+  const [sceneOpen, setSceneOpen] = useState(false);
   useEffect(() => {
     const clearEditorPreviewCache = () => {
       // These blob URLs are editor-local previews, not persistent user files.
@@ -739,7 +851,7 @@ export default function GenerationSettings({
       if (!sameDress && !coupleByRole) setClothModal("right");
     } else setClothModal((prev) => (prev === "left" || prev === "right" ? null : prev));
   }, [isDualMode, dualStep]);
-  const dualBgChosen = selectedBg >= 0;
+  const dualBgChosen = selectedBg >= 0 || sceneBackground.trim().length > 0;
   const dualMissing: string[] = [];
   if (isDualMode) {
     if (!dualBgChosen) dualMissing.push("ব্যাকগ্রাউন্ডের রং বাছা বাকি");
@@ -785,6 +897,7 @@ export default function GenerationSettings({
   // One click dresses both people. "left" = the MAN's outfit, "right" = the WOMAN's outfit.
   // They are given by gender, not by side: the user's photos may have the woman on the left or the right.
   const coupleSets = [
+    { label: "Wedding Full", bn: "বিয়ে (পূর্ণ সাজ)", left: "Bengali Groom Full", right: "Bengali Bride Full", leftColor: "#E5E7EB", rightColor: "#EF4444" },
     { label: "Wedding", bn: "বিয়ে", left: "Bengali Groom", right: "Bridal Saree", leftColor: "#E5E7EB", rightColor: "#EF4444" },
     { label: "Reception", bn: "রিসেপশন", left: "Sherwani", right: "Lehenga Choli", leftColor: "#881337", rightColor: "#881337" },
     { label: "Traditional", bn: "ঐতিহ্যবাহী", left: "Panjabi", right: "Jamdani Saree", leftColor: "#FFFFFF", rightColor: "#EF4444" },
@@ -1739,6 +1852,83 @@ export default function GenerationSettings({
                 </button>
               );
             })}
+          </div>
+
+          {/* Scene background: compact dropdown. Closed by default so the panel stays clean. */}
+          <div className="mt-2">
+            <button
+              type="button"
+              onClick={() => setSceneOpen((v) => !v)}
+              aria-expanded={sceneOpen}
+              className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left transition-colors ${sceneBackground.trim() ? "border-[color:var(--t-accent)] bg-white" : "border-stone-200 bg-white/70 hover:border-stone-400"}`}
+            >
+              <span className="flex min-w-0 items-center gap-2 text-[14px] font-bold text-[color:var(--t-ink)]">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0"><rect x="3" y="4" width="18" height="16" rx="3" /><circle cx="9" cy="10" r="1.8" /><path d="M3 17l5-4.5 4 3.5 3-2.5 6 4.5" /></svg>
+                <span className="truncate">
+                  {sceneBackground.trim()
+                    ? `ব্যাকগ্রাউন্ডের ছবি: ${SCENE_OPTIONS.find((o) => o.text === sceneBackground)?.bn ?? "বাছা হয়েছে"}`
+                    : "ব্যাকগ্রাউন্ডের ছবি (ইচ্ছা হলে)"}
+                </span>
+              </span>
+              <span className="flex shrink-0 items-center gap-2">
+                {sceneBackground.trim() && (
+                  <span
+                    role="button"
+                    tabIndex={0}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSceneBackground("");
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.stopPropagation();
+                        e.preventDefault();
+                        setSceneBackground("");
+                      }
+                    }}
+                    className="cursor-pointer rounded-md bg-red-50 px-2 py-0.5 text-[12px] font-bold text-red-600 hover:bg-red-100"
+                  >
+                    বাদ দিন
+                  </span>
+                )}
+                <ChevronDown size={18} className={`text-stone-500 transition-transform ${sceneOpen ? "rotate-180" : ""}`} />
+              </span>
+            </button>
+
+            {sceneOpen && (
+              <div className="mt-2 rounded-2xl border border-stone-200 bg-white/70 p-2.5">
+                <p className="mb-2 text-[12px] leading-snug text-stone-600">পছন্দের ছবিতে একবার চাপ দিন। না চাইলে কিছু চাপবেন না, শুধু উপরের রং থাকবে।</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {SCENE_OPTIONS.map((opt) => {
+                    const active = sceneBackground === opt.text;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => {
+                          setSceneBackground(active ? "" : opt.text);
+                          if (!active) setSceneOpen(false);
+                        }}
+                        aria-pressed={active}
+                        className={`relative cursor-pointer overflow-hidden rounded-xl border-2 bg-white text-center transition-all ${active ? "border-[color:var(--t-accent)] shadow-md" : "border-stone-200 hover:border-stone-400"}`}
+                      >
+                        <div className="h-[56px] w-full">
+                          <SceneArt id={opt.id} />
+                        </div>
+                        <div className={`px-1 py-1.5 text-[13px] font-bold leading-tight ${active ? "bg-[color:var(--t-accent)] text-white" : "text-stone-800"}`}>
+                          {opt.bn}
+                        </div>
+                        {active && (
+                          <span className="absolute right-1 top-1 rounded-full bg-[color:var(--t-accent)] p-0.5 text-white shadow">
+                            <Check size={12} strokeWidth={3} />
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
 
           {showColorPicker && (

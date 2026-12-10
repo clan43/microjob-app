@@ -139,6 +139,8 @@ const AI_EDITOR_BN: Record<string, string> = {
   "Dashiki": "দাশিকি",
   "Bengali Groom": "বাঙালি বর (শেরওয়ানি ও টোপর)",
   "Bridal Saree": "বিয়ের শাড়ি",
+  "Bengali Bride Full": "বাঙালি কনে (গয়না, বেলি ফুল ও ঘোমটা)",
+  "Bengali Groom Full": "বাঙালি বর (শেরওয়ানি, পাগড়ি ও চেইন)",
   "Jamdani Saree": "জামদানি শাড়ি",
   "Nakshi Kantha Jacket": "নকশি কাঁথা জ্যাকেট",
   "Baul Robe": "বাউল আলখাল্লা",

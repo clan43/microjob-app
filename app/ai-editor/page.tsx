@@ -44,6 +44,9 @@ export default function PhotoEditorPage() {
     const [selectedSize, setSelectedSize] = useState("");
     // -1 = no background chosen: the photo's own background is kept as is.
     const [selectedBg, setSelectedBg] = useState(-1);
+    // Optional "scene" background: free text describing the backdrop (e.g. warm home with golden fairy lights, blurred).
+    // When filled (and the background is not transparent) it replaces the plain solid-colour backdrop in the prompt.
+    const [sceneBackground, setSceneBackground] = useState("");
     const [customBgColor, setCustomBgColor] = useState("#8B1E1E");
     const [showColorPicker, setShowColorPicker] = useState(false);
     const [selectedClothing, setSelectedClothing] = useState(-1);
@@ -1425,11 +1428,14 @@ export default function PhotoEditorPage() {
         const rawGuides = Array.isArray(payload.editingGuides)
             ? payload.editingGuides.filter((item): item is string => typeof item === "string")
             : [];
+        const sceneBackground = !transparentBackground && typeof payload.sceneBackground === "string" ? payload.sceneBackground.trim().slice(0, 400) : "";
         const backgroundRef = transparentBackground
             ? "the fully removed (transparent) background"
-            : keepOriginalBackground
-                ? "one plain, clean, uniform white or very light neutral studio background"
-                : `a solid ${bgColorName} background (${bgColor})`;
+            : sceneBackground
+                ? `the chosen scene background (${sceneBackground})`
+                : keepOriginalBackground
+                    ? "one plain, clean, uniform white or very light neutral studio background"
+                    : `a solid ${bgColorName} background (${bgColor})`;
         const plan = planEditingGuides(rawGuides, { backgroundRef, side: "" });
         const skinRule = plan.skinTone ? buildSkinToneRule(plan.skinTone) : plan.appliedLabels.includes("Fair & Bright Skin") ? SKIN_RETOUCH_RULE : KEEP_SKIN_COLOR_RETOUCH_RULE;
         const describeClothing = (value: unknown, colorValue: unknown) => {
@@ -1438,13 +1444,19 @@ export default function PhotoEditorPage() {
                 return "keep their original clothing exactly as it appears in their own photo (same garment, same color, same neckline); only straighten it naturally for the upright pose";
             }
             const clothingPrompt = CLOTHING_STYLES[index]?.prompt || `a ${CLOTHING_NAMES[index].toLowerCase()}`;
+            const accessories = CLOTHING_STYLES[index]?.accessories;
             const colorHex = typeof colorValue === "string" ? colorValue.toUpperCase() : "";
             const colorName = CLOTHING_COLOR_NAMES[colorHex] || (colorHex ? `the exact color ${colorHex}` : "a natural color");
-            return `replace ONLY their visible clothing with ${clothingPrompt}, in ${colorName}, neatly ironed, symmetrical, properly fitted to the body and shoulders, with a realistic collar and neckline`;
+            const accessoryText = accessories
+                ? `. ALSO ADD these accessories on this person, drawn clearly, in realistic detail and perfectly symmetrical, without ever covering or changing the face: ${accessories}`
+                : "";
+            return `replace ONLY their visible clothing with ${clothingPrompt}, in ${colorName}, neatly ironed, symmetrical, properly fitted to the body and shoulders, with a realistic collar and neckline${accessoryText}`;
         };
         const backgroundRule = transparentBackground
             ? "BACKGROUND: remove the entire background cleanly from both people with no halos, gray outlines, or leftover fragments. Both people are isolated on one shared transparent canvas."
-            : keepOriginalBackground
+            : sceneBackground
+                ? `BACKGROUND (SCENE, overrides any plain-backdrop rule): ONE single continuous photographic scene behind BOTH people, filling the ENTIRE canvas edge to edge: ${sceneBackground}. Render it as a real, softly out-of-focus background (shallow depth of field, creamy bokeh) so both people stay perfectly sharp and clearly separated from it, with clean natural edges around hair and shoulders. It must be the SAME scene on both sides, with no seam or dividing line in the middle, no text, no logos, and no extra people. Light the two people so they match the scene's light (its color and direction), while their faces stay clean and exactly as defined by the identity and skin rules.`
+                : keepOriginalBackground
                 ? "BACKGROUND: ONE single seamless plain studio backdrop behind BOTH people, pure white or a very light neutral shade, perfectly uniform from edge to edge. It must NOT be two different backdrops, must NOT show a seam or dividing line in the middle, and must contain no scenery, gradient, pattern, object, or shadow."
                 : `BACKGROUND: ONE single seamless solid ${bgColorName} backdrop behind BOTH people, exact color ${bgColor}, perfectly uniform from edge to edge. It must NOT be two different backdrops, must NOT show a seam or dividing line in the middle, and must contain no scenery, gradient, vignette, pattern, object, or shadow.`;
         const rules = [
@@ -1459,12 +1471,14 @@ export default function PhotoEditorPage() {
             `POSE AND CAMERA: classic passport-studio pose for BOTH people. Sitting upright with straight backs, shoulders square to the camera and level, necks long and relaxed, heads perfectly straight with no tilt, turn, or lean, chin level, eyes open and looking directly into the lens, ${plan.expression ? "with the expression described in the EXPRESSION rule" : "natural neutral expression with the mouth closed (a very slight natural smile at most)"}. If a person's original photo is tilted, turned, or leaning, re-pose only the head and body to face the camera straight while keeping the face identical. The camera is at eye level, shot with a long portrait lens (about 85mm equivalent), no wide-angle distortion.`,
             "FRAMING: Person A is centered in the left half and Person B is centered in the right half, sitting close together so their shoulders almost touch (a very slight overlap of shoulders is fine) with no faces overlapping or hidden. Both people are at exactly the same scale, with their eyes on the same horizontal line and the tops of their heads at the same height, with a small even headroom above. Show each person from the top of the head down to the upper chest. Both are fully inside the frame with nothing cut off.",
             backgroundRule,
-            "LIGHTING: soft, even, frontal studio lighting on both faces, identical color temperature and exposure for both people, no harsh shadows on faces, no shadow cast on the backdrop, no color cast. Clean, bright, natural-looking skin, sharp focus, realistic DSLR photo quality.",
+            sceneBackground
+                ? "LIGHTING: soft, flattering light on both faces that matches the scene's mood (for example a warm golden glow), identical exposure for both people, no harsh shadows on faces, no strong color cast on the skin. Clean, bright, natural-looking skin, sharp focus, realistic DSLR photo quality."
+                : "LIGHTING: soft, even, frontal studio lighting on both faces, identical color temperature and exposure for both people, no harsh shadows on faces, no shadow cast on the backdrop, no color cast. Clean, bright, natural-looking skin, sharp focus, realistic DSLR photo quality.",
             byRole
                 ? `CLOTHING (a matching couple outfit, assigned by WHO the person is, NOT by left or right): First look at the two attached photos and decide which person is the woman (girl) and which is the man (boy). The MAN (boy): ${describeClothing(payload.leftClothing, payload.leftClothingColor)}. The WOMAN (girl): ${describeClothing(payload.rightClothing, payload.rightClothingColor)}. The woman may be Person A on the left or Person B on the right, and the man may be on either side too. Wherever she stands, the woman always gets the woman's outfit, and wherever he stands, the man always gets the man's outfit. Never put the man's outfit on the woman or the woman's outfit on the man. Each person stays on the side where their own photo was placed; only the clothing follows the person. If both people look like the same gender, give Person A (left) the first outfit and Person B (right) the second.`
                 : `CLOTHING: Person A (left): ${describeClothing(payload.leftClothing, payload.leftClothingColor)}. Person B (right): ${describeClothing(payload.rightClothing, payload.rightClothingColor)}.`,
-            "STRICTLY FORBIDDEN: extra people, text, letters, logos, watermarks, frames, borders, dividing lines, props, jewelry or accessories that are not in the original photos, changed hijab/head covering, changed hair, eyebrows or facial hair (unless such an edit is requested below), changed face structure, a different ethnicity or unnaturally pale/gray/orange skin, cartoon or painted or AI-art look, and any stylization.",
-            `BEFORE ANSWERING, silently verify: (1) exactly one image with both people in the same frame; (2) Person A is left and Person B is right; (3) both faces have the same structure as their own photos, with clean, bright, even, spot-free skin; (4) both sit upright facing the camera at the same size and height; (5) one uniform backdrop fills the whole canvas with no strip or seam; (6) clothing matches the instructions${byRole ? ", with the woman wearing the woman's outfit and the man wearing the man's outfit, on whichever side each of them stands" : ""}. Fix anything that fails before you answer.`,
+            `STRICTLY FORBIDDEN: extra people, text, letters, logos, watermarks, frames, borders, dividing lines, props${sceneBackground ? " (other than the chosen scene background)" : ""}, jewelry or accessories that are not in the original photos (EXCEPT the jewelry and accessories that the CLOTHING instruction below explicitly asks for, which must be added), changed hijab/head covering, changed hair (the flowers, veil or headpiece asked for in the CLOTHING instruction are allowed and do not count as changed hair), eyebrows or facial hair (unless such an edit is requested below), changed face structure, a different ethnicity or unnaturally pale/gray/orange skin, cartoon or painted or AI-art look, and any stylization.`,
+            `BEFORE ANSWERING, silently verify: (1) exactly one image with both people in the same frame; (2) Person A is left and Person B is right; (3) both faces have the same structure as their own photos, with clean, bright, even, spot-free skin; (4) both sit upright facing the camera at the same size and height; (5) ${sceneBackground ? "the chosen scene fills the whole canvas as one soft-focus background with no strip or seam" : "one uniform backdrop fills the whole canvas with no strip or seam"}; (6) clothing, jewelry and accessories match the instructions exactly (every requested piece is visible)${byRole ? ", with the woman wearing the woman's outfit and the man wearing the man's outfit, on whichever side each of them stands" : ""}. Fix anything that fails before you answer.`,
         ];
         if (!plan.appliedLabels.includes("Keep Marks")) {
             const lockIndex = rules.findIndex((rule) => rule.startsWith("IDENTITY LOCK"));
@@ -1510,10 +1524,13 @@ export default function PhotoEditorPage() {
         const rawGuides = Array.isArray(payload.editingGuides)
             ? payload.editingGuides.filter((item): item is string => typeof item === "string")
             : [];
+        const sceneBackground = !transparentBackground && typeof payload.sceneBackground === "string" ? payload.sceneBackground.trim().slice(0, 400) : "";
         // Presets that mention the backdrop get the real, current background choice.
         const backgroundRef = transparentBackground
             ? "the fully removed (transparent) background"
-            : keepOriginalBackground
+            : sceneBackground
+                ? `the chosen scene background (${sceneBackground})`
+                : keepOriginalBackground
                 ? "a plain, clean area in the photo's own dominant background color (plain white if there is none)"
                 : `a solid ${bgColorName} background (${bgColor})`;
         const plan = planEditingGuides(rawGuides, { backgroundRef, side });
@@ -1556,7 +1573,8 @@ export default function PhotoEditorPage() {
         if (clothingIndex >= 0 && CLOTHING_NAMES[clothingIndex]) {
             const clothingName = CLOTHING_NAMES[clothingIndex];
             const jerseyPrompt = buildJerseyPrompt(clothingName, payload.jersey as Partial<JerseyOptions> | undefined);
-            const clothingPrompt = jerseyPrompt || CLOTHING_STYLES[clothingIndex]?.prompt || `a ${clothingName.toLowerCase()}`;
+            const clothingAccessories = jerseyPrompt ? "" : CLOTHING_STYLES[clothingIndex]?.accessories || "";
+            const clothingPrompt = (jerseyPrompt || CLOTHING_STYLES[clothingIndex]?.prompt || `a ${clothingName.toLowerCase()}`) + (clothingAccessories ? `. ALSO ADD these accessories on the person, drawn clearly, in realistic detail and perfectly symmetrical, without ever covering or changing the face (adding them is explicitly allowed and required): ${clothingAccessories}` : "");
             const colorHex = typeof payload.clothingColor === "string"
                 ? payload.clothingColor.toUpperCase()
                 : "";
@@ -1564,7 +1582,7 @@ export default function PhotoEditorPage() {
                 ? "exactly the team colors described above (the colors in that description override any other color)"
                 : CLOTHING_COLOR_NAMES[colorHex] ||
                     (colorHex ? `the selected color (${colorHex})` : "a natural color");
-            instructions.push(`Change only the visible clothing to ${clothingPrompt}, professionally styled, in ${colorName}. ${studioPose ? "Keep the face, ears, neck, and body proportions natural (the pose follows the studio pose rule)" : "Keep the face, ears, neck, body proportions, and pose natural"}, and keep the hair as it is unless a hair edit is requested below. Make the clothing edges realistic and properly fitted to the body. ${plan.skinTone ? "Changing the clothing must NOT tint the skin: the clothing color must cast no color onto the face, neck or hands, and the skin color follows the chosen skin color rule above." : "Changing the clothing must NOT change the skin: keep the face, neck and hands in exactly the same skin color and shade as the original photo, never darker, redder or tinted by the clothing color."}`);
+            instructions.push(`Change only the visible clothing to ${clothingPrompt}, professionally styled, in ${colorName}. ${studioPose ? "Keep the face, ears, neck, and body proportions natural (the pose follows the studio pose rule)" : "Keep the face, ears, neck, body proportions, and pose natural"}, and keep the hair as it is unless a hair edit is requested below${clothingAccessories ? " (flowers, veil or headpiece named in the accessories are allowed additions in the hair area)" : ""}. Make the clothing edges realistic and properly fitted to the body. ${plan.skinTone ? "Changing the clothing must NOT tint the skin: the clothing color must cast no color onto the face, neck or hands, and the skin color follows the chosen skin color rule above." : "Changing the clothing must NOT change the skin: keep the face, neck and hands in exactly the same skin color and shade as the original photo, never darker, redder or tinted by the clothing color."}`);
             if (plan.tie && TIE_STYLES.includes(clothingName)) {
                 const tieColor = TIE_COLORS.find((c) => c.name === plan.tie);
                 instructions.push(
@@ -1587,7 +1605,10 @@ export default function PhotoEditorPage() {
                 ? "SKIN COLOR FOR THE RE-POSE (very important): the skin of the face, neck, ears and hands must have the chosen skin color from the skin rule above, the same shade on all of them. Re-posing or redrawing the clothing must not make the skin darker, redder, yellower or paler than that chosen color, and colored clothing or head covering must not cast any color onto it."
                 : "SKIN COLOR LOCK FOR THE RE-POSE (very important): the skin of the face, neck and hands must keep EXACTLY the same color, shade, depth and undertone as in the original input photo. Re-posing or redrawing the clothing must not darken, tan, redden, yellow, whiten or tint the skin, and colored clothing or head covering must not cast any color onto it. A fair skin stays fair, a wheatish skin stays wheatish, a dark skin stays dark.");
         }
-        if (keepOriginalBackground) {
+        if (sceneBackground) {
+            instructions.push(`Replace the background with this photographic scene, filling the whole frame: ${sceneBackground}. Render it as a real, softly out-of-focus background (shallow depth of field, creamy bokeh) so the person stays perfectly sharp and clearly separated, with clean natural edges around the hair and shoulders. Light the person to match the scene's light, while the face keeps its exact identity and skin color. Add no text, logos or extra people. This scene background overrides any plain-backdrop instruction.`);
+        }
+        else if (keepOriginalBackground) {
             if (flags.alteringBackground) {
                 instructions.push("Keep the original background's overall scene, color, and layout. Do not replace it with a different scene or a new color; only apply the background clean-up requested below.");
             }
@@ -1896,6 +1917,7 @@ export default function PhotoEditorPage() {
                 bgColor: currentBgHex,
                 transparentBackground,
                 keepOriginalBackground: isKeepOriginalBackground(),
+                sceneBackground: transparentBackground ? "" : sceneBackground.trim().slice(0, 400),
                 clothing: selectedClothing,
                 clothingColor: selectedClothingColor,
                 jersey: jerseyOptions,
@@ -2248,6 +2270,7 @@ export default function PhotoEditorPage() {
         setSelectedAdmissionLabel(presetLabel(ADMISSION_PRESETS[0]));
         setShowAdmissionPopup(false);
         setSelectedBg(-1);
+        setSceneBackground("");
         setCustomBgColor("#8B1E1E");
         setSelectedClothing(-1);
         setSelectedClothingColor("#EF4444");
@@ -2570,7 +2593,7 @@ export default function PhotoEditorPage() {
             Middle + QR = row 1 (fixed viewport-based height). "Recent photos" = row 2, aligned under the upload box + QR. */}
         <div className="ai-row relative flex flex-col lg:flex-row lg:flex-wrap xl:grid xl:grid-cols-[var(--ai-left-w)_minmax(0,1fr)] xl:grid-rows-[minmax(0,1fr)_auto] xl:flex-1 xl:min-h-0 w-full max-w-[1400px] xl:max-w-none gap-3 sm:gap-4 items-center lg:items-start xl:items-stretch min-w-0">
           <div className="w-full lg:w-[var(--ai-left-w-lg)] lg:shrink-0 xl:w-full xl:row-span-2 xl:min-h-0 xl:overflow-hidden flex flex-col [&>*]:flex-1 xl:[&>*]:min-h-0">
-            <GenerationSettings coupleByRole={coupleByRole} setCoupleByRole={setCoupleByRole} photoSizes={photoSizes} selectedSize={selectedSize} handleSizeClick={handleSizeClick} showVisaPopup={showVisaPopup} setShowVisaPopup={setShowVisaPopup} visaSizesList={visaSizesList} showAdmissionPopup={showAdmissionPopup} setShowAdmissionPopup={setShowAdmissionPopup} selectedAdmissionLabel={selectedAdmissionLabel} setSelectedAdmissionLabel={setSelectedAdmissionLabel} selectedVisaSize={selectedVisaSize} setSelectedVisaSize={setSelectedVisaSize} selectedPassportSize={selectedPassportSize} setSelectedPassportSize={setSelectedPassportSize} setSelectedSize={setSelectedSize} isDualMode={isDualMode} exitDualMode={exitDualMode} dualSizeLabel={dualSizeLabel} setDualSizeLabel={setDualSizeLabel} hasLeftImage={!!leftImage} hasRightImage={!!rightImage} onDualStepChange={setDualGuideStep} backgroundColors={backgroundColors} selectedBg={selectedBg} setSelectedBg={setSelectedBg} setShowColorPicker={setShowColorPicker} showColorPicker={showColorPicker} customBgColor={customBgColor} setCustomBgColor={setCustomBgColor} selectedClothing={selectedClothing} setSelectedClothing={handleClothingSelectionChange} selectedClothingColor={selectedClothingColor} setSelectedClothingColor={setSelectedClothingColor} jerseyOptions={jerseyOptions} setJerseyOptions={setJerseyOptions} onEditingGuidesChange={handleEditingGuidesChange} applyGuidesSignal={applyGuidesSignal} onResetSettings={handleResetSettings} leftClothing={leftClothing} setLeftClothing={setLeftClothing} rightClothing={rightClothing} setRightClothing={setRightClothing} leftClothingColor={leftClothingColor} setLeftClothingColor={setLeftClothingColor} rightClothingColor={rightClothingColor} setRightClothingColor={setRightClothingColor} colorPickerRef={colorPickerRef} visaPopupRef={visaPopupRef} onGenerate={handleGeneratePhoto} onOpenSetupWizard={isDualMode ? undefined : openSetupWizardFromButton} isGenerating={isGenerating}/>
+            <GenerationSettings coupleByRole={coupleByRole} setCoupleByRole={setCoupleByRole} photoSizes={photoSizes} selectedSize={selectedSize} handleSizeClick={handleSizeClick} showVisaPopup={showVisaPopup} setShowVisaPopup={setShowVisaPopup} visaSizesList={visaSizesList} showAdmissionPopup={showAdmissionPopup} setShowAdmissionPopup={setShowAdmissionPopup} selectedAdmissionLabel={selectedAdmissionLabel} setSelectedAdmissionLabel={setSelectedAdmissionLabel} selectedVisaSize={selectedVisaSize} setSelectedVisaSize={setSelectedVisaSize} selectedPassportSize={selectedPassportSize} setSelectedPassportSize={setSelectedPassportSize} setSelectedSize={setSelectedSize} isDualMode={isDualMode} exitDualMode={exitDualMode} dualSizeLabel={dualSizeLabel} setDualSizeLabel={setDualSizeLabel} hasLeftImage={!!leftImage} hasRightImage={!!rightImage} onDualStepChange={setDualGuideStep} backgroundColors={backgroundColors} selectedBg={selectedBg} setSelectedBg={setSelectedBg} sceneBackground={sceneBackground} setSceneBackground={setSceneBackground} setShowColorPicker={setShowColorPicker} showColorPicker={showColorPicker} customBgColor={customBgColor} setCustomBgColor={setCustomBgColor} selectedClothing={selectedClothing} setSelectedClothing={handleClothingSelectionChange} selectedClothingColor={selectedClothingColor} setSelectedClothingColor={setSelectedClothingColor} jerseyOptions={jerseyOptions} setJerseyOptions={setJerseyOptions} onEditingGuidesChange={handleEditingGuidesChange} applyGuidesSignal={applyGuidesSignal} onResetSettings={handleResetSettings} leftClothing={leftClothing} setLeftClothing={setLeftClothing} rightClothing={rightClothing} setRightClothing={setRightClothing} leftClothingColor={leftClothingColor} setLeftClothingColor={setLeftClothingColor} rightClothingColor={rightClothingColor} setRightClothingColor={setRightClothingColor} colorPickerRef={colorPickerRef} visaPopupRef={visaPopupRef} onGenerate={handleGeneratePhoto} onOpenSetupWizard={isDualMode ? undefined : openSetupWizardFromButton} isGenerating={isGenerating}/>
           </div>
 
           <div className="w-full min-w-0 lg:flex-1 lg:basis-0 xl:flex-1 flex flex-col [&>*]:flex-1 xl:min-h-0 xl:[&>*]:min-h-0">

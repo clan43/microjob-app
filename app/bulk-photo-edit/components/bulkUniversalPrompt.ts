@@ -37,10 +37,10 @@ const keepClothesRule = (): string =>
 const changeClothesRule = (extras: BulkExtras): string => {
     const style = CLOTHING_STYLES.find((item) => item.name === extras.outfitStyle);
     const colour = extras.outfitColor ? (/^#[0-9A-F]{6}$/i.test(extras.outfitColor) ? `the exact colour ${extras.outfitColor.toUpperCase()}` : extras.outfitColor.toLowerCase()) : "";
-    const garment = style ? style.prompt : "";
+    const garment = style ? style.prompt + (style.accessories ? `. ALSO ADD these accessories, drawn clearly, in realistic detail and perfectly symmetrical, never covering or changing the face: ${style.accessories}` : "") : "";
     if (!garment && !colour)
         return keepClothesRule();
-    const keepsHeadCover = Boolean(style) && HEAD_COVER_STYLES.includes(style!.name);
+    const keepsHeadCover = Boolean(style) && (HEAD_COVER_STYLES.includes(style!.name) || Boolean(style!.accessories));
     const headCoverRule = keepsHeadCover
         ? "HEAD COVERING: the new garment includes its own head covering, drawn symmetrically on both sides of the face."
         : "HEAD COVERING: the old clothes are being replaced, so any cloth on or around the head or over the shoulders in the input (dupatta, scarf, shawl, hijab, veil, wrap) must be completely removed and not redrawn. The head is uncovered with the real hair visible naturally, and only the newly chosen clothing appears on the body.";

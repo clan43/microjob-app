@@ -64,6 +64,7 @@ import CyberPaySettingsPanel from "./_components/CyberPaySettingsPanel";
 import SmtpSettingsPanel from "./_components/SmtpSettingsPanel";
 import MailCampaignPanel from "./_components/MailCampaignPanel";
 import WithdrawalCard from "./_components/WithdrawalCard";
+import SecretRevenueModal from "./_components/SecretRevenueModal";
 import SubscriptionPlansPanel from "./_components/SubscriptionPlansPanel";
 import PrintMediaAccessPanel from "./_components/PrintMediaAccessPanel";
 import ShopsPanel from "./_components/ShopsPanel";
@@ -661,6 +662,24 @@ export default function AdminDashboardClient() {
   const [booting, setBooting] = useState(false);
   const [overviewLoading, setOverviewLoading] = useState(true);
   const [overview, setOverview] = useState<Overview | null>(null);
+  // গোপন ফিচার: Total revenue কার্ডে ট্রিপল ক্লিক করলে ডিসপ্লে মান বদলানো যায় (শুধু এই ব্রাউজারে)
+  const [fakeRevenue, setFakeRevenue] = useState<number | null>(null);
+  const [revenueModalOpen, setRevenueModalOpen] = useState(false);
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem("sl_admin_display_revenue");
+      if (raw !== null && raw !== "" && Number.isFinite(Number(raw))) {
+        setFakeRevenue(Number(raw));
+      }
+    } catch {}
+  }, []);
+  const saveFakeRevenue = useCallback((value: number | null) => {
+    setFakeRevenue(value);
+    try {
+      if (value === null) window.localStorage.removeItem("sl_admin_display_revenue");
+      else window.localStorage.setItem("sl_admin_display_revenue", String(value));
+    } catch {}
+  }, []);
   const [globalError, setGlobalError] = useState("");
   const [refreshing, setRefreshing] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -2419,10 +2438,15 @@ export default function AdminDashboardClient() {
     },
     {
       title: "Total revenue",
-      value: overviewLoading ? "—" : money(stats?.netRevenue ?? stats?.totalRevenue),
-      detail: stats?.totalWithdrawn
-        ? `${money(stats.totalRevenue)} earned − ${money(stats.totalWithdrawn)} withdrawn`
-        : "All time, completed payments",
+      value: overviewLoading
+        ? "—"
+        : fakeRevenue !== null
+          ? money(fakeRevenue)
+          : money(stats?.netRevenue ?? stats?.totalRevenue),
+      detail:
+        fakeRevenue === null && stats?.totalWithdrawn
+          ? `${money(stats.totalRevenue)} earned − ${money(stats.totalWithdrawn)} withdrawn`
+          : "All time, completed payments",
       icon: CircleDollarSign,
       tint: "bg-[#FDF1D0] text-[#8A5A00]",
     },
@@ -2627,7 +2651,14 @@ export default function AdminDashboardClient() {
                   {mainCards.map((card, index) => (
                     <article
                       key={card.title}
-                      className={`${CARD} p-5 sm:p-6`}
+                      className={`${CARD} p-5 sm:p-6${card.title === "Total revenue" ? " select-none" : ""}`}
+                      onClick={
+                        card.title === "Total revenue"
+                          ? (e) => {
+                              if (e.detail >= 3) setRevenueModalOpen(true);
+                            }
+                          : undefined
+                      }
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex min-w-0 items-center gap-2">
@@ -2656,6 +2687,13 @@ export default function AdminDashboardClient() {
               </section>
 
               <WithdrawalCard onChanged={() => void loadOverview(true)} />
+              <SecretRevenueModal
+                open={revenueModalOpen}
+                onClose={() => setRevenueModalOpen(false)}
+                realText={money(stats?.netRevenue ?? stats?.totalRevenue)}
+                fakeValue={fakeRevenue}
+                onSave={saveFakeRevenue}
+              />
 
               <section
                 aria-label="Welcome"
