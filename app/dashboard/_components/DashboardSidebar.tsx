@@ -7,7 +7,7 @@ import { useUserBrand } from "@/app/_components/UserBrandProvider";
 import { useState, useEffect, useMemo, useId, type ComponentType } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { X, User as UserIcon, LayoutDashboard, FileText, Languages, Wallet, Settings, MessageCircle, PlayCircle, LogOut, Sparkles, PenLine, Images, LayoutTemplate, Printer, Wrench, Users, FolderOpen, type LucideIcon, } from "lucide-react";
+import { X, User as UserIcon, LayoutDashboard, FileText, Languages, Wallet, Settings, MessageCircle, PlayCircle, LogOut, Sparkles, PenLine, Images, LayoutTemplate, Printer, Wrench, Users, FolderOpen, Gamepad2, type LucideIcon, } from "lucide-react";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { DT } from "./DashboardText";
 import { DEFAULT_SUPPORT_GROUP_URL, normalizeGroupLink } from "@/app/_components/FloatingSupportGroup";
@@ -90,6 +90,7 @@ const NAV_ID_BY_HREF: Record<string, string> = {
     "/questions-create/create": "question-papers",
     "/print-media": "print-media",
     "/seba-lagbe-tools": "sohoj-tools",
+    "/games": "games",
 };
 interface NavItem {
     label: string;
@@ -173,6 +174,13 @@ const NAV_SECTIONS: NavSection[] = [
                 icon: Wrench,
                 tone: "emerald",
                 badge: "Free",
+            },
+            {
+                label: "Seba Lagbe Games",
+                href: "/games",
+                icon: Gamepad2,
+                tone: "indigo",
+                badge: "New",
             },
         ],
     },

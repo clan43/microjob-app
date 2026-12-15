@@ -25,6 +25,7 @@ export const NAV_LABEL_DEFAULTS: ReadonlyArray<{ navId: string; defaultName: str
   { navId: "question-papers", defaultName: "Question Papers" },
   { navId: "print-media", defaultName: "Print Media" },
   { navId: "sohoj-tools", defaultName: "Seba Lagbe Tools" },
+  { navId: "games", defaultName: "Seba Lagbe Games" },
 ];
 
 export const USER_BRANDABLE_NAV_IDS: ReadonlySet<string> = new Set(

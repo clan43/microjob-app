@@ -4,6 +4,49 @@ import React from "react";
 import { useI18n } from "@/components/i18n/I18nProvider";
 
 const DASHBOARD_BN: Record<string, string> = {
+  "seba lagbe games": "সেবা লাগবে গেমস",
+  "play, relax and have fun": "খেলুন, রিলাক্স করুন, আনন্দ করুন",
+  "seba lagbe games — fun for every break": "সেবা লাগবে গেমস — প্রতিটি বিরতির আনন্দ",
+  "our games": "আমাদের গেমস",
+  "pick a game and start playing right away.": "একটি গেম বেছে নিন আর সাথে সাথেই খেলা শুরু করুন।",
+  "carrom": "ক্যারাম",
+  "classic carrom board — strike, pocket and win.": "ক্লাসিক ক্যারাম বোর্ড — স্ট্রাইক করুন, পকেট করুন, জিতুন।",
+  "play now": "এখনই খেলুন",
+  "more games": "আরও গেমস",
+  "coming soon": "শীঘ্রই আসছে",
+  "back to games": "গেমসে ফিরে যান",
+  "carrom is being prepared": "ক্যারাম তৈরি হচ্ছে",
+  "the game board and gameplay will arrive here very soon.": "গেম বোর্ড ও গেমপ্লে খুব শীঘ্রই এখানে আসছে।",
+  "practice mode · single player": "প্র্যাকটিস মোড · একা খেলুন",
+  "striker position": "স্ট্রাইকারের অবস্থান",
+  "power": "পাওয়ার",
+  "score": "স্কোর",
+  "shots": "শট",
+  "coins left on board": "বোর্ডে বাকি গুটি",
+  "white": "সাদা",
+  "black": "কালো",
+  "queen": "রানি",
+  "new game": "নতুন গেম",
+  "choose your flicking finger": "কোন আঙুলে টোকা দেবেন",
+  "index finger": "তর্জনী",
+  "middle finger": "মধ্যমা",
+  "scissor grip": "কাঁচি স্টাইল",
+  "straight index": "সোজা তর্জনী",
+  "thumb shot": "বুড়ো আঙুল",
+  "sound on": "শব্দ চালু",
+  "sound off": "শব্দ বন্ধ",
+  "choose a finger, grab the striker, pull back and release to flick.": "আঙুল বেছে নিন, স্ট্রাইকার ধরে পেছনে টানুন, ছেড়ে দিলেই টোকা পড়বে।",
+  "full screen": "ফুল স্ক্রিন",
+  "exit full screen": "ফুল স্ক্রিন বন্ধ করুন",
+  "how to play": "কীভাবে খেলবেন",
+  "move the slider to place the striker on the bottom line.": "স্লাইডার সরিয়ে স্ট্রাইকারকে নিচের লাইনে বসান।",
+  "grab the striker with the hand, pull back (like a slingshot) and release.": "হাত দিয়ে স্ট্রাইকারটা ধরুন, গুলতির মতো পেছনে টানুন, তারপর ছেড়ে দিন।",
+  "the farther you pull, the stronger the shot.": "যত বেশি টানবেন, শট তত জোরে হবে।",
+  "changed your mind? bring the hand back into the dashed ring and let go, or press esc or right-click.": "মন বদলে গেলে? হাতটা ড্যাশ-দাগের বৃত্তের ভেতরে ফিরিয়ে এনে ছেড়ে দিন, অথবা Esc চাপুন বা মাউসের ডান বাটন ক্লিক করুন। শট মারা হবে না।",
+  "pocket all coins. if the striker falls in a pocket, you lose points.": "সব গুটি পকেট করুন। স্ট্রাইকার পকেটে পড়লে পয়েন্ট কাটা যাবে।",
+  "grab the striker, pull back and release to shoot.": "স্ট্রাইকার ধরে পেছনে টানুন, ছেড়ে দিলেই শট হবে।",
+  "shot fired...": "শট মারা হয়েছে...",
+  "no coin pocketed. try again.": "কোনো গুটি পকেট হয়নি। আবার চেষ্টা করুন।",
   "popular tools": "জনপ্রিয় টুলস",
   "free tools to speed up your daily work.": "দৈনন্দিন কাজ আরও দ্রুত করতে বিনামূল্যের টুলস।",
   "view all": "সব দেখুন",
@@ -147,6 +190,15 @@ function patternTranslate(source: string): string | null {
   if (m) return `${m[1]}টি ফাইল`;
   m = s.match(/^(\d+)\s+credits remaining$/i);
   if (m) return `${m[1]}টি ক্রেডিট বাকি`;
+  /* carrom game messages */
+  m = s.match(/^board cleared! final score (\d+) in (\d+) shots\.$/i);
+  if (m) return `বোর্ড খালি! মোট স্কোর ${m[1]}, শট লেগেছে ${m[2]}টি।`;
+  m = s.match(/^striker pocketed \(-(\d+)\), but you also scored (\d+)\.$/i);
+  if (m) return `স্ট্রাইকার পকেটে পড়েছে (-${m[1]}), তবে ${m[2]} পয়েন্ট পেয়েছেন।`;
+  m = s.match(/^foul! striker pocketed \(-(\d+)\)\.$/i);
+  if (m) return `ফাউল! স্ট্রাইকার পকেটে পড়েছে (-${m[1]})।`;
+  m = s.match(/^nice! \+(\d+) points\.$/i);
+  if (m) return `দারুণ! +${m[1]} পয়েন্ট।`;
   return null;
 }
 

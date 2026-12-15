@@ -202,6 +202,7 @@ const hiddenPrefixes = [
   "/jobs",
   "/print-media",
   "/seba-lagbe-tools",
+  "/games",
   "/sohoj-tools",
   "/profile",
   "/tutorial-video",

@@ -616,6 +616,46 @@ const AllToolsColor: NavIcon = ({ size = 22, className }) => {
   );
 };
 
+/* Seba Lagbe Games - game controller */
+const GamesMono: NavIcon = ({ size = 22, className }) => (
+  <svg {...GLYPH} width={size} height={size} className={className}>
+    <path
+      {...DUO}
+      d="M7.2 7h9.6a4.2 4.2 0 0 1 4.1 3.3l1 4.6a3 3 0 0 1-5 2.7L15 16.2H9l-1.9 1.4a3 3 0 0 1-5-2.7l1-4.6A4.2 4.2 0 0 1 7.2 7z"
+    />
+    <path d="M8 10v3M6.5 11.5h3" />
+    <circle cx="15.5" cy="10.6" r=".9" fill="currentColor" stroke="none" />
+    <circle cx="17.7" cy="12.7" r=".9" fill="currentColor" stroke="none" />
+  </svg>
+);
+
+/* Seba Lagbe Games - glossy game controller */
+const GamesColor: NavIcon = ({ size = 22, className }) => {
+  const u = useGid();
+  return (
+    <svg {...SVG_BASE} width={size} height={size} className={className}>
+      <defs>
+        <Lin id={`${u}bd`} stops={[[0, "#B79CFF"], [0.5, "#7A4DF0"], [1, "#4A27B8"]]} />
+        <Lin id={`${u}gp`} stops={[[0, "#2B2F4A"], [1, "#12142A"]]} />
+        <Lin id={`${u}st`} stops={[[0, "var(--k-FFF0A8)"], [1, "#F59E0B"]]} />
+        <Rad id={`${u}bt`} cx={0.35} cy={0.3} r={0.8} stops={[[0, "#FFFFFF"], [0.55, "#FFD54A"], [1, "#E08A0B"]]} />
+        <Rad id={`${u}br`} cx={0.35} cy={0.3} r={0.8} stops={[[0, "#FFB0B0"], [0.55, "#F43F5E"], [1, "#9F1239"]]} />
+        <Rad id={`${u}bg`} cx={0.35} cy={0.3} r={0.8} stops={[[0, "#B8FFD9"], [0.55, "#22C55E"], [1, "#0F7A3C"]]} />
+      </defs>
+      <Floor u={u} />
+      <path d="M13 12h22a8.5 8.5 0 0 1 8.3 6.8l2 10.2a6 6 0 0 1-10 5.6L31 32H17l-4.3 2.6a6 6 0 0 1-10-5.6l2-10.2A8.5 8.5 0 0 1 13 12z" fill={`url(#${u}bd)`} />
+      <path d="M13 12h22a8.5 8.5 0 0 1 8.3 6.8l.6 3C34 26 14 26 4.1 21.8l.6-3A8.5 8.5 0 0 1 13 12z" fill="#fff" fillOpacity=".2" />
+      <path d="M8 18.5a6.5 6.5 0 0 1 5-4" stroke="#fff" strokeOpacity=".6" strokeWidth="1.2" strokeLinecap="round" />
+      <rect x="11.2" y="17.8" width="10.4" height="3.6" rx="1.4" fill={`url(#${u}gp)`} />
+      <rect x="14.6" y="14.4" width="3.6" height="10.4" rx="1.4" fill={`url(#${u}gp)`} />
+      <circle cx="31.5" cy="17.5" r="2.6" fill={`url(#${u}bt)`} />
+      <circle cx="37.2" cy="21.8" r="2.6" fill={`url(#${u}br)`} />
+      <circle cx="31.5" cy="26.1" r="2.6" fill={`url(#${u}bg)`} />
+      <path d={star(40.5, 9, 7.5)} fill={`url(#${u}st)`} stroke="#fff" strokeWidth="1.1" strokeLinejoin="round" />
+    </svg>
+  );
+};
+
 /** Pairs a colour icon with its mono duotone twin; CSS on the active nav item swaps them. */
 const dual =
   (Color: NavIcon, Mono: NavIcon): NavIcon =>
@@ -638,6 +678,7 @@ const AIDesignIcon = dual(AIDesignColor, AIDesignMono);
 const QuestionPaperIcon = dual(QuestionPaperColor, QuestionPaperMono);
 const PrintMediaIcon = dual(PrintMediaColor, PrintMediaMono);
 const AllToolsIcon = dual(AllToolsColor, AllToolsMono);
+const GamesIcon = dual(GamesColor, GamesMono);
 
 // Same categories as the filter on the AI Template page (category key = template category).
 const aiTemplateItems = [
@@ -760,6 +801,18 @@ const NAV_ITEMS: NavConfig[] = [
     icon: AllToolsIcon,
     tone: "orange",
     match: "/seba-lagbe-tools",
+  },
+  {
+    id: "games",
+    href: "/games",
+    label: "Seba Lagbe Games",
+    icon: GamesIcon,
+    tone: "violet",
+    match: "/games",
+    tag: {
+      text: "New",
+      className: "bg-[color:var(--t-highlight)] text-[color:var(--t-accent-dark)] ring-1 ring-inset ring-[color:var(--t-accent)]/15",
+    },
   },
 ];
 const NAV_SIDE_GAP = 12;

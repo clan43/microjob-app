@@ -18,7 +18,7 @@ export const UI_CACHE_KEY = "sohoj_ui_v1";
  * page is shown anyway after this many milliseconds. Set it to 0 to never hold (English may flash).
  */
 export const I18N_HOLD_MAX_MS = 2500;
-export const NAV_ITEM_COUNT = 9; // must equal NAV_ITEMS.length in DashboardNavbar.tsx (checked there in dev)
+export const NAV_ITEM_COUNT = 10; // must equal NAV_ITEMS.length in DashboardNavbar.tsx (checked there in dev)
 
 const SCRIPT = `(function(){try{
 var d=document.documentElement,s=d.style,N=${NAV_ITEM_COUNT};

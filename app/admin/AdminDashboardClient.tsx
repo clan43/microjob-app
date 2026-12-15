@@ -23,6 +23,7 @@ import {
   Copy,
   Clock3,
   CreditCard,
+  Gamepad2,
   KeyRound,
   LayoutDashboard,
   LogIn,
@@ -69,13 +70,14 @@ import SubscriptionPlansPanel from "./_components/SubscriptionPlansPanel";
 import PrintMediaAccessPanel from "./_components/PrintMediaAccessPanel";
 import ShopsPanel from "./_components/ShopsPanel";
 import BotStatusPanel from "./_components/BotStatusPanel";
+import GamesPanel from "./_components/GamesPanel";
 import UserAlertsPanel, { type AlertPrefill } from "./_components/UserAlertsPanel";
 import { useSiteSettings } from "@/app/_components/SiteSettingsProvider";
 import "./admin-theme.css";
 import { visibleInterval } from "@/app/_lib/visiblePolling";
 import { ADMIN_CHAT_BADGE_POLL_MS } from "@/lib/presenceConstants";
 
-type TabKey = "overview" | "users" | "subscriptions" | "chats" | "generations" | "settings" | "payment-gateway" | "smtp" | "subscription-plans" | "bot-status" | "user-alerts" | "shops" | "print-media";
+type TabKey = "overview" | "users" | "subscriptions" | "chats" | "generations" | "settings" | "payment-gateway" | "smtp" | "subscription-plans" | "bot-status" | "user-alerts" | "shops" | "print-media" | "games";
 // useLayoutEffect in the browser (before paint), useEffect on the server (no SSR warning).
 const useIsoLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
@@ -1456,6 +1458,12 @@ export default function AdminDashboardClient() {
         icon: Printer,
         badgeCount: 0,
       },
+      {
+        key: "games" as const,
+        label: "Games",
+        icon: Gamepad2,
+        badgeCount: 0,
+      },
     ],
     [chatUnreadCount],
   );
@@ -1484,7 +1492,9 @@ export default function AdminDashboardClient() {
                           ? "Public shop pages"
                           : tab === "print-media"
                             ? "Print Media free / premium"
-                            : "Website settings";
+                            : tab === "games"
+                              ? "Games"
+                              : "Website settings";
 
   // Users -> "Send popup": jump to User Alerts with this user already selected
   const sendPopupTo = (user: { email?: string; fullName?: string }) => {
@@ -3075,6 +3085,7 @@ export default function AdminDashboardClient() {
           {tab === "subscription-plans" && <SubscriptionPlansPanel key={subscriptionPlansRefreshKey} />}
           {tab === "print-media" && <PrintMediaAccessPanel />}
           {tab === "bot-status" && <BotStatusPanel />}
+          {tab === "games" && <GamesPanel />}
           {tab === "user-alerts" && <UserAlertsPanel prefill={alertPrefill} onPrefillUsed={() => setAlertPrefill(null)} />}
           {tab === "shops" && <ShopsPanel />}
 
