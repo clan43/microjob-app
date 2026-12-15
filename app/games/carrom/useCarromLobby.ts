@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { getClientAuthHeaders } from "@/lib/clientAuth";
 
 export type LobbyPlayer = { id: string; name: string; busy: boolean };
+/** a search result: a player who is online on the site (onCarrom = already on the carrom page) */
+export type FoundPlayer = LobbyPlayer & { onCarrom: boolean };
 export type Incoming = { id: string; name: string };
 export type Outgoing = {
   id: string;
@@ -114,6 +116,24 @@ export function useCarromLobby(isBusy: () => boolean) {
     },
     [call, refresh],
   );
+  /** online players whose name contains the text (hidden players are never found) */
+  const search = useCallback(
+    async (q: string): Promise<FoundPlayer[] | null> => {
+      const data = await call({ action: "search", q });
+      return data.success && Array.isArray(data.players) ? (data.players as FoundPlayer[]) : null;
+    },
+    [call],
+  );
+  /** challenge a player found by search (the id is a user id, not a list id) */
+  const challengeUser = useCallback(
+    async (to: string) => {
+      const data = await call({ action: "challenge-user", to });
+      if (!data.success) setNotice(typeof data.reason === "string" ? data.reason : "gone");
+      await refresh();
+      return !!data.success;
+    },
+    [call, refresh],
+  );
   const cancel = useCallback((id: string) => act({ action: "cancel", id }), [act]);
   const setVisible = useCallback((visible: boolean) => act({ action: "hide", hidden: !visible }), [act]);
 
@@ -127,6 +147,8 @@ export function useCarromLobby(isBusy: () => boolean) {
     notice,
     clearNotice,
     challenge,
+    challengeUser,
+    search,
     respond,
     cancel,
     setVisible,

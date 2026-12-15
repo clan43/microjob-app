@@ -7,6 +7,8 @@ import CarromPresence from "@/models/CarromPresence";
 import CarromChallenge from "@/models/CarromChallenge";
 import CarromMatch from "@/models/CarromMatch";
 import CarromWallet from "@/models/CarromWallet";
+import { PRESENCE_STALE_AFTER_MS } from "@/lib/presenceConstants";
+import { getAdminCredentials } from "@/lib/adminCredentials";
 import { ENTRY_FEE, POT, START_COINS } from "@/app/games/carrom/walletRules";
 import { releaseOnlineEntry } from "@/lib/carromOnlineEscrow";
 import { baseYOf, createCoins, makeBody, newMatch, SIZE, type Side } from "@/app/games/carrom/carromEngine";
@@ -15,7 +17,7 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 const ONLINE_MS = 20_000; // no ping for this long = gone
-const CHALLENGE_MS = 30_000; // time to answer
+const CHALLENGE_MS = 60_000; // time to answer (a player on another page of the site sees the alert within ~15 s)
 const COOLDOWN_MS = 60_000; // after "no", the same person can not be asked again for this long
 
 const fail = (status: number, reason: string) => NextResponse.json({ success: false, reason }, { status });
@@ -70,6 +72,8 @@ async function whyEntryFailed(userId: string): Promise<"coins" | "busy"> {
 
 /**
  * { action: "ping", busy }             I am here; returns the online list and my challenges
+ * { action: "search", q }            find a player who is online on the site, by name or exact e-mail
+ * { action: "challenge-user", to }    to = a user id from the search result
  * { action: "challenge", to }          to = the id from the online list
  * { action: "respond", id, accept }
  * { action: "cancel", id }
@@ -111,6 +115,64 @@ export async function POST(request: Request) {
           : null,
         acceptedIncoming: acceptedIncoming ? { id: acceptedIncoming.matchId, opponentName: acceptedIncoming.fromName || "Player" } : null,
       });
+    }
+
+    if (body?.action === "search") {
+      // Everyone who is online ON THE SITE (the same list the admin sees), not only the people who
+      // already have the carrom page open. Found by part of the name, or by the exact full e-mail
+      // (the e-mail itself is never sent back, only the name).
+      const q = typeof body.q === "string" ? body.q.trim().slice(0, 80) : "";
+      if (q.length < 2) return NextResponse.json({ success: true, players: [] });
+      const safe = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); // the text is a name, never a pattern
+      const or: Record<string, unknown>[] = [{ fullName: { $regex: safe, $options: "i" } }];
+      if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(q)) or.push({ email: q.toLowerCase() });
+      const filter: Record<string, unknown> = {
+        isBanned: { $ne: true },
+        lastSeenAt: { $gte: since(PRESENCE_STALE_AFTER_MS) },
+        $or: or,
+      };
+      if (mongoose.isValidObjectId(me)) filter._id = { $ne: me };
+      const mainAdminEmail = getAdminCredentials().email;
+      if (mainAdminEmail) filter.email = { $ne: mainAdminEmail };
+      const users = (await User.find(filter).sort({ lastSeenAt: -1 }).limit(20).select("fullName").lean()) as any[];
+      const ids = users.map((u) => String(u._id));
+      const [presence, matches] = (await Promise.all([
+        CarromPresence.find({ userId: { $in: ids } }).select("userId hidden busy lastSeen").lean(),
+        CarromMatch.find({ status: "active", $or: [{ player1Id: { $in: ids } }, { player2Id: { $in: ids } }] }).select("player1Id player2Id").lean(),
+      ])) as any[][];
+      const inMatch = new Set<string>();
+      for (const m of matches) { inMatch.add(m.player1Id); inMatch.add(m.player2Id); }
+      const presenceOf = new Map<string, any>(presence.map((r: any) => [r.userId, r]));
+      const players = users
+        .filter((u) => !presenceOf.get(String(u._id))?.hidden) // "do not show me" is respected
+        .map((u) => {
+          const id = String(u._id);
+          const row = presenceOf.get(id);
+          const onCarrom = !!row && new Date(row.lastSeen).getTime() >= Date.now() - ONLINE_MS;
+          return {
+            id,
+            name: (u.fullName || "Player").trim().slice(0, 40),
+            busy: inMatch.has(id) || (onCarrom && !!row.busy),
+            onCarrom,
+          };
+        });
+      return NextResponse.json({ success: true, players });
+    }
+
+    if (body?.action === "challenge-user" && mongoose.isValidObjectId(body.to)) {
+      // A friend who is online on the site (maybe on another page): he gets an alert and can join.
+      const to = String(body.to);
+      if (to === me) return fail(400, "gone");
+      const target = (await User.findOne({ _id: to, isBanned: { $ne: true }, lastSeenAt: { $gte: since(PRESENCE_STALE_AFTER_MS) } }).select("fullName").lean()) as any;
+      if (!target) return fail(400, "gone");
+      const theirPresence = (await CarromPresence.findOne({ userId: to }).select("hidden").lean()) as any;
+      if (theirPresence?.hidden) return fail(400, "gone");
+      if (await CarromMatch.exists({ status: "active", $or: [{ player1Id: to }, { player2Id: to }] })) return fail(400, "opponent-busy");
+      if (await CarromMatch.exists({ status: "active", $or: [{ player1Id: me }, { player2Id: me }] })) return fail(400, "busy");
+      if (await CarromChallenge.exists({ fromId: me, status: "pending", createdAt: fresh() })) return fail(400, "waiting");
+      if (await CarromChallenge.exists({ fromId: me, toId: to, status: "declined", createdAt: { $gte: since(COOLDOWN_MS) } })) return fail(400, "declined");
+      await CarromChallenge.create({ fromId: me, fromName: await nameOf(me), toId: to, toName: (target.fullName || "Player").trim().slice(0, 40) });
+      return NextResponse.json({ success: true });
     }
 
     if (body?.action === "challenge" && mongoose.isValidObjectId(body.to)) {

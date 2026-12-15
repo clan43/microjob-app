@@ -13,6 +13,7 @@ import MyFilesSavedPopup from "./_components/MyFilesSavedPopup";
 import FileExpiryPopup from "./_components/FileExpiryPopup";
 import PaidAccessWelcomePopup from "./_components/PaidAccessWelcomePopup";
 import UserAlertPopup from "./_components/UserAlertPopup";
+import CarromChallengeAlert from "./_components/CarromChallengeAlert";
 import PrePaintScript from "./_components/PrePaintScript";
 import ToolAccessGuard from "./_components/ToolAccessGuard";
 import HideOnPublicShop from "./_components/HideOnPublicShop";
@@ -133,6 +134,7 @@ export default async function RootLayout({
             <FileExpiryPopup />
             <PaidAccessWelcomePopup />
             <UserAlertPopup />
+            <CarromChallengeAlert />
           </HideOnPublicShop>
           <LoginSuccessOverlay />
         </UserBrandProvider>

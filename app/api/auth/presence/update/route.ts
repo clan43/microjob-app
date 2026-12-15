@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { getVerifiedRequestSession } from "@/lib/serverAuth";
 import { endPresenceSession, updatePresenceSnapshot } from "@/lib/presence";
+import CarromChallenge from "@/models/CarromChallenge";
+import CarromPresence from "@/models/CarromPresence";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -56,8 +58,23 @@ export async function POST(request: Request) {
       );
     }
 
+    // A friend challenged this user to carrom: the heartbeat carries the news to whatever page is open.
+    let carromChallenge: { id: string; name: string } | null = null;
+    try {
+      const pending = (await CarromChallenge.findOne({ toId: session.userId, status: "pending", createdAt: { $gte: new Date(Date.now() - 60_000) } })
+        .sort({ createdAt: -1 })
+        .select("fromName")
+        .lean()) as { _id: unknown; fromName?: string } | null;
+      if (pending) {
+        const mine = (await CarromPresence.findOne({ userId: session.userId }).select("hidden").lean()) as { hidden?: boolean } | null;
+        if (!mine?.hidden) carromChallenge = { id: String(pending._id), name: pending.fromName || "Player" };
+      }
+    } catch {
+      // the challenge alert is optional; the heartbeat itself must never fail because of it
+    }
+
     return NextResponse.json(
-      { success: true, role: "user" },
+      { success: true, role: "user", carromChallenge },
       { headers: { "Cache-Control": "no-store, max-age=0" } },
     );
   } catch (error) {

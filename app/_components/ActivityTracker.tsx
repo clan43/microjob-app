@@ -74,7 +74,7 @@ export default function ActivityTracker() {
       }
       busy = !leave;
       try {
-        await fetch("/api/auth/presence/update", {
+        const response = await fetch("/api/auth/presence/update", {
           method: "POST",
           credentials: "include",
           cache: "no-store",
@@ -82,6 +82,11 @@ export default function ActivityTracker() {
           headers: { "Content-Type": "application/json", ...credentials },
           body: JSON.stringify({ sessionId, leave }),
         });
+        if (!leave && response.ok) {
+          // a carrom challenge for this user is shown by CarromChallengeAlert (null = none)
+          const data = await response.json().catch(() => null);
+          window.dispatchEvent(new CustomEvent("sebalagbe:carrom-challenge", { detail: data?.carromChallenge ?? null }));
+        }
       } catch {
         // Presence is best-effort; the short server-side expiry cleans stale sessions.
       } finally {
