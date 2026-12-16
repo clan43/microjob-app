@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type ChangeEvent, type CSSPro
 import Link from "next/link";
 import ShopPageSection from "./ShopPageSection";
 import InvoiceSettingsSection from "./InvoiceSettingsSection";
+import BannerImageCropper, { type BannerCropLayout } from "./BannerImageCropper";
 import { useRouter } from "next/navigation";
 import {
   AlertCircle,
@@ -113,6 +114,8 @@ const EMPTY_BRAND: Brand = {
 const MAX_LOGO_BYTES = 2 * 1024 * 1024;
 const LOGO_TYPES = ["image/png", "image/jpeg", "image/webp"];
 const MAX_DASHBOARD_IMAGE_BYTES = 4 * 1024 * 1024;
+/** The picked picture may be large; it is cropped and compressed (under 4 MB) before upload. */
+const MAX_DASHBOARD_PICK_BYTES = 25 * 1024 * 1024;
 const DEFAULT_ACCENT = "#dc2626";
 const COLOR_PRESETS = ["#dc2626", "#ea580c", "#d97706", "#16a34a", "#0d9488", "#2563eb", "#7c3aed", "#db2777", "#334155"];
 const MAX_LENGTH: Record<TextKey, number> = {
@@ -990,6 +993,7 @@ export default function MyBrandPage() {
   const [dashboardImageBusy, setDashboardImageBusy] = useState<"idle" | "uploading" | "removing">("idle");
   const [dashboardImagePreview, setDashboardImagePreview] = useState("");
   const [dashboardImageError, setDashboardImageError] = useState("");
+  const [cropFile, setCropFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
   const [logoBusy, setLogoBusy] = useState<"idle" | "uploading" | "removing">("idle");
   const [localLogo, setLocalLogo] = useState("");
@@ -1445,7 +1449,7 @@ export default function MyBrandPage() {
     );
   };
 
-  const handleDashboardImageChosen = async (event: ChangeEvent<HTMLInputElement>) => {
+  const handleDashboardImageChosen = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file || dashboardImageBusy !== "idle") return;
@@ -1454,7 +1458,19 @@ export default function MyBrandPage() {
       setDashboardImageError(isBn ? "শুধু PNG, JPG বা WEBP ছবি দেওয়া যাবে।" : "Only PNG, JPG or WEBP images are allowed.");
       return;
     }
+    if (file.size > MAX_DASHBOARD_PICK_BYTES) {
+      setDashboardImageError(isBn ? "ছবিটি অনেক বড় (সর্বোচ্চ ২৫ MB)। একটু ছোট ছবি দিন।" : "The picture is too large (up to 25 MB). Please choose a smaller one.");
+      return;
+    }
+    // Every picture goes through the crop step first, so a wrong-shaped picture can never break the dashboard.
+    setCropFile(file);
+  };
+
+  const uploadCroppedDashboardImage = async (file: File, layout: BannerCropLayout) => {
+    if (dashboardImageBusy !== "idle") return;
+    setDashboardImageError("");
     if (file.size > MAX_DASHBOARD_IMAGE_BYTES) {
+      setCropFile(null);
       setDashboardImageError(isBn ? "ব্যানার ছবি সর্বোচ্চ ৪ MB হতে পারবে।" : "The banner image must be 4 MB or smaller.");
       return;
     }
@@ -1479,20 +1495,26 @@ export default function MyBrandPage() {
       if (!mountedRef.current) return;
       if (response.status === 403 && data.code === "BRANDING_LOCKED") {
         setUnlocked(false);
+        setCropFile(null);
         setDashboardImageError(tt("lockedNow"));
         return;
       }
       const uploadedImageUrl = typeof data.bannerImageUrl === "string" ? data.bannerImageUrl : "";
       if (!response.ok || !data.success || !uploadedImageUrl) {
+        setCropFile(null);
         setDashboardImageError(data.message || tt("saveFailed"));
         return;
       }
-      setDashboardSettings((current) => ({ ...current, bannerImageUrl: uploadedImageUrl }));
+      setCropFile(null);
+      setDashboardSettings((current) => ({ ...current, bannerImageUrl: uploadedImageUrl, bannerMode: layout }));
       setSavedDashboardSettings((current) => ({ ...current, bannerImageUrl: uploadedImageUrl }));
       showToast("success", data.message || "OK");
       announceBrandChanged();
     } catch {
-      if (mountedRef.current) setDashboardImageError(tt("networkError"));
+      if (mountedRef.current) {
+        setCropFile(null);
+        setDashboardImageError(tt("networkError"));
+      }
     } finally {
       URL.revokeObjectURL(objectUrl);
       if (mountedRef.current) {
@@ -1941,6 +1963,16 @@ export default function MyBrandPage() {
 
   return pageShell(
     <div className="mbp-grid mbp-grid-3">
+      {cropFile ? (
+        <BannerImageCropper
+          file={cropFile}
+          initialLayout={dashboardSettings.bannerMode === "image-full" ? "image-full" : "image-half"}
+          isBn={isBn}
+          busy={dashboardImageBusy !== "idle"}
+          onCancel={() => setCropFile(null)}
+          onConfirm={(cropped, layout) => void uploadCroppedDashboardImage(cropped, layout)}
+        />
+      ) : null}
       <SectionNav isBn={isBn} />
       <div className="min-w-0 space-y-6">
       <section id="mb-brand" className="scroll-mt-24 min-w-0 rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] p-4 shadow-sm sm:p-6">
@@ -2584,8 +2616,8 @@ export default function MyBrandPage() {
               </p>
               <p className="mt-1 text-[12px] leading-5 text-[color:var(--t-muted)]">
                 {isBn
-                  ? "ছবিটি পুরো ব্যানারের প্রস্থ নেবে এবং ছবির অনুপাত ধরে উচ্চতা নিজে ঠিক হবে (সর্বোচ্চ ৩৪০px)। ১৮০০ × ৩৪০px দিলে ডেস্কটপ, ট্যাবলেট ও মোবাইল—সব স্ক্রিনে পুরো ছবি কাটা ছাড়া দেখাবে (মোবাইলে ছবিটি ছোট দেখায়, তাই লেখা বড় ও মাঝখানে রাখুন)। অন্য সাইজ দিলে উচ্চতা ৩৪০px-এর বেশি হলে ওপর-নিচ থেকে কিছু অংশ কেটে যাবে।"
-                  : "The image fills the banner width and its height follows the image ratio (up to 340px). An 1800 × 340px image shows fully, without cropping, on desktop, tablet and mobile (it appears smaller on a phone, so keep text large and centered). Other sizes are accepted, but anything taller than 340px is cropped at the top and bottom."}
+                  ? "ছবিটি পুরো ব্যানারের প্রস্থ নেবে। সঠিক সাইজ ১৮০০ × ৩৪০px। যেকোনো সাইজের ছবি দিতে পারেন—আপলোডের সময় ক্রপ করার জানালা আসবে, সেখানে ছবি টেনে ও জুম করে ঠিকঠাক বসিয়ে নিন। মোবাইলে ছবিটি ছোট দেখায়, তাই লেখা বড় ও মাঝখানে রাখুন।"
+                  : "The image fills the banner width. The ideal size is 1800 × 340 px. You can pick a picture of any size: a crop window opens on upload so you can drag and zoom it into place. On a phone it appears smaller, so keep text large and centered."}
               </p>
             </div>
           ) : dashboardSettings.bannerMode === "image-half" ? (
@@ -2595,8 +2627,8 @@ export default function MyBrandPage() {
               </p>
               <p className="mt-1 text-[12px] leading-5 text-[color:var(--t-muted)]">
                 {isBn
-                  ? "ডেস্কটপে ছবিটি ব্যানারের প্রায় ৪৬% প্রস্থ নেয়, আর উচ্চতা বাম পাশের লেখার সমান হয় (প্রায় ৩৫০–৪০০px)। তাই ১০০০ × ৪৪০ px-এর চওড়া ছবি সবচেয়ে ভালো মেলে। মোবাইলে ছবি পুরো প্রস্থ নেয় আর উচ্চতা ২২০/২৮০px, তাই দুই পাশ থেকে কিছুটা কাটতে পারে। গুরুত্বপূর্ণ অংশ ছবির মাঝখানে রাখুন। নিচের প্রিভিউতে আনুমানিক ক্রপ দেখা যায়।"
-                  : "On desktop the image takes about 46% of the banner width and its height matches the text on the left (roughly 350–400px). A wide 1000 × 440 px image fits best. On mobile it uses the full width with a 220/280px height, so the sides may be cropped a little; keep the important part in the middle. The preview below shows an approximate crop."}
+                  ? "ডেস্কটপে ছবিটি ব্যানারের প্রায় ৪৬% প্রস্থ নেয়। সবচেয়ে ভালো মেলে ১০০০ × ৪৪০ px-এর চওড়া ছবি। সেলফি বা লম্বা ছবি দিলেও সমস্যা নেই—আপলোডের সময় ক্রপ করার জানালা আসবে, সেখানে মুখ বা গুরুত্বপূর্ণ অংশ ফ্রেমের ভেতরে এনে নিন। এতে ড্যাশবোর্ড কখনো বিগড়াবে না।"
+                  : "On desktop the image takes about 46% of the banner width. A wide 1000 × 440 px image fits best. Selfies or tall photos are fine: a crop window opens on upload so you can bring the face or key part inside the frame. The dashboard can no longer be stretched by a wrong-shaped picture."}
               </p>
             </div>
           ) : (
@@ -2609,7 +2641,7 @@ export default function MyBrandPage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="text-[14px] font-bold text-[color:var(--t-ink)]">{isBn ? "নিজের ব্যানার ছবি" : "Your banner image"}</p>
-              <p className="mt-0.5 text-[12.5px] text-[color:var(--t-muted)]">{isBn ? "PNG, JPG বা WEBP · সর্বোচ্চ ৪ MB" : "PNG, JPG or WEBP · up to 4 MB"}</p>
+              <p className="mt-0.5 text-[12.5px] text-[color:var(--t-muted)]">{isBn ? "PNG, JPG বা WEBP · যেকোনো সাইজের ছবি দিন, আপলোডের আগে ব্যানারের মাপে কেটে নিতে পারবেন" : "PNG, JPG or WEBP · any size works, you crop it to the banner shape before uploading"}</p>
             </div>
             <div className="flex flex-wrap gap-2">
               <button

@@ -422,10 +422,8 @@ function WelcomeBanner({
         <img
           src={bannerImageUrl}
           alt={brand?.brandName ? `${brand.brandName} banner` : "Dashboard banner"}
-          width={1800}
-          height={340}
           decoding="async"
-          className="block h-auto max-h-[340px] w-full object-cover"
+          className="block aspect-[1800/340] w-full object-cover"
         />
       ) : (
       <div className="flex flex-col gap-7 md:flex-row md:items-stretch md:justify-between md:gap-10 fit:flex-row fit:items-stretch fit:justify-between fit:gap-10">
@@ -558,9 +556,10 @@ function WelcomeBanner({
             </div>
           </div>
         ) : showHalfBannerImage ? (
-          <div className="w-full shrink-0 overflow-hidden rounded-lg bg-[color:var(--t-card)] shadow-[0_8px_24px_-10px_color-mix(in_srgb,var(--t-ink)_45%,transparent)] md:w-[46%] fit:w-[46%]">
+          <div className="relative h-[220px] w-full shrink-0 overflow-hidden rounded-lg bg-[color:var(--t-card)] shadow-[0_8px_24px_-10px_color-mix(in_srgb,var(--t-ink)_45%,transparent)] sm:h-[280px] md:h-auto md:min-h-[250px] md:w-[46%] fit:h-auto fit:min-h-[250px] fit:w-[46%]">
+            {/* The picture is pinned inside the box, so a tall or huge picture can never stretch the banner. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={bannerImageUrl} alt="Custom dashboard banner" className="block h-[220px] w-full object-cover sm:h-[280px] md:h-full md:min-h-[250px]" />
+            <img src={bannerImageUrl} alt="Custom dashboard banner" decoding="async" className="absolute inset-0 block h-full w-full object-cover" />
           </div>
         ) : showDefaultFeatureCard ? (
         <div
