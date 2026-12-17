@@ -2542,7 +2542,7 @@ export default function CarromGame() {
         </div>
 
         {/* phone / tablet: pull the controls up into the empty strip under the board (not while a menu or result covers it) */}
-        <div className={`carrom-controls relative z-10 mx-auto w-full max-w-[720px] shrink-0 px-3 pb-3 pt-1 lg:mt-0 lg:px-4 ${screen === "play" && !result ? "-mt-[11%]" : ""}`}>
+        <div className={`carrom-controls relative z-10 mx-auto w-full max-w-[720px] shrink-0 px-3 pb-3 pt-1 lg:mt-0 lg:px-4`}>
           <div className="grid grid-cols-1 gap-x-8 gap-y-3 rounded-2xl border border-[color:var(--t-line-2)] bg-[color:var(--t-card)] px-4 py-3 sm:grid-cols-2 sm:items-center">
             <div>
               <p className="mb-2 text-[14px] font-bold">

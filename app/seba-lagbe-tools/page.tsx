@@ -20,7 +20,6 @@ const categories = [
 // জুম-আউট / বড় স্ক্রিনে কন্টেন্ট ও ন্যাভবার একই অনুপাতে বড় হয় — এখন পুরোটা CSS দিয়ে
 // (globals.css: html[data-nav-scaled] .page-zoom), মান বসায় PrePaintScript + DashboardNavbar,
 // তাই রিলোডে প্রথম ফ্রেমেই সঠিক মাপ; JS state-এর জন্য অপেক্ষা নেই।
-// মোবাইল/ট্যাবলেটে আইকন বক্স ঘরের কত % নেবে: ToolTile-এ (touchCompact) আছে
 type SearchParamsLike = { get(name: string): string | null } | null;
 function SebaLagbeToolsContent({ searchParams }: { searchParams: SearchParamsLike }) {
     // subscribe to language changes so L("...") placeholders re-render (as the old page wrapper did)
@@ -353,8 +352,8 @@ function SebaLagbeToolsContent({ searchParams }: { searchParams: SearchParamsLik
         </section>
 
         {/* Tools Grid Section */}
-        {filteredTools.length > 0 ? (<div ref={gridRef} className="grid pt-3 grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4 sm:gap-x-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 fit:grid-cols-2 fit:gap-x-5 fit:gap-y-7 fit:sm:grid-cols-3 fit:md:grid-cols-4 fit:lg:grid-cols-6 fit:xl:grid-cols-8">
-            {filteredTools.map((tool) => (<ToolTile key={tool.id} tool={tool} touchCompact warm/>))}
+        {filteredTools.length > 0 ? (<div ref={gridRef} className="grid pt-3 grid-cols-3 gap-x-3 gap-y-5 md:grid-cols-4 md:gap-x-6 md:gap-y-8">
+            {filteredTools.map((tool) => (<ToolTile key={tool.id} tool={tool} warm/>))}
           </div>) : (
         /* No tools found - Empty State */
         <div className="flex flex-col items-center justify-center py-16 text-center bg-[color:var(--t-card)]/60 rounded-2xl border-2 border-dashed border-[color:var(--t-muted-2)] my-4">

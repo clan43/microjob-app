@@ -3,7 +3,7 @@ import { AiT, useAiEditorText } from "./aiEditorI18n";
 import React, { useRef, useState } from "react";
 import {
     Check,
-    ChevronLeft,
+    ChevronDown, ChevronLeft,
     ChevronRight,
     Download,
     ExternalLink,
@@ -95,6 +95,7 @@ export default function RecentGenerations({
     const { t } = useAiEditorText();
     const scrollRef = useRef<HTMLDivElement>(null);
     const [showAll, setShowAll] = useState(false);
+    const [downloadOpen, setDownloadOpen] = useState(false);
     const [showMeta, setShowMeta] = useState(false);
     const [bulkAction, setBulkAction] = useState<BulkAction | null>(null);
     const [selectedKeys, setSelectedKeys] = useState<Set<string>>(new Set());
@@ -275,9 +276,17 @@ export default function RecentGenerations({
           </div>
           <div className="flex flex-wrap gap-2">
             <button type="button" disabled={!generations.length || isProcessing} onClick={() => startBulkAction("print")} className="inline-flex items-center gap-1.5 rounded-lg bg-[#10B981] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#059669] disabled:cursor-not-allowed disabled:opacity-40"><Printer size={14}/>একসাথে প্রিন্ট</button>
-            <button type="button" disabled={!generations.length || isProcessing} onClick={() => startBulkAction("png")} className="inline-flex items-center gap-1.5 rounded-lg bg-[color:var(--t-accent)] px-3 py-2 text-xs font-bold text-white transition hover:bg-[color:var(--t-accent-dark)] disabled:cursor-not-allowed disabled:opacity-40"><FileImage size={14}/>PNG ডাউনলোড</button>
-            <button type="button" disabled={!generations.length || isProcessing} onClick={() => startBulkAction("jpg")} className="inline-flex items-center gap-1.5 rounded-lg bg-[color:var(--t-ink)] px-3 py-2 text-xs font-bold text-white transition hover:bg-[color:var(--k-59452A)] disabled:cursor-not-allowed disabled:opacity-40"><FileArchive size={14}/>JPG ডাউনলোড</button>
-            <button type="button" disabled={!generations.length || isProcessing} onClick={() => startBulkAction("pdf")} className="inline-flex items-center gap-1.5 rounded-lg border border-[color:var(--t-accent)]/40 bg-white px-3 py-2 text-xs font-bold text-[color:var(--t-accent)] transition hover:bg-[color:var(--t-accent)]/5 disabled:cursor-not-allowed disabled:opacity-40"><FileText size={14}/>এক PDF ডাউনলোড</button>
+            <div className="relative">
+              <button type="button" disabled={!generations.length || isProcessing} onClick={() => setDownloadOpen((open) => !open)} aria-expanded={downloadOpen} className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[color:var(--t-ink)] px-3 py-2 text-xs font-bold text-white transition disabled:cursor-not-allowed disabled:opacity-40"><Download size={14}/>ডাউনলোড<ChevronDown size={14}/></button>
+              {downloadOpen && (<>
+                <div className="fixed inset-0 z-40" onClick={() => setDownloadOpen(false)}/>
+                <div className="absolute right-0 top-full z-50 mt-1 w-40 rounded-xl border border-[color:var(--t-line)] bg-white p-1 shadow-xl">
+                  {([["png", "PNG", FileImage], ["jpg", "JPG", FileArchive], ["pdf", "এক PDF", FileText]] as const).map(([action, label, Icon]) => (
+                    <button key={action} type="button" onClick={() => { setDownloadOpen(false); startBulkAction(action); }} className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-bold text-[color:var(--t-ink)] hover:bg-[color:var(--t-bg-3)]"><Icon size={14}/>{label}</button>
+                  ))}
+                </div>
+              </>)}
+            </div>
             {onDeleteMany && <button type="button" disabled={!generations.length || isProcessing} onClick={() => startBulkAction("delete")} className="inline-flex items-center gap-1.5 rounded-lg border border-[color:var(--t-accent)] bg-[color:var(--t-accent)]/10 px-3 py-2 text-xs font-bold text-[color:var(--t-accent-dark)] transition hover:bg-[color:var(--t-accent)] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"><Trash2 size={14}/>ছবি মুছুন</button>}
           </div>
           </div>

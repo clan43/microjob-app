@@ -19,6 +19,7 @@ import TiePicker, { canHaveTie, getTieFromGuides, withTie } from "./TiePicker";
 import GuideIcon from "./GuideIcon";
 import PhotoSizeIcon from "./PhotoSizeIcon";
 import AdmissionPicker from "./AdmissionPicker";
+import CustomColorPicker from "./CustomColorPicker";
 import { CLOTHING_NAMES, CLOTHING_CATEGORIES, clothingIndexesFor, type ClothingCategoryId } from "./clothingStyles";
 import { JerseyOptionsPanel } from "./JerseyOptionsPanel";
 import { EMPTY_JERSEY, jerseySportOf, type JerseyOptions } from "./jerseyData";
@@ -864,6 +865,9 @@ export default function GenerationSettings({
   const dualMaxStep = !dualBgChosen ? 1 : !dressChosen.left ? 2 : !dressChosen.right ? 3 : 4;
   const goDualStep = (target: number) => setDualStep(Math.max(0, Math.min(target, dualMaxStep)));
   const dualBlocked = isDualMode && dualMissing.length > 0;
+  // "ছবি তৈরি করুন" বাটন আপলোড বক্সের নিচে দেখানো হয় (page.tsx-এর #ai-generate-slot)
+  const [generateSlot, setGenerateSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => { setGenerateSlot(document.getElementById("ai-generate-slot")); }, []);
   const DUAL_STEPS = [
     { label: "মাপ", title: "ছবির মাপ বাছুন", hint: "পুরো দুই জনের ছবির মাপ ঠিক করুন। না বুঝলে যেটা দেওয়া আছে সেটাই রাখুন।" },
     { label: "রং", title: "ব্যাকগ্রাউন্ডের রং বাছুন", hint: "পছন্দের রঙে একবার চাপ দিন। এই রঙেই দুজনের ছবির পেছনটা হবে। রং না বাছলে পরের ধাপে যাওয়া যাবে না।" },
@@ -1117,7 +1121,7 @@ export default function GenerationSettings({
         setShowClothingColorPicker(false);
         setClothModal(side);
       }}
-      className="gs-cloth-more mt-2 w-full min-h-[36px] items-center justify-center gap-1.5 px-2 py-2 rounded-lg border border-[color:var(--t-accent-border)] bg-[color:var(--t-accent-soft)] text-[color:var(--t-accent-dark)] text-[13px] xl:text-[length:0.875rem] font-semibold transition-colors hover:bg-[#FDDADA] cursor-pointer"
+      className="gs-cloth-more mt-2 w-full min-h-[42px] items-center justify-center gap-2 px-2 py-2 rounded-lg border border-[color:var(--t-accent-border)] bg-[color:var(--t-accent-soft)] text-[color:var(--t-accent-dark)] text-[15px] xl:text-[length:1rem] font-bold transition-colors hover:bg-[#FDDADA] cursor-pointer"
     >
       <Search size={16} aria-hidden="true" />
       <AiT>{"Browse all clothing"}</AiT>
@@ -1277,29 +1281,31 @@ export default function GenerationSettings({
         .gs-wrap .gs-noscroll { overflow: visible; max-height: none; }
         .gs-wrap .gs-cloth-more { display: none; }
         .gs-wrap[data-cap] .gs-cloth-more { display: flex; }
-        ${[15].map((n) => `.gs-wrap[data-cap="${n}"] .gs-cloth-grid > button:nth-child(n+${n + 2}) { display: none; }`).join("\n        ")}
+        ${[5].map((n) => `.gs-wrap[data-cap="${n}"] .gs-cloth-grid > button:nth-child(n+${n + 2}) { display: none; }`).join("\n        ")}
         .gs-wrap[data-cap] .gs-cloth-grid > button:has(.gs-sel-badge) { display: flex !important; }
         /* short screens: only the top-priority quick guides stay (selected ones always stay); the rest live in "Browse all" */
-        ${[8].map((n) => `.gs-wrap[data-gcap="${n}"] .gs-guide-grid > button:is(${Array.from({ length: 14 - n }, (_, i) => `[data-prio="${n + 1 + i}"]`).join(",")}):not(.gs-guide-on) { display: none; }`).join("\n        ")}
+        ${[4].map((n) => `.gs-wrap[data-gcap="${n}"] .gs-guide-grid > button:is(${Array.from({ length: 14 - n }, (_, i) => `[data-prio="${n + 1 + i}"]`).join(",")}):not(.gs-guide-on) { display: none; }`).join("\n        ")}
         .gs-wrap[data-gcap] .gs-guide-grid > button[data-prio="99"]:not(.gs-guide-on) { display: none; }
         /* ---- Layout: no JS. Grids auto-fill the available width; sizes are fluid (clamp / vh) with readable minimums. ---- */
         .gs-wrap {
           --gs-cloth-min: 52px; --gs-guide-min: 92px;
           --gs-sec-gap: 0px; --gs-label-gap: 8px; --gs-label-font: 1.0625rem;
           --gs-size-icon: 44px; --gs-size-gap: 4px; --gs-bg: 40px;
-          --gs-cloth-gap: 6px; --gs-guide-gap: 8px; --gs-guide-pad: 8px; --gs-guide-icon: 48px;
-          --gs-guide-font: 0.8125rem; --gs-guide-lines: 3;
+          --gs-cloth-gap: 6px; --gs-guide-gap: 8px; --gs-guide-pad: 8px; --gs-guide-icon: 58px;
+          --gs-guide-font: 0.9375rem; --gs-guide-lines: 3;
           --gs-btn-h: 36px; --gs-hint-font: 0.8125rem; --gs-hint-gap: 6px; --gs-gen-py: 10px;
         }
-        .gs-wrap .gs-cloth-grid { grid-template-columns: repeat(auto-fill, minmax(var(--gs-cloth-min), 1fr)); }
-        .gs-wrap .gs-guide-grid { grid-template-columns: repeat(auto-fill, minmax(var(--gs-guide-min), 1fr)); }
+        .gs-wrap .gs-cloth-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .gs-wrap .gs-cloth-grid .gs-cloth-img { aspect-ratio: auto; height: 76px; }
+        .gs-cloth-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; word-break: break-word; min-height: 2.3em; font-size: 15px; line-height: 1.15; font-weight: 800; color: #292524; text-align: center; width: 100%; }
+        .gs-wrap .gs-guide-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
         @media (min-width: 1280px) {
           .gs-wrap {
             --gs-sec-gap: clamp(8px, 1.5vh, 20px); --gs-label-gap: clamp(4px, 0.9vh, 8px);
             --gs-size-icon: clamp(34px, 5.4vh, 48px); --gs-size-gap: clamp(1px, 0.4vh, 4px); --gs-bg: clamp(28px, 4.4vh, 40px);
             --gs-cloth-min: clamp(46px, 6.2vh, 58px); --gs-cloth-gap: clamp(3px, 0.6vh, 6px);
-            --gs-guide-min: clamp(84px, 7vw, 104px); --gs-guide-gap: clamp(4px, 0.8vh, 8px); --gs-guide-pad: clamp(4px, 0.8vh, 8px); --gs-guide-icon: clamp(28px, 5.6vh, 52px);
-            --gs-btn-h: clamp(32px, 4.2vh, 38px); --gs-hint-gap: clamp(3px, 0.6vh, 6px); --gs-gen-py: clamp(7px, 1.2vh, 12px);
+            --gs-guide-min: clamp(84px, 7vw, 104px); --gs-guide-gap: clamp(4px, 0.8vh, 8px); --gs-guide-pad: clamp(4px, 0.8vh, 8px); --gs-guide-icon: clamp(44px, 6vh, 58px);
+            --gs-btn-h: clamp(38px, 4.8vh, 44px); --gs-hint-gap: clamp(3px, 0.6vh, 6px); --gs-gen-py: clamp(7px, 1.2vh, 12px);
           }
           /* fill the panel when the content is shorter than the screen; scroll the panel when it is taller */
           .gs-wrap { flex: 1 0 auto; }
@@ -1314,7 +1320,7 @@ export default function GenerationSettings({
           .gs-wrap .gs-guide-icon { width: var(--gs-guide-icon); height: var(--gs-guide-icon); }
           .gs-wrap .gs-guide-text { font-size: var(--gs-guide-font); -webkit-line-clamp: var(--gs-guide-lines); }
           .gs-wrap .gs-actions > button { min-height: var(--gs-btn-h); padding-top: 2px; padding-bottom: 2px; }
-          .gs-wrap .gs-hint { margin-top: var(--gs-hint-gap); font-size: var(--gs-hint-font); }
+          .gs-wrap .gs-hint { margin-top: var(--gs-hint-gap); font-size: 0.875rem; }
           .gs-wrap .gs-gen { padding-top: var(--gs-gen-py); padding-bottom: var(--gs-gen-py); }
           /* lists are never inner scrollers on desktop: the whole panel scrolls instead */
           .gs-wrap .gs-noscroll { overflow: visible; max-height: none; height: auto; min-height: 0; flex: 0 0 auto; }
@@ -1322,7 +1328,7 @@ export default function GenerationSettings({
           .ai-scroll .gs-noscroll button, .ai-scroll .gs-noscroll button * { cursor: pointer; }
         }
       `}</style>
-      <div ref={fitRef} className="gs-wrap flex flex-col shrink-0" data-cap="15" data-gcap="8">
+      <div ref={fitRef} className="gs-wrap flex flex-col shrink-0" data-cap="5" data-gcap="4">
       <div className="xl:flex-1 xl:min-h-0 xl:justify-between flex flex-col">
         <div className="gs-head flex items-center justify-between mb-4 xl:mb-[clamp(6px,1.2vh,16px)]">
           <span className="font-semibold text-base xl:text-[length:1.25rem] text-[color:var(--t-ink)] flex items-center gap-2">
@@ -1854,6 +1860,10 @@ export default function GenerationSettings({
             })}
           </div>
 
+          {showColorPicker && (
+            <CustomColorPicker value={customBgColor} onChange={setCustomBgColor} onDone={() => setShowColorPicker(false)} />
+          )}
+
           {/* Scene background: compact dropdown. Closed by default so the panel stays clean. */}
           <div className="mt-2">
             <button
@@ -1931,56 +1941,6 @@ export default function GenerationSettings({
             )}
           </div>
 
-          {showColorPicker && (
-            <div className="gs-pop absolute left-0 top-[90px] w-full max-w-[260px] bg-[color:var(--t-card)] border-2 border-[color:var(--t-accent)] rounded-2xl shadow-xl p-4 z-50">
-              <div className="flex justify-between items-center mb-3">
-                <span className="text-sm font-semibold text-[color:var(--t-ink)]">
-                  <AiT>{"Custom Background Color\n                "}</AiT>
-                </span>
-
-                <button
-                  type="button"
-                  onClick={() => setShowColorPicker(false)}
-                  className="text-stone-400 hover:text-stone-600 cursor-pointer p-1"
-                >
-                  <X size={14} />
-                </button>
-              </div>
-
-              <div className="flex flex-col gap-3">
-                <div className="flex items-center gap-3">
-                  <input
-                    type="color"
-                    value={customBgColor}
-                    onChange={(e) =>
-                      setCustomBgColor(e.target.value.toUpperCase())
-                    }
-                    className="w-12 h-10 rounded-lg cursor-pointer border border-stone-200 p-0 bg-transparent"
-                  />
-
-                  <input
-                    type="text"
-                    value={customBgColor}
-                    onChange={(e) => {
-                      const value = e.target.value.toUpperCase();
-                      if (/^#?[0-9A-F]{0,6}$/.test(value)) {
-                        setCustomBgColor(
-                          value.startsWith("#") ? value : `#${value}`,
-                        );
-                      }
-                    }}
-                    onBlur={() => {
-                      if (!/^#[0-9A-F]{6}$/i.test(customBgColor)) {
-                        setCustomBgColor("#8B1E1E");
-                      }
-                    }}
-                    className="flex-1 border border-stone-200 rounded-lg px-3 py-1.5 text-sm font-mono text-[color:var(--t-ink)] uppercase focus:outline-none focus:border-[color:var(--t-accent)]"
-                    aria-label={t("Custom background hex color")}
-                  />
-                </div>
-              </div>
-            </div>
-          )}
         </div>
 
         {/* CLOTHING STYLE SECTION */}
@@ -2026,8 +1986,8 @@ export default function GenerationSettings({
                   aria-label={t("No clothing")}
                   title={t("No clothing")}
                 >
-                  <span className="flex w-full aspect-square items-center justify-center"><Ban size={28} className="text-stone-400" /></span>
-                  <span className="gs-cloth-label w-full truncate text-center text-[12px] xl:text-[length:0.75rem] leading-tight font-semibold text-stone-700">{t("No clothing")}</span>
+                  <span className="gs-cloth-img flex w-full aspect-square items-center justify-center"><Ban size={32} className="text-stone-400" /></span>
+                  <span className="gs-cloth-name">{t("No clothing")}</span>
                 </button>
 
                 {clothVisible.map(([name, idx]) => {
@@ -2044,12 +2004,13 @@ export default function GenerationSettings({
                       }`}
                       aria-label={t(name)}
                     >
-                      <span className="block w-full aspect-square"><RawSvgClothingPreview
+                      <span className="gs-cloth-img block w-full aspect-square"><RawSvgClothingPreview
                         index={idx}
                         selected={isSelected}
                         color={isSelected ? currentColor : undefined}
                         alt={t(name)}
                       /></span>
+                      <span className="gs-cloth-name">{t(name)}</span>
 
                       {isSelected && (
                         <span className="gs-sel-badge absolute top-1 right-1 bg-[color:var(--t-accent)] text-white rounded-full p-0.5 shadow-sm z-10">
@@ -2090,11 +2051,12 @@ export default function GenerationSettings({
                         onClick={(e) => pickDualClothing(idx, e.currentTarget)}
                         className={`w-full rounded-xl border flex flex-col items-center justify-start gap-1 relative cursor-pointer transition-all hover:bg-[color:var(--t-hover)] px-1 pt-1.5 pb-1 overflow-hidden ${selected ? "border-[color:var(--t-accent)] ring-2 ring-[color:var(--t-accent)]/40 bg-[color:var(--t-highlight)]" : "border-[color:var(--t-line)] bg-[color:var(--t-card)]"}`}>
                         {idx < 0 ? (
-                          <span className="flex w-full aspect-square items-center justify-center"><Ban size={28} className="text-stone-400" /></span>
+                          <span className="gs-cloth-img flex w-full aspect-square items-center justify-center"><Ban size={32} className="text-stone-400" /></span>
                         ) : (
-                          <span className="block w-full aspect-square"><RawSvgClothingPreview index={idx} selected={selected}
+                          <span className="gs-cloth-img block w-full aspect-square"><RawSvgClothingPreview index={idx} selected={selected}
                             color={selected ? (dualTarget === "right" ? dualRightColor : dualLeftColor) : undefined} alt={t(name)} /></span>
                         )}
+                        <span className="gs-cloth-name">{t(name)}</span>
                         {selected && (
                           <span className="gs-sel-badge absolute top-1 right-1 bg-[color:var(--t-accent)] text-white rounded-full p-0.5 shadow-sm z-10"><Check size={10} strokeWidth={3} /></span>
                         )}
@@ -2256,13 +2218,13 @@ export default function GenerationSettings({
                   >
                     <span
                       aria-hidden="true"
-                      className={`gs-guide-icon mb-0.5 flex h-11 w-11 xl:h-[56px] xl:w-[56px] items-center justify-center rounded-lg transition-colors ${
+                      className={`gs-guide-icon mb-1 flex h-14 w-14 xl:h-[58px] xl:w-[58px] items-center justify-center rounded-lg transition-colors ${
                         active ? "bg-transparent" : "bg-transparent"
                       }`}
                     >
                       <GuideIcon label={item} size="100%" />
                     </span>
-                    <span className="gs-guide-text leading-[1.15] line-clamp-2 xl:line-clamp-3 break-words">{t(item)}</span>
+                    <span className="gs-guide-text font-bold leading-[1.2] line-clamp-3 break-words">{t(item)}</span>
                   </button>
                 );
               })}
@@ -2273,7 +2235,7 @@ export default function GenerationSettings({
               <button
                 type="button"
                 onClick={() => setShowEditingGuideLibrary(true)}
-                className="min-h-[36px] flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg border border-[color:var(--t-accent-border)] bg-[color:var(--t-accent-soft)] text-[color:var(--t-accent-dark)] text-[13px] xl:text-[length:0.9375rem] font-semibold transition-colors hover:bg-[color:var(--t-highlight)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]"
+                className="min-h-[42px] flex items-center justify-center gap-2 px-2 py-2 rounded-lg border border-[color:var(--t-accent-border)] bg-[color:var(--t-accent-soft)] text-[color:var(--t-accent-dark)] text-[15px] xl:text-[length:1rem] font-bold transition-colors hover:bg-[color:var(--t-highlight)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]"
               >
                 <Search size={18} aria-hidden="true" />
                 <AiT>{"Browse all editing guides"}</AiT>
@@ -2335,7 +2297,8 @@ export default function GenerationSettings({
             </span>
           </button>
         )}
-        <button
+        {generateSlot && createPortal(
+<button
           type="button"
           onClick={onGenerate}
           disabled={isGenerating || dualBlocked}
@@ -2359,7 +2322,7 @@ export default function GenerationSettings({
               <AiT>{"Generate Photo"}</AiT>
             </span>
           )}
-        </button>
+        </button>, generateSlot)}
       </div>
       </div>
       {clothModal &&
@@ -2441,7 +2404,7 @@ export default function GenerationSettings({
                     <p className="pt-1 text-[13.5px] font-bold text-[color:var(--t-ink)]">অথবা নিজে বাছুন</p>
                   </div>
                 )}
-                <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10">
+                <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6">
                   <button
                     type="button"
                     onClick={() => pickClothingInModal(-1)}
@@ -2452,7 +2415,7 @@ export default function GenerationSettings({
                     }`}
                   >
                     <span className="flex w-full aspect-square items-center justify-center"><Ban size={26} className="text-stone-400" /></span>
-                    <span className="w-full truncate text-center text-[12px] leading-tight font-semibold text-stone-700">{t("No clothing")}</span>
+                    <span className="gs-cloth-name">{t("No clothing")}</span>
                   </button>
                   {clothingIndexesFor(clothTab).map((idx) => {
                     const name = CLOTHING_NAMES[idx];
@@ -2471,6 +2434,7 @@ export default function GenerationSettings({
                         <span className="block w-full aspect-square">
                           <RawSvgClothingPreview index={idx} selected={picked} color={picked ? modalColor : undefined} alt={t(name)} />
                         </span>
+                        <span className="gs-cloth-name">{t(name)}</span>
                         {picked && (
                           <span className="absolute top-1 right-1 z-10 rounded-full bg-[color:var(--t-accent)] p-0.5 text-white shadow-sm">
                             <Check size={10} strokeWidth={3} />

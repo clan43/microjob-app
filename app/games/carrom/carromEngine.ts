@@ -13,9 +13,9 @@ export const R = SIZE - FRAME;
 export const T = FRAME;
 export const B = SIZE - FRAME;
 
-export const COIN_R = 11.5;
-export const STRIKER_R = 15;
-export const POCKET_R = 25;
+export const COIN_R = 14; // was 11.5 - bigger coins so they are easy to see and hit on phones
+export const STRIKER_R = 18; // was 15 - bigger striker for phones
+export const POCKET_R = 22; // was 25 - slightly smaller pockets, closer to a real carrom board
 export const POCKETS: [number, number][] = [
   [36, 36],
   [SIZE - 36, 36],
@@ -105,12 +105,12 @@ export function createCoins(): Body[] {
   // inner ring: 6 coins, alternating
   for (let i = 0; i < 6; i++) {
     const a = (i * 60 * Math.PI) / 180;
-    coins.push(makeBody(c + Math.cos(a) * 24, c + Math.sin(a) * 24, i % 2 === 0 ? "black" : "white"));
+    coins.push(makeBody(c + Math.cos(a) * COIN_R * (24 / 11.5), c + Math.sin(a) * COIN_R * (24 / 11.5), i % 2 === 0 ? "black" : "white"));
   }
   // outer ring: 12 coins, alternating, rotated 15deg so they sit between the inner ones
   for (let i = 0; i < 12; i++) {
     const a = ((15 + i * 30) * Math.PI) / 180;
-    coins.push(makeBody(c + Math.cos(a) * 46, c + Math.sin(a) * 46, i % 2 === 0 ? "white" : "black"));
+    coins.push(makeBody(c + Math.cos(a) * COIN_R * 4, c + Math.sin(a) * COIN_R * 4, i % 2 === 0 ? "white" : "black"));
   }
   return coins;
 }

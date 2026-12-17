@@ -11,6 +11,7 @@ import dynamic from "next/dynamic";
 import DashboardNavbar from "@/app/dashboard/_components/DashboardNavbar";
 import SubscriptionLock from "./_components/SubscriptionLock";
 import GenerationSettings from "./_components/GenerationSettings";
+import SizeAskModal, { type SizeAskChoice } from "./_components/SizeAskModal";
 import { buildExpressionRule, buildSkinToneRule, buildStandardFinishRule, expressionChangesFace, KEEP_SKIN_COLOR_RETOUCH_RULE, planEditingGuides, TIE_COLORS, TIE_STYLES } from "./_components/editingGuides";
 import PhotoPreviewArea from "./_components/PhotoPreviewArea";
 import QrCodeSidebar from "./_components/QrCodeSidebar";
@@ -230,6 +231,7 @@ export default function PhotoEditorPage() {
     const [showQrPopup, setShowQrPopup] = useState(false);
     const [applyGuidesSignal, setApplyGuidesSignal] = useState<{ id: number; guides: string[] } | null>(null);
     const [autoGenerateToken, setAutoGenerateToken] = useState(0);
+    const [showSizeAsk, setShowSizeAsk] = useState(false);
     const generatePhotoRef = useRef<() => void>(() => { });
     const wizardAfterUploadRef = useRef(false);
     // The guide opens after EVERY photo upload now. Old "don't show again" flags that visitors
@@ -607,11 +609,6 @@ export default function PhotoEditorPage() {
         { type: "preset", className: "bg-blue-600", value: "#2563EB" },
         { type: "preset", className: "bg-teal-700", value: "#0F766E" },
         { type: "preset", className: "bg-amber-100", value: "var(--k-FEF3C7)" },
-        {
-            type: "transparent",
-            className: "",
-            value: "transparent",
-        },
         { type: "custom", className: "", value: "" },
     ];
     const getSelectedBgColorValue = () => {
@@ -2260,6 +2257,24 @@ export default function PhotoEditorPage() {
         const timer = window.setTimeout(() => generatePhotoRef.current(), 250);
         return () => window.clearTimeout(timer);
     }, [autoGenerateToken]);
+    // "ছবি তৈরি করুন" without any size: ask once before generating.
+    const handleGenerateClick = () => {
+        if (!isDualMode && uploadedImage && !selectedSize && !generationInFlightRef.current) {
+            setShowSizeAsk(true);
+            return;
+        }
+        handleGeneratePhoto();
+    };
+    const handleSizeAskPick = (choice: SizeAskChoice) => {
+        setShowSizeAsk(false);
+        setSelectedSize(choice.size);
+        if (choice.visaSize)
+            setSelectedVisaSize(choice.visaSize);
+        if (choice.admissionSize)
+            setSelectedAdmissionLabel(choice.admissionSize);
+        // Generate after React has committed the chosen size.
+        setAutoGenerateToken((n) => n + 1);
+    };
     const handleResetSettings = () => {
         setResultItem(null);
         setPrintSession(null);
@@ -2414,7 +2429,7 @@ export default function PhotoEditorPage() {
         setShowCropModal(false);
     };
     generatePhotoRef.current = handleGeneratePhoto;
-    return (<div className="ai-root min-h-[100dvh] w-full max-w-[100vw] overflow-x-hidden xl:h-[100dvh] xl:min-h-[640px] xl:overflow-hidden bg-gradient-to-b from-[color:var(--t-bg)] to-[color:var(--t-bg-2)] flex flex-col relative select-none ai-editor-font">
+    return (<div className="ai-root min-h-[100dvh] w-full max-w-[100vw] overflow-x-hidden bg-gradient-to-b from-[color:var(--t-bg)] to-[color:var(--t-bg-2)] flex flex-col relative select-none ai-editor-font">
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
         /* ONE place for the page-level sizes. Change a number here and every panel follows. */
@@ -2585,22 +2600,26 @@ export default function PhotoEditorPage() {
 
       <ImagePreviewModal image={previewModalImage} onClose={() => { setPreviewModalImage(null); setPreviewStartWithEdit(false); }} onDelete={handleDeleteImage} onRegenerate={handleRegenerateFromModal} onSaveImage={handleSaveEditedImage} startWithEdit={previewStartWithEdit}/>
 
-      <div {...recentDropProps} className="ai-main relative flex-1 flex flex-col items-center p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:p-4 xl:min-h-0 xl:overflow-hidden xl:px-4 xl:py-3 min-w-0">
+      <div {...recentDropProps} className="ai-main relative flex-1 flex flex-col items-center p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:p-4 xl:px-4 xl:py-3 min-w-0">
         {isRecentDragOver && !isDualMode && (<div className="pointer-events-none absolute inset-2 z-50 flex items-center justify-center rounded-2xl border-4 border-dashed border-[color:var(--t-accent)]/70 bg-[color:var(--t-highlight)]/70 backdrop-blur-[1px]">
             <span className="rounded-xl bg-[color:var(--t-accent)] px-5 py-2.5 text-base font-semibold text-white shadow-lg"><AiT>{"Drop the photo here to edit it"}</AiT></span>
           </div>)}
         {/* xl: 3-column grid. Left = full-height settings panel (no inner scrollbar, the page itself scrolls).
             Middle + QR = row 1 (fixed viewport-based height). "Recent photos" = row 2, aligned under the upload box + QR. */}
-        <div className="ai-row relative flex flex-col lg:flex-row lg:flex-wrap xl:grid xl:grid-cols-[var(--ai-left-w)_minmax(0,1fr)] xl:grid-rows-[minmax(0,1fr)_auto] xl:flex-1 xl:min-h-0 w-full max-w-[1400px] xl:max-w-none gap-3 sm:gap-4 items-center lg:items-start xl:items-stretch min-w-0">
-          <div className="w-full lg:w-[var(--ai-left-w-lg)] lg:shrink-0 xl:w-full xl:row-span-2 xl:min-h-0 xl:overflow-hidden flex flex-col [&>*]:flex-1 xl:[&>*]:min-h-0">
-            <GenerationSettings coupleByRole={coupleByRole} setCoupleByRole={setCoupleByRole} photoSizes={photoSizes} selectedSize={selectedSize} handleSizeClick={handleSizeClick} showVisaPopup={showVisaPopup} setShowVisaPopup={setShowVisaPopup} visaSizesList={visaSizesList} showAdmissionPopup={showAdmissionPopup} setShowAdmissionPopup={setShowAdmissionPopup} selectedAdmissionLabel={selectedAdmissionLabel} setSelectedAdmissionLabel={setSelectedAdmissionLabel} selectedVisaSize={selectedVisaSize} setSelectedVisaSize={setSelectedVisaSize} selectedPassportSize={selectedPassportSize} setSelectedPassportSize={setSelectedPassportSize} setSelectedSize={setSelectedSize} isDualMode={isDualMode} exitDualMode={exitDualMode} dualSizeLabel={dualSizeLabel} setDualSizeLabel={setDualSizeLabel} hasLeftImage={!!leftImage} hasRightImage={!!rightImage} onDualStepChange={setDualGuideStep} backgroundColors={backgroundColors} selectedBg={selectedBg} setSelectedBg={setSelectedBg} sceneBackground={sceneBackground} setSceneBackground={setSceneBackground} setShowColorPicker={setShowColorPicker} showColorPicker={showColorPicker} customBgColor={customBgColor} setCustomBgColor={setCustomBgColor} selectedClothing={selectedClothing} setSelectedClothing={handleClothingSelectionChange} selectedClothingColor={selectedClothingColor} setSelectedClothingColor={setSelectedClothingColor} jerseyOptions={jerseyOptions} setJerseyOptions={setJerseyOptions} onEditingGuidesChange={handleEditingGuidesChange} applyGuidesSignal={applyGuidesSignal} onResetSettings={handleResetSettings} leftClothing={leftClothing} setLeftClothing={setLeftClothing} rightClothing={rightClothing} setRightClothing={setRightClothing} leftClothingColor={leftClothingColor} setLeftClothingColor={setLeftClothingColor} rightClothingColor={rightClothingColor} setRightClothingColor={setRightClothingColor} colorPickerRef={colorPickerRef} visaPopupRef={visaPopupRef} onGenerate={handleGeneratePhoto} onOpenSetupWizard={isDualMode ? undefined : openSetupWizardFromButton} isGenerating={isGenerating}/>
+        <div className="ai-row relative flex flex-col lg:flex-row lg:flex-wrap xl:grid xl:grid-cols-[var(--ai-left-w)_minmax(0,1fr)] xl:grid-rows-[minmax(560px,calc(100dvh-96px))_auto] w-full max-w-[1400px] xl:max-w-none gap-3 sm:gap-4 items-center lg:items-start xl:items-stretch min-w-0">
+          <div className="w-full lg:w-[var(--ai-left-w-lg)] lg:shrink-0 xl:w-full xl:min-h-0 xl:overflow-hidden flex flex-col [&>*]:flex-1 xl:[&>*]:min-h-0">
+            <GenerationSettings coupleByRole={coupleByRole} setCoupleByRole={setCoupleByRole} photoSizes={photoSizes} selectedSize={selectedSize} handleSizeClick={handleSizeClick} showVisaPopup={showVisaPopup} setShowVisaPopup={setShowVisaPopup} visaSizesList={visaSizesList} showAdmissionPopup={showAdmissionPopup} setShowAdmissionPopup={setShowAdmissionPopup} selectedAdmissionLabel={selectedAdmissionLabel} setSelectedAdmissionLabel={setSelectedAdmissionLabel} selectedVisaSize={selectedVisaSize} setSelectedVisaSize={setSelectedVisaSize} selectedPassportSize={selectedPassportSize} setSelectedPassportSize={setSelectedPassportSize} setSelectedSize={setSelectedSize} isDualMode={isDualMode} exitDualMode={exitDualMode} dualSizeLabel={dualSizeLabel} setDualSizeLabel={setDualSizeLabel} hasLeftImage={!!leftImage} hasRightImage={!!rightImage} onDualStepChange={setDualGuideStep} backgroundColors={backgroundColors} selectedBg={selectedBg} setSelectedBg={setSelectedBg} sceneBackground={sceneBackground} setSceneBackground={setSceneBackground} setShowColorPicker={setShowColorPicker} showColorPicker={showColorPicker} customBgColor={customBgColor} setCustomBgColor={setCustomBgColor} selectedClothing={selectedClothing} setSelectedClothing={handleClothingSelectionChange} selectedClothingColor={selectedClothingColor} setSelectedClothingColor={setSelectedClothingColor} jerseyOptions={jerseyOptions} setJerseyOptions={setJerseyOptions} onEditingGuidesChange={handleEditingGuidesChange} applyGuidesSignal={applyGuidesSignal} onResetSettings={handleResetSettings} leftClothing={leftClothing} setLeftClothing={setLeftClothing} rightClothing={rightClothing} setRightClothing={setRightClothing} leftClothingColor={leftClothingColor} setLeftClothingColor={setLeftClothingColor} rightClothingColor={rightClothingColor} setRightClothingColor={setRightClothingColor} colorPickerRef={colorPickerRef} visaPopupRef={visaPopupRef} onGenerate={handleGenerateClick} onOpenSetupWizard={isDualMode ? undefined : openSetupWizardFromButton} isGenerating={isGenerating}/>
           </div>
 
           <div className="w-full min-w-0 lg:flex-1 lg:basis-0 xl:flex-1 flex flex-col [&>*]:flex-1 xl:min-h-0 xl:[&>*]:min-h-0">
             <div className="flex flex-col xl:flex-row gap-3 xl:min-h-0 min-w-0">
               {/* Photo preview (kept mounted, hidden while the print section is open) */}
+              <div className="flex flex-col flex-1 min-w-0 gap-2 xl:min-h-0">
               <div className="flex flex-col flex-1 min-w-0 xl:min-h-0 [&>*]:flex-1 xl:[&>*]:min-h-0">
                 <PhotoPreviewArea onSwapPeople={swapDualPeople} onDropFile={handleDropFile} onDropRecent={(target, url, payload) => { if (target === "left" || target === "right") handleDropRecentToSlot(target, url, payload); }} isDualMode={isDualMode} uploadedImage={uploadedImage} setUploadedImage={setUploadedImage} leftImage={leftImage} setLeftImage={setLeftImage} rightImage={rightImage} setRightImage={setRightImage} triggerUpload={triggerUpload} enableDualMode={enableDualMode} exitDualMode={exitDualMode} activeBoxInfo={getCurrentBoxDimensions()} dualBoxInfo={dualBoxInfo} currentBgColorValue={getSelectedBgColorValue()} isGenerating={isGenerating} isDeleting={isDeleting} originalImageForDual={originalImageForDual} setOriginalImageForDual={setOriginalImageForDual} isDualPreviewActive={isDualPreviewActive} setIsDualPreviewActive={setIsDualPreviewActive} dualResultImage={dualResultImage} setDualResultImage={setDualResultImage} highlightSide={isDualMode ? (dualGuideStep === 2 ? "left" : dualGuideStep === 3 ? "right" : null) : null} resultFilter={liveResultFilter} resultInfo={resultInfo}/>
+              </div>
+              {/* "ছবি তৈরি করুন" বাটন এখানে বসে (GenerationSettings থেকে পোর্টাল হয়ে) */}
+              <div id="ai-generate-slot" className="mx-auto w-full max-w-[460px] shrink-0"/>
               </div>
               {/* Options appear right beside the generated photo */}
               {resultItem && !printSession && !bulkPrintSources && (<div className="flex justify-center xl:block xl:shrink-0">
@@ -2621,7 +2640,7 @@ export default function PhotoEditorPage() {
           </div>
 
           {/* Recent photos: aligned with the upload box (starts at its left edge, spans upload box + QR column) */}
-          <div className="w-full min-w-0 lg:basis-full xl:col-start-2 xl:col-span-1 xl:self-start">
+          <div className="w-full min-w-0 lg:basis-full xl:col-span-2 xl:self-start">
             <RecentGenerations generations={recentList} onImageClick={(img) => { setPreviewStartWithEdit(false); setPreviewModalImage(img); }} onBulkPrint={handleBulkPrint} isLoading={isFetching} savedSessions={savedSessions} onOpenSaved={handleOpenSavedSession} onDeleteSaved={handleDeleteSavedSession} onDeleteMany={performDeleteMany}/>
           </div>
         </div>
@@ -2637,6 +2656,7 @@ export default function PhotoEditorPage() {
         jersey: jerseyOptions,
         guides: editingGuides.filter((g) => !g.startsWith("Custom Instruction:")),
     }} photoSizes={photoSizes} visaSizesList={visaSizesList} backgroundColors={backgroundColors} onApply={applySetupWizard} onClose={closeSetupWizard}/>
+      <SizeAskModal open={showSizeAsk} passportSize={selectedPassportSize} visaSizes={visaSizesList} onPick={handleSizeAskPick} onSkip={() => { setShowSizeAsk(false); handleGeneratePhoto(); }} onClose={() => setShowSizeAsk(false)}/>
       <ConfirmDeleteModal open={!!deleteTarget} imageUrl={deleteTarget?.url} onCancel={() => setDeleteTarget(null)} onConfirm={() => performDeleteImage(deleteTarget)}/>
       </div>);
 }

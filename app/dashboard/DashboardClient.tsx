@@ -19,14 +19,8 @@ import UserAdminChat from "./_components/UserAdminChat";
 import { getClientSession } from "@/lib/clientAuth";
 import { getPersonalizedTools, ToolTile } from "@/app/_components/toolsData";
 import { prefetchMyFilesData } from "@/app/my-files/myFilesData";
-import { saveHomeLayout } from "@/app/_components/uiCache";
 // হোমে প্রথম কয়টা টুল দেখাবে (সব দেখাতে চাইলে বড় সংখ্যা দাও)
 const HOME_TOOLS_COUNT = 16;
-// রঙিন আইকন বক্স কত ছোট হবে (প্রতিটা ঘরের কত %); নামের লেখা আলাদা, পুরো ঘরের চওড়া পায়
-// ১০০ = আগের মতো বড়, ৭৫ = হালকা ছোট, ৬৫ = আরও ছোট
-const TOOL_TILE_SIZE_PERCENT = 65;
-// মোবাইল/ট্যাবলেটে (টাচ ডিভাইস) আইকন বক্স ঘরের কত % নেবে
-const TOOL_TILE_SIZE_PERCENT_TOUCH = 88;
 // "Popular Tools" হেডিং, সাবটাইটেল ও "View all" বাটনের ফন্ট (Inter থাকলে Inter, না থাকলে Segoe UI/সিস্টেম ফন্ট)
 const HEADING_FONT = {
   fontFamily:
@@ -108,15 +102,9 @@ function PopularToolsSection({ showAll = false }: { showAll?: boolean }) {
         </Link>
       </div>
 
-      <div className="mt-5 grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4 sm:gap-x-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 fit:grid-cols-8 fit:gap-x-5 fit:gap-y-6">
+      <div className="mt-5 grid grid-cols-3 gap-x-3 gap-y-5 md:grid-cols-4 md:gap-x-6 md:gap-y-8">
         {homeTools.map((tool) => (
-          <ToolTile
-            key={tool.id}
-            tool={tool}
-            // touch size here; on desktop `html[data-fit] [data-tile-box]` (globals.css) uses
-            // --tile-box-fit, which HomeScreen sets from TOOL_TILE_SIZE_PERCENT
-            boxPercent={TOOL_TILE_SIZE_PERCENT_TOUCH}
-          />
+          <ToolTile key={tool.id} tool={tool} />
         ))}
       </div>
     </section>
@@ -627,169 +615,21 @@ function WelcomeBanner({
 /* Home screen: Popular tools + banner, always one screen              */
 /* ------------------------------------------------------------------ */
 // ব্রাউজার জুম যাই হোক, টুলস + ব্যানার একসাথে পুরো স্ক্রিন জুড়ে আঁটবে; ফুটার একটু স্ক্রল করলে আসবে
-const FIT_MIN_WIDTH = 1232; // px — লেআউটের সবচেয়ে ছোট চওড়া (আগের মাপ)
-const FIT_MAX_WIDTH = 1800; // px — বড় স্ক্রিনে লেআউট এত চওড়া পর্যন্ত বাড়বে (কমালে লেখা বড় হবে কিন্তু দুই পাশে ফাঁকা বাড়বে; বাড়ালে উল্টো)
-const FIT_MAX_SCALE = 6; // জুম-আউটে/বড় স্ক্রিনে সর্বোচ্চ কতটা বড় হবে (বাড়ালে জুম-আউটেও পুরো স্ক্রিন জুড়ে থাকবে)
-const FIT_MIN_SCALE = 0.2; // অনেক জুমে সর্বনিম্ন কতটা ছোট হবে
 const FIT_PAD_Y = 24; // উপরে-নিচের ফাঁকা (px)
 const FIT_PAD_X = 24; // দুই পাশের ফাঁকা (px)
-function FitHome({
-  userName,
-  bannerBelow,
-}: {
-  userName: string | null;
-  bannerBelow: boolean;
-}) {
-  const sectionRef = useRef<HTMLElement | null>(null);
-  const contentRef = useRef<HTMLDivElement | null>(null);
-  // Desktop "fit": measure the real layout and write it to CSS variables on <html>. The variables
-  // were already set from the cache before first paint (PrePaintScript), so this normally only
-  // confirms them; if the screen / zoom / font really changed, it corrects them before paint.
-  useIsoLayoutEffect(() => {
-    const root = document.documentElement;
-    const section = sectionRef.current;
-    const content = contentRef.current;
-    if (!section || !content) return;
-    const mq = window.matchMedia("(pointer: fine)");
-    let teardown: (() => void) | null = null;
-    const start = () => {
-      teardown?.();
-      teardown = null;
-      root.setAttribute("data-fit", mq.matches ? "1" : "0");
-      if (!mq.matches) {
-        content.style.width = "";
-        return;
-      }
-      let raf = 0;
-      let raf2 = 0;
-      const update = () => {
-        // নেভবারের নিচ থেকে শুরু — উচ্চতা হাতে ধরে না দিয়ে মেপে নিচ্ছি
-        const top = Math.max(
-          section.getBoundingClientRect().top + window.scrollY,
-          0,
-        );
-        const availW = root.clientWidth - FIT_PAD_X * 2;
-        const availH = window.innerHeight - top - FIT_PAD_Y * 2;
-        if (availW <= 0 || availH <= 0) return;
-        // দুই চওড়ায় কন্টেন্টের উচ্চতা মেপে বের করছি স্ক্রিনের মাপে ঠিক কত চওড়া লেআউট আঁটবে
-        const measure = (w: number) => {
-          content.style.width = `${w}px`;
-          return content.offsetHeight;
-        };
-        const h1 = measure(FIT_MIN_WIDTH);
-        const h2 = measure(FIT_MAX_WIDTH);
-        if (!h1 || !h2) return;
-        const slope = (h2 - h1) / (FIT_MAX_WIDTH - FIT_MIN_WIDTH);
-        const base = h1 - slope * FIT_MIN_WIDTH;
-        const denom = availH - slope * availW;
-        const ideal =
-          denom > 0 && base > 0 ? (base * availW) / denom : FIT_MAX_WIDTH;
-        let width = Math.round(
-          Math.min(FIT_MAX_WIDTH, Math.max(FIT_MIN_WIDTH, ideal)),
-        );
-        let height = measure(width);
-        if (!height) {
-          content.style.width = "";
-          return;
-        }
-        const raw = Math.min(availW / width, availH / height);
-        const scale = Math.min(FIT_MAX_SCALE, Math.max(FIT_MIN_SCALE, raw));
-        // পুরো পেজ জুড়ে রাখতে: স্কেল ঠিক রেখে লেআউটকে স্ক্রিনের পুরো চওড়ায় ছড়িয়ে দিচ্ছি।
-        // চওড়া বাড়লে উচ্চতা কমে বা একই থাকে, তাই স্ক্রিনে এখনও আঁটবে।
-        const fillWidth = Math.round(availW / scale);
-        if (fillWidth > width) {
-          width = fillWidth;
-          height = measure(width);
-        }
-        // leave the CSS (var(--hv-w)) in charge of the width again
-        content.style.width = "";
-        if (!height) return;
-        const st = root.style;
-        const same =
-          st.getPropertyValue("--hv-w") === `${width}px` &&
-          st.getPropertyValue("--hv-h") === `${height}px` &&
-          st.getPropertyValue("--hv-top") === `${top}px` &&
-          Math.abs(parseFloat(st.getPropertyValue("--hv-s")) - scale) < 0.0005;
-        if (!same) {
-          st.setProperty("--hv-w", `${width}px`);
-          st.setProperty("--hv-h", `${height}px`);
-          st.setProperty("--hv-s", String(scale));
-          st.setProperty("--hv-top", `${top}px`);
-        }
-        saveHomeLayout({ w: width, h: height, s: scale, top });
-      };
-      // measure now (still before paint), then once more a frame later when the navbar has
-      // applied its own zoom scale so `top` is final. We do NOT wait for web fonts: the
-      // ResizeObserver below re-fits if a font changes the text size later.
-      update();
-      raf = requestAnimationFrame(update);
-      // জুম করলে viewport-এর মাপ বদলায়, তাই resize শুনছি
-      const onResize = () => {
-        update();
-        cancelAnimationFrame(raf2);
-        raf2 = requestAnimationFrame(update);
-      };
-      window.addEventListener("resize", onResize);
-      const ro = new ResizeObserver(update);
-      ro.observe(content);
-      teardown = () => {
-        cancelAnimationFrame(raf);
-        cancelAnimationFrame(raf2);
-        window.removeEventListener("resize", onResize);
-        ro.disconnect();
-      };
-    };
-    start();
-    mq.addEventListener("change", start);
-    return () => {
-      mq.removeEventListener("change", start);
-      teardown?.();
-    };
-  }, []);
-  return (
-    <section
-      ref={sectionRef}
-      className="home-fit-section mx-auto max-w-[1800px] px-4 pb-8 pt-4 sm:px-6 sm:pt-6 fit:mx-0 fit:flex fit:max-w-none fit:items-center fit:justify-center fit:p-6"
-      style={
-        {
-          "--tile-box-fit": `${TOOL_TILE_SIZE_PERCENT}%`,
-        } as CSSProperties
-      }
-    >
-      <div className="home-fit-outer">
-        <div ref={contentRef} className="home-fit-inner">
-          {bannerBelow ? (
-            <>
-              <PopularToolsSection />
-              <WelcomeBanner userName={userName} below />
-            </>
-          ) : (
-            <>
-              <WelcomeBanner userName={userName} />
-              <PopularToolsSection />
-            </>
-          )}
-        </div>
-      </div>
-    </section>
-  );
-}
-// ব্যানার পুরো সরিয়ে দিলে: স্ক্রিনে আঁটানোর স্কেল নেই, সব টুল স্বাভাবিক সাইজে দেখাবে (পেজ স্ক্রল হবে)
-function FullToolsHome() {
-  return (
-    <section
-      className="mx-auto max-w-[1800px] px-4 pb-8 pt-4 sm:px-6 sm:pt-6"
-      style={{ "--tile-box-fit": `${TOOL_TILE_SIZE_PERCENT}%` } as CSSProperties}
-    >
-      <PopularToolsSection showAll />
-    </section>
-  );
-}
+// টুল কার্ড বড় (ডেস্কটপে ৪টা করে), তাই এক স্ক্রিনে আঁটাতে ছোট করা হয় না — পেজ স্বাভাবিকভাবে স্ক্রল হয়
 function HomeScreen({ userName }: { userName: string | null }) {
   const { dashboardSettings } = useUserBrand();
   const position = dashboardSettings.bannerPosition;
-  if (position === "hidden") return <FullToolsHome />;
-  return <FitHome userName={userName} bannerBelow={position === "bottom"} />;
+  const bannerBelow = position === "bottom";
+  return (
+    <section className="mx-auto max-w-[1800px] px-4 pb-8 pt-4 sm:px-6 sm:pt-6">
+      {position !== "hidden" && !bannerBelow && <WelcomeBanner userName={userName} />}
+      {/* ব্যানার সরিয়ে দিলে সব টুল দেখাবে */}
+      <PopularToolsSection showAll={position === "hidden"} />
+      {bannerBelow && <WelcomeBanner userName={userName} below />}
+    </section>
+  );
 }
 /* ------------------------------------------------------------------ */
 /* Footer credit                                                       */

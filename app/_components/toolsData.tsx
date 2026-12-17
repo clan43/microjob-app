@@ -1,7 +1,7 @@
 "use client";
 import { T, useI18n } from "@/components/i18n/I18nProvider";
 import type { ReactNode } from "react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import PremiumLockIcon from "./PremiumLockIcon";
@@ -17,6 +17,8 @@ import type { UserBrandToolPreference } from "@/app/_lib/userBrandTools";
 type IconProps = {
   size?: number;
   className?: string;
+  // true: আইকনের চারপাশের ফাঁকা জায়গা কেটে পুরো বক্স জুড়ে দেখায় (ToolTile)
+  tight?: boolean;
 };
 
 const W = "#FFFFFF";
@@ -29,11 +31,23 @@ const RED = "#EF4444";
 const DOC = "M13 7.5h15l8 8V39a2.5 2.5 0 0 1-2.5 2.5h-18A2.5 2.5 0 0 1 13 39z";
 const FOLD = "M28 7.5v6a2 2 0 0 0 2 2h6";
 
-const Svg = ({ size = 42, className, children }: IconProps & { children?: ReactNode }) => (
-  <svg width={size} height={size} viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true" focusable="false">
-    {children}
-  </svg>
-);
+const Svg = ({ size = 42, className, tight = false, children }: IconProps & { children?: ReactNode }) => {
+  const ref = useRef<SVGSVGElement | null>(null);
+  // প্রতিটি আইকনের আসল আঁকার মাপ আলাদা, তাই মেপে viewBox বসানো হয় — সব আইকন সমান বড় দেখায়
+  useEffect(() => {
+    const svg = ref.current;
+    if (!tight || !svg) return;
+    const box = svg.getBBox();
+    if (!box.width || !box.height) return;
+    const side = Math.max(box.width, box.height) + 3; // stroke যেন কেটে না যায়
+    svg.setAttribute("viewBox", `${box.x + box.width / 2 - side / 2} ${box.y + box.height / 2 - side / 2} ${side} ${side}`);
+  }, [tight]);
+  return (
+    <svg ref={ref} width={size} height={size} viewBox={tight ? "4 4 40 40" : "0 0 48 48"} fill="none" className={className} aria-hidden="true" focusable="false">
+      {children}
+    </svg>
+  );
+};
 
 const Line = ({ x, y, width, color = INK, thickness = 2.2 }: { x: number; y: number; width: number; color?: string; thickness?: number }) => (
   <path d={`M${x} ${y}h${width}`} stroke={color} strokeWidth={thickness} strokeLinecap="round" />
@@ -734,7 +748,7 @@ function ProSeal({ compact = false, state = "unknown" }: {
         : (locale === "bn" ? "প্রো টুল — সাবস্ক্রিপশন প্রয়োজন" : "Pro tool — subscription required");
     const chip = compact ? "h-[18px] w-[18px]" : "h-5 w-5 sm:h-[22px] sm:w-[22px]";
     const chipIcon = compact ? 11 : 14;
-    return (<span title={title} className={`absolute z-10 ${compact ? "right-1 top-1 h-8 w-8" : "right-2 top-2 h-10 w-10 sm:h-11 sm:w-11"}`} style={{
+    return (<span title={title} className={`absolute z-10 ${compact ? "right-1 top-1 h-8 w-8" : "right-2 top-2 h-10 w-10 sm:h-11 sm:w-11 max-sm:right-0.5 max-sm:top-0.5 max-sm:origin-top-right max-sm:scale-[0.65]"}`} style={{
             transform: "rotate(9deg)",
             filter: compact
                 ? "drop-shadow(0 1px 2px rgba(88,50,0,0.45)) drop-shadow(0 0 3px rgba(255,214,90,0.4))"
@@ -779,7 +793,7 @@ function FreeSeal({ compact = false }: { compact?: boolean }) {
     const { locale } = useI18n();
     return (<span
       title={locale === "bn" ? "ফ্রি টুল" : "Free tool"}
-      className={`absolute z-10 ${compact ? "right-1 top-1 h-8 w-8" : "right-2 top-2 h-10 w-10 sm:h-11 sm:w-11"}`}
+      className={`absolute z-10 ${compact ? "right-1 top-1 h-8 w-8" : "right-2 top-2 h-10 w-10 sm:h-11 sm:w-11 max-sm:right-0.5 max-sm:top-0.5 max-sm:origin-top-right max-sm:scale-[0.65]"}`}
       style={{
         transform: "rotate(9deg)",
         filter: compact
@@ -857,17 +871,11 @@ export function loadSubscriptionAccess() {
     }
     return subscriptionAccessPromise;
 }
-export function ToolTile({ tool, boxPercent, touchCompact = false, warm = false, }: {
+export function ToolTile({ tool, warm = false }: {
     tool: ToolItem;
-    // true: compact (small box) layout on touch devices and the full-size layout on desktop,
-    // chosen purely by CSS (`fit:` = pointer: fine) so the server HTML already matches.
-    touchCompact?: boolean;
-    // দিলে শুধু রঙিন বক্স (আইকন) এই % এ ছোট হবে; নাম পুরো ঘরের চওড়া পাবে ও ছোট লেখায় দেখাবে
-    boxPercent?: number;
-    // Warm Sand + Red label styling (used by the Seba Lagbe Tools page only; default keeps the old look)
+    // Warm Sand + Red label styling (used by the Seba Lagbe Tools page only)
     warm?: boolean;
 }) {
-    const compact = typeof boxPercent === "number";
     const { locale, t } = useI18n();
     const IconComponent = tool.icon;
     const slug = getToolSlug(tool);
@@ -908,26 +916,20 @@ export function ToolTile({ tool, boxPercent, touchCompact = false, warm = false,
             ? `${displayName} খুলুন`
             : `Open ${tool.name}`;
     return (<Link href={toolHref} prefetch={false} className="flex w-full flex-col items-center group cursor-pointer" aria-label={accessibleLabel}>
-      <div className={`relative aspect-square ${touchCompact ? "w-[88%] rounded-[22px] fit:w-full fit:rounded-[28px]" : compact ? "rounded-[22px]" : "w-full rounded-[28px]"} ${tool.bgColor} flex items-center justify-center transition-transform duration-200 group-hover:scale-105 shadow-xs overflow-hidden`} style={compact ? { width: `${boxPercent}%` } : undefined} data-tile-box={compact ? "" : undefined}>
-        {tool.badge && (<span className={`absolute top-2.5 left-2.5 ${warm ? "text-[11px] font-bold px-2 py-0.5" : "text-[8px] font-black px-1.5 py-0.5"} uppercase text-white rounded-full shadow-xs ${tool.badge === "New" ? "bg-emerald-600" : "bg-red-500"}`}>
+      <div className={`relative aspect-square w-full rounded-[18px] md:rounded-[32px] ${tool.bgColor} flex items-center justify-center transition-transform duration-200 group-hover:scale-[1.03] shadow-xs overflow-hidden`}>
+        {tool.badge && (<span className={`absolute z-10 top-1.5 left-1.5 md:top-3 md:left-3 text-[9px] md:text-[13px] font-bold px-1.5 md:px-2.5 py-0.5 uppercase text-white rounded-full shadow-xs ${tool.badge === "New" ? "bg-emerald-600" : "bg-red-500"}`}>
             {badgeLabel}
           </span>)}
 
         {/* PRO seal stays for subscribers too, marked as unlocked. */}
-        {isPaid && <ProSeal compact={compact} state={proState}/>}
+        {isPaid && <ProSeal state={proState}/>}
 
-        {tool.access !== "paid" && <FreeSeal compact={compact} />}
+        {tool.access !== "paid" && <FreeSeal />}
 
-        {IconComponent && (<IconComponent size={compact ? 52 : 72} className={`text-[#ffffff] stroke-[1.75]${touchCompact ? " h-[52px]! w-[52px]! fit:h-[72px]! fit:w-[72px]!" : ""}`}/>)}
+        {IconComponent && (<IconComponent tight className="h-[84%] w-[84%] md:h-[90%] md:w-[90%] text-[#ffffff] stroke-[1.75]"/>)}
       </div>
 
-      <span className={`text-center transition-colors ${warm ? "group-hover:text-[color:var(--t-accent)]" : "group-hover:text-[#2563EB]"} ${warm && touchCompact
-            ? "mt-2 w-full px-1 text-[13px] font-medium leading-[1.35] tracking-[0.01em] text-[color:var(--t-ink-2)] line-clamp-2 fit:mt-2.5 fit:w-auto fit:px-0 fit:text-[16px] fit:font-medium fit:leading-normal fit:tracking-normal fit:text-[color:var(--t-ink)] fit:line-clamp-1"
-            : touchCompact
-            ? "mt-2 w-full px-1 text-[11px] font-medium leading-[1.3] tracking-[0.01em] text-slate-700 line-clamp-2 fit:mt-2.5 fit:w-auto fit:px-0 fit:text-[15px] fit:font-medium fit:leading-normal fit:tracking-normal fit:text-[#0F172A] fit:line-clamp-1"
-            : compact
-            ? "mt-2 w-full px-1 text-[13px] font-medium leading-[1.35] tracking-[0.01em] text-slate-700 line-clamp-2 fit:mt-2.5 fit:w-auto fit:px-0 fit:text-[16px] fit:leading-normal fit:tracking-normal fit:line-clamp-1"
-            : "mt-2.5 text-[15px] font-medium text-[#0F172A] line-clamp-1"}`}>
+      <span className={`mt-2 w-full px-1 text-center text-[12px] font-medium leading-[1.35] line-clamp-2 md:mt-3 md:text-[18px] md:line-clamp-1 transition-colors ${warm ? "text-[color:var(--t-ink)] group-hover:text-[color:var(--t-accent)]" : "text-[#0F172A] group-hover:text-[#2563EB]"}`}>
         {displayName}
       </span>
     </Link>);
