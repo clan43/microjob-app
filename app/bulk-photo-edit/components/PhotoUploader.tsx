@@ -94,7 +94,6 @@ export default function PhotoUploader({ photos, onAddPhotos, onRemovePhoto, onCl
 
       {photos.length === 0 ? (<div className="mt-2 flex min-h-[110px] flex-1 flex-col items-center justify-center rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--t-card-2)] p-4 text-center">
           <p className="text-[14.5px] font-semibold text-[color:var(--t-ink-2)]"><BulkT>{"No photos added yet"}</BulkT></p>
-          <p className="mt-1 max-w-[220px] text-[12.5px] leading-[1.6] text-[color:var(--t-ink-3)]"><BulkT>{"Bulk editing needs at least two photos in the queue."}</BulkT></p>
         </div>) : (<>
         <div className="scroll mt-2 grid max-h-[300px] min-h-0 grid-cols-3 content-start gap-2 overflow-y-auto pr-1 xl:max-h-none xl:flex-1">
           {photos.map((photo, index) => {
@@ -126,9 +125,6 @@ export default function PhotoUploader({ photos, onAddPhotos, onRemovePhoto, onCl
           })}
         </div></>)}
 
-      {photos.length === 1 && (<div className="mt-2.5 shrink-0 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[13px] font-medium leading-[1.55] text-amber-700"><BulkT>{"Add at least one more photo before bulk enhancement can run."}</BulkT></div>)}
 
-      {photos.length >= 2 && (<div className="mt-2.5 shrink-0 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-[13px] font-medium leading-[1.55] text-emerald-700">
-          <BulkT>{`${photos.length} photos are ready for bulk editing.`}</BulkT></div>)}
     </aside>);
 }

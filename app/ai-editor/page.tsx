@@ -2,6 +2,7 @@
 import { ADMISSION_PRESETS, parseAdmissionLabel, presetLabel } from "./_components/admissionSizes";
 import { DEFAULT_DUAL_SIZE, dualHalfLabel, dualLabelToMm } from "./_components/dualSizes";
 import { DEFAULT_PASSPORT_SIZE, passportLabelToMm } from "./_components/passportSizes";
+import { QUICK_SHORTCUT_KEY, QUICK_OPEN_RESULT_KEY } from "./_components/quickShortcut";
 import { AiT, useAiEditorText } from "./_components/aiEditorI18n";
 import { buildImageUploadRequest } from "@/lib/clientUpload";
 import { notifyMyFilesSaved } from "@/app/_lib/myFilesNotice";
@@ -234,6 +235,17 @@ export default function PhotoEditorPage() {
     const [showSizeAsk, setShowSizeAsk] = useState(false);
     const generatePhotoRef = useRef<() => void>(() => { });
     const wizardAfterUploadRef = useRef(false);
+    // Dashboard shortcut: the blob URL of the photo that arrived from the dashboard (skips the guide and generates straight away).
+    const quickShortcutUrlRef = useRef<string | null>(null);
+    // Embed mode: the dashboard runs this page invisibly in an iframe (?quickEmbed=1), shows its own loading
+    // and result popup, and gets the outcome through postMessage. Nothing is shown inside the iframe.
+    const isQuickEmbedRef = useRef<boolean>(typeof window !== "undefined" && new URLSearchParams(window.location.search).get("quickEmbed") === "1");
+    const quickOutcomeRef = useRef<{ ok: boolean; item?: Record<string, unknown>; error?: string; code?: string } | null>(null);
+    const postQuickOutcome = (outcome: { ok: boolean; item?: Record<string, unknown>; error?: string; code?: string }) => {
+        if (!isQuickEmbedRef.current || typeof window === "undefined" || window.parent === window)
+            return;
+        window.parent.postMessage({ type: "sebalagbe:quick-photo-result", ...outcome }, window.location.origin);
+    };
     // The guide opens after EVERY photo upload now. Old "don't show again" flags that visitors
     // saved earlier are removed so the guide comes back for them too.
     useEffect(() => {
@@ -774,14 +786,14 @@ export default function PhotoEditorPage() {
         const timer = window.setTimeout(() => setShowSlowNotice(true), 50000);
         return () => window.clearTimeout(timer);
     }, [isGenerating]);
-    const openImageForCrop = (file: File) => {
+    const openImageForCrop = (file: File): string | undefined => {
         if (!file.type.startsWith("image/")) {
             setErrorMessage("Please select a valid image file.");
-            return;
+            return undefined;
         }
         if (file.size > 12 * 1024 * 1024) {
             setErrorMessage("Image is too large. Please choose an image under 12 MB.");
-            return;
+            return undefined;
         }
         if (tempImageForCrop?.startsWith("blob:")) {
             URL.revokeObjectURL(tempImageForCrop);
@@ -794,6 +806,7 @@ export default function PhotoEditorPage() {
         setRotate(0);
         setShowCropModal(true);
         setRegeneratingId(null);
+        return imageUrl;
     };
     const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -1037,11 +1050,17 @@ export default function PhotoEditorPage() {
             if (tempImageForCrop.startsWith("blob:")) {
                 URL.revokeObjectURL(tempImageForCrop);
             }
+            const cameFromDashboardShortcut = quickShortcutUrlRef.current !== null && quickShortcutUrlRef.current === tempImageForCrop;
             setShowCropModal(false);
             setTempImageForCrop(null);
             // First-time friendly flow: guide the user through size, clothing and edits.
             wizardAfterUploadRef.current = false;
-            if (activeTarget !== "left" && activeTarget !== "right" && !isDualMode) {
+            if (cameFromDashboardShortcut) {
+                // Dashboard shortcut: size and straight studio pose are already chosen, so generate right away.
+                quickShortcutUrlRef.current = null;
+                setAutoGenerateToken((n) => n + 1);
+            }
+            else if (activeTarget !== "left" && activeTarget !== "right" && !isDualMode) {
                 setShowSetupWizard(true);
             }
         }
@@ -1053,6 +1072,128 @@ export default function PhotoEditorPage() {
             setIsCropping(false);
         }
     };
+    // Dashboard shortcut (hidden embed mode only): the dashboard host warms this page up, then sends "start".
+    // The size + photo it stored in sessionStorage are read here and the photo is generated straight away.
+    useEffect(() => {
+        if (!isQuickEmbedRef.current || window.parent === window)
+            return;
+        let timer: number | undefined;
+        const run = () => {
+            let raw: string | null = null;
+            try {
+                raw = window.sessionStorage.getItem(QUICK_SHORTCUT_KEY);
+                window.sessionStorage.removeItem(QUICK_SHORTCUT_KEY);
+            }
+            catch {
+                raw = null;
+            }
+            if (!raw) {
+                postQuickOutcome({ ok: false, error: "Photo data was not found. Please try again." });
+                return;
+            }
+            let handoff: { size?: string; passportSize?: string; visaSize?: string; admissionSize?: string; image?: string; at?: number } | null = null;
+            try {
+                handoff = JSON.parse(raw);
+            }
+            catch {
+                handoff = null;
+            }
+            if (!handoff?.size || !handoff.image || !handoff.at || Date.now() - handoff.at > 10 * 60 * 1000) {
+                postQuickOutcome({ ok: false, error: "Photo data was not valid. Please try again." });
+                return;
+            }
+            const data = handoff;
+            console.info("[quick-photo timing] start received in the hidden editor");
+            timer = window.setTimeout(async () => {
+                try {
+                    const file = await dataUrlToFile(data.image as string, `dashboard-photo-${Date.now()}.jpg`);
+                    setErrorMessage(null);
+                    setResultItem(null);
+                    setPrintSession(null);
+                    setSelectedSize(data.size as string);
+                    if (data.size === "Passport" && data.passportSize)
+                        setSelectedPassportSize(data.passportSize);
+                    if (data.size === "Visa" && data.visaSize)
+                        setSelectedVisaSize(data.visaSize);
+                    if (data.size === "Admission" && data.admissionSize)
+                        setSelectedAdmissionLabel(data.admissionSize);
+                    // Plain white studio background, own clothes kept, crooked photos straightened into a studio pose.
+                    setSelectedBg(0);
+                    setSelectedClothing(-1);
+                    const guides = ["Studio Straight Pose"];
+                    setEditingGuides(guides);
+                    setApplyGuidesSignal({ id: Date.now(), guides });
+                    setActiveTarget(null);
+                    quickShortcutUrlRef.current = openImageForCrop(file) ?? null;
+                }
+                catch (error) {
+                    console.error("Dashboard shortcut photo could not be opened:", error);
+                    postQuickOutcome({ ok: false, error: "Could not open the photo. Please try again." });
+                }
+            }, 30);
+        };
+        const onMessage = (event: MessageEvent) => {
+            if (event.origin !== window.location.origin || event.source !== window.parent)
+                return;
+            if ((event.data as { type?: string } | null)?.type === "sebalagbe:quick-photo-start")
+                run();
+        };
+        window.addEventListener("message", onMessage);
+        window.parent.postMessage({ type: "sebalagbe:quick-photo-ready" }, window.location.origin);
+        return () => {
+            window.removeEventListener("message", onMessage);
+            if (timer !== undefined)
+                window.clearTimeout(timer);
+        };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+    // Dashboard result popup -> "Open in AI Editor": the finished photo opens in the result panel (edit + print).
+    useEffect(() => {
+        if (isQuickEmbedRef.current)
+            return;
+        const openResult = (item: any) => {
+            const url: string = item?.url || item?.rawUrl;
+            if (!url)
+                return;
+            setErrorMessage(null);
+            setPrintSession(null);
+            setBulkPrintSources(null);
+            setDualResultImage(null);
+            setOriginalImageForDual(item.originalUrl || url);
+            setUploadedImage(url);
+            setIsDualPreviewActive(false);
+            showGeneratedResult({ ...item, url, rawUrl: item.rawUrl || url } as GeneratedResultItem, url);
+        };
+        let raw: string | null = null;
+        try {
+            raw = window.sessionStorage.getItem(QUICK_OPEN_RESULT_KEY);
+            if (raw)
+                window.sessionStorage.removeItem(QUICK_OPEN_RESULT_KEY);
+        }
+        catch {
+            raw = null;
+        }
+        if (raw) {
+            try {
+                openResult(JSON.parse(raw));
+            }
+            catch (error) {
+                console.error("Quick photo result could not be opened:", error);
+            }
+        }
+        // Already on this page when the popup button is pressed.
+        const onOpen = (event: Event) => openResult((event as CustomEvent).detail);
+        window.addEventListener("sebalagbe:quick-photo-open", onOpen);
+        return () => window.removeEventListener("sebalagbe:quick-photo-open", onOpen);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+    // The shortcut photo is used whole (same as pressing confirm in the crop window straight away).
+    useEffect(() => {
+        if (!showCropModal || !tempImageForCrop || quickShortcutUrlRef.current !== tempImageForCrop || isCropping)
+            return;
+        void handleConfirmCrop(null);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [showCropModal, tempImageForCrop]);
     const triggerUpload = (target: "single" | "left" | "right") => {
         setActiveTarget(target);
         fileInputRef.current?.click();
@@ -2071,6 +2212,7 @@ export default function PhotoEditorPage() {
                     ...newDocData,
                 };
                 setRecentList((prev) => prev.map((item) => item.id === regeneratingId ? { ...item, ...updatedItem } : item));
+                quickOutcomeRef.current = { ok: true, item: { ...newDocData, ...updatedItem, rawUrl: generatedUrl } };
                 showGeneratedResult({ ...newDocData, ...updatedItem, rawUrl: generatedUrl } as GeneratedResultItem, generatedUrl);
             }
             else {
@@ -2093,6 +2235,7 @@ export default function PhotoEditorPage() {
                 if (createdItem) {
                     setRecentList((prev) => [createdItem, ...prev]);
                 }
+                quickOutcomeRef.current = { ok: true, item: { ...newDocData, ...(createdItem || {}), rawUrl: generatedUrl } };
                 showGeneratedResult({ ...newDocData, ...(createdItem || {}), rawUrl: generatedUrl } as GeneratedResultItem, generatedUrl);
             }
             generationSucceeded = true;
@@ -2100,6 +2243,11 @@ export default function PhotoEditorPage() {
         catch (error) {
             const subscriptionRequired = error instanceof Error && error.message === "SUBSCRIPTION_REQUIRED";
             const limitReached = error instanceof Error && error.message === "GENERATION_RATE_LIMIT";
+            quickOutcomeRef.current = {
+                ok: false,
+                code: subscriptionRequired ? "SUBSCRIPTION_REQUIRED" : limitReached ? "GENERATION_RATE_LIMIT" : undefined,
+                error: error instanceof Error ? error.message : "Could not generate the photo. Please try again.",
+            };
             if (subscriptionRequired || limitReached) {
                 // The subscription dialog / limit alert popup already explains the next step.
                 // Do not render the guard response as a red application error.
@@ -2122,6 +2270,10 @@ export default function PhotoEditorPage() {
             }
             generationInFlightRef.current = false;
             setIsGenerating(false);
+            if (quickOutcomeRef.current) {
+                postQuickOutcome(quickOutcomeRef.current);
+                quickOutcomeRef.current = null;
+            }
             console.info(`[ai-editor timing] TOTAL (button press to result) ${((Date.now() - timingStartedAt) / 1000).toFixed(1)}s`);
         }
     };

@@ -1,5 +1,6 @@
 "use client";
 import { DT } from "./_components/DashboardText";
+import QuickPhotoShortcut from "./_components/QuickPhotoShortcut";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import {
   useEffect,
@@ -60,7 +61,7 @@ function PopularToolsSection({ showAll = false }: { showAll?: boolean }) {
   const homeTools = showAll ? visibleTools : visibleTools.slice(0, HOME_TOOLS_COUNT);
   return (
     <section className="py-4">
-      <div className="flex items-end justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3 lg:flex-nowrap">
         <div className="flex items-center gap-3">
           {/* ছোট নীল আকসেন্ট বার */}
           <span
@@ -81,6 +82,11 @@ function PopularToolsSection({ showAll = false }: { showAll?: boolean }) {
               <DT>{"Free tools to speed up your daily work.\n            "}</DT>
             </p>
           </div>
+        </div>
+
+        {/* Shortcut: pick a size, add a photo, press Generate (studio photo made by the AI Editor) */}
+        <div className="order-last w-full min-w-0 lg:order-none lg:max-w-[820px] lg:flex-1">
+          <QuickPhotoShortcut />
         </div>
 
         <Link

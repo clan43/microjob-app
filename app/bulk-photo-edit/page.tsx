@@ -743,7 +743,7 @@ export default function BulkPhotoEditPage() {
         );
     }
     return (<div
-      className="page-font flex min-h-screen select-none flex-col bg-gradient-to-b from-[color:var(--t-bg)] to-[color:var(--t-bg-2)] text-[color:var(--t-ink)] xl:h-[100dvh] xl:min-h-0 xl:overflow-hidden"
+      className="page-font flex min-h-screen select-none flex-col bg-gradient-to-b from-[color:var(--t-bg)] to-[color:var(--t-bg-2)] text-[color:var(--t-ink)] "
       aria-hidden={Boolean(cropSession)}
       style={{ display: cropSession ? "none" : undefined }}
     >
@@ -751,7 +751,9 @@ export default function BulkPhotoEditPage() {
       <DashboardNavbar />
       <SubscriptionLock />
 
-      <div className="flex flex-1 flex-col gap-3 p-2 sm:p-4 xl:min-h-0 xl:px-4 xl:py-3">
+      <div className="flex flex-1 flex-col gap-3 p-2 sm:p-4 xl:px-4 xl:py-3">
+        {/* উপরের অংশ: বড় স্ক্রিনে পুরো পেজ (নেভবার বাদে) জুড়ে থাকে; "সাম্প্রতিক তৈরি ছবি" এর নিচে নামানো */}
+        <section className="flex flex-col gap-3 xl:h-[calc(100dvh-5.5rem)] xl:min-h-[560px]">
         <div className="flex shrink-0 flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-center">
           <RetentionNotice variant="compact" className="min-w-0 flex-1" />
           <GenerationQuotaNotice />
@@ -786,6 +788,7 @@ export default function BulkPhotoEditPage() {
 
           <BulkOptionsPanel photosCount={photos.length} onEnhance={startEnhance} isProcessing={isProcessing} processedCount={processedCount} extras={extras} onExtrasChange={setExtras} sizeId={sizeId} onSizeChange={setSizeId} outputFormat={outputFormat} onOutputFormatChange={setOutputFormat}/>
         </div>
+        </section>
 
         <BulkRecentResults onPrint={printRecentResults} onNotify={setMessage}/>
       </div>

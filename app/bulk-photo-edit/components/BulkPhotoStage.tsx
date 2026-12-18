@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { BulkT, useBulkPhotoText } from "./bulkPhotoI18n";
-import { AlertCircle, CheckCircle2, Download, FileText, ImagePlus, LoaderCircle, MousePointerClick, Printer, RotateCcw, Ruler, Upload, } from "lucide-react";
+import { AlertCircle, CheckCircle2, Download, FileText, ImagePlus, LoaderCircle, Printer, RotateCcw, Ruler, Upload, } from "lucide-react";
 import BeforeAfterSlider from "./BeforeAfterSlider";
 import { BulkVideoCard } from "./BulkVideoGuide";
 import type { PhotoItem } from "./types";
@@ -37,12 +37,6 @@ const BULK_GATE_STAGES = [
     "Refining the details",
 ];
 
-const HOW_IT_WORKS = [
-    { icon: ImagePlus, title: "Upload your photos", text: "Add 2 to 20 photos in one go." },
-    { icon: MousePointerClick, title: "Pick outfit & size", text: "Keep your clothes or change them, then choose the photo size." },
-    { icon: Download, title: "Download results", text: "Each photo is edited separately and saved to My Files." },
-];
-
 export default function BulkPhotoStage({ photos, onAddPhotos, onDownloadResult, onDownloadAll, onDownloadPdf, onPrintSheet, isExporting, sizeSummary, onRetryPhoto, isProcessing, processedCount, }: BulkPhotoStageProps) {
     const { t } = useBulkPhotoText();
     const [dragging, setDragging] = useState(false);
@@ -59,7 +53,6 @@ export default function BulkPhotoStage({ photos, onAddPhotos, onDownloadResult, 
             <Upload size={26}/>
           </div>
           <h3 className="text-[20px] font-bold text-[color:var(--t-ink)]"><BulkT>{"Add 2 or more photos"}</BulkT></h3>
-          <p className="mt-2 max-w-md text-[14px] leading-[1.7] xl:mt-1 xl:leading-[1.5] text-[color:var(--t-ink-3)]"><BulkT>{"Add your photos, select the exact AI operations you need, and process the batch one photo at a time."}</BulkT></p>
           <span className="mt-5 xl:mt-3 inline-flex items-center gap-2 rounded-xl bg-[color:var(--k-D42020)] px-5 py-2.5 text-[15px] font-bold text-white shadow-sm transition hover:bg-[#AE1717]">
             <ImagePlus size={17}/><BulkT>{"Add photos"}</BulkT>
           </span>
@@ -68,19 +61,6 @@ export default function BulkPhotoStage({ photos, onAddPhotos, onDownloadResult, 
 
         <BulkVideoCard />
 
-        <div className="grid w-full max-w-2xl grid-cols-1 gap-3 sm:grid-cols-3">
-          {HOW_IT_WORKS.map((item, index) => {
-            const Icon = item.icon;
-            return (<div key={item.title} className="rounded-2xl border border-[color:var(--t-line)] bg-[color:var(--t-card)] p-3.5 xl:p-2.5 shadow-sm">
-              <div className="flex items-center gap-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[color:var(--t-accent-soft)] text-[color:var(--t-accent)]"><Icon size={15}/></span>
-                <span className="text-[12px] font-extrabold text-[color:var(--t-accent)]">{index + 1}</span>
-              </div>
-              <p className="mt-2 xl:mt-1 text-[14.5px] font-bold text-[color:var(--t-ink)]"><BulkT>{item.title}</BulkT></p>
-              <p className="mt-0.5 text-[12.5px] leading-[1.5] text-[color:var(--t-ink-3)]"><BulkT>{item.text}</BulkT></p>
-            </div>);
-          })}
-        </div>
       </div>);
     }
 

@@ -789,6 +789,19 @@ const BN: Record<string, string> = {
   "see all tools": "সব টুল দেখুন",
   "seba lagbe video guide": "Seba Lagbe ভিডিও গাইড",
 
+
+  // Dashboard "Quick photo" shortcut popups
+  "your photo is being created...": "আপনার ছবি তৈরি হচ্ছে...",
+  "please wait, do not close this page.": "একটু অপেক্ষা করুন, এই পেজ বন্ধ করবেন না।",
+  "your photo is ready!": "আপনার ছবি তৈরি হয়ে গেছে!",
+  "it is saved in my files and recent generations.": "ছবিটি আমার ফাইল ও সাম্প্রতিক ছবিতে সেভ হয়েছে।",
+  "open in ai editor to print": "এআই এডিটরে খুলে প্রিন্ট করুন",
+  "close": "বন্ধ করুন",
+  "the photo could not be created": "ছবিটি তৈরি করা যায়নি",
+  "the photo could not be created. please try again.": "ছবিটি তৈরি করা যায়নি। আবার চেষ্টা করুন।",
+  "creating the photo took too long. please try again.": "ছবি তৈরি হতে অনেক সময় লাগছে। আবার চেষ্টা করুন।",
+  "a subscription is needed to generate photos.": "ছবি তৈরি করতে সাবস্ক্রিপশন লাগবে।",
+  "your generation limit is reached for now. please try again later.": "আপাতত আপনার ছবি তৈরির সীমা শেষ। পরে আবার চেষ্টা করুন।",
 };
 
 function toBengaliDigits(value: string): string {

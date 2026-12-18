@@ -4,12 +4,14 @@ import SiteBrandLogo from "@/app/_components/SiteBrandLogo";
 import { useSiteSettings } from "@/app/_components/SiteSettingsProvider";
 import { useActiveBrand } from "@/app/_components/useActiveBrand";
 import { useUserBrand } from "@/app/_components/UserBrandProvider";
-import { useState, useEffect, useMemo, useId, type ComponentType } from "react";
+import { useState, useEffect, useMemo, type ComponentType } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { X, User as UserIcon, LayoutDashboard, FileText, Languages, Wallet, Settings, MessageCircle, PlayCircle, LogOut, Sparkles, PenLine, Images, LayoutTemplate, Printer, Wrench, Users, FolderOpen, Gamepad2, type LucideIcon, } from "lucide-react";
+import { X, User as UserIcon, LayoutDashboard, Languages, Wallet, Settings, MessageCircle, PlayCircle, LogOut, Users, FolderOpen, ChevronDown, type LucideIcon, } from "lucide-react";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { DT } from "./DashboardText";
+import { MyFilesColor, AIEditorColor, ManualEditorColor, BulkPhotoColor, AITemplateColor, AIDesignColor, QuestionPaperColor, PrintMediaColor, AllToolsColor, GamesColor, } from "./NavIcons";
+import { aiTemplateItems, printMediaItems } from "./navMenus";
 import { DEFAULT_SUPPORT_GROUP_URL, normalizeGroupLink } from "@/app/_components/FloatingSupportGroup";
 interface UserData {
     fullName?: string;
@@ -22,7 +24,7 @@ interface DashboardSidebarProps {
     user: UserData | null;
     onLogout: () => void;
 }
-type Badge = "New" | "Free";
+type Badge = "New" | "Free" | "PRO";
 type Tone = "blue" | "indigo" | "emerald" | "rose" | "slate";
 // আইকনের ছোট বক্সের রঙ — ইচ্ছা করেই কম সংখ্যক ও হালকা রাখা হয়েছে
 const TONES: Record<Tone, string> = {
@@ -37,40 +39,6 @@ type SidebarIcon = LucideIcon | ComponentType<{
     size?: number;
     strokeWidth?: number;
 }>;
-/**
- * AI Design: a vector pen nib drawing a bezier curve on an artboard, with an AI sparkle.
- * Same artwork as the navbar icon, drawn as a line icon so it follows the chip colour.
- */
-function AIDesignGlyph({ size = 15, strokeWidth = 1.9 }: {
-    size?: number;
-    strokeWidth?: number;
-}) {
-    const u = useId().replace(/[^a-zA-Z0-9]/g, "");
-    const nibBody = "M0 6.2L-3.3-.9Q-4-3.3-2.3-4.7H2.3Q4-3.3 3.3-.9Z";
-    return (<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <defs>
-        <mask id={`${u}mk`} maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
-          <rect width="24" height="24" fill="#fff"/>
-          <g transform="translate(15.5 15.5) rotate(135)" fill="#000" stroke="#000" strokeWidth="3.4">
-            <path d={nibBody}/>
-            <rect x="-2.9" y="-7.3" width="5.8" height="2.6" rx=".9"/>
-          </g>
-        </mask>
-      </defs>
-      <g mask={`url(#${u}mk)`}>
-        <rect fill="currentColor" fillOpacity=".18" x="3" y="4" width="14.6" height="14.6" rx="4"/>
-        <path d="M6.4 14.9C5.3 7.8 12.7 6 10.9 11"/>
-        <rect x="4.9" y="13.4" width="2.8" height="2.8" rx=".7" fill="currentColor" stroke="none"/>
-      </g>
-      <g transform="translate(15.5 15.5) rotate(135)">
-        <path fill="currentColor" fillOpacity=".38" d={nibBody}/>
-        <path d="M0 6.2V.7"/>
-        <circle cx="0" cy="-1.1" r=".9" fill="currentColor" stroke="none"/>
-        <rect fill="currentColor" fillOpacity=".38" x="-2.9" y="-7.3" width="5.8" height="2.6" rx=".9"/>
-      </g>
-      <path fill="currentColor" stroke="none" d="M20 1.6l.6 1.35 1.35.6-1.35.6-.6 1.35-.6-1.35-1.35-.6 1.35-.6z"/>
-    </svg>);
-}
 function IconChip({ icon: Icon, tone }: {
     icon: SidebarIcon;
     tone: Tone;
@@ -96,8 +64,17 @@ interface NavItem {
     label: string;
     href: string;
     icon: SidebarIcon;
+    /** Same full-colour icon the top navbar used to show. When set it replaces the small icon chip. */
+    navIcon?: ComponentType<{
+        size?: number;
+    }>;
     tone: Tone;
-    badge?: Badge;
+    badges?: Badge[];
+    /** Sub-links (AI Template / Print Media categories) shown in an expandable list. */
+    children?: {
+        label: string;
+        href: string;
+    }[];
     whatsapp?: boolean;
 }
 interface NavSection {
@@ -116,72 +93,22 @@ const NAV_SECTIONS: NavSection[] = [
                 icon: LayoutDashboard,
                 tone: "blue",
             },
-            { label: "My Files", href: "/my-files", icon: FolderOpen, tone: "blue" },
+            { label: "My Files", href: "/my-files", icon: FolderOpen, navIcon: MyFilesColor, tone: "blue" },
             { label: "My Profile", href: "/profile", icon: UserIcon, tone: "slate" },
         ],
     },
     {
         title: "Features & Tools",
         items: [
-            {
-                label: "AI Editor",
-                href: "/ai-editor",
-                icon: Sparkles,
-                tone: "indigo",
-            },
-            {
-                label: "Manual Editor",
-                href: "/manual-editor",
-                icon: PenLine,
-                tone: "indigo",
-            },
-            {
-                label: "Bulk Photo Edit",
-                href: "/bulk-photo-edit",
-                icon: Images,
-                tone: "emerald",
-                badge: "New",
-            },
-            {
-                label: "AI Template",
-                href: "/ai-template",
-                icon: LayoutTemplate,
-                tone: "indigo",
-            },
-            {
-                label: "AI Design",
-                href: "/ai-design",
-                icon: AIDesignGlyph,
-                tone: "rose",
-                badge: "New",
-            },
-            {
-                label: "Question Papers",
-                href: "/questions-create/create",
-                icon: FileText,
-                tone: "rose",
-                badge: "New",
-            },
-            {
-                label: "Print Media",
-                href: "/print-media",
-                icon: Printer,
-                tone: "blue",
-            },
-            {
-                label: "Seba Lagbe Tools",
-                href: "/seba-lagbe-tools",
-                icon: Wrench,
-                tone: "emerald",
-                badge: "Free",
-            },
-            {
-                label: "Seba Lagbe Games",
-                href: "/games",
-                icon: Gamepad2,
-                tone: "indigo",
-                badge: "New",
-            },
+            { label: "AI Editor", href: "/ai-editor", icon: UserIcon, navIcon: AIEditorColor, tone: "indigo", badges: ["PRO"] },
+            { label: "Manual Editor", href: "/manual-editor", icon: UserIcon, navIcon: ManualEditorColor, tone: "indigo", badges: ["Free"] },
+            { label: "Bulk Photo Edit", href: "/bulk-photo-edit", icon: UserIcon, navIcon: BulkPhotoColor, tone: "emerald", badges: ["PRO", "New"] },
+            { label: "AI Template", href: "/ai-template", icon: UserIcon, navIcon: AITemplateColor, tone: "indigo", badges: ["PRO"], children: aiTemplateItems },
+            { label: "AI Design", href: "/ai-design", icon: UserIcon, navIcon: AIDesignColor, tone: "rose", badges: ["PRO", "New"] },
+            { label: "Question Papers", href: "/questions-create/create", icon: UserIcon, navIcon: QuestionPaperColor, tone: "rose", badges: ["New", "Free"] },
+            { label: "Print Media", href: "/print-media", icon: UserIcon, navIcon: PrintMediaColor, tone: "blue", children: printMediaItems },
+            { label: "Seba Lagbe Tools", href: "/seba-lagbe-tools", icon: UserIcon, navIcon: AllToolsColor, tone: "emerald", badges: ["Free"] },
+            { label: "Seba Lagbe Games", href: "/games", icon: UserIcon, navIcon: GamesColor, tone: "indigo", badges: ["New"] },
         ],
     },
     {
@@ -222,7 +149,9 @@ function NavBadge({ type }: {
 }) {
     const styles = type === "Free"
         ? "bg-emerald-50 text-emerald-700 ring-emerald-600/20"
-        : "bg-[color:var(--t-accent-soft)] text-[color:var(--t-accent-dark)] ring-[color:var(--t-accent)]/20";
+        : type === "PRO"
+            ? "bg-gradient-to-b from-amber-200 to-amber-400 text-amber-950 ring-amber-600/30"
+            : "bg-[color:var(--t-accent-soft)] text-[color:var(--t-accent-dark)] ring-[color:var(--t-accent)]/20";
     return (<span className={`rounded-md px-1.5 py-0.5 text-[12px] font-bold leading-none ring-1 ring-inset ${styles}`}>
       {type}
     </span>);
@@ -248,6 +177,10 @@ function NavLink({ item, active, onClick, }: {
     const linkClass = `relative flex cursor-pointer items-center gap-3 rounded-lg px-2.5 py-1.5 text-[15.5px] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40 ${active
             ? "bg-[color:var(--t-highlight)] text-[color:var(--t-ink)]"
             : "text-[color:var(--t-ink)] hover:bg-[color:var(--t-hover)] hover:text-[color:var(--t-ink)]"}`;
+    const iconNode = item.navIcon
+        ? (<span className="flex h-8 w-8 shrink-0 items-center justify-center"><item.navIcon size={30}/></span>)
+        : (<IconChip icon={item.icon} tone={item.tone}/>);
+    const [expanded, setExpanded] = useState<boolean>(false);
     if (item.whatsapp) {
         // Opens the same WhatsApp support group as the floating button (admin can change it in Site Settings).
         const footerExtra = settings.footer as unknown as {
@@ -255,16 +188,30 @@ function NavLink({ item, active, onClick, }: {
         };
         const groupUrl = normalizeGroupLink(footerExtra?.whatsappGroupUrl) || DEFAULT_SUPPORT_GROUP_URL;
         return (<a href={groupUrl} target="_blank" rel="noopener noreferrer" onClick={onClick} className={linkClass}>
-      <IconChip icon={item.icon} tone={item.tone}/>
+      {iconNode}
       <span className="flex-1 truncate">{<DT>{label}</DT>}</span>
     </a>);
     }
-    return (<Link href={item.href} onClick={onClick} aria-current={active ? "page" : undefined} className={linkClass}>
+    const link = (<Link href={item.href} onClick={onClick} aria-current={active ? "page" : undefined} className={`${linkClass}${item.children ? " pr-10" : ""}`}>
       {active && (<span aria-hidden className="absolute -left-3 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-[color:var(--t-accent)]"/>)}
-      <IconChip icon={item.icon} tone={item.tone}/>
+      {iconNode}
       <span className="flex-1 truncate">{customNavName ? customNavName : <DT>{label}</DT>}</span>
-      {item.badge && <NavBadge type={item.badge}/>}
+      {item.badges?.map((badge) => <NavBadge key={badge} type={badge}/>)}
     </Link>);
+    if (!item.children)
+        return link;
+    const open = expanded;
+    return (<div>
+      <div className="relative">
+        {link}
+        <button type="button" onClick={() => setExpanded((current) => !current)} aria-expanded={open} aria-label={open ? "Hide categories" : "Show categories"} className="absolute right-1.5 top-1/2 flex h-7 w-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-[color:var(--t-muted)] transition-colors hover:bg-[color:var(--t-hover)] hover:text-[color:var(--t-ink)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40">
+          <ChevronDown size={16} className={`transition-transform duration-200 ${open ? "rotate-180" : ""}`}/>
+        </button>
+      </div>
+      {open && (<div className="ml-6 mt-0.5 space-y-0.5 border-l border-[color:var(--t-line)] pl-3">
+          {item.children.map((child) => (<Link key={child.href} href={child.href} onClick={onClick} className="block rounded-md px-2.5 py-1.5 text-[14px] font-medium text-[color:var(--t-ink-2)] transition-colors hover:bg-[color:var(--t-hover)] hover:text-[color:var(--t-ink)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40"><DT>{child.label}</DT></Link>))}
+        </div>)}
+    </div>);
 }
 /* ------------------------------------------------------------------ */
 /* Component                                                           */

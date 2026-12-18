@@ -10,6 +10,7 @@ import FloatingSupportGroup from "./_components/FloatingSupportGroup";
 import FloatingUserAdminChat from "./_components/FloatingUserAdminChat";
 import ImpersonationBanner from "./_components/ImpersonationBanner";
 import MyFilesSavedPopup from "./_components/MyFilesSavedPopup";
+import QuickPhotoHost from "./_components/QuickPhotoHost";
 import FileExpiryPopup from "./_components/FileExpiryPopup";
 import PaidAccessWelcomePopup from "./_components/PaidAccessWelcomePopup";
 import UserAlertPopup from "./_components/UserAlertPopup";
@@ -131,6 +132,7 @@ export default async function RootLayout({
             <FloatingSupportGroup />
             <FloatingUserAdminChat />
             <MyFilesSavedPopup />
+            <QuickPhotoHost />
             <FileExpiryPopup />
             <PaidAccessWelcomePopup />
             <UserAlertPopup />
