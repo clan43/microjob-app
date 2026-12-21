@@ -96,6 +96,26 @@ async function parseJson(response: Response): Promise<ProviderRecord> {
   return { message: raw.slice(0, 300) };
 }
 
+/** Gateways often send errors as objects ({error:{message}} / {errors:{field:[..]}}); turn them into readable text. */
+function errorText(value: unknown, depth = 0): string {
+  if (depth > 4 || value === null || value === undefined || typeof value === "boolean") return "";
+  if (typeof value === "string") return value.trim().startsWith("<") ? "" : value.trim().slice(0, 300);
+  if (typeof value === "number") return String(value);
+  if (Array.isArray(value)) return value.map((item) => errorText(item, depth + 1)).filter(Boolean).join(", ").slice(0, 300);
+  const record = value as ProviderRecord;
+  for (const key of ["message", "error", "detail", "errors"]) {
+    const text = errorText(record[key], depth + 1);
+    if (text) return text;
+  }
+  return Object.entries(record)
+    .map(([key, item]) => { const text = errorText(item, depth + 1); return text ? `${key}: ${text}` : ""; })
+    .filter(Boolean).join("; ").slice(0, 300);
+}
+
+function providerMessage(payload: ProviderRecord): string {
+  return errorText(payload.error) || errorText(payload.errors) || errorText(payload.message);
+}
+
 function parseMetadata(value: unknown): ProviderRecord {
   if (value && typeof value === "object" && !Array.isArray(value)) return value as ProviderRecord;
   if (typeof value === "string") {
@@ -168,13 +188,14 @@ export async function createCyberPayInvoice(input: CyberPayCheckoutInput): Promi
   }
   const accepted = payload.status === true;
   const providerOk = response.ok && accepted && Boolean(checkoutUrl) && Boolean(invoiceId);
-  const apiMessage = String(payload.message || payload.error || "").trim();
+  const apiMessage = providerMessage(payload);
+  if (!providerOk) console.error("[CyberPay] create-payment failed:", response.status, JSON.stringify(payload).slice(0, 600));
   return {
     providerOk,
     httpStatus: response.status,
     checkoutUrl,
     invoiceId,
-    message: providerOk ? "Cyber Pay payment created." : apiMessage ||
+    message: providerOk ? "Cyber Pay payment created." : apiMessage ? `Cyber Pay (HTTP ${response.status}): ${apiMessage}` :
       (response.status === 401 || response.status === 403 ? "Cyber Pay rejected the API key (check its scopes: Create Payment, Verify Payment)." :
         !response.ok ? `Cyber Pay checkout request failed (${response.status}).` :
         !accepted ? "Cyber Pay did not accept the checkout request." :
@@ -196,7 +217,7 @@ export async function verifyCyberPayPayment(invoiceId: string): Promise<CyberPay
     signal: AbortSignal.timeout(20_000),
   });
   const payload = await parseJson(response);
-  const message = String(payload.message || payload.error || "").trim();
+  const message = providerMessage(payload);
   // A real verify response carries the pp_id back; error bodies have status:false / a message instead.
   const providerOk = response.ok && payload.status !== false && Boolean(String(payload.pp_id || "").trim());
   return {
@@ -423,14 +444,15 @@ export async function testCyberPayConnection() {
       signal: controller.signal,
     });
     const payload = await parseJson(response);
-    const message = String(payload.message || payload.error || "").trim();
+    const message = providerMessage(payload);
     if (response.status === 401 || response.status === 403) {
       return { success: false, status: "auth-denied", httpStatus: response.status, message: "Cyber Pay rejected the API key. Check that the key is correct and has the Create Payment + Verify Payment scopes enabled." };
     }
     if (response.status === 429) {
       return { success: false, status: "rate-limited", httpStatus: response.status, message: "Cyber Pay rate limit hit. Wait 60 seconds and test again." };
     }
-    if (response.status === 404 || response.status === 400) {
+    const isJson = (response.headers.get("content-type") || "").toLowerCase().includes("json");
+    if (isJson && (response.status === 404 || response.status === 400)) {
       return { success: true, status: "connected", httpStatus: response.status, message: "Cyber Pay API connection confirmed. The dummy invoice was rejected as expected; no real payment was created." };
     }
     return { success: false, status: "unconfirmed", httpStatus: response.status, message: `Cyber Pay responded, but the probe was inconclusive (HTTP ${response.status}). ${message}`.trim() };

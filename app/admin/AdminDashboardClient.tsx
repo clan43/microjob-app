@@ -174,6 +174,15 @@ type SubscriptionRow = {
   carriedOverDays?: number;
   /** This plan ends, but the customer's access continues on a later plan. */
   isRenewed?: boolean;
+  /** First paid purchase = "new", any later paid purchase = "renewal", add-on packs = "addon". */
+  purchaseKind?: "new" | "renewal" | "addon";
+  /** 1 = first purchase, 2 = second purchase, ... */
+  purchaseNumber?: number;
+  previousPlanName?: string;
+  previousExpiredAt?: string | null;
+  /** Renewal bought after the old plan ended, or while it was still running. */
+  renewalTiming?: "after_expiry" | "before_expiry" | null;
+  renewalGapDays?: number;
   /** When the customer's TOTAL paid access ends (all stacked plans). */
   accessEndsAt?: string | null;
   expiresAt?: string | null;
@@ -284,13 +293,18 @@ function formatDate(value?: string | Date | null, withTime = false) {
   if (!value) return "—";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "—";
-  return new Intl.DateTimeFormat("en-BD", {
+  // Bangladesh style: "18 Dec 2026" and "02:35 PM", always in Asia/Dhaka time (UTC+6).
+  const parts = new Intl.DateTimeFormat("en-GB", {
     timeZone: "Asia/Dhaka",
     day: "2-digit",
     month: "short",
     year: "numeric",
-    ...(withTime ? { hour: "2-digit", minute: "2-digit" } : {}),
-  }).format(date);
+    ...(withTime ? { hour: "2-digit", minute: "2-digit", hour12: true } : {}),
+  }).formatToParts(date);
+  const get = (type: string) => parts.find((part) => part.type === type)?.value || "";
+  const day = `${get("day")} ${get("month")} ${get("year")}`;
+  if (!withTime) return day;
+  return `${day}, ${get("hour")}:${get("minute")} ${get("dayPeriod").toUpperCase()}`;
 }
 
 function money(value?: number) {
@@ -422,13 +436,13 @@ function stackedNotes(item: SubscriptionRow) {
     const carried = item.carriedOverDays && item.carriedOverDays > 0
       ? ` · ${item.carriedOverDays} day${item.carriedOverDays === 1 ? "" : "s"} carried over from the current plan`
       : "";
-    notes.push({ key: "queued", text: `Starts ${formatDate(item.startedAt)} (after current plan)${carried}`, tone: "info" });
+    notes.push({ key: "queued", text: `Starts ${formatDate(item.startedAt, true)} (after current plan)${carried}`, tone: "info" });
   }
   if (item.isRenewed && item.accessEndsAt) {
     const total = expiryInfo(item.accessEndsAt);
     notes.push({
       key: "renewed",
-      text: `Renewed · total access until ${formatDate(item.accessEndsAt)}${total.text ? ` (${total.text})` : ""}`,
+      text: `Renewed · total access until ${formatDate(item.accessEndsAt, true)}${total.text ? ` (${total.text})` : ""}`,
       tone: "info",
     });
   }
@@ -624,6 +638,45 @@ function Pager({
           <ChevronRight size={16} />
         </button>
       </div>
+    </div>
+  );
+}
+
+/** Clear "New subscriber / Renewal" label + one short explanation line for admins. */
+function PurchaseKindBadge({ item }: { item: SubscriptionRow }) {
+  if (!item.purchaseKind) return null;
+  if (item.purchaseKind === "addon") {
+    return (
+      <div className="mt-1.5">
+        <StatusPill label="Add-on pack" tone="slate" />
+      </div>
+    );
+  }
+  if (item.purchaseKind === "new") {
+    return (
+      <div className="mt-1.5">
+        <StatusPill label="New subscriber" tone="green" />
+        <div className="mt-1 text-xs text-[#7A6A50]">First paid purchase</div>
+      </div>
+    );
+  }
+  const days = item.renewalGapDays ?? 0;
+  const dayText = `${days} day${days === 1 ? "" : "s"}`;
+  let detail = "";
+  if (item.renewalTiming === "after_expiry") {
+    detail = days <= 0
+      ? `Bought again the day the old plan ended${item.previousExpiredAt ? ` (${formatDate(item.previousExpiredAt, true)})` : ""}`
+      : `Old plan ended ${formatDate(item.previousExpiredAt, true)} · bought again ${dayText} later`;
+  } else if (item.renewalTiming === "before_expiry") {
+    detail = `Bought early, ${dayText} before the old plan ended`;
+  }
+  return (
+    <div className="mt-1.5">
+      <StatusPill label={`Renewal · purchase #${item.purchaseNumber ?? 2}`} tone="indigo" />
+      {item.previousPlanName ? (
+        <div className="mt-1 text-xs text-[#5A4A32]">Previous plan: <span className="font-semibold">{item.previousPlanName}</span></div>
+      ) : null}
+      {detail ? <div className="mt-0.5 max-w-[260px] text-xs leading-4 text-[#7A6A50]">{detail}</div> : null}
     </div>
   );
 }
@@ -2009,6 +2062,7 @@ export default function AdminDashboardClient() {
                     {!sameAsPlan && (
                       <div className="mt-0.5 text-xs text-[#7A6A50]">{duration}</div>
                     )}
+                    <PurchaseKindBadge item={item} />
                   </td>
                   <td className="px-5 py-4 text-right">
                     <div className="text-[15px] font-semibold text-[#3B2F1E] tabular-nums">
@@ -2047,7 +2101,7 @@ export default function AdminDashboardClient() {
                     {item.expiresAt ? (
                       <>
                         <div className="text-sm font-semibold text-[#3B2F1E]">
-                          {formatDate(item.expiresAt)}
+                          {formatDate(item.expiresAt, true)}
                         </div>
                         {exp.text && (
                           <div className={`mt-0.5 text-xs font-semibold ${item.isRenewed ? "text-[#7A6A50]" : EXPIRY_TEXT[exp.tone]}`}>
@@ -2060,7 +2114,7 @@ export default function AdminDashboardClient() {
                     )}
                     <div className="mt-1 text-xs text-[#7A6A50]">
                       {item.startedAt
-                        ? `Bought ${boughtAgoLabel(item.purchasedAt || item.startedAt)} · ${formatDate(item.purchasedAt || item.startedAt)}`
+                        ? `Bought ${boughtAgoLabel(item.purchasedAt || item.startedAt)} · ${formatDate(item.purchasedAt || item.startedAt, true)}`
                         : "Not activated"}
                     </div>
                     {stackedNotes(item).map((note) => (
@@ -2113,6 +2167,7 @@ export default function AdminDashboardClient() {
                   </div>
                 </div>
               </div>
+              <PurchaseKindBadge item={item} />
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <StatusPill
                   label={`Payment: ${titleCase(item.paymentStatus)}`}
@@ -2126,7 +2181,7 @@ export default function AdminDashboardClient() {
               <div className="mt-2 text-xs text-[#7A6A50]">
                 {item.expiresAt ? (
                   <>
-                    Expires {formatDate(item.expiresAt)}
+                    Expires {formatDate(item.expiresAt, true)}
                     {exp.text && (
                       <span className={`ml-1 font-semibold ${EXPIRY_TEXT[exp.tone]}`}>
                         · {exp.text}
@@ -2234,7 +2289,7 @@ export default function AdminDashboardClient() {
             <dt className="shrink-0 text-[#7A6A50]">Bought</dt>
             <dd className="text-right font-medium text-[#3B2F1E]">
               {boughtAgoLabel(item.purchasedAt || item.startedAt)}
-              <span className="font-normal text-[#7A6A50]"> · {formatDate(item.purchasedAt || item.startedAt)}</span>
+              <span className="font-normal text-[#7A6A50]"> · {formatDate(item.purchasedAt || item.startedAt, true)}</span>
             </dd>
           </div>
           <div className="flex items-center justify-between gap-3">

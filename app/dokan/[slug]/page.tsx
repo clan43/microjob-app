@@ -69,5 +69,15 @@ export default async function ShopPage({ params }: PageProps) {
   if (!found) notFound();
   const { doc, shop } = found;
 
-  return <ShopView {...buildShopViewProps(doc, shop)} />;
+  return (
+    <>
+      <ShopView {...buildShopViewProps(doc, shop)} />
+      <a
+        href={`/dokan/${shop.slug}/send`}
+        className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-full bg-stone-900 px-6 py-3 text-[14px] font-bold text-white shadow-lg"
+      >
+        ছবি বা ফাইল পাঠান
+      </a>
+    </>
+  );
 }

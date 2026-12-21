@@ -114,6 +114,6 @@ export const config = {
     "/subscription/:path*", "/sohoj-tools/:path*", "/seba-lagbe-tools/:path*", "/dorkar-link/:path*", "/dorkari-document/:path*",
     "/customers-invoices/:path*", "/income-expenses/:path*", "/questions-create/:path*", "/ai-editor/:path*",
     "/ai-photo/:path*", "/ai-template/:path*", "/ai-design/:path*", "/bulk-photo-edit/:path*", "/manual-editor/:path*",
-    "/print-media/:path*", "/tools/:path*", "/login-success/:path*", "/my-brand/:path*", "/games/:path*",
+    "/print-media/:path*", "/tools/:path*", "/login-success/:path*", "/my-brand/:path*", "/shop-inbox/:path*", "/games/:path*",
   ],
 };

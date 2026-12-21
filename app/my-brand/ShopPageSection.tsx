@@ -507,6 +507,24 @@ export default function ShopPageSection({ isBn, unlocked, brandName = "", logoUr
               onError={(message) => onToast({ type: "error", message })}
             />
           ) : null}
+
+          {publicUrl && saved.enabled ? (
+            <>
+              <ShopQrSection
+                isBn={isBn}
+                variant="send"
+                url={`${publicUrl}/send`}
+                name={brandName.trim() || saved.slug}
+                logoUrl={logoUrl}
+                accent={accent}
+                slug={saved.slug}
+                onError={(message) => onToast({ type: "error", message })}
+              />
+              <a href="/shop-inbox" className="inline-flex min-h-10 items-center rounded-lg bg-[color:var(--t-accent)] px-4 py-2 text-[14px] font-bold text-white">
+                {isBn ? "গ্রাহকের পাঠানো ফাইল দেখুন" : "Open received files"}
+              </a>
+            </>
+          ) : null}
         </div>
       )}
     </section>

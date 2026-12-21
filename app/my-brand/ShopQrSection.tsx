@@ -13,6 +13,8 @@ type Props = {
   accent: string;
   slug: string;
   onError: (message: string) => void;
+  /** "send" = the QR customers scan to send files to this shop. */
+  variant?: "page" | "send";
 };
 
 const TX = {
@@ -31,6 +33,16 @@ const TX = {
   fail: ["QR কোড বানানো যায়নি।", "Could not create the QR code."],
   popup: ["প্রিন্টের পাতা খোলা যায়নি। ব্রাউজারে পপ-আপ অনুমতি দিন।", "Could not open the print page. Allow pop-ups in your browser."],
   qrLabel: ["দোকানের পাবলিক পেজের QR কোড", "QR code of your public shop page"],
+} as const;
+
+const SEND_TX = {
+  title: ["ফাইল পাঠানোর QR", "Send-files QR"],
+  hint: [
+    "কাস্টমার স্ক্যান করে ছবি বা ডকুমেন্ট পাঠালে তা সরাসরি আপনার ইনবক্সে আসবে।",
+    "Customers scan it and send photos or documents straight to your inbox.",
+  ],
+  scan: ["স্ক্যান করে ছবি বা ফাইল পাঠান", "Scan to send your photo or file"],
+  qrLabel: ["ফাইল পাঠানোর QR কোড", "QR code for sending files"],
 } as const;
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
@@ -63,8 +75,8 @@ function buildMatrix(value: string): { count: number; path: string; dark: boolea
   }
 }
 
-export default function ShopQrSection({ isBn, url, name, logoUrl, accent, slug, onError }: Props) {
-  const tt = (key: keyof typeof TX) => TX[key][isBn ? 0 : 1] as string;
+export default function ShopQrSection({ isBn, url, name, logoUrl, accent, slug, onError, variant = "page" }: Props) {
+  const tt = (key: keyof typeof TX) => ((variant === "send" && key in SEND_TX ? SEND_TX[key as keyof typeof SEND_TX] : TX[key])[isBn ? 0 : 1]) as string;
   const qr = useMemo(() => buildMatrix(url), [url]);
   const color = HEX.test(accent) ? accent : "#111827";
 
@@ -91,7 +103,7 @@ export default function ShopQrSection({ isBn, url, name, logoUrl, accent, slug, 
         const href = URL.createObjectURL(blob);
         const link = document.createElement("a");
         link.href = href;
-        link.download = `qr-${slug || "shop"}.png`;
+        link.download = `qr-${variant === "send" ? "send-" : ""}${slug || "shop"}.png`;
         document.body.appendChild(link);
         link.click();
         link.remove();

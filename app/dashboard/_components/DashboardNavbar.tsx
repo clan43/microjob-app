@@ -1128,6 +1128,13 @@ export default function DashboardNavbar({
                     <DT>{"Subscription\n                  "}</DT>
                   </Link>
 
+                  {brandActive && (
+                    <Link href="/shop-inbox" onClick={() => setDropdownOpen(false)} className={profileLinkClass}>
+                      <CreditCard size={15} className="text-[color:var(--t-muted)]" />
+                      গ্রাহকের ফাইল
+                    </Link>
+                  )}
+
                   {/* My Brand */}
                   <Link
                     href="/my-brand"

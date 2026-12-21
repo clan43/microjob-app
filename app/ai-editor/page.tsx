@@ -1187,6 +1187,33 @@ export default function PhotoEditorPage() {
         return () => window.removeEventListener("sebalagbe:quick-photo-open", onOpen);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
+    // Shop inbox -> "Edit": /ai-editor?inbox=<id> opens that customer's photo in the normal crop step.
+    useEffect(() => {
+        const inboxId = new URLSearchParams(window.location.search).get("inbox");
+        if (!inboxId || !/^[a-f\d]{24}$/i.test(inboxId))
+            return;
+        let active = true;
+        void (async () => {
+            try {
+                const response = await fetch(`/api/shop-inbox/${inboxId}`, { cache: "no-store" });
+                if (!response.ok)
+                    throw new Error(String(response.status));
+                const blob = await response.blob();
+                if (!active)
+                    return;
+                openImageForCrop(new File([blob], "customer-photo.jpg", { type: blob.type }));
+                window.history.replaceState(null, "", window.location.pathname);
+            }
+            catch {
+                if (active)
+                    setErrorMessage("গ্রাহকের ছবিটি খোলা যায়নি।");
+            }
+        })();
+        return () => {
+            active = false;
+        };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
     // The shortcut photo is used whole (same as pressing confirm in the crop window straight away).
     useEffect(() => {
         if (!showCropModal || !tempImageForCrop || quickShortcutUrlRef.current !== tempImageForCrop || isCropping)
