@@ -189,6 +189,7 @@ const hiddenExact = [
   "/subscription",
   "/settings",
   "/my-brand",
+  "/shop-inbox",
   "/income-expenses",
   "/customers-invoices",
 ];
