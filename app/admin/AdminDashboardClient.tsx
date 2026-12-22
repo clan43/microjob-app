@@ -1179,13 +1179,13 @@ export default function AdminDashboardClient() {
     [authHeaders, appliedSubscriptionSearch, subscriptionStatus],
   );
 
-  // Paid subscribers whose plan ends within 7 days: loaded automatically (no filter click needed).
+  // Paid subscribers whose plan ends within 3 days: loaded automatically (no filter click needed).
   const loadExpiring = useCallback(
     async (quiet = false) => {
       if (!quiet) setExpiring((current) => ({ ...current, loading: true }));
       try {
         const response = await fetch(
-          "/api/admin/subscriptions?status=expiring&page=1&limit=50",
+          "/api/admin/subscriptions?status=expiring-3&page=1&limit=50",
           { credentials: "include", cache: "no-store", headers: authHeaders() },
         );
         const data = await response.json().catch(() => ({}));
@@ -1979,29 +1979,31 @@ export default function AdminDashboardClient() {
     </ul>
   );
 
-  // Compact payment details: gateway / method on one line, TrxID with copy, sender only while pending.
-  const paymentMeta = (item: SubscriptionRow) => {
-    const method =
-      item.paymentMethod &&
-      item.paymentMethod.toLowerCase() !== (item.paymentProvider || "").toLowerCase()
-        ? item.paymentMethod
-        : "";
-    const via = [item.paymentProvider, method].filter(Boolean).join(" · ");
-    const showSender = item.paymentStatus !== "COMPLETED" && Boolean(item.senderNumber);
-    if (!via && !item.transactionId && !showSender) return null;
-    return (
-      <div className="mt-2 space-y-1 text-xs text-[#7A6A50]">
-        {via && <div className="font-medium text-[#5A4A32]">{via}</div>}
-        {item.transactionId && (
-          <div className="flex items-center gap-1">
+  // Payment details: method, TrxID (with copy) and the payer's mobile number, always all three.
+  const paymentMeta = (item: SubscriptionRow) => (
+    <dl className="mt-2 grid grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1 text-xs">
+      <dt className="text-[#7A6A50]">Method</dt>
+      <dd className="font-medium text-[#3B2F1E]">{item.paymentMethod || "—"}</dd>
+      <dt className="text-[#7A6A50]">TrxID</dt>
+      <dd className="flex min-w-0 items-center gap-1 text-[#3B2F1E]">
+        {item.transactionId ? (
+          <>
             <span className="adm-trx break-all">{item.transactionId}</span>
             <CopyButton value={item.transactionId} label="transaction ID" />
-          </div>
-        )}
-        {showSender && <div className="tabular-nums">Sender {item.senderNumber}</div>}
-      </div>
-    );
-  };
+          </>
+        ) : "—"}
+      </dd>
+      <dt className="text-[#7A6A50]">Mobile</dt>
+      <dd className="flex min-w-0 items-center gap-1 font-medium tabular-nums text-[#3B2F1E]">
+        {item.senderNumber ? (
+          <>
+            <span>{item.senderNumber}</span>
+            <CopyButton value={item.senderNumber} label="mobile number" />
+          </>
+        ) : "—"}
+      </dd>
+    </dl>
+  );
 
   const subscriptionRows = (rows: SubscriptionRow[]) => (
     <>
@@ -2226,7 +2228,7 @@ export default function AdminDashboardClient() {
   const ticks = [4, 3, 2, 1, 0].map((i) => i * step);
   const weeklyTotal = weekly.reduce((sum, d) => sum + d.count, 0);
 
-  // ---- Renewal watch: paid plans ending within 7 days, grouped automatically ----
+  // ---- Renewal watch: paid plans ending within 3 days, grouped automatically ----
   const expiringBuckets = (() => {
     const day = 86_400_000;
     const now = Date.now();
@@ -2239,14 +2241,12 @@ export default function AdminDashboardClient() {
     }[] = [
       { key: "d1", title: "Within 24 hours", description: "Ends in a day or less", tone: "red", items: [] },
       { key: "d3", title: "Within 3 days", description: "1–3 days left", tone: "amber", items: [] },
-      { key: "d7", title: "Within 7 days", description: "3–7 days left", tone: "indigo", items: [] },
     ];
     for (const item of expiring.items) {
       const left = item.expiresAt ? new Date(item.expiresAt).getTime() - now : NaN;
-      if (Number.isNaN(left) || left <= 0) continue;
+      if (Number.isNaN(left) || left <= 0 || left > 3 * day) continue;
       if (left <= day) groups[0].items.push(item);
-      else if (left <= 3 * day) groups[1].items.push(item);
-      else groups[2].items.push(item);
+      else groups[1].items.push(item);
     }
     return groups;
   })();
@@ -2332,6 +2332,8 @@ export default function AdminDashboardClient() {
           </div>
         </dl>
 
+        {paymentMeta(item)}
+
         {email && (
           <button
             type="button"
@@ -2350,7 +2352,7 @@ export default function AdminDashboardClient() {
       <div className={`${CARD} px-5 py-4 sm:px-6`}>
         <PanelHeading
           title="Renewal watch"
-          description="Paid plans ending within 7 days. This list updates automatically, no filter click needed."
+          description="Paid plans ending within 3 days. This list updates automatically, no filter click needed."
           action={<StatusPill label={`${expiring.total.toLocaleString("en-BD")} ending soon`} tone="amber" />}
         />
         {expiring.error && (
@@ -2359,7 +2361,7 @@ export default function AdminDashboardClient() {
           </div>
         )}
       </div>
-      <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
         {expiringBuckets.map((group) => (
           <section key={group.key} className={`${CARD} min-w-0 overflow-hidden`}>
             <div className="flex items-start justify-between gap-3 px-4 pb-3 pt-4">

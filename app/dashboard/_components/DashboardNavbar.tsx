@@ -33,6 +33,7 @@ import {
   type NavIcon,
 } from "./NavIcons";
 import { aiTemplateItems, printMediaItems } from "./navMenus";
+import { searchPages, matchesSearch } from "./searchPages";
 import { NAV_ITEM_COUNT } from "@/app/_components/PrePaintScript";
 
 /**
@@ -544,11 +545,28 @@ export default function DashboardNavbar({
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const normalizedSearchQuery = searchQuery.trim().toLowerCase();
+  // সাইডবারের ফিচার (AI Editor, AI Design ...) — My Brand-এ দেওয়া নিজের নাম দিয়েও খোঁজা যায়
+  const pageResults = normalizedSearchQuery
+    ? searchPages
+        .map((page) => ({
+          ...page,
+          customName: brandActive
+            ? userNavLabels.find((entry) => entry.navId === page.navId)?.customName ?? ""
+            : "",
+        }))
+        .filter((page) =>
+          matchesSearch(
+            [page.name, t(page.name), page.customName, page.keywords].join(" "),
+            normalizedSearchQuery,
+          ),
+        )
+    : [];
   const searchResults = normalizedSearchQuery
     ? searchableTools
         .filter((tool) => {
           const haystack = [
             tool.name,
+            t(tool.name),
             tool.category,
             tool.badge || "",
             tool.access || "free",
@@ -556,7 +574,7 @@ export default function DashboardNavbar({
           ]
             .join(" ")
             .toLowerCase();
-          return haystack.includes(normalizedSearchQuery);
+          return matchesSearch(haystack, normalizedSearchQuery);
         })
         .slice(0, 8)
     : [];
@@ -1227,8 +1245,39 @@ export default function DashboardNavbar({
             {/* Body */}
             {normalizedSearchQuery ? (
               <div className="scroll max-h-[min(420px,55vh)] overflow-y-auto p-2">
-                {searchResults.length > 0 ? (
+                {pageResults.length + searchResults.length > 0 ? (
                   <div className="space-y-1">
+                    {pageResults.map((page) => {
+                      const PageIcon = page.icon;
+                      return (
+                        <Link
+                          key={page.href}
+                          href={page.href}
+                          onClick={() => {
+                            setIsSearchOpen(false);
+                            setSearchQuery("");
+                          }}
+                          className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-[color:var(--t-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-accent)]/40"
+                        >
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center">
+                            <PageIcon size={36} />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-base font-bold text-[color:var(--t-ink)]">
+                              {page.customName ? page.customName : <DT>{page.name}</DT>}
+                            </span>
+                            {page.badge ? (
+                              <span className="mt-0.5 block text-[13px] font-medium text-[color:var(--t-muted)]">
+                                {page.badge}
+                              </span>
+                            ) : null}
+                          </span>
+                          <span className="shrink-0 rounded-md bg-[color:var(--t-card-3)] px-2 py-1 text-[12px] font-bold text-[color:var(--t-muted)]">
+                            <DT>{"Open\n                          "}</DT>
+                          </span>
+                        </Link>
+                      );
+                    })}
                     {searchResults.map((tool) => {
                       const ToolIcon = tool.icon;
                       return (
