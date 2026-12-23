@@ -9,7 +9,7 @@ import QRCode from "./qr-code-engine";
 import QRErrorCorrectLevel from "./qr-code-engine/QRErrorCorrectLevel";
 import { POSTER_DESIGNS } from "./scannerPosters";
 
-type Shop = { open: boolean; slug: string; name: string };
+type Shop = { open: boolean; slug: string; name: string; standard: boolean; branding: boolean };
 type Incoming = { id: string; fileName: string; mimeType: string; senderName: string; createdAt: string };
 
 type Props = {
@@ -247,13 +247,21 @@ export default function ShopScanner({ canAutoLoad, onPhoto }: Props) {
                     <Download size={16} /> SVG ডাউনলোড
                   </button>
                 </div>
+                {shop?.standard ? (
+                  <p className="mt-3 text-[13px] leading-5 text-stone-600">
+                    পোস্টারে নিজের দোকানের নাম চান?{" "}
+                    <Link href={shop.branding ? "/my-brand#mb-shop" : "/subscription"} className="font-bold text-red-600 underline">
+                      {shop.branding ? "পাবলিক পেজ চালু করুন" : "1 Year + Branding প্যাকেজ দেখুন"}
+                    </Link>
+                  </p>
+                ) : null}
               </>
             ) : loading ? (
               <Loader2 className="mx-auto my-10 animate-spin text-red-600" />
             ) : (
               <div className="mt-4 rounded-xl border border-dashed border-stone-300 p-5 text-center">
-                <p className="text-sm font-semibold">স্ক্যানার বানাতে ব্র্যান্ডিং প্যাকেজ চালু থাকতে হবে এবং পাবলিক পেজ অন করতে হবে।</p>
-                <Link href="/my-brand#mb-shop" className="mt-3 inline-block rounded-lg bg-red-600 px-4 py-2 text-sm font-bold text-white">পাবলিক পেজ চালু করুন</Link>
+                <p className="text-sm font-semibold">যেকোনো একটি প্যাকেজ (৯৯ টাকা থেকে) কিনলেই আপনার নিজের স্ক্যানার পাবেন।</p>
+                <Link href="/subscription" className="mt-3 inline-block rounded-lg bg-red-600 px-4 py-2 text-sm font-bold text-white">প্যাকেজ দেখুন</Link>
               </div>
             )}
           </div>

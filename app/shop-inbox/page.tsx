@@ -115,9 +115,8 @@ export default function ShopInboxPage() {
 
         {shop && !shop.open ? (
           <p className="mt-4 rounded-xl border border-[color:var(--t-highlight)] bg-[color:var(--t-card-3)] px-4 py-3 text-[14px] text-[color:var(--t-ink)]">
-            {t("QR পেতে ব্র্যান্ডিং প্যাকেজ চালু থাকতে হবে এবং ", "To get the QR, your branding package must be active and you must turn ")}
-            <Link href="/my-brand#mb-shop" className="font-bold text-[color:var(--t-accent)] underline">{t("পাবলিক পেজ অন", "the public page on")}</Link>
-            {t(" করতে হবে।", ".")}
+            {t("QR পেতে যেকোনো একটি প্যাকেজ কিনুন। ", "Buy any package to get your QR. ")}
+            <Link href="/subscription" className="font-bold text-[color:var(--t-accent)] underline">{t("প্যাকেজ দেখুন", "See packages")}</Link>
           </p>
         ) : null}
         {shop?.open && origin ? (
