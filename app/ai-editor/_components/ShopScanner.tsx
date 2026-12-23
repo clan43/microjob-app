@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { createPortal } from "react-dom";
 import { Download, Loader2, Printer, QrCode, X } from "lucide-react";
 import { getClientAuthHeaders } from "@/lib/clientAuth";
 import { shopSendPath } from "@/app/_lib/shopInbox";
@@ -210,8 +211,9 @@ export default function ShopScanner({ canAutoLoad, onPhoto }: Props) {
         </div>
       ) : null}
 
-      {open ? (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-3" onClick={() => setOpen(false)}>
+      {/* body-তে পোর্টাল: টুলবারের z-index-এর ভেতরে আটকে থাকলে অন্য বাটন জানালার ওপরে চলে আসে। */}
+      {open ? createPortal(
+        <div className="ai-editor-font fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-3" onClick={() => setOpen(false)}>
           <div role="dialog" aria-modal="true" aria-label="দোকানের স্ক্যানার" onClick={(e) => e.stopPropagation()} className="max-h-[94dvh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-[color:var(--t-card)] p-4 text-stone-900 sm:p-5">
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -265,7 +267,8 @@ export default function ShopScanner({ canAutoLoad, onPhoto }: Props) {
               </div>
             )}
           </div>
-        </div>
+        </div>,
+        document.body,
       ) : null}
     </>
   );

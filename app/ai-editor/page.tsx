@@ -2821,7 +2821,7 @@ export default function PhotoEditorPage() {
               onPhotoReceived={handleQrPhotoReceived}
             />
           </div>
-          <button type="button" onClick={() => window.dispatchEvent(new Event("sebalagbe:open-scanner"))} className={`flex w-full max-w-[280px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-red-600 px-3 py-3 text-[13px] font-bold text-white shadow-[0_8px_24px_rgba(15,23,42,0.2)] transition hover:bg-red-700 xl:absolute xl:left-[calc(var(--ai-left-w)+1.75rem)] xl:top-[calc(3.5rem+368px)] xl:z-40 xl:w-[280px]${showQrPopup ? "" : " xl:hidden"}`}>
+          <button type="button" onClick={() => { setShowQrPopup(false); window.dispatchEvent(new Event("sebalagbe:open-scanner")); }} className={`flex w-full max-w-[280px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-red-600 px-3 py-3 text-[13px] font-bold text-white shadow-[0_8px_24px_rgba(15,23,42,0.2)] transition hover:bg-red-700 xl:absolute xl:left-[calc(var(--ai-left-w)+1.75rem)] xl:top-[calc(3.5rem+368px)] xl:z-40 xl:w-[280px]${showQrPopup ? "" : " xl:hidden"}`}>
             দোকানের স্ক্যানার পোস্টার ডাউনলোড
           </button>
 
