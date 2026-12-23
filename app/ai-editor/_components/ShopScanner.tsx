@@ -79,6 +79,17 @@ export default function ShopScanner({ canAutoLoad, onPhoto }: Props) {
     void load();
   }, [load]);
 
+  // আপলোড পপআপের "পোস্টার ডাউনলোড" বাটন থেকেও একই জানালা খোলে।
+  useEffect(() => {
+    const show = () => {
+      setOpen(true);
+      setError("");
+      void load();
+    };
+    window.addEventListener("sebalagbe:open-scanner", show);
+    return () => window.removeEventListener("sebalagbe:open-scanner", show);
+  }, [load]);
+
   useEffect(() => {
     if (!shop?.open) return;
     const tick = () => {
