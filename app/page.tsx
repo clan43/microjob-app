@@ -2,6 +2,7 @@
 "use client";
 import { useEffect } from "react";
 import FeaturedToolsShowcase from "@/components/FeaturedToolsShowcase";
+import GovLinksSection from "@/components/GovLinksSection";
 import AiEditorSection from "@/components/AiEditorSection";
 import DocumentSection from "@/components/DocumentSection";
 import PrintMediaSection from "@/components/PrintMediaSection";
@@ -36,6 +37,7 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-white overflow-x-clip">
       <FeaturedToolsShowcase />
+      <GovLinksSection />
       <AiEditorSection />
       <DocumentSection />
       <PrintMediaSection />
