@@ -7,7 +7,7 @@ import { ArrowUpRight, Briefcase, FileCheck2, GraduationCap, IdCard, LandPlot, P
 
 type LinkItem = [title: string, note: string, url: string];
 
-const GROUPS = [
+export const GROUPS = [
   { name: "NID ও জন্ম নিবন্ধন", Icon: IdCard, tone: "bg-blue-50 text-blue-700", links: [
     ["NID সেবা", "নতুন আবেদন, সংশোধন, ডাউনলোড", "https://services.nidw.gov.bd/"],
     ["জন্ম / মৃত্যু সনদ যাচাই", "১৭ ডিজিটের নম্বর ও জন্মতারিখ দিয়ে", "https://everify.bdris.gov.bd/"],

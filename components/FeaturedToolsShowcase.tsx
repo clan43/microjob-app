@@ -11,21 +11,16 @@ import {
   AnimatePresence,
   LayoutGroup,
   motion,
-  useMotionValue,
-  useReducedMotion,
-  useSpring,
-  useTransform,
 } from "framer-motion";
 import {
   ArrowRight,
   ArrowUpRight,
-  CheckCircle2,
   Play,
   Sparkles,
-  Users,
   X,
 } from "lucide-react";
 import { T } from "@/components/i18n/I18nProvider";
+import HeroServices from "@/components/HeroServices";
 
 type Group = "photo" | "documents" | "design";
 
@@ -158,42 +153,6 @@ const HERO_YOUTUBE_EMBED = `https://www.youtube-nocookie.com/embed/${HERO_YOUTUB
 
 /* ------------------------- Hero visual: tilt deck ------------------------- */
 
-const DECK: {
-  src: string;
-  alt: string;
-  pos: string;
-  rotate: number;
-  depth: number;
-  delay: number;
-  video?: boolean;
-}[] = [
-  {
-    src: "/Herothumbnail/printmedia.png",
-    alt: "Print Media preview",
-    pos: "right-0 top-0 w-[58%]",
-    rotate: 5,
-    depth: 18,
-    delay: 0.25,
-  },
-  {
-    src: "/Herothumbnail/aiTemplate.png",
-    alt: "AI Template preview",
-    pos: "left-0 bottom-[1%] w-[58%]",
-    rotate: -5,
-    depth: 30,
-    delay: 0.4,
-  },
-  {
-    src: "/Herothumbnail/aiEditor.png",
-    alt: "AI Editor preview",
-    pos: "inset-x-0 mx-auto top-[15%] w-[76%]",
-    rotate: 0,
-    depth: 70,
-    delay: 0.55,
-    video: true,
-  },
-];
-
 /* Play overlay: makes a thumbnail read as a video at a glance. */
 function WatchOverlay({ onWatch }: { onWatch: () => void }) {
   return (
@@ -222,123 +181,6 @@ function WatchOverlay({ onWatch }: { onWatch: () => void }) {
         <span className="block h-full w-[18%] bg-red-500" />
       </span>
     </button>
-  );
-}
-
-function MobileVideoCard({ onWatch }: { onWatch: () => void }) {
-  // Phones skip the tilt deck, so the video is shown first and full width instead.
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 18 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6, ease: EASE }}
-      className="relative md:hidden"
-    >
-      <div
-        aria-hidden
-        className="absolute inset-x-4 inset-y-6 -z-10 rounded-[32px] bg-gradient-to-br from-blue-400/35 via-indigo-400/25 to-fuchsia-300/35 blur-2xl"
-      />
-      <div className="rounded-[22px] bg-white p-1.5 shadow-[0_28px_50px_-24px_rgba(30,41,99,0.55)] ring-1 ring-slate-900/10">
-        <div className="relative aspect-video overflow-hidden rounded-[17px] bg-slate-100">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/Herothumbnail/aiEditor.png"
-            alt="AI Editor video"
-            className="h-full w-full object-cover"
-            draggable={false}
-          />
-          <WatchOverlay onWatch={onWatch} />
-        </div>
-      </div>
-    </motion.div>
-  );
-}
-
-function HeroDeck({ onWatch }: { onWatch: () => void }) {
-  const reduce = useReducedMotion();
-  const mx = useMotionValue(0);
-  const my = useMotionValue(0);
-  const sx = useSpring(mx, { stiffness: 90, damping: 18, mass: 0.6 });
-  const sy = useSpring(my, { stiffness: 90, damping: 18, mass: 0.6 });
-  const rotY = useTransform(sx, [-0.5, 0.5], [-7, 7]);
-  const rotX = useTransform(sy, [-0.5, 0.5], [6, -6]);
-
-  const onMove = (e: ReactMouseEvent<HTMLDivElement>) => {
-    if (reduce) return;
-    const r = e.currentTarget.getBoundingClientRect();
-    mx.set((e.clientX - r.left) / r.width - 0.5);
-    my.set((e.clientY - r.top) / r.height - 0.5);
-  };
-  const onLeave = () => {
-    mx.set(0);
-    my.set(0);
-  };
-
-  return (
-    <div
-      onMouseMove={onMove}
-      onMouseLeave={onLeave}
-      className="relative mx-auto hidden h-[430px] w-full max-w-[560px] [perspective:1400px] md:block lg:h-[470px]"
-    >
-      {/* glow behind the deck */}
-      <div
-        aria-hidden
-        className="absolute inset-x-6 inset-y-10 -z-10 rounded-[48px] bg-gradient-to-br from-blue-400/30 via-indigo-400/25 to-fuchsia-300/30 blur-3xl"
-      />
-
-      <motion.div
-        style={{ rotateX: rotX, rotateY: rotY, transformStyle: "preserve-3d" }}
-        className="relative h-full w-full"
-      >
-        {DECK.map((c) => (
-          <motion.div
-            key={c.src}
-            initial={{ opacity: 0, y: 46, rotate: 0, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, rotate: c.rotate, scale: 1 }}
-            transition={{ duration: 0.9, delay: c.delay, ease: EASE }}
-            style={{ translateZ: c.depth }}
-            className={`absolute ${c.pos}`}
-          >
-            <div className="rounded-[22px] bg-white p-1.5 shadow-[0_34px_60px_-26px_rgba(30,41,99,0.55)] ring-1 ring-slate-900/10">
-              <div className="relative aspect-video overflow-hidden rounded-[17px] bg-slate-100">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={c.src}
-                  alt={c.alt}
-                  className="h-full w-full object-cover"
-                  draggable={false}
-                />
-                {c.video && <WatchOverlay onWatch={onWatch} />}
-              </div>
-            </div>
-          </motion.div>
-        ))}
-
-        {/* floating chips */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.6, delay: 1, ease: EASE }}
-          style={{ translateZ: 80 }}
-          className="absolute left-[2%] top-[4%] flex items-center gap-2 rounded-full border border-white bg-white/90 py-1.5 pl-2 pr-3.5 text-[11.5px] font-bold text-slate-800 shadow-[0_14px_30px_-14px_rgba(30,41,99,0.5)] backdrop-blur"
-        >
-          <CheckCircle2 size={16} className="text-emerald-500" />
-          <T>{"Browse first, sign in later"}</T>
-        </motion.div>
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.6, delay: 1.15, ease: EASE }}
-          style={{ translateZ: 90 }}
-          className="absolute bottom-[3%] right-[3%] flex items-center gap-2 rounded-full bg-slate-950 py-1.5 pl-2 pr-3.5 text-[11.5px] font-bold text-white shadow-[0_18px_34px_-14px_rgba(15,23,42,0.7)]"
-        >
-          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-violet-600">
-            <Users size={12} />
-          </span>
-          <T>{"Trusted by 35,000+ users"}</T>
-        </motion.div>
-      </motion.div>
-    </div>
   );
 }
 
@@ -529,116 +371,38 @@ export default function FeaturedToolsShowcase() {
 
       <div className="mx-auto max-w-[1240px]">
         {/* ================= HERO ================= */}
-        <div className="grid items-center gap-10 pb-12 pt-4 lg:grid-cols-[1.02fr_0.98fr] lg:gap-6 lg:pb-16 lg:pt-8">
-          <MobileVideoCard onWatch={() => setHeroVideoOpen(true)} />
-          <div className="max-w-2xl">
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, ease: EASE }}
-              className="inline-flex items-center gap-2 rounded-full border border-indigo-200/70 bg-white/80 py-1 pl-1 pr-3.5 text-[11.5px] font-bold text-indigo-700 shadow-sm backdrop-blur"
-            >
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-violet-600 text-white">
-                <Sparkles size={12} />
-              </span>
-              <T>{"Essential tools, beautifully organized"}</T>
-            </motion.div>
-
-            <motion.h1
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.08, ease: EASE }}
-              className="mt-5 text-[38px] font-black leading-[1.04] tracking-[-0.035em] text-slate-950 sm:text-5xl lg:text-[58px]"
-            >
+        <div className="grid items-start gap-6 pb-12 lg:grid-cols-[350px_minmax(0,1fr)] xl:grid-cols-[390px_minmax(0,1fr)]">
+          <div className="min-w-0">
+            <h1 className="text-[32px] font-black leading-[1.2] text-slate-950 xl:text-[36px]">
               <T>{"Your everyday digital work, all in one place"}</T>
-              <span className="mt-2 block bg-gradient-to-r from-blue-700 via-indigo-600 to-fuchsia-600 bg-clip-text pb-1 text-transparent">
+              <span className="block bg-gradient-to-r from-blue-700 via-indigo-600 to-fuchsia-600 bg-clip-text pb-1 text-transparent">
                 <T>{"Choose a tool. Get it done."}</T>
               </span>
-            </motion.h1>
-
-            <motion.p
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.18, ease: EASE }}
-              className="mt-5 max-w-xl text-[15px] leading-7 text-slate-600 sm:text-[17px] sm:leading-8"
+            </h1>
+            <Link
+              href="/tools"
+              className="mt-4 inline-flex h-11 items-center gap-2 rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 px-6 text-sm font-bold text-white shadow-lg shadow-indigo-500/30 transition hover:-translate-y-0.5"
             >
-              <T>
-                {
-                  "From photo editing and exam papers to document cleanup, NID preparation and print-ready designs — discover the tools you need and start in a few clicks."
-                }
-              </T>
-            </motion.p>
+              <T>{"Explore all tools"}</T>
+              <ArrowRight size={16} />
+            </Link>
 
-            <motion.div
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.28, ease: EASE }}
-              className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center"
-            >
-              <Link
-                href="/register"
-                className="group relative inline-flex h-12 items-center justify-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 px-7 text-sm font-bold text-white shadow-[0_18px_34px_-14px_rgba(79,70,229,0.75)] ring-1 ring-white/20 transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_24px_40px_-14px_rgba(79,70,229,0.8)]"
-              >
-                <span
-                  aria-hidden
-                  className="absolute inset-y-0 -left-full w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/30 to-transparent transition-transform duration-700 group-hover:translate-x-[420%]"
-                />
-                <span className="relative">
-                  <T>{"Start creating"}</T>
-                </span>
-                <ArrowRight
-                  size={16}
-                  className="relative transition-transform group-hover:translate-x-1"
-                />
-              </Link>
-              <Link
-                href="/tools"
-                className="group inline-flex h-12 items-center justify-center gap-2 rounded-full border border-slate-200 bg-white/90 px-6 text-sm font-bold text-slate-800 shadow-sm backdrop-blur transition duration-300 hover:-translate-y-0.5 hover:border-indigo-200 hover:text-indigo-700 hover:shadow-md"
-              >
-                <T>{"Explore all tools"}</T>
-                <ArrowUpRight
-                  size={16}
-                  className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                />
-              </Link>
-            </motion.div>
+            {/* ভিডিও: বাটনের ঠিক নিচে */}
+            <div className="mt-4 rounded-[22px] bg-white p-1.5 shadow-[0_28px_50px_-26px_rgba(30,41,99,0.55)] ring-1 ring-slate-900/10">
+              <div className="relative aspect-video overflow-hidden rounded-[17px] bg-slate-100">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/Herothumbnail/aiEditor.png" alt="AI Editor video" className="h-full w-full object-cover" draggable={false} />
+                <WatchOverlay onWatch={() => setHeroVideoOpen(true)} />
+              </div>
+            </div>
 
-            <motion.dl
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.6, delay: 0.45 }}
-              className="mt-9 flex items-stretch gap-6 border-t border-slate-200/80 pt-6"
-            >
-              <div>
-                <dt className="text-2xl font-black tracking-tight text-slate-950">
-                  30+
-                </dt>
-                <dd className="text-xs font-medium text-slate-500">
-                  <T>{"smart tools"}</T>
-                </dd>
-              </div>
-              <span className="w-px bg-slate-200" />
-              <div>
-                <dt className="text-2xl font-black tracking-tight text-slate-950">
-                  35,000+
-                </dt>
-                <dd className="text-xs font-medium text-slate-500">
-                  <T>{"happy users"}</T>
-                </dd>
-              </div>
-              <span className="w-px bg-slate-200" />
-              <div>
-                <dt className="text-2xl font-black tracking-tight text-slate-950">
-                  বাং / EN
-                </dt>
-                <dd className="text-xs font-medium text-slate-500">
-                  <T>{"One simple place"}</T>
-                </dd>
-              </div>
-            </motion.dl>
+            <p className="mt-4 flex flex-wrap gap-x-4 text-sm font-bold text-slate-700">
+              <span>30+ <T>{"smart tools"}</T></span>
+              <span>35,000+ <T>{"happy users"}</T></span>
+            </p>
           </div>
 
-          <HeroDeck onWatch={() => setHeroVideoOpen(true)} />
+          <HeroServices />
         </div>
 
         {/* ================= TOOLS ================= */}
