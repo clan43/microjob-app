@@ -146,6 +146,18 @@ function subscriptionDurationLabel(planId: string, months: number, planDays = 0)
   return "Duration unavailable";
 }
 
+// Which route the money came through: manual send-money or an online gateway.
+function gatewayName(item: { paymentProvider?: string; paymentMethod?: string; senderNumber?: string }) {
+  const provider = (item.paymentProvider || "").trim();
+  if (provider === "CyberPay") return "Cyber Pay";
+  if (provider) return provider;
+  const method = (item.paymentMethod || "").trim();
+  if (/mock/i.test(method)) return "Test (mock)";
+  // Older records have no provider saved; a sender number means it was sent manually.
+  if (item.senderNumber && /^(bkash|nagad)$/i.test(method)) return "Manual";
+  return "—";
+}
+
 type SubscriptionRow = {
   id: string;
   planId: string;
@@ -1982,6 +1994,8 @@ export default function AdminDashboardClient() {
   // Payment details: method, TrxID (with copy) and the payer's mobile number, always all three.
   const paymentMeta = (item: SubscriptionRow) => (
     <dl className="mt-2 grid grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1 text-xs">
+      <dt className="text-[#7A6A50]">Gateway</dt>
+      <dd className="font-semibold text-[#3B2F1E]">{gatewayName(item)}</dd>
       <dt className="text-[#7A6A50]">Method</dt>
       <dd className="font-medium text-[#3B2F1E]">{item.paymentMethod || "—"}</dd>
       <dt className="text-[#7A6A50]">TrxID</dt>
