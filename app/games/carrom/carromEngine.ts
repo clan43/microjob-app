@@ -315,7 +315,7 @@ export const MATCH_TARGET = 25; // a game is won at 25 points ...
 export const MAX_BOARDS = 8; // ... or after eight boards, whichever comes first
 export const QUEEN_POINTS = 3;
 export const QUEEN_STOP = 22; // no more queen points once the winner already has 22
-export const PENALTY = 3; // board lost by a foul of this kind: -3 points
+export const LOST_BOARD_POINTS = 3; // board lost by a wrong last coin: the opponent gets these
 
 export interface MatchState {
   turn: Side;
@@ -426,9 +426,9 @@ function putBack(world: { coins: Body[]; striker: Body }, kind: Kind): boolean {
 
 export interface BoardEnd {
   winner: Side;
-  /** points the winner scored on this board (0 for a penalty loss) */
+  /** points the winner scored on this board */
   points: number;
-  /** points taken off the player who lost the board by a penalty */
+  /** kept for the saved/online result shape; official rules never take points away, so this is 0 */
   penalty: number;
   penalised: Side | null;
   reason: Msg;
@@ -471,6 +471,9 @@ export function resolveShot(world: { coins: Body[]; striker: Body }, m: MatchSta
   let queenReturned = false;
   let queenEarly = false;
   let owed = false;
+
+  // last own coin went in together with the striker while the queen was still not covered
+  const lastWithStriker = foul && own > 0 && m.queen !== "covered" && countOnBoard(world.coins, myC) === 0;
 
   if (foul) {
     // striker pocketed: the coins pocketed in this very shot come back, and one more of the player's coins
@@ -535,46 +538,40 @@ export function resolveShot(world: { coins: Body[]; striker: Body }, m: MatchSta
   const opLeft = countOnBoard(world.coins, opC);
   let boardEnd: BoardEnd | null = null;
 
+  // ---- official (ICF) rules: a lost board never cuts points, the other player scores them ----
+  const oppHasQueenValue = m.totals[opp] < QUEEN_STOP;
+  const lostBoardPts = oppHasQueenValue ? LOST_BOARD_POINTS : 1;
+  const win = (side: Side, points: number, reason: Msg): BoardEnd => {
+    m.totals[side] += points;
+    return { winner: side, points, penalty: 0, penalised: null, reason };
+  };
+
   if (theirs > 0 && opLeft === 0) {
-    // pocketed the opponent's last coin: the board (and 3 points) are lost
-    m.totals[me] = Math.max(0, m.totals[me] - PENALTY);
-    boardEnd = {
-      winner: opp,
-      points: 0,
-      penalty: PENALTY,
-      penalised: me,
-      reason: Y
-        ? M("You pocketed the opponent's last coin — you lose the board (-3).", "আপনি প্রতিপক্ষের শেষ গুটি পকেট করেছেন — বোর্ড হারলেন (-৩)।")
-        : M("Bot pocketed your last coin — bot loses the board (-3).", "বট আপনার শেষ গুটি পকেট করেছে — বট বোর্ড হারল (-৩)।"),
-    };
-  } else if (!foul && myLeft === 0) {
-    if (m.queen === "covered") {
-      const queenPts = m.queenBy === me && m.totals[me] < QUEEN_STOP ? QUEEN_POINTS : 0;
-      const pts = opLeft + queenPts;
-      m.totals[me] += pts;
-      boardEnd = {
-        winner: me,
-        points: pts,
-        penalty: 0,
-        penalised: null,
-        reason: Y
-          ? M("You cleared all your coins — you win the board!", "আপনি নিজের সব গুটি পকেট করেছেন — বোর্ড জিতলেন!")
-          : M("Bot cleared all its coins and wins the board.", "বট নিজের সব গুটি পকেট করে বোর্ড জিতেছে।"),
-      };
+    // pocketed the opponent's last coin
+    const coveredByMeBefore = m.queen === "covered" && m.queenBy === me && !queenCovered;
+    if (myLeft === 0 && queenCovered) {
+      // both last coins in the very shot that covers the queen
+      boardEnd = win(me, m.totals[me] < QUEEN_STOP ? QUEEN_POINTS : 1, Y
+        ? M("You covered the queen with both last coins — you win the board.", "দুই পক্ষের শেষ গুটির সাথে রানি কভার করেছেন — বোর্ড জিতলেন।")
+        : M("Bot covered the queen with both last coins and wins the board.", "দুই পক্ষের শেষ গুটির সাথে রানি কভার করে বট বোর্ড জিতেছে।"));
     } else {
-      // last coin gone before the queen was covered: board lost, -3 and -1 for every opponent coin left
-      const cut = PENALTY + opLeft;
-      m.totals[me] = Math.max(0, m.totals[me] - cut);
-      boardEnd = {
-        winner: opp,
-        points: 0,
-        penalty: cut,
-        penalised: me,
-        reason: Y
-          ? M("You pocketed your last coin before covering the queen — you lose the board.", "রানি কভার করার আগেই নিজের শেষ গুটি পকেট করেছেন — বোর্ড হারলেন।")
-          : M("Bot pocketed its last coin before covering the queen — bot loses the board.", "রানি কভার করার আগেই বট নিজের শেষ গুটি পকেট করেছে — বট বোর্ড হারল।"),
-      };
+      const pts = myLeft === 0
+        ? (coveredByMeBefore ? 1 : lostBoardPts)
+        : myLeft + (!coveredByMeBefore && oppHasQueenValue ? QUEEN_POINTS : 0);
+      boardEnd = win(opp, pts, Y
+        ? M("You pocketed the opponent's last coin — you lose the board.", "আপনি প্রতিপক্ষের শেষ গুটি পকেট করেছেন — বোর্ড হারলেন।")
+        : M("Bot pocketed your last coin — bot loses the board.", "বট আপনার শেষ গুটি পকেট করেছে — বট বোর্ড হারল।"));
     }
+  } else if (lastWithStriker || (!foul && myLeft === 0 && m.queen !== "covered")) {
+    // last own coin gone while the queen is still on the board
+    boardEnd = win(opp, lostBoardPts, Y
+      ? M("You pocketed your last coin before covering the queen — you lose the board.", "রানি কভার করার আগেই নিজের শেষ গুটি পকেট করেছেন — বোর্ড হারলেন।")
+      : M("Bot pocketed its last coin before covering the queen — bot loses the board.", "রানি কভার করার আগেই বট নিজের শেষ গুটি পকেট করেছে — বট বোর্ড হারল।"));
+  } else if (!foul && myLeft === 0) {
+    const queenPts = m.queenBy === me && m.totals[me] < QUEEN_STOP ? QUEEN_POINTS : 0;
+    boardEnd = win(me, opLeft + queenPts, Y
+      ? M("You cleared all your coins — you win the board!", "আপনি নিজের সব গুটি পকেট করেছেন — বোর্ড জিতলেন!")
+      : M("Bot cleared all its coins and wins the board.", "বট নিজের সব গুটি পকেট করে বোর্ড জিতেছে।"));
   }
   if (boardEnd) {
     continues = false;

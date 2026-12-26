@@ -1,11 +1,10 @@
-import { MATCH_TARGET, MAX_BOARDS, PENALTY, QUEEN_POINTS, type Side } from "@/app/games/carrom/carromEngine";
+import { MATCH_TARGET, MAX_BOARDS, QUEEN_POINTS, type Side } from "@/app/games/carrom/carromEngine";
 import type { OnlineGameSnapshot } from "@/app/games/carrom/onlineMatch";
 
 /** the shortest time one real shot can take (aim + the coins rolling) */
 export const MIN_SHOT_GAP_MS = 800;
 
 const MAX_GAIN = 9 + QUEEN_POINTS; // all opponent coins left + queen
-const MAX_LOSS = PENALTY + 9; // foul penalty + every opponent coin left
 
 /**
  * Server-side sanity check of one saved shot. The server does not re-run the physics, but it refuses
@@ -31,10 +30,11 @@ export function checkShotTransition(prevRaw: unknown, nextRaw: OnlineGameSnapsho
   if (sameBoard && (next.match.color.you !== prev.match.color.you || next.match.color.bot !== prev.match.color.bot)) return "color";
   if (next.shots > prev.shots + 1) return "shots";
 
-  // points: the shooter's total moves within what one shot can give or take; the other side's never moves
+  // points never go down; one shot can add points to only one side (the other side scores when the shooter loses a board)
   const gain = next.match.totals[mover] - prev.match.totals[mover];
-  if (gain > MAX_GAIN || gain < -MAX_LOSS) return "score";
-  if (next.match.totals[opp] !== prev.match.totals[opp]) return "score";
+  const oppGain = next.match.totals[opp] - prev.match.totals[opp];
+  if (gain < 0 || gain > MAX_GAIN || oppGain < 0 || oppGain > MAX_GAIN) return "score";
+  if (gain > 0 && oppGain > 0) return "score";
   if (next.match.totals.you < 0 || next.match.totals.bot < 0) return "score";
 
   // the game ends only when a board has just ended and the end rule is really met

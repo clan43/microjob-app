@@ -2693,7 +2693,7 @@ export default function CarromGame() {
               <li>{tr("Miss, or pocket the opponent's coin: your turn ends (that coin stays pocketed).", "মিস করলে বা প্রতিপক্ষের গুটি ঢোকালে পালা শেষ (গুটিটা পকেটেই থাকে)।")}</li>
               <li>{tr("Striker in a pocket = foul: one of your coins goes back to the centre.", "স্ট্রাইকার পকেটে পড়লে ফাউল: আপনার একটি গুটি মাঝখানে ফিরে আসবে।")}</li>
               <li>{tr("Queen: only after your first coin. Cover it with your own coin on the very next shot, or it goes back.", "রানি: নিজের প্রথম গুটির পর। পরের শটেই নিজের গুটি ঢুকিয়ে কভার করতে হবে, না হলে রানি ফেরত যাবে।")}</li>
-              <li>{tr("Clear all your coins after the queen is covered to win the board. Last coin before the queen, or the opponent's last coin = board lost (-3).", "রানি কভারের পর নিজের সব গুটি ঢোকালে বোর্ড জিতবেন। রানির আগে নিজের শেষ গুটি, বা প্রতিপক্ষের শেষ গুটি ঢোকালে বোর্ড হারবেন (-৩)।")}</li>
+              <li>{tr("Clear all your coins after the queen is covered to win the board. Pocket your last coin while the queen is still on the board and the opponent gets 3 points. Pocket the opponent's last coin and you lose the board too. No points are taken from you.", "রানি কভারের পর নিজের সব গুটি ঢোকালে বোর্ড জিতবেন। রানি বোর্ডে রেখে নিজের শেষ গুটি ঢোকালে প্রতিপক্ষ ৩ পয়েন্ট পাবে। প্রতিপক্ষের শেষ গুটি ঢোকালেও বোর্ড হারবেন। আপনার পয়েন্ট কাটা যাবে না।")}</li>
               <li>{tr("Winner gets 1 point per opponent coin left, +3 for the queen. First to 25 wins.", "বিজয়ী প্রতিপক্ষের বাকি প্রতিটি গুটির জন্য ১ পয়েন্ট, রানির জন্য +৩ পায়। আগে ২৫ পয়েন্ট পেলে জয়।")}</li>
             </ol>
           ) : (
