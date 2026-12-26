@@ -28,18 +28,18 @@ export default function HeroServices() {
   const [active, setActive] = useState(0);
 
   return (
-    <div className="min-w-0">
-      <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
+    <div className="flex min-w-0 flex-col overflow-hidden rounded-[22px] bg-white shadow-[0_28px_60px_-36px_rgba(30,41,99,0.45)] ring-1 ring-slate-900/10">
+      <div className="flex gap-1 overflow-x-auto border-b border-slate-100 bg-slate-50/80 p-2 [scrollbar-width:none]">
         {TABS.map((tab, i) => (
           <button
             key={tab.name}
             type="button"
             aria-pressed={active === i}
             onClick={() => setActive(i)}
-            className={`flex-1 shrink-0 whitespace-nowrap rounded-xl border px-4 py-3 text-sm font-bold ${
+            className={`flex-1 shrink-0 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500 ${
               active === i
-                ? "border-transparent bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 text-white shadow-md"
-                : "border-slate-200 bg-white text-slate-700 hover:border-indigo-300"
+                ? "bg-indigo-600 text-white shadow-sm"
+                : "text-slate-600 hover:bg-white hover:text-indigo-700"
             }`}
           >
             {tab.name}
@@ -47,15 +47,15 @@ export default function HeroServices() {
         ))}
       </div>
 
-      <div className="mt-2 grid content-start gap-1 rounded-2xl border border-slate-200 bg-white p-2 shadow-sm sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid flex-1 content-between gap-1 p-3 sm:grid-cols-2 xl:grid-cols-3">
         {TABS[active].titles.map((t) => {
           const link = ALL_LINKS.get(t);
           if (!link) return null;
-          const { title, note, url, Icon, tone } = link;
+          const { title, note, url, Icon } = link;
           return (
             <a key={title} href={url} target="_blank" rel="noopener noreferrer" className={CELL}>
-              <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${tone}`}>
-                <Icon size={20} />
+              <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-indigo-600`}>
+                <Icon size={19} />
               </span>
               <span className="min-w-0">
                 <span className="block text-sm font-bold text-slate-900">{title}</span>

@@ -89,7 +89,7 @@ export default function FaqSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <section className="relative isolate overflow-hidden bg-white px-4 py-20 sm:px-6 md:px-12 md:py-28">
+    <section className="relative isolate overflow-clip bg-white px-4 py-20 sm:px-6 md:px-12 md:py-28">
       <Aurora variant="side" />
 
       <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">

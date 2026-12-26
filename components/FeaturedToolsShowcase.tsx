@@ -355,7 +355,7 @@ export default function FeaturedToolsShowcase() {
   return (
     <section
       id="featured-tools"
-      className="relative isolate overflow-hidden bg-gradient-to-b from-[#F8F9FF] via-[#F6F8FF] to-[#F3F5FD] px-4 pb-10 pt-[100px] sm:px-6 sm:pb-14 sm:pt-[116px] lg:px-10"
+      className="relative isolate overflow-hidden bg-gradient-to-b from-[#F8F9FF] via-[#F6F8FF] to-[#F3F5FD] px-4 pb-10 pt-[96px] sm:px-6 sm:pb-14 sm:pt-[104px] lg:px-10"
     >
       {/* background: aurora + fine grid */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
@@ -366,35 +366,36 @@ export default function FeaturedToolsShowcase() {
 
       <div className="mx-auto max-w-[1240px]">
         {/* ================= HERO ================= */}
-        <div className="grid items-start gap-6 pb-12 lg:grid-cols-[380px_minmax(0,1fr)] lg:items-center xl:grid-cols-[440px_minmax(0,1fr)]">
-          <div className="min-w-0">
-            <h1 className="text-balance text-[28px] font-black leading-[1.3] text-slate-950 xl:text-[32px]">
+        <div className="grid gap-6 pb-10 lg:grid-cols-[380px_minmax(0,1fr)] lg:items-stretch xl:grid-cols-[440px_minmax(0,1fr)]">
+          <div className="flex min-w-0 flex-col">
+            <h1 className="text-balance text-[26px] font-black leading-[1.35] tracking-[-0.01em] text-slate-950 xl:text-[30px]">
               <T>{"Your everyday digital work, all in one place"}</T>
-              <span className="block bg-gradient-to-r from-blue-700 via-indigo-600 to-fuchsia-600 bg-clip-text pb-1 text-transparent">
+              <span className="mt-1 block pb-1 text-[0.72em] font-bold text-indigo-600">
                 <T>{"Choose a tool. Get it done."}</T>
               </span>
             </h1>
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-3">
             <Link
               href="/tools"
-              className="mt-4 inline-flex h-11 items-center gap-2 rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 px-6 text-sm font-bold text-white shadow-lg shadow-indigo-500/30 transition hover:-translate-y-0.5"
+              className="inline-flex h-11 items-center gap-2 rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 px-6 text-sm font-bold text-white shadow-lg shadow-indigo-500/30 transition hover:-translate-y-0.5"
             >
               <T>{"Explore all tools"}</T>
               <ArrowRight size={16} />
             </Link>
+            <p className="flex flex-col text-xs font-semibold leading-5 text-slate-600">
+              <span><T>{"30+ smart tools"}</T></span>
+              <span><T>{"35,000+ happy users"}</T></span>
+            </p>
+            </div>
 
-            {/* ভিডিও: বাটনের ঠিক নিচে */}
-            <div className="mt-4 rounded-[22px] bg-white p-1.5 shadow-[0_28px_50px_-26px_rgba(30,41,99,0.55)] ring-1 ring-slate-900/10">
+            {/* ভিডিও: নিচের লাইন ডান পাশের কার্ডের সাথে মেলে */}
+            <div className="mt-4 rounded-[22px] lg:mt-auto bg-white p-1.5 shadow-[0_28px_50px_-26px_rgba(30,41,99,0.55)] ring-1 ring-slate-900/10">
               <div className="relative aspect-video overflow-hidden rounded-[17px] bg-slate-100">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/Herothumbnail/aiEditor.png" alt="AI Editor video" className="h-full w-full object-cover" draggable={false} />
                 <WatchOverlay onWatch={() => setHeroVideoOpen(true)} />
               </div>
             </div>
-
-            <p className="mt-4 flex flex-wrap gap-x-4 text-sm font-bold text-slate-700">
-              <span><T>{"30+ smart tools"}</T></span>
-              <span><T>{"35,000+ happy users"}</T></span>
-            </p>
           </div>
 
           <HeroServices />

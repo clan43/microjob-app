@@ -54,7 +54,7 @@ const benefits = [
 
 export default function WhyChooseUs() {
   return (
-    <section className="relative isolate overflow-hidden bg-[#F6F8FF] px-4 py-20 sm:px-6 md:px-12 md:py-28">
+    <section className="relative isolate overflow-clip bg-[#F6F8FF] px-4 py-20 sm:px-6 md:px-12 md:py-28">
       <Aurora variant="side" />
 
       <div className="mx-auto grid max-w-[1400px] gap-12 lg:grid-cols-12 lg:gap-14">
