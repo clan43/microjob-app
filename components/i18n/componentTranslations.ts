@@ -759,6 +759,8 @@ const BN: Record<string, string> = {
   "from photo editing and exam papers to document cleanup, nid preparation and print-ready designs — discover the tools you need and start in a few clicks.": "ছবি সম্পাদনা ও পরীক্ষার প্রশ্নপত্র থেকে ডকুমেন্ট পরিষ্কার, এনআইডি প্রস্তুত এবং প্রিন্টের ডিজাইন—প্রয়োজনীয় টুল বেছে কয়েক ক্লিকেই কাজ শুরু করুন।",
   "explore all tools": "সব টুল ঘুরে দেখুন",
   "start creating": "তৈরি করা শুরু করুন",
+  "35,000+ happy users": "৩৫,০০০+ সন্তুষ্ট ব্যবহারকারী",
+  "design & print": "ডিজাইন ও প্রিন্ট",
   "30+ smart tools": "৩০টিরও বেশি স্মার্ট টুল",
   "one simple place": "একটিই সহজ ঠিকানা",
   "explore our featured tools": "আমাদের গুরুত্বপূর্ণ টুলগুলো দেখুন",

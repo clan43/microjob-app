@@ -268,12 +268,7 @@ function ToolCard({
             <Play size={12} fill="currentColor" />
             <T>{"Watch video"}</T>
           </button>
-        ) : (
-          <span className="absolute bottom-2.5 right-2.5 inline-flex h-7 items-center gap-1.5 rounded-full bg-white/75 px-2.5 text-[10px] font-semibold text-slate-600 backdrop-blur">
-            <Play size={10} />
-            <T>{"Video coming soon"}</T>
-          </span>
-        )}
+        ) : null}
       </div>
 
       {/* body */}
@@ -371,9 +366,9 @@ export default function FeaturedToolsShowcase() {
 
       <div className="mx-auto max-w-[1240px]">
         {/* ================= HERO ================= */}
-        <div className="grid items-start gap-6 pb-12 lg:grid-cols-[350px_minmax(0,1fr)] xl:grid-cols-[390px_minmax(0,1fr)]">
+        <div className="grid items-start gap-6 pb-12 lg:grid-cols-[380px_minmax(0,1fr)] lg:items-center xl:grid-cols-[440px_minmax(0,1fr)]">
           <div className="min-w-0">
-            <h1 className="text-[32px] font-black leading-[1.2] text-slate-950 xl:text-[36px]">
+            <h1 className="text-balance text-[28px] font-black leading-[1.3] text-slate-950 xl:text-[32px]">
               <T>{"Your everyday digital work, all in one place"}</T>
               <span className="block bg-gradient-to-r from-blue-700 via-indigo-600 to-fuchsia-600 bg-clip-text pb-1 text-transparent">
                 <T>{"Choose a tool. Get it done."}</T>
@@ -397,8 +392,8 @@ export default function FeaturedToolsShowcase() {
             </div>
 
             <p className="mt-4 flex flex-wrap gap-x-4 text-sm font-bold text-slate-700">
-              <span>30+ <T>{"smart tools"}</T></span>
-              <span>35,000+ <T>{"happy users"}</T></span>
+              <span><T>{"30+ smart tools"}</T></span>
+              <span><T>{"35,000+ happy users"}</T></span>
             </p>
           </div>
 
